@@ -13,7 +13,7 @@ use super::temp_cache_section::TempCacheSection;
 pub(super) struct Settings;
 
 impl Settings {
-    const SECTION: &'static str = "fylo";
+    pub(super) const SECTION: &'static str = "yckr";
     const ROOT_KEY: &'static str = "root";
     const STRICT_KEY: &'static str = "strict";
     const SCHEMA_KEY: &'static str = "schema";
@@ -91,8 +91,8 @@ impl Settings {
             (secret, salt) => Self::credentials(secret, salt)?,
         };
         Self::reject_removed_chex(settings)?;
-        let identity_reference = Self::text(settings.get(Self::IDENTITY_KEY), "fylo.identity")?;
-        let trust_anchor = Self::text(settings.get(Self::TRUST_ANCHOR_KEY), "fylo.trustAnchor")?;
+        let identity_reference = Self::text(settings.get(Self::IDENTITY_KEY), "yckr.identity")?;
+        let trust_anchor = Self::text(settings.get(Self::TRUST_ANCHOR_KEY), "yckr.trustAnchor")?;
         let allow_system_disk = Self::boolean(
             settings.get(Self::ALLOW_SYSTEM_DISK_KEY),
             "yckr.allowSystemDisk",
@@ -125,7 +125,7 @@ impl Settings {
         })
     }
 
-    /// A nonempty string setting, such as `fylo.identity`; a key reference
+    /// A nonempty string setting, such as `yckr.identity`; a key reference
     /// or identifier, never a secret.
     fn text(value: Option<&Value>, name: &str) -> Result<Option<String>, String> {
         value
@@ -139,7 +139,7 @@ impl Settings {
             .transpose()
     }
 
-    /// `fylo.encryption`: `key`, a secret reference, and `file`, whether a
+    /// `yckr.encryption`: `key`, a secret reference, and `file`, whether a
     /// `.vdbx` database created with this configuration is encrypted with
     /// it (ADR 0016 section 9). Encryption is opt-in: `file` is off unless
     /// set, and it needs the key.
@@ -150,7 +150,7 @@ impl Settings {
         let Some(value) = value else {
             return Ok((None, false));
         };
-        let name = "fylo.encryption";
+        let name = "yckr.encryption";
         let encryption = Self::object(value, name)?;
         Self::known_keys(encryption, &[Self::SECRET_KEY, Self::FILE_KEY], name)?;
         let secret = Self::secret_setting(
@@ -191,7 +191,7 @@ impl Settings {
         Ok(DatabaseKey::new(secret))
     }
 
-    /// `fylo.schema`: the folder path, or `{"path": ..., "autoPush": bool}`
+    /// `yckr.schema`: the folder path, or `{"path": ..., "autoPush": bool}`
     /// to also push the folder's new versions into the root's schema
     /// registry when a write engine opens (ADR 0017 section 3).
     fn schema(
@@ -200,28 +200,28 @@ impl Settings {
         secrets: &mut Secrets,
     ) -> Result<(Option<PathBuf>, bool), String> {
         let Some(Value::Object(schema)) = value else {
-            let path = Self::path_setting(value, "fylo.schema", directory, secrets)?;
+            let path = Self::path_setting(value, "yckr.schema", directory, secrets)?;
             return Ok((path, false));
         };
         Self::known_keys(
             schema,
             &[Self::PATH_KEY, Self::AUTO_PUSH_KEY],
-            "fylo.schema",
+            "yckr.schema",
         )?;
         let path = schema
             .get(Self::PATH_KEY)
-            .ok_or("fylo.schema.path is required when fylo.schema is an object")?;
-        let path = Self::resolve_path(path, "fylo.schema.path", directory, secrets)?;
+            .ok_or("yckr.schema.path is required when yckr.schema is an object")?;
+        let path = Self::resolve_path(path, "yckr.schema.path", directory, secrets)?;
         let auto_push = match schema.get(Self::AUTO_PUSH_KEY) {
             None => false,
             Some(value) => value
                 .as_bool()
-                .ok_or("fylo.schema.autoPush must be a boolean")?,
+                .ok_or("yckr.schema.autoPush must be a boolean")?,
         };
         Ok((Some(path), auto_push))
     }
 
-    /// `fylo.durability`: `"process"` (the default) or `"power-loss"`.
+    /// `yckr.durability`: `"process"` (the default) or `"power-loss"`.
     fn durability(value: Option<&Value>) -> Result<Durability, String> {
         let Some(value) = value else {
             return Ok(Durability::default());
@@ -229,10 +229,10 @@ impl Settings {
         value
             .as_str()
             .and_then(Durability::parse)
-            .ok_or_else(|| "fylo.durability must be \"process\" or \"power-loss\"".into())
+            .ok_or_else(|| "yckr.durability must be \"process\" or \"power-loss\"".into())
     }
 
-    /// `fylo.layout`: `"files"` (the default) or `"segments"`, for document
+    /// `yckr.layout`: `"files"` (the default) or `"segments"`, for document
     /// collections created from now on.
     fn layout(value: Option<&Value>) -> Result<CollectionLayout, String> {
         let Some(value) = value else {
@@ -241,16 +241,16 @@ impl Settings {
         value
             .as_str()
             .and_then(|name| CollectionLayout::parse(name).ok())
-            .ok_or_else(|| "fylo.layout must be \"files\" or \"segments\"".into())
+            .ok_or_else(|| "yckr.layout must be \"files\" or \"segments\"".into())
     }
 
-    /// `fylo.chex.binary` selected the external validator BYCKR used to spawn.
+    /// `yckr.chex.binary` selected the external validator BYCKR used to spawn.
     /// CHEX now runs in-process, so the setting has nothing left to choose;
     /// say so rather than reporting a generic unknown key.
     fn reject_removed_chex(settings: &Map<String, Value>) -> Result<(), String> {
         if settings.contains_key(Self::CHEX_KEY) {
             return Err(
-                "fylo.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting".into(),
+                "yckr.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting".into(),
             );
         }
         Ok(())
@@ -304,14 +304,14 @@ impl Settings {
         parent: &str,
         key: &str,
     ) -> Result<Option<&'a Value>, String> {
-        let name = format!("fylo.{parent}");
+        let name = format!("{}.{parent}", Self::SECTION);
         let nested = Self::object(value, &name)?;
         Self::known_keys(nested, &[key], &name)?;
         Ok(nested.get(key))
     }
 
     fn strict(value: Option<&Value>) -> Result<bool, String> {
-        Self::boolean(value, "fylo.strict")
+        Self::boolean(value, "yckr.strict")
     }
 
     /// A boolean setting; off when absent.
@@ -328,8 +328,8 @@ impl Settings {
         let width = value
             .as_u64()
             .filter(|width| Self::valid_shard_width(*width))
-            .ok_or("fylo.shard.width must be an integer from 1 to 4")?;
-        u32::try_from(width).map_err(|_| "fylo.shard.width is out of range".into())
+            .ok_or("yckr.shard.width must be an integer from 1 to 4")?;
+        u32::try_from(width).map_err(|_| "yckr.shard.width is out of range".into())
     }
 
     fn valid_shard_width(width: u64) -> bool {
@@ -361,8 +361,8 @@ impl Settings {
     }
 
     fn string_error(name: &str) -> String {
-        if name == "fylo.schema" {
-            return "fylo.schema must be a string or an object with a path".into();
+        if name == "yckr.schema" {
+            return "yckr.schema must be a string or an object with a path".into();
         }
         format!("{name} must be a string")
     }

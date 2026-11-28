@@ -144,7 +144,7 @@ impl Fixture {
     }
 
     /// Create `pii` as the admin, with `ssn` in its encrypted-fields record
-    /// (a `.vdbx` database takes no `fylo.schema` folder).
+    /// (a `.vdbx` database takes no `yckr.schema` folder).
     fn create(&self) {
         self.succeed(
             "admin",

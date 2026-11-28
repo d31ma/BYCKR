@@ -165,7 +165,7 @@ fn the_folder_comes_from_application_json() {
     let place = Place::new();
     fs::write(
         place.0.join("application.json"),
-        r#"{"fylo":{"tempCache":{"mode":"on","dir":"base"}}}"#,
+        r#"{"yckr":{"tempCache":{"mode":"on","dir":"base"}}}"#,
     )
     .unwrap();
     let status = place.json(&["cache", "status", "--json"]);

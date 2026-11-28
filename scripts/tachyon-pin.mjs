@@ -51,7 +51,7 @@ export class TachyonPin {
         if (holds) return
         throw new Error(
             `FYLO's site pins TACHYON ty ${TachyonPin.VERSION}; the ty ${problem}. ` +
-                'Install it with `bun run vendor:install` (FYLO_VENDOR_BIN_DIR picks the folder), ' +
+                'Install it with `bun run vendor:install` (YCKR_VENDOR_BIN_DIR picks the folder), ' +
                 'or set TAC_BIN to another ty build.'
         )
     }

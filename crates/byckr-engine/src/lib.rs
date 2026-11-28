@@ -61,7 +61,7 @@ pub struct ReadOnlyEngine {
     encryption: Option<EncryptionReader>,
     hot_set: Option<Arc<HotSet>>,
     registry: SchemaRegistry,
-    /// The `fylo.schema` folder, for collections without a registry.
+    /// The `yckr.schema` folder, for collections without a registry.
     schema_dir: Option<PathBuf>,
     /// Return documents as stored rather than migrated to the head.
     stored_shape: bool,
@@ -105,7 +105,7 @@ impl WriteEngine {
         Ok(self)
     }
 
-    /// Attach field encryption keys without a `fylo.schema` folder, for
+    /// Attach field encryption keys without a `yckr.schema` folder, for
     /// collections whose schemas live in the root's registry.
     ///
     /// # Errors
@@ -449,7 +449,7 @@ impl WriteEngine {
     }
 
     /// Bring `collection`'s encrypted-fields record up to the `$encrypted`
-    /// list this engine's `fylo.schema` folder declares, when the engine has
+    /// list this engine's `yckr.schema` folder declares, when the engine has
     /// the key and the collection no registry, so a writer without the
     /// folder encrypts those fields too, or is refused without the key. A
     /// collection that does not exist records nothing; the write that
@@ -770,7 +770,7 @@ impl WriteEngine {
         self.schema.as_deref().ok_or_else(|| {
             EngineError::new(
                 EngineErrorCode::Schema,
-                "schema operations require fylo.schema configuration",
+                "schema operations require yckr.schema configuration",
             )
         })
     }
@@ -798,7 +798,7 @@ impl WriteEngine {
             // Stamp before encrypting: the stamp is plaintext metadata, and
             // encryption must see the post-image the schema describes. A
             // collection with a schema registry is stamped with its head
-            // there, whether or not a `fylo.schema` folder is configured.
+            // there, whether or not a `yckr.schema` folder is configured.
             let fields = match (self.registry_head(collection)?, self.schema.as_ref()) {
                 (Some(head), _) => {
                     let mut fields = fields;
@@ -968,7 +968,7 @@ impl ReadOnlyEngine {
         self
     }
 
-    /// Attach decryption keys without a `fylo.schema` folder, for collections
+    /// Attach decryption keys without a `yckr.schema` folder, for collections
     /// whose schemas live in the root's registry.
     ///
     /// # Errors

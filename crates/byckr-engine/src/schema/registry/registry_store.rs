@@ -36,7 +36,7 @@ pub(crate) trait SchemaRegistryStore {
         verify: &mut dyn FnMut() -> Result<(), NativeStorageError>,
     ) -> Result<(), NativeStorageError>;
 
-    /// The record of the one-time import from `fylo.schema`, if it ran.
+    /// The record of the one-time import from `yckr.schema`, if it ran.
     fn import_record(&self) -> Result<Option<Vec<u8>>, NativeStorageError>;
 
     fn write_import_record(&self, record: &[u8]) -> Result<(), NativeStorageError>;

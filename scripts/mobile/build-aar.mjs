@@ -5,7 +5,7 @@
 //   bun scripts/mobile/build-aar.mjs --test    # and the instrumented tests on
 //                                              # the emulator (take the VM lock)
 //
-// Needs the pinned NDK, Gradle 8 on PATH (or FYLO_GRADLE naming the project's
+// Needs the pinned NDK, Gradle 8 on PATH (or YCKR_GRADLE naming the project's
 // pinned wrapper, as the release job does) and JAVA_HOME set to a JDK 17 to 21.
 // Output: <cargo target dir>/fylo-android/fylo-android-<version>.aar
 import { spawn } from 'node:child_process'
@@ -66,7 +66,7 @@ class AarBuild {
     }
 
     static gradle(tasks, libraries) {
-        return AarBuild.step('gradle', process.env.FYLO_GRADLE ?? 'gradle', [
+        return AarBuild.step('gradle', process.env.YCKR_GRADLE ?? 'gradle', [
             ...tasks,
             `-Pfylo.jniLibs=${libraries}`,
             `-Pfylo.version=${AarBuild.version()}`,

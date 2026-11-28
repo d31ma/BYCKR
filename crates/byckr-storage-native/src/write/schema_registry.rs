@@ -44,7 +44,7 @@ use crate::{
 
 /// Directory beside `.fylo-catalog` that holds every collection's registry.
 const REGISTRY_DIRECTORY: &str = ".fylo-schemas";
-/// Record of the one-time import from `fylo.schema`. Collection names never
+/// Record of the one-time import from `yckr.schema`. Collection names never
 /// contain a dot, so it cannot collide with a collection's directory.
 const IMPORT_RECORD: &str = "import.json";
 /// Largest schema version file a reader accepts.
@@ -99,7 +99,7 @@ impl NativeRoot {
     }
 
     /// The import record written the first time this binary imported the
-    /// `fylo.schema` folder, or `None` if it never has.
+    /// `yckr.schema` folder, or `None` if it never has.
     ///
     /// # Errors
     ///
@@ -260,7 +260,7 @@ impl NativeWriteRoot {
         self.write_schema_head(&collection, ordinal)
     }
 
-    /// Record that the one-time import from `fylo.schema` ran.
+    /// Record that the one-time import from `yckr.schema` ran.
     ///
     /// # Errors
     ///

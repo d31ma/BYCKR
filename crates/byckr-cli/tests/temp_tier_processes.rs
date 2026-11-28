@@ -268,7 +268,7 @@ impl DataDiskRoot {
         );
         let folder = std::env::temp_dir().join(&name);
         fs::create_dir_all(&folder).unwrap();
-        fs::write(folder.join("application.json"), br#"{"fylo":{}}"#).unwrap();
+        fs::write(folder.join("application.json"), br#"{"yckr":{}}"#).unwrap();
         Self {
             folder,
             root: parent.join(name),

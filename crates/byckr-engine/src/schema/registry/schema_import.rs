@@ -7,7 +7,7 @@ use super::schema_push::SchemaPush;
 use super::schema_registry::SchemaRegistry;
 use crate::EngineError;
 
-/// The one-time import of a `fylo.schema` folder into a root's registry
+/// The one-time import of a `yckr.schema` folder into a root's registry
 /// (ADR 0017 section 3), so that upgrading to a binary that reads schemas
 /// from the registry does not silently drop validation.
 ///
@@ -20,7 +20,7 @@ pub(crate) struct SchemaImport;
 
 impl SchemaImport {
     pub(crate) const FORMAT: &'static str = "fylo.schema-import.v1";
-    const ACTOR: &'static str = "fylo.schema import";
+    const ACTOR: &'static str = "yckr.schema import";
 
     pub(crate) fn run_once(
         registry: &SchemaRegistry,

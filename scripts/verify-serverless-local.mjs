@@ -488,7 +488,7 @@ async function serviceDrill(name, mount) {
                         '-e',
                         `K_CONFIGURATION=${NAME}`,
                         '-e',
-                        `FYLO_ROOT=${root}`
+                        `YCKR_ROOT=${root}`
                     ]),
                     'sh',
                     '-c',
@@ -515,7 +515,7 @@ async function serviceDrill(name, mount) {
                         '-e',
                         `AzureWebJobsStorage=${azuriteConnection()}`,
                         '-e',
-                        `FYLO_ROOT=${root}`
+                        `YCKR_ROOT=${root}`
                     ]),
                     'sh',
                     '-c',

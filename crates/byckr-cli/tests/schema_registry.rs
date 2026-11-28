@@ -29,7 +29,7 @@ impl Fixture {
         writer
             .create_collection("items", CollectionKind::Document, None)
             .unwrap();
-        // The root has had its one-time import of `fylo.schema`, so the
+        // The root has had its one-time import of `yckr.schema`, so the
         // folder's versions wait for an explicit push.
         writer
             .write_schema_import_record(br#"{"format":"fylo.schema-import.v1"}"#)

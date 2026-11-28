@@ -9,7 +9,7 @@ import { createTestRoot } from '../helpers/root.js'
 
 const root = await createTestRoot('fylo-fsa-write-')
 const binary = path.resolve(
-    process.env.FYLO_BINARY ??
+    process.env.YCKR_BINARY ??
         CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
 

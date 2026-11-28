@@ -7,12 +7,12 @@ import path from 'node:path'
 import { testFolder } from '../helpers/root.js'
 
 const required =
-    process.env.FYLO_REQUIRE_NATIVE_BINARY === '1' ||
-    process.env.FYLO_REQUIRE_NATIVE_RELEASE === '1'
-const binary = path.resolve(process.env.FYLO_BINARY ?? 'dist-bin/fylo')
-const expectedBuildKind = process.env.FYLO_EXPECT_BUILD_KIND ?? 'release'
+    process.env.YCKR_REQUIRE_NATIVE_BINARY === '1' ||
+    process.env.YCKR_REQUIRE_NATIVE_RELEASE === '1'
+const binary = path.resolve(process.env.YCKR_BINARY ?? 'dist-bin/fylo')
+const expectedBuildKind = process.env.YCKR_EXPECT_BUILD_KIND ?? 'release'
 const expectedTarget =
-    process.env.FYLO_EXPECT_TARGET ??
+    process.env.YCKR_EXPECT_TARGET ??
     `${process.platform === 'darwin' ? 'macos' : process.platform === 'win32' ? 'windows' : process.platform}-${process.arch}`
 const roots = []
 
@@ -107,7 +107,7 @@ async function expectDiskPressureRecovery(filesystemProfile, failpoint) {
 
     const pressured = new ReleaseLoop(
         root,
-        { FYLO_RUST_FAILPOINT: failpoint, FYLO_RUST_FAILPOINT_ACTION: 'enospc' },
+        { YCKR_RUST_FAILPOINT: failpoint, YCKR_RUST_FAILPOINT_ACTION: 'enospc' },
         undefined,
         filesystemProfile
     )
@@ -270,7 +270,7 @@ describe.skipIf(!required)('exact native release root lease', () => {
 })
 
 // The exact candidate must be selected explicitly; this does not qualify EFS.
-describe.skipIf(!required || process.env.FYLO_REQUIRE_EFS_PROFILE !== '1')(
+describe.skipIf(!required || process.env.YCKR_REQUIRE_EFS_PROFILE !== '1')(
     'explicit metadata profile root admission',
     () => {
         test.skipIf(process.platform === 'win32')(

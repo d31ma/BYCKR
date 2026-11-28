@@ -22,10 +22,10 @@ const PBKDF2_ITERATIONS: u32 = 100_000;
 type SecretKey = Zeroizing<[u8; 32]>;
 
 /// Field encryption, with each collection's `$encrypted` lists read from its
-/// schema registry when it has one, else from the `fylo.schema` folder.
+/// schema registry when it has one, else from the `yckr.schema` folder.
 ///
 /// Every engine has one, because a registry collection needs its lists even
-/// where no `fylo.schema` is configured. With neither a registry nor a folder
+/// where no `yckr.schema` is configured. With neither a registry nor a folder
 /// a collection declares nothing and stored ciphertext fails closed.
 #[derive(Clone)]
 pub(crate) struct EncryptionReader {
@@ -254,7 +254,7 @@ impl EncryptionReader {
     }
 
     /// Keep `collection`'s encrypted-fields record equal to the head
-    /// `$encrypted` list its `fylo.schema` folder declares, so writers
+    /// `$encrypted` list its `yckr.schema` folder declares, so writers
     /// without the folder honour it. Only a keyed writer whose folder
     /// declares the collection records anything: one without the key could
     /// not have written the fields it lists, and a collection with a schema

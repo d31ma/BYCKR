@@ -5,7 +5,7 @@ import { SimctlCall } from './simctl-call.mjs'
  * kept: a new device's first boot starts about 240 iOS processes and pushed
  * the Mac's load past 400, while a later boot of the same device is light.
  * `bun scripts/test-mobile.mjs ios --warm-up` does that first boot alone;
- * `--remove-device` deletes it. FYLO_IOS_DEVICE_TYPE names another device
+ * `--remove-device` deletes it. YCKR_IOS_DEVICE_TYPE names another device
  * type, for an Xcode whose runtimes do not run DEVICE_TYPE (the release job).
  */
 export class IosSimulator {
@@ -96,7 +96,7 @@ export class IosSimulator {
 
     /** @returns {string} */
     static deviceType() {
-        return process.env.FYLO_IOS_DEVICE_TYPE ?? IosSimulator.DEVICE_TYPE
+        return process.env.YCKR_IOS_DEVICE_TYPE ?? IosSimulator.DEVICE_TYPE
     }
 
     /**

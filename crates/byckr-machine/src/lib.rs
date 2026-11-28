@@ -1352,7 +1352,7 @@ impl Session {
         MachineError::new(
             "ENOIDENTITY",
             "the .vdbx database does not exist, and a new one is protected: name its admin \
-             identity (fylo.identity, YCKR_IDENTITY or --identity), or create it with \
+             identity (yckr.identity, YCKR_IDENTITY or --identity), or create it with \
              byckr create --unprotected",
         )
     }
@@ -1932,7 +1932,7 @@ impl Session {
 
     /// `engine` with this session's schema folder, keys and storage knobs,
     /// after the one-time import of the folder into the root's schema
-    /// registry and, under `fylo.schema.autoPush`, a push of its new versions
+    /// registry and, under `yckr.schema.autoPush`, a push of its new versions
     /// (ADR 0017 section 3).
     fn configured(
         &self,
@@ -3202,7 +3202,7 @@ impl Session {
     }
 
     /// `byckr schema push`: commit the versions of the request's or the
-    /// session's `fylo.schema` folder that the collection's schema registry
+    /// session's `yckr.schema` folder that the collection's schema registry
     /// lacks, after a dry run over its documents (ADR 0017 section 3).
     fn schema_push(&self, request: &Value) -> Result<Value, MachineError> {
         let collection = require_string(request, "collection")?;
@@ -3213,7 +3213,7 @@ impl Session {
     }
 
     /// `byckr schema pull`: write the collection's schema registry to `out`
-    /// in the `fylo.schema` folder layout.
+    /// in the `yckr.schema` folder layout.
     fn schema_pull(&self, request: &Value) -> Result<Value, MachineError> {
         let collection = require_string(request, "collection")?;
         let out = require_string(request, "out")?;

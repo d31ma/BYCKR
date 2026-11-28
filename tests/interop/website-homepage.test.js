@@ -27,8 +27,8 @@ describe('website guided homepage', () => {
             fylo: {
                 root: './data',
                 shard: { width: 1 },
-                encryption: { key: '${FYLO_ENCRYPTION_KEY}' },
-                cipher: { salt: '${FYLO_CIPHER_SALT}' }
+                encryption: { key: '${YCKR_ENCRYPTION_KEY}' },
+                cipher: { salt: '${YCKR_CIPHER_SALT}' }
             }
         })
         expect(homepage).toContain('Encryption is optional.')

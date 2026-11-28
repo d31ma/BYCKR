@@ -3,7 +3,7 @@
 //! the head shape, a query or SQL statement on a migrated field matches it,
 //! a write stores the head shape, and `schemaInspect` reports how many
 //! documents are still to converge, whether the versions come from the
-//! registry or from a `fylo.schema` folder.
+//! registry or from a `yckr.schema` folder.
 
 use std::fs;
 use std::path::PathBuf;
@@ -41,7 +41,7 @@ struct Fixture {
 }
 
 impl Fixture {
-    /// A root with `people`, created by a session whose `fylo.schema`
+    /// A root with `people`, created by a session whose `yckr.schema`
     /// folder has `v1` only, holding Ada and Grace at `v1`.
     fn new() -> Self {
         Self::with_layout("files")

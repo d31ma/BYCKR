@@ -10,7 +10,7 @@ const roots = []
 const workspaces = []
 const repoRoot = process.cwd()
 const binaryPath = path.resolve(
-    process.env.FYLO_BINARY ??
+    process.env.YCKR_BINARY ??
         path.join(repoRoot, 'dist-bin', process.platform === 'win32' ? 'fylo.exe' : 'fylo')
 )
 
@@ -75,7 +75,7 @@ async function requireCommand(command) {
 
 beforeAll(async () => {
     await mkdir(path.dirname(binaryPath), { recursive: true })
-    if (process.env.FYLO_SKIP_BINARY_BUILD === '1') return
+    if (process.env.YCKR_SKIP_BINARY_BUILD === '1') return
     const build = await run(['bun', 'run', 'build:exe'], { timeout: 120_000 })
     expectSuccess('bun run build:exe', build)
 })
@@ -128,19 +128,19 @@ describe('compiled binary language interop', () => {
         })
         expectSuccess('compiled handshake', loop)
         const handshake = JSON.parse(loop.stdout)
-        const configuredCommit = process.env.FYLO_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? ''
+        const configuredCommit = process.env.YCKR_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? ''
         const releaseBuild = /^[0-9a-f]{40}$/i.test(configuredCommit)
         const expectedBuildKind =
-            process.env.FYLO_EXPECT_BUILD_KIND ??
+            process.env.YCKR_EXPECT_BUILD_KIND ??
             (releaseBuild ? 'release' : 'development-compiled')
         const expectedCommit =
-            process.env.FYLO_EXPECT_COMMIT ?? (releaseBuild ? configuredCommit : 'unknown')
+            process.env.YCKR_EXPECT_COMMIT ?? (releaseBuild ? configuredCommit : 'unknown')
         const expectedTarget =
-            process.env.FYLO_EXPECT_TARGET ??
+            process.env.YCKR_EXPECT_TARGET ??
             `${process.platform === 'darwin' ? 'macos' : process.platform}-${process.arch}`
 
         const expectedVersion =
-            process.env.FYLO_EXPECT_BINARY_VERSION ??
+            process.env.YCKR_EXPECT_BINARY_VERSION ??
             (await BuildVersion.resolve(expectedBuildKind, expectedCommit))
         const version = await run([binaryPath, '--version'])
         expectSuccess('compiled --version', version)

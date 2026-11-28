@@ -32,7 +32,7 @@ describe('release recovery and supply-chain gates', () => {
         expect(workflow).toContain('Download native-tested Linux arm64 release executable')
         expect(workflow).toContain('native-release-root-lease.test.js')
         expect(workflow).toContain('macos-15-intel')
-        expect(workflow).toContain('FYLO_BUILD_KIND: release')
+        expect(workflow).toContain('YCKR_BUILD_KIND: release')
         expect(workflow).toContain(
             'Verify release candidate matches all released machine semantics'
         )
@@ -92,7 +92,7 @@ describe('release recovery and supply-chain gates', () => {
         expect(macos).toContain('shivammathur/setup-php@')
         expect(macos).toContain('actions/setup-go@')
         expect(interop).toContain('name: Build exact Rust release executable')
-        expect(interop).toContain("FYLO_SKIP_BINARY_BUILD: '1'")
+        expect(interop).toContain("YCKR_SKIP_BINARY_BUILD: '1'")
     })
 
     test('waits for GitHub to index a newly created release draft', async () => {

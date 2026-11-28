@@ -247,7 +247,7 @@ fn the_configuration_names_the_identity_and_the_anchor() {
     let fixture = Fixture::new("configuration");
     let admin = fixture.protected();
     let configuration = serde_json::json!({
-        "fylo": { "identity": "file:admin.pem", "trustAnchor": admin }
+        "yckr": { "identity": "file:admin.pem", "trustAnchor": admin }
     });
     fs::write(
         fixture.0.join("application.json"),

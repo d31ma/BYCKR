@@ -30,7 +30,7 @@ impl Fixture {
     fn run_keyed(&self, secret: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"fylo":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"yckr":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         Command::new(BINARY)
@@ -50,7 +50,7 @@ impl Fixture {
     fn rekey(&self, old: &str, new: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"fylo":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"yckr":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         Command::new(BINARY)

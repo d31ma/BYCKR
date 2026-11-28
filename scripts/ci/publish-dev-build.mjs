@@ -429,8 +429,8 @@ export class PublishDevBuild {
                 env: {
                     ...process.env,
                     CARGO_TARGET_DIR: settings.target,
-                    FYLO_BUILD_COMMIT: options.commit,
-                    FYLO_BUILD_KIND: PublishDevBuild.BUILD_KIND
+                    YCKR_BUILD_COMMIT: options.commit,
+                    YCKR_BUILD_KIND: PublishDevBuild.BUILD_KIND
                 }
             }
         )

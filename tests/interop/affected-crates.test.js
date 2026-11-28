@@ -67,9 +67,9 @@ test('workspace crates leave out packages that are not members', () => {
     expect(workspace.crates.map((crate) => crate.name).sort()).toEqual([
         'a',
         'b',
+        'byckr-test-support',
         'c',
         'd',
-        'byckr-test-support',
         'inner'
     ])
 })

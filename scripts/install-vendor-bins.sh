@@ -6,7 +6,7 @@
 set -eu
 
 TACHYON_VERSION='v26.46.02'
-DESTINATION=${FYLO_VENDOR_BIN_DIR:-"$HOME/.local/bin"}
+DESTINATION=${YCKR_VENDOR_BIN_DIR:-"$HOME/.local/bin"}
 SCRIPTS=$(dirname "$0")
 
 case "$(uname -s)-$(uname -m)" in

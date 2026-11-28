@@ -1,5 +1,5 @@
 //! A collection's schema registry (ADR 0017 section 3): `schemaPush` moves a
-//! `fylo.schema` folder's versions into the root, `schemaPull` moves them back
+//! `yckr.schema` folder's versions into the root, `schemaPull` moves them back
 //! out, and once a collection has a registry its validation, `_v` stamping,
 //! encryption lists and migrations come from there, not the folder.
 
@@ -535,7 +535,7 @@ fn the_first_open_with_a_folder_imports_it_once() {
     assert_eq!(fixture.head(), Some(1));
     assert_eq!(
         fixture.version_record(1)["committed"]["actor"],
-        "fylo.schema import"
+        "yckr.schema import"
     );
     let record = read_json(&fixture.root.join(".fylo-schemas/import.json"));
     assert_eq!(record["format"], "fylo.schema-import.v1", "{record}");
@@ -578,7 +578,7 @@ fn auto_push_commits_new_folder_versions_at_open() {
     assert_eq!(fixture.head(), Some(2));
     assert_eq!(
         fixture.version_record(2)["committed"]["actor"],
-        "fylo.schema autoPush"
+        "yckr.schema autoPush"
     );
     assert_eq!(fixture.stored(OTHER_ID)["_v"], "v2");
 }

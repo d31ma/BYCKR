@@ -349,7 +349,7 @@ impl ContainerDatabase {
         if self.locked && self.protected {
             return Err(NativeStorageError::new(
                 NativeStorageErrorCode::NoIdentity,
-                "the .vdbx database is protected: open it with an identity (--identity, fylo.identity or YCKR_IDENTITY)",
+                "the .vdbx database is protected: open it with an identity (--identity, yckr.identity or YCKR_IDENTITY)",
             ));
         }
         if self.locked {

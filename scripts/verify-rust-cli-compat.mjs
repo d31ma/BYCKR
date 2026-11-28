@@ -8,7 +8,7 @@ const root = join(workspace, 'root')
 const schemaRoot = join(workspace, 'schema')
 
 try {
-    if (process.env.FYLO_SKIP_RUST_BUILD !== '1') {
+    if (process.env.YCKR_SKIP_RUST_BUILD !== '1') {
         await required([
             process.execPath,
             './scripts/run-rust.mjs',
@@ -21,11 +21,11 @@ try {
             'byckr'
         ])
     }
-    const binary = process.env.FYLO_RUST_BINARY
-        ? resolve(process.env.FYLO_RUST_BINARY)
+    const binary = process.env.YCKR_RUST_BINARY
+        ? resolve(process.env.YCKR_RUST_BINARY)
         : CargoArtifacts.path('debug', platform() === 'win32' ? 'byckr.exe' : 'byckr')
-    const releasedBinary = process.env.FYLO_RELEASED_BINARY
-        ? resolve(process.env.FYLO_RELEASED_BINARY)
+    const releasedBinary = process.env.YCKR_RELEASED_BINARY
+        ? resolve(process.env.YCKR_RELEASED_BINARY)
         : null
     await mkdir(root, { recursive: true })
 

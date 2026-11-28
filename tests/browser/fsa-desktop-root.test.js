@@ -20,7 +20,7 @@ async function collect(cursor) {
 
 const root = await createTestRoot('fylo-fsa-')
 const binary = path.resolve(
-    process.env.FYLO_BINARY ??
+    process.env.YCKR_BINARY ??
         CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
 

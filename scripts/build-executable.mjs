@@ -17,7 +17,7 @@ const TARGETS = new Map([
 ])
 
 function releaseCommit() {
-    const candidate = process.env.FYLO_BUILD_COMMIT ?? process.env.GITHUB_SHA
+    const candidate = process.env.YCKR_BUILD_COMMIT ?? process.env.GITHUB_SHA
     return candidate && /^[0-9a-f]{40}$/i.test(candidate) ? candidate : 'unknown'
 }
 
@@ -77,12 +77,12 @@ const output = path.resolve(
 )
 const commit = releaseCommit()
 const buildKind =
-    process.env.FYLO_BUILD_KIND ?? (commit === 'unknown' ? 'development-compiled' : 'release')
+    process.env.YCKR_BUILD_KIND ?? (commit === 'unknown' ? 'development-compiled' : 'release')
 if (!['development-compiled', 'native-rust-preview', 'release'].includes(buildKind)) {
     throw new Error(`Unsupported FYLO build kind: ${buildKind}`)
 }
 if (buildKind === 'release' && commit === 'unknown') {
-    throw new Error('A release build requires FYLO_BUILD_COMMIT or GITHUB_SHA')
+    throw new Error('A release build requires YCKR_BUILD_COMMIT or GITHUB_SHA')
 }
 const version = await BuildVersion.resolve(buildKind, commit)
 
@@ -102,10 +102,10 @@ if (target.rustTarget) cargo.push('--target', target.rustTarget)
 const build = await run(cargo, {
     env: {
         ...process.env,
-        FYLO_BUILD_COMMIT: commit,
-        FYLO_BUILD_KIND: buildKind,
-        FYLO_BUILD_TARGET: target.identity,
-        FYLO_BUILD_VERSION: version
+        YCKR_BUILD_COMMIT: commit,
+        YCKR_BUILD_KIND: buildKind,
+        YCKR_BUILD_TARGET: target.identity,
+        YCKR_BUILD_VERSION: version
     }
 })
 if (build.exitCode !== 0) process.exit(build.exitCode)

@@ -934,7 +934,7 @@ impl NativeRoot {
     }
 
     /// The collection's encrypted-fields record: the `$encrypted` paths a
-    /// keyed writer with a `fylo.schema` folder last recorded for it, or
+    /// keyed writer with a `yckr.schema` folder last recorded for it, or
     /// `None` when none has. A collection of a `.fxdb` database is read
     /// from the directory as it is now, since another process may have
     /// replaced its descriptor.
@@ -957,7 +957,7 @@ impl NativeRoot {
     }
 
     /// Ordinal of a collection's schema registry head, or `None` while its
-    /// schemas are read from `fylo.schema` (ADR 0017 section 3).
+    /// schemas are read from `yckr.schema` (ADR 0017 section 3).
     ///
     /// On the file layout it reads only the catalog descriptor, so it answers
     /// for a collection whose directory does not exist yet. A segment collection's head is its
@@ -2035,14 +2035,14 @@ struct CollectionDescriptor {
     #[serde(default)]
     validation: Option<ValidationMode>,
     /// `"registry"` once the collection's schemas live in the root (ADR 0017
-    /// section 3); absent while they are read from `fylo.schema`.
+    /// section 3); absent while they are read from `yckr.schema`.
     #[serde(default)]
     schemas: Option<String>,
     /// Ordinal of the schema registry's head version.
     #[serde(default)]
     schema_head: Option<u32>,
     /// The encrypted-fields record: the `$encrypted` paths of the head
-    /// schema, as the last keyed writer whose `fylo.schema` folder declares
+    /// schema, as the last keyed writer whose `yckr.schema` folder declares
     /// the collection recorded them, so a writer without that folder still
     /// encrypts them, or is refused without the key.
     #[serde(default)]
@@ -2297,7 +2297,7 @@ impl NativeCollection {
     }
 
     /// Ordinal of the schema registry's head version, or `None` while this
-    /// collection's schemas are read from `fylo.schema` (ADR 0017 section 3).
+    /// collection's schemas are read from `yckr.schema` (ADR 0017 section 3).
     #[must_use]
     pub const fn schema_head(&self) -> Option<u32> {
         self.schema_head
@@ -4593,7 +4593,7 @@ pub struct RootConfig {
     pub shard_width: Option<u32>,
     /// How hard each commit's write-ahead log append is flushed.
     pub durability: Durability,
-    /// Push the `fylo.schema` folder's new versions into the root's schema
+    /// Push the `yckr.schema` folder's new versions into the root's schema
     /// registry when a write engine opens (ADR 0017 section 3). Off by
     /// default, so the registry changes only on `byckr schema push`.
     pub schema_auto_push: bool,

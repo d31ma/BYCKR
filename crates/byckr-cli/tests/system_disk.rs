@@ -62,7 +62,7 @@ impl Place {
     /// the working folder cannot turn the opt-out on.
     fn config(&self, settings: &Value) -> PathBuf {
         let path = self.path("application.json");
-        fs::write(&path, json!({ "fylo": settings }).to_string()).unwrap();
+        fs::write(&path, json!({ "yckr": settings }).to_string()).unwrap();
         path
     }
 

@@ -26,7 +26,7 @@ type RememberedHeads = Arc<Mutex<HashMap<String, Option<u32>>>>;
 /// version parsed once (ADR 0017 section 3).
 ///
 /// Collections without a registry are not this type's business: every method
-/// answers `None` for them, and the caller falls back to `fylo.schema`.
+/// answers `None` for them, and the caller falls back to `yckr.schema`.
 #[derive(Clone)]
 pub(crate) struct SchemaRegistry {
     store: Arc<dyn SchemaRegistryStore + Send + Sync>,
@@ -223,7 +223,7 @@ impl SchemaRegistry {
 
     /// Migrate `document` from its `_v` (the first version when it has none)
     /// to the last of `versions`, which run from ordinal 1 in order. The
-    /// errors match `fylo.schema` materialization's.
+    /// errors match `yckr.schema` materialization's.
     pub(crate) fn materialize_through(
         collection: &str,
         versions: &[Arc<LoadedVersion>],

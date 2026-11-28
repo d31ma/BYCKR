@@ -32,7 +32,7 @@ cd "$REPO"
 echo "bun $(bun --version) | $(rustc --version) | $(ldd --version | head -1)"
 
 step build
-FYLO_BUILD_COMMIT=$SHA FYLO_BUILD_KIND=development-compiled bun ./scripts/build-executable.mjs --outfile "$OUT/fylo"
+YCKR_BUILD_COMMIT=$SHA YCKR_BUILD_KIND=development-compiled bun ./scripts/build-executable.mjs --outfile "$OUT/fylo"
 
 step report
 identity=$("$OUT/fylo" version --output json)

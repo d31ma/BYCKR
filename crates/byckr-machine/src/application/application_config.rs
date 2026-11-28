@@ -28,11 +28,11 @@ pub struct ApplicationConfig {
     /// `yckr.tempCache`, or `--temp-cache`, `--temp-cache-bytes` and
     /// `--temp-cache-dir`: the temp-disk read tier (ADR 0030 section 7).
     pub temp_cache: TempCacheSettings,
-    /// `fylo.identity`, or `YCKR_IDENTITY`: the key reference of the
+    /// `yckr.identity`, or `YCKR_IDENTITY`: the key reference of the
     /// application identity a protected `.vdbx` database opens with
     /// (ADR 0021).
     pub identity_reference: Option<String>,
-    /// `fylo.trustAnchor`, or `YCKR_TRUST_ANCHOR`: the identifier of the
+    /// `yckr.trustAnchor`, or `YCKR_TRUST_ANCHOR`: the identifier of the
     /// admin a protected database must have been created by.
     pub trust_anchor: Option<String>,
     /// Trust a protected database's creator, whoever it is, instead of a
@@ -53,6 +53,9 @@ pub struct ApplicationConfig {
 
 impl ApplicationConfig {
     const DEFAULT_FILE: &'static str = "application.json";
+    const RENAMED_SECTION: &'static str = "fylo";
+    const RENAMED_SECTION_ERROR: &'static str =
+        "the \"fylo\" section of application.json is now \"yckr\"; rename the key to \"yckr\"";
 
     const IDENTITY_VARIABLE: &'static str = "YCKR_IDENTITY";
     const TRUST_ANCHOR_VARIABLE: &'static str = "YCKR_TRUST_ANCHOR";
@@ -194,10 +197,22 @@ impl ApplicationConfig {
             })?
             .into_inner();
         let document = Settings::object(&value, Self::DEFAULT_FILE)?;
+        Self::refuse_renamed_section(document)?;
         let config = document
-            .get("fylo")
+            .get(Settings::SECTION)
             .map(|value| Settings::load(value, file))
             .transpose()?;
         Ok(config.unwrap_or_default())
+    }
+
+    /// A file that still names the `fylo` section is refused, so a renamed
+    /// root, key or identity is never left out without a word.
+    fn refuse_renamed_section(
+        document: &serde_json::Map<String, serde_json::Value>,
+    ) -> Result<(), String> {
+        if document.contains_key(Self::RENAMED_SECTION) {
+            return Err(Self::RENAMED_SECTION_ERROR.into());
+        }
+        Ok(())
     }
 }

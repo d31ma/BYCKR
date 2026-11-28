@@ -11,7 +11,7 @@ class NativeChangeFeedSamples {
     static collection = 'notes'
 
     static binary = path.resolve(
-        process.env.FYLO_BINARY ??
+        process.env.YCKR_BINARY ??
             CargoArtifacts.path(
                 'debug',
                 process.platform === 'win32' ? 'byckr.exe' : 'byckr'

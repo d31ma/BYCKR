@@ -9,14 +9,14 @@ import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const workspace = await mkdtemp(join(tmpdir(), 'byckr-clients-'))
 const collection = 'users'
-const secretSentinel = 'FYLO_SECRET_SENTINEL_MUST_NOT_LEAK'
+const secretSentinel = 'YCKR_SECRET_SENTINEL_MUST_NOT_LEAK'
 
-const rustBinary = process.env.FYLO_RUST_BINARY
-    ? resolve(process.env.FYLO_RUST_BINARY)
+const rustBinary = process.env.YCKR_RUST_BINARY
+    ? resolve(process.env.YCKR_RUST_BINARY)
     : CargoArtifacts.path('debug', platform() === 'win32' ? 'byckr.exe' : 'byckr')
 
 try {
-    if (process.env.FYLO_SKIP_RUST_BUILD !== '1') {
+    if (process.env.YCKR_SKIP_RUST_BUILD !== '1') {
         await command([
             process.execPath,
             './scripts/run-rust.mjs',
@@ -32,7 +32,7 @@ try {
 
     const clients = await clientProbes(workspace)
     const required = new Set(
-        (process.env.FYLO_REQUIRED_LANGUAGE_CLIENTS ?? 'node,python,ruby,php,go,java')
+        (process.env.YCKR_REQUIRED_LANGUAGE_CLIENTS ?? 'node,python,ruby,php,go,java')
             .split(',')
             .map((name) => name.trim())
             .filter(Boolean)
@@ -81,14 +81,14 @@ try {
                 fylo: {
                     schema,
                     shard: { width: 2 },
-                    encryption: { key: '${FYLO_LANGUAGE_TEST_KEY}' },
-                    cipher: { salt: '${FYLO_LANGUAGE_TEST_SALT}' }
+                    encryption: { key: '${YCKR_LANGUAGE_TEST_KEY}' },
+                    cipher: { salt: '${YCKR_LANGUAGE_TEST_SALT}' }
                 }
             })
         )
         await writeFile(
             join(root, '.env'),
-            'FYLO_LANGUAGE_TEST_KEY=interop-secret-at-least-thirty-two-bytes\nFYLO_LANGUAGE_TEST_SALT=interop-cipher-salt\n'
+            'YCKR_LANGUAGE_TEST_KEY=interop-secret-at-least-thirty-two-bytes\nFYLO_LANGUAGE_TEST_SALT=interop-cipher-salt\n'
         )
         await writeFile(defaultConfiguration, JSON.stringify({ fylo: {} }))
         await writeFile(
@@ -98,7 +98,7 @@ try {
         const identifier = await seed(root, rustBinary, configurationFile)
         const reviewer = `${client.name}-rust`
         const inheritedEnvironment = {
-            [platform() === 'win32' ? 'fylo_shard_width' : 'FYLO_SHARD_WIDTH']: '4'
+            [platform() === 'win32' ? 'fylo_shard_width' : 'YCKR_SHARD_WIDTH']: '4'
         }
         const output = (
             await client.run(

@@ -1,5 +1,5 @@
 //! The schema registry: a database's own record of its schema versions
-//! (ADR 0017 section 3), which replaces reading `fylo.schema` on every use
+//! (ADR 0017 section 3), which replaces reading `yckr.schema` on every use
 //! once a collection has one. The folder stays the authoring layout, moved in
 //! by `push` and back out by `pull`.
 

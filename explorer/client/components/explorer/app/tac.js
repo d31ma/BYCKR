@@ -3417,7 +3417,7 @@ export default class {
 
     // Merge the edited field regexes into the collection's schema.json (a flat
     // CHEX regex schema `{ field: pattern }`). Same browser-write caveat as the
-    // rest of write mode — the desktop engine reads schemas from FYLO_SCHEMA.
+    // rest of write mode — the desktop engine reads schemas from YCKR_SCHEMA.
     async saveSchema() {
         /** @type {Record<string, string>} */
         const merged = copySafeJson(this.schema)

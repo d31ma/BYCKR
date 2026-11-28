@@ -141,7 +141,7 @@ describe('website child-scoped FYLO configuration', () => {
         expect(operations).toMatch(
             /<td><code>fylo.shard.width<\/code><\/td>[\s\S]*?<td><code>1<\/code><\/td>/
         )
-        expect(operations).not.toContain('<code>FYLO_LOGGING</code>')
+        expect(operations).not.toContain('<code>YCKR_LOGGING</code>')
         expect(operations).toContain('Resolution and isolation')
         expect(operations).toMatch(/without\s+modifying\s+global environment state/)
         expect(features).toContain('independently configured roots can share one application')
@@ -156,7 +156,7 @@ describe('website child-scoped FYLO configuration', () => {
         expect(operations).toContain('administrator-controlled bootstrap input')
         expect(operations).toMatch(/Never\s+derive them from a request/)
         expect(sample).not.toContain('./config/fylo.env')
-        expect(operations).toContain('"key": "$&#123;FYLO_ENCRYPTION_KEY&#125;"')
+        expect(operations).toContain('"key": "$&#123;YCKR_ENCRYPTION_KEY&#125;"')
         expect(operations).toContain('Unreferenced variables are ignored')
         expect(clients).toContain('former <code>env</code> file/map option is replaced')
 
