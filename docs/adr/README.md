@@ -40,7 +40,7 @@ ADR.
 | [0016](0016-single-file-vdbx-database.md)                   | Accepted | Single-file `.vdbx` databases               |
 | [0017](0017-schemas-in-the-database.md)                     | Accepted | Schemas in the database, validated at the commit |
 | [0018](0018-json-only-schema-migrations.md)                 | Accepted | JSON-only schema migrations                 |
-| [0019](0019-fylo-through-tursos-engine.md)                  | Sections 1, 5 accepted (ADR 0026); 2-4, 6 superseded by 0035 | BYCKR through Turso's engine: the `fylo` crate and `fylo link` |
+| [0019](0019-fylo-through-tursos-engine.md)                  | Sections 1, 5 accepted (ADR 0026); 2-4, 6 superseded by 0035 | BYCKR through Turso's engine: the `byckr` crate and `byckr link` |
 | [0020](0020-turso-engine-and-binding-builds.md)             | Superseded by 0035 | Turso's engine and binding builds under the unsafe and dependency policy |
 | [0021](0021-application-identities-and-signed-policies.md)  | Proposed | Application identities and signed policies (deny by default) |
 | [0022](0022-indexeddb-host-backend-for-vdbx.md)            | Accepted | IndexedDB host backend for `.vdbx` working copies |
@@ -49,7 +49,7 @@ ADR.
 | [0025](0025-browser-vdbx-encryption-with-a-host-key.md)      | Accepted | Browser `.vdbx` encryption with a host key, without isolation           |
 | [0026](0026-mobile-builds-and-a-c-abi.md)                  | Accepted | Mobile builds (iOS, Android) and a C ABI    |
 | [0027](0027-segment-layout-ids.md)                          | Accepted | Segment layout ids in `state.slots`, so a cached location table never outlives its layout |
-| [0028](0028-cli-invocation-mode.md)                        | Accepted | CLI invocation mode `fylo exec --invocation` (local use; not qualified for deployment) |
+| [0028](0028-cli-invocation-mode.md)                        | Accepted | CLI invocation mode `byckr exec --invocation` (local use; not qualified for deployment) |
 | [0029](0029-no-root-on-a-network-filesystem.md)            | Accepted | No root on a network filesystem (`EREMOTEROOT`) |
 | [0030](0030-tiered-read-cache.md)                          | Proposed | Tiered read cache (temp-disk documents, in-memory query results); slice R cuts file calls per read |
 | [0031](0031-windows-acl-for-the-temp-cache-folder.md)          | Accepted | Windows ACL for the temp cache folder (one Windows-only unsafe boundary) |

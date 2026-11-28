@@ -158,7 +158,7 @@ disagree. Change the policy in this repository first, then in that stack. To rea
 
 ```sh
 YCKR_AMPLIFY_APP_ID=$(bun -e \
-  'const c = await Bun.file("ops/web-release.json").json(); console.log(c.sites.fylo.appId)')
+  'const c = await Bun.file("ops/web-release.json").json(); console.log(c.sites.yckr.appId)')
 aws amplify get-app \
   --app-id "$YCKR_AMPLIFY_APP_ID" \
   --query 'app.customHeaders' \
@@ -236,7 +236,7 @@ begun is reported as a distinct incident and must be reconciled before another r
 For an independent health check:
 
 ```sh
-bun scripts/web-smoke.mjs fylo
+bun scripts/web-smoke.mjs byckr
 ```
 
 ## Automatic deployment from a release

@@ -5702,7 +5702,7 @@ mod tests {
     #[test]
     fn an_unpublished_capture_scratch_is_not_part_of_the_sequence() {
         let root = byckr_test_support::TestFolder::path()
-            .join(format!("fylo-capture-scratch-{}", unique_name("t")));
+            .join(format!("byckr-capture-scratch-{}", unique_name("t")));
         let captures = root.join("captures");
         fs::create_dir_all(&captures).unwrap();
         fs::write(
@@ -5734,7 +5734,7 @@ mod tests {
     impl TestRoot {
         fn create() -> Self {
             let root =
-                byckr_test_support::TestFolder::path().join(unique_name("fylo-native-write"));
+                byckr_test_support::TestFolder::path().join(unique_name("byckr-native-write"));
             fs::create_dir_all(root.join(".collections/users/docs")).unwrap();
             fs::create_dir_all(root.join(".collections/users/.deleted")).unwrap();
             fs::create_dir_all(root.join(".collections/users/index")).unwrap();

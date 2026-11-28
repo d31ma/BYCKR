@@ -24,7 +24,7 @@
         </p>
         <ul>
             <li>The secret referenced by <code>yckr.encryption.key</code> must contain at least 32 UTF-8 bytes.</li>
-            <li>Configure <code>fylo.cipher.salt</code> with the key; its nonempty secret derives the blind index.</li>
+            <li>Configure <code>yckr.cipher.salt</code> with the key; its nonempty secret derives the blind index.</li>
             <li>Both settings must use explicit secret references; literal credentials in JSON are rejected.</li>
             <li>The cipher is process-global: one key for all collections.</li>
         </ul>
@@ -40,7 +40,7 @@
                 <code>$encrypted</code> cannot be decrypted — missing key, wrong key, a value that
                 fails authentication, or a value stored before the field was encrypted — the
                 operation fails with <code>EDECRYPTFAILED</code> naming the collection and field.
-                FYLO never hands back a stored value as if it were plaintext when it cannot verify
+                BYCKR never hands back a stored value as if it were plaintext when it cannot verify
                 it.
             </p>
             <p>
@@ -75,16 +75,16 @@
         <pre class="code-block"><code>{documentationSecurity.grantCode}</code></pre>
         <p>
             A process opens the database as one identity, with <code>--identity</code>,
-            <code>YCKR_IDENTITY</code>, or <code>fylo.identity</code>, and pins the admin with
+            <code>YCKR_IDENTITY</code>, or <code>yckr.identity</code>, and pins the admin with
             <code>--trust-anchor</code>, <code>YCKR_TRUST_ANCHOR</code>, or
-            <code>fylo.trustAnchor</code>. Binary-backed shims pass these settings to the
-            <code>fylo</code> process they start:
+            <code>yckr.trustAnchor</code>. Binary-backed shims pass these settings to the
+            <code>byckr</code> process they start:
         </p>
         <pre class="code-block"><code>{documentationSecurity.configCode}</code></pre>
         <div class="doc-note doc-note--warn">
             <p>
-                FYLO does not authenticate end users. Your application checks who the user is;
-                FYLO checks what the application identity may do. An open without an identity
+                BYCKR does not authenticate end users. Your application checks who the user is;
+                BYCKR checks what the application identity may do. An open without an identity
                 fails with <code>ENOIDENTITY</code>, and an operation the identity has no grant for
                 fails with <code>EACCES</code>.
             </p>
@@ -92,8 +92,8 @@
         <p>
             Per-record UID, GID, and mode access was removed. A machine request that still
             carries an <code>access</code> field is refused with <code>EBADREQUEST</code>. To
-            move an existing root, list what changes with <code>fylo access report</code>, then
-            copy it into a protected database with <code>fylo pack --protect</code>:
+            move an existing root, list what changes with <code>byckr access report</code>, then
+            copy it into a protected database with <code>byckr pack --protect</code>:
         </p>
         <pre class="code-block"><code>{documentationSecurity.migrateCode}</code></pre>
     </div>

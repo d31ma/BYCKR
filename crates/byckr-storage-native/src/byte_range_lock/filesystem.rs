@@ -462,7 +462,7 @@ mod classifier_tests {
 
     #[test]
     fn a_missing_path_is_described_by_its_nearest_existing_parent() {
-        let missing = std::env::temp_dir().join("fylo-filesystem-missing/a/b");
+        let missing = std::env::temp_dir().join("byckr-filesystem-missing/a/b");
         let parent = FilesystemInfo::of_path(&std::env::temp_dir()).unwrap();
         assert_eq!(FilesystemInfo::of_path(&missing).unwrap(), parent);
         assert!(!missing.exists());

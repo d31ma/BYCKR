@@ -1,6 +1,6 @@
 @Service
 export default class DocumentationProtocolService {
-    requestCode = `echo '{"op":"inspectCollection","root":"/mnt/fylo","collection":"posts"}' | fylo exec --request -`
+    requestCode = `echo '{"op":"inspectCollection","root":"/mnt/fylo","collection":"posts"}' | byckr exec --request -`
 
     responseCode = `{
     "protocolVersion": 1,
@@ -10,16 +10,16 @@ export default class DocumentationProtocolService {
     "result": { "collection": "posts", "exists": true }
 }`
 
-    handshakeCode = `printf '%s\\n' '{"op":"handshake"}' | fylo exec --loop --root /mnt/fylo`
+    handshakeCode = `printf '%s\\n' '{"op":"handshake"}' | byckr exec --loop --root /mnt/fylo`
 
-    framesCode = `fylo exec --loop --root /mnt/fylo \\
+    framesCode = `byckr exec --loop --root /mnt/fylo \\
   --max-request-bytes 1048576 \\
   --max-response-bytes 8388608`
 
     pageCode = `{"op":"findDocs","collection":"posts","query":{"$ops":[]},"page":{"limit":256}}
 {"op":"findDocs","collection":"posts","query":{"$ops":[]},"page":{"limit":256,"cursor":"<opaque>"}}`
 
-    leaseCode = `fylo exec --loop --root /mnt/fylo --exclusive-root`
+    leaseCode = `byckr exec --loop --root /mnt/fylo --exclusive-root`
 
     queueCode = `{"op":"queuePublish","topic":"email.welcome","payload":{"userId":"u-7"},"idempotencyKey":"welcome:u-7"}
 {"op":"queueClaim","topic":"email.welcome","group":"email-service","maxMessages":10,"visibilityTimeoutMs":30000,"maxAttempts":5}

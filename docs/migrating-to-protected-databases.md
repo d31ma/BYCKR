@@ -14,13 +14,13 @@ This guide moves an existing directory root, or a plain or shared-key
 | Before (POSTIX)                                       | Now (application identities)                                                    |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
 | A caller claimed a `uid` and `groups` on each request | A process opens the database as one identity, a P-256 key it holds              |
-| `.as({ uid, gid, mode })` in clients and shims        | Removed; configure `fylo.identity` (or `YCKR_IDENTITY`) once                    |
+| `.as({ uid, gid, mode })` in clients and shims        | Removed; configure `yckr.identity` (or `YCKR_IDENTITY`) once                    |
 | `--uid` and `--groups` on the CLI                     | Removed; use `--identity <key reference>` and `--trust-anchor <fid1:...>`       |
 | The machine protocol's per-request `access` object    | Removed; a request that carries it fails with `EBADREQUEST`                     |
 | `capabilities.machineAccess` in the handshake         | Removed; the handshake reports `identity`, with the database's grants           |
 | A record with no descriptor was open to every caller  | Nothing opens a protected database without an identity (`ENOIDENTITY`)          |
 | Rules checked by BYCKR's code, on macOS and Linux only | Rules backed by encryption and signatures, on every platform and in the browser |
-| One shared `fylo.encryption.key` opened everything    | Each collection has its own key, wrapped only for the identities granted it     |
+| One shared `yckr.encryption.key` opened everything    | Each collection has its own key, wrapped only for the identities granted it     |
 | `--allow-engine-only-access` for `layout` and `pack`  | Removed; nothing is enforced per record any more                                |
 
 Rules about end users (which person may read which record) stay in your
@@ -37,16 +37,16 @@ lost: the descriptor stays on the record, unenforced, until you migrate.
 ## Step 1: see what you have
 
 ```bash
-fylo access report ./data
+byckr access report ./data
 ```
 
 The report reads every record and writes nothing. For each collection it
 lists the layout, live and deleted documents, the descriptors its records
 carry (grouped by `uid`, `gid` and `mode`) and its `$encrypted` fields. For
 the root it lists its encryption (`none`, `shared-key` or `protected`),
-what `fylo pack` cannot carry yet (`blockers`), what the move changes, and
+what `byckr pack` cannot carry yet (`blockers`), what the move changes, and
 the command to run. A shared-key database is reported locked unless you
-pass its key through `fylo.encryption.key`.
+pass its key through `yckr.encryption.key`.
 
 Resolve every blocker first. A `.vdbx` database holds document collections
 only, so a root that uses buckets, the embedded queue or document version
@@ -57,9 +57,9 @@ control cannot be packed yet (ADR 0016 section 1).
 Each application gets its own key. Keep keys out of the database's folder.
 
 ```bash
-fylo identity create --store file:/etc/myapp/admin.pem
-fylo identity create --store keychain:myapp-web
-fylo identity show keychain:myapp-web --json
+byckr identity create --store file:/etc/myapp/admin.pem
+byckr identity create --store keychain:myapp-web
+byckr identity show keychain:myapp-web --json
 ```
 
 `show --json` prints the identity's `id` (`fid1:...`), which other
@@ -97,12 +97,12 @@ Each grant names exactly one of `"collection": "<name>"`,
 `"allCollections": true` and `"database": true`. `actions` are `read`,
 `write` (which includes read) and `admin` (which includes both). `key` is
 one key or a list; `rule` names the rule (default `<grantee>-<resource>`)
-and `label` adds a note. You can also grant later with `fylo access grant`.
+and `label` adds a note. You can also grant later with `byckr access grant`.
 
 ## Step 4: pack
 
 ```bash
-fylo pack ./data --out app.vdbx --protect --admin file:/etc/myapp/admin.pem \
+byckr pack ./data --out app.vdbx --protect --admin file:/etc/myapp/admin.pem \
     --grants grants.json --drop-record-access
 ```
 
@@ -116,21 +116,21 @@ fylo pack ./data --out app.vdbx --protect --admin file:/etc/myapp/admin.pem \
       that enforces it itself. It refuses a record whose metadata already
       has a `legacyAccess` field.
 - A shared-key `.vdbx` source is packed the same way, opened with its key
-  (`fylo.encryption.key` in the configuration).
-- A protected source is refused; rewriting one (`fylo rekey`) comes later
+  (`yckr.encryption.key` in the configuration).
+- A protected source is refused; rewriting one (`byckr rekey`) comes later
   (ADR 0021, phase 7).
 
 What the pack carries over: every collection with its documents, deleted
 documents, schema versions, validation mode and `$encrypted` field list.
 Each collection's indexes are folded again from its records inside the new
 file, sealed under the collection's key. Record file modes are not carried
-over. `$encrypted` fields stay sealed with `fylo.encryption.key`, which
+over. `$encrypted` fields stay sealed with `yckr.encryption.key`, which
 their readers still need.
 
 The pack is crash-safe. It builds a staging file beside `--out`, checks it
 against the source record by record (same documents, bytes, attributes and
 modification times, after the descriptor change you chose) and as
-`fylo verify` checks it with the admin's identity (structures and every
+`byckr verify` checks it with the admin's identity (structures and every
 record's signature), flushes it, and only then gives it its name. The
 source is never written, and every collection stays locked from the first
 read to the rename. A pack that stops leaves no `--out`; the next pack to
@@ -139,9 +139,9 @@ the same name removes the staging file.
 ## Step 5: check it
 
 ```bash
-fylo verify app.vdbx --identity file:/etc/myapp/admin.pem --trust-anchor fid1:...
-fylo access report app.vdbx --identity file:/etc/myapp/admin.pem --trust-anchor fid1:...
-fylo access list app.vdbx --identity keychain:myapp-web --trust-anchor fid1:...
+byckr verify app.vdbx --identity file:/etc/myapp/admin.pem --trust-anchor fid1:...
+byckr access report app.vdbx --identity file:/etc/myapp/admin.pem --trust-anchor fid1:...
+byckr access list app.vdbx --identity keychain:myapp-web --trust-anchor fid1:...
 ```
 
 `verify` with an identity checks every signature. The report shows the
@@ -156,7 +156,7 @@ admin's `fid1:` identifier:
 
 ```json
 {
-    "fylo": {
+    "yckr": {
         "root": "./app.vdbx",
         "identity": "keychain:myapp-web",
         "trustAnchor": "fid1:..."
@@ -166,8 +166,8 @@ admin's `fid1:` identifier:
 
 or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR` in the environment. The same
 settings serve the CLI (`--identity`, `--trust-anchor`), the machine
-protocol (`fylo exec --loop`, whose handshake reports the identity and its
-grants), and the `fylo` crate (`OpenOptions::with_identity`). In the browser, open the
+protocol (`byckr exec --loop`, whose handshake reports the identity and its
+grants), and the `byckr` crate (`OpenOptions::with_identity`). In the browser, open the
 database with `identity: { name, workerUrl, trustAnchor }`.
 
 Remove `.as(...)` calls, `--uid` and `--groups`, and the machine

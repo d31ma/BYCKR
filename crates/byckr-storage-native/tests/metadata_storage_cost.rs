@@ -56,7 +56,7 @@ impl MeasuredRoot {
             .canonicalize()
             .unwrap()
             .join(format!(
-                "fylo-metadata-cost-{}-{}-{stamp}",
+                "byckr-metadata-cost-{}-{}-{stamp}",
                 profile.as_str(),
                 std::process::id()
             ));

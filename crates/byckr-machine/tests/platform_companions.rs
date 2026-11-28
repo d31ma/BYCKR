@@ -28,7 +28,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-companions-{}-{stamp}-{}",
+            "byckr-machine-companions-{}-{stamp}-{}",
             std::process::id(),
             {
                 static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);

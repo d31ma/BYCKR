@@ -36,7 +36,7 @@ standard library.
 
 ## Decision
 
-`crates/fylo-storage-native/src/temp_tier/windows_folder.rs` (Windows only)
+`crates/byckr-storage-native/src/temp_tier/windows_folder.rs` (Windows only)
 is the one place in the temp tier with unsafe code. It does three
 operations, each through Win32 calls `windows-sys` declares:
 
@@ -73,7 +73,7 @@ cache folder (`PrivateFolder::create_folders` and `create_file`) get their
 protection only by inheritance from the protected cache folder; on Windows
 they are created with plain standard-library calls.
 A folder that fails the check turns the temp tier off for that process, and
-`fylo cache clear` refuses it (both leave it unchanged).
+`byckr cache clear` refuses it (both leave it unchanged).
 
 The volume check of ADR 0030 rule 4.1(4) uses the drive of the folder's
 canonical path, which needs no unsafe code.
@@ -130,7 +130,7 @@ In `temp_tier::private_folder` (run in `windows-vm`, ARM64 Windows 11):
 
 A new row in `docs/security/unsafe-inventory.md`, "Windows private temp
 cache folder", lists every function with unsafe code in
-`windows_folder.rs` and cites this ADR. `fylo-storage-native` denies unsafe
+`windows_folder.rs` and cites this ADR. `byckr-storage-native` denies unsafe
 code outside `byte_range_lock/os.rs`, `container_file/punch.rs` and
 `temp_tier/windows_folder.rs`.
 

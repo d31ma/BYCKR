@@ -56,8 +56,8 @@ strict workspace Clippy. The final predicate adjustment was reverified by all
 
 Focused commands recommended (through the pinned runner and ANNEX launcher):
 
-- `cargo test -p fylo-machine application::tests`
-- `cargo test -p fylo-cli --test application_config`
+- `cargo test -p byckr-machine application::tests`
+- `cargo test -p byckr-cli --test application_config`
 
 ## Review
 

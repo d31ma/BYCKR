@@ -1065,7 +1065,7 @@ describe('web release operations', () => {
     })
 
     test('fails a site smoke check when the marker is absent', async () => {
-        const site = { origin: 'https://fylo.example', probes: [{ path: '/', contains: 'FYLO' }] }
+        const site = { origin: 'https://fylo.example', probes: [{ path: '/', contains: 'BYCKR' }] }
         await expect(smokeSite(site, async () => new Response('wrong'))).rejects.toThrow(
             'expected marker'
         )
@@ -1078,13 +1078,13 @@ describe('web release operations', () => {
                 'strict-transport-security': 'max-age=31536000',
                 'cache-control': 'no-cache, must-revalidate'
             },
-            probes: [{ path: '/', contains: 'FYLO' }]
+            probes: [{ path: '/', contains: 'BYCKR' }]
         }
         await expect(
             smokeSite(
                 site,
                 async () =>
-                    new Response('FYLO', {
+                    new Response('BYCKR', {
                         headers: { 'strict-transport-security': 'max-age=31536000' }
                     })
             )
@@ -1173,7 +1173,7 @@ describe('web release operations', () => {
         ).rejects.toThrow('unexpected content type')
     })
 
-    test('production probe manifest accepts a complete FYLO bundle with required headers', async () => {
+    test('production probe manifest accepts a complete BYCKR bundle with required headers', async () => {
         const config = await Bun.file('ops/web-release.json').json()
         const root = path.resolve(import.meta.dir, '../..')
         await execFileAsync('bun', ['run', 'bundle'], { cwd: path.join(root, 'website') })
@@ -1280,7 +1280,7 @@ describe('web release operations', () => {
         expect(finalStyleHashes).toEqual(generatedStyleHashes)
         expect(finalScriptHashes).toEqual(generatedScriptHashes)
 
-        const transitionPolicy = await Bun.file(config.sites.byckr.headersPolicy).text()
+        const transitionPolicy = await Bun.file(config.sites.fylo.headersPolicy).text()
         for (const hash of [...generatedStyleHashes, ...generatedScriptHashes]) {
             expect(transitionPolicy).toContain(`'sha256-${hash}'`)
         }
@@ -1456,10 +1456,10 @@ describe('web release operations', () => {
         }
     })
 
-    test('pins the FYLO Amplify target, security policy, and checksum-verified rollback', async () => {
+    test('pins the BYCKR Amplify target, security policy, and checksum-verified rollback', async () => {
         const config = await Bun.file('ops/web-release.json').json()
         const release = await Bun.file('scripts/amplify-release.mjs').text()
-        const transitionPolicy = await Bun.file(config.sites.byckr.headersPolicy).text()
+        const transitionPolicy = await Bun.file(config.sites.fylo.headersPolicy).text()
         const finalPolicy = await Bun.file(config.sites.fylo.finalHeadersPolicy).text()
         const runbook = await Bun.file('docs/operations/web-release.md').text()
         expect(config.sites.fylo).toMatchObject({
@@ -1509,7 +1509,7 @@ describe('web release operations', () => {
         expect(runbook).not.toContain('aws amplify update-app')
         expect(runbook).toContain('d31ma/PaaS `infra/fylo/amplify`')
         expect(config.sites.fylo.branch).toBe('production')
-        expect(runbook).toContain(config.sites.byckr.headersPolicy)
+        expect(runbook).toContain(config.sites.fylo.headersPolicy)
         expect(runbook).toContain(config.sites.fylo.finalHeadersPolicy)
         expect(runbook).toContain('previousChecksum')
         expect(runbook).toContain('checksum-bound')

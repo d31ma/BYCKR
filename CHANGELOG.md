@@ -4,6 +4,28 @@
 
 ### Breaking Changes
 
+- **FYLO is now BYCKR.** The repository is `d31ma/BYCKR`, the crates are
+  `byckr-*` and the command is `byckr` (run it as `yckr --b <command>`
+  through the Vyckr dispatcher, or call the `byckr` program directly).
+  - **Settings:** the `application.json` section is `"yckr"`, and every
+    setting is named `yckr.*` (for example `yckr.root`,
+    `yckr.encryption.key`). A file that still has a `"fylo"` section is
+    refused with a message that names the new key, so no setting is
+    dropped without a word.
+  - **Environment:** variables are named `YCKR_*` (for example
+    `YCKR_ALLOW_SYSTEM_DISK`, `YCKR_ROOT`, `YCKR_IDENTITY`); `FYLO_*` names
+    are no longer read.
+  - **Messages:** help, usage, errors and warnings say `byckr`; warnings
+    start with `byckr: warning:`; the machine error name is
+    `ByckrMachineError`; the error code `ENOTFYLOROOT` is `ENOTBYCKRROOT`.
+  - **C ABI:** `byckr.h` declares `byckr_*` functions, `ByckrStatus`,
+    `ByckrBytes` and `BYCKR_*` names; the library is `libbyckr_ffi`.
+  - **Unchanged:** data written by FYLO opens as before. On-disk names keep
+    their FYLO spelling (the `FYLO*` file magic, the `.fylo*` folders and
+    lock files, the `user.fylo.*` extended attributes, format ids such as
+    `fylo.layout.v2`, key-derivation labels and keychain account names).
+    The published file names, the client libraries and their package names
+    do not change in this entry.
 - **The machine protocol reports version 2** (ADR 0035). The handshake
   answers `protocolVersion: 2`, `capabilities.store: 1` and
   `capabilities.sql: 1`, and every response frame carries
@@ -17,34 +39,34 @@
   macOS, a mounted disk on Linux, a drive other than the Windows drive on
   Windows. A root on the system disk (also the OS temp folder, and on Linux
   `tmpfs`) is refused with the new code `ESYSTEMDISK` before anything is
-  written, in every `fylo exec` mode, the other commands and the library.
+  written, in every `byckr exec` mode, the other commands and the library.
   BYCKR compares disks, not paths: on macOS the APFS container, on Linux the
   device and its whole disk, on Windows the volume and its physical disk.
   A disk image counts as its disk, but an image whose file is on the system
   disk is refused too (on macOS BYCKR asks `/usr/bin/hdiutil`). To keep
   using the system disk (tests, CI, a laptop), pass `--allow-system-disk`,
-  set `YCKR_ALLOW_SYSTEM_DISK=1` or set `fylo.allowSystemDisk` to `true`;
+  set `YCKR_ALLOW_SYSTEM_DISK=1` or set `yckr.allowSystemDisk` to `true`;
   BYCKR then prints one warning line on stderr saying the check is off. A
   desktop app that keeps its data in its own data folder passes `--app-id
-  <id>` (`YCKR_APP_ID`, `fylo.appId`); iOS and Android apps need nothing.
+  <id>` (`YCKR_APP_ID`, `yckr.appId`); iOS and Android apps need nothing.
   Network roots stay refused (`EREMOTEROOT`, ADR 0029); the EFS profile
   works as before. See the migration note in ADR 0032.
-- **Turso is removed (ADR 0035, BYCKR-SDK1).** The `fylo` crate's `sql`
+- **Turso is removed (ADR 0035, BYCKR-SDK1).** The `byckr` crate's `sql`
   feature is gone, with `Root::sql`, `Sql`, `SqlOptions`, `SqlRows`,
   `SqlValue`, `TURSO_PIN`, `install_turso_open_hook`, `is_fylo_root` and
-  `LinkIdentity`. `fylo link` is gone, so Turso's SDKs (JS, Go, Python,
+  `LinkIdentity`. `byckr link` is gone, so Turso's SDKs (JS, Go, Python,
   Java, .NET) can no longer open a BYCKR root or `.vdbx` database, and the
   hand-built Turso SDK libraries (`bindings/turso`) are no longer made.
-  BYCKR's own SQL (`fylo sql`, `executeSQL`, `db.sql`) is not affected: it
+  BYCKR's own SQL (`byckr sql`, `executeSQL`, `db.sql`) is not affected: it
   never used Turso. The vendored `turso_core` engine and 129 packages
   leave `Cargo.lock` (among them `chrono`, `aegis` and `libloading`), and
-  `deny.toml` no longer ignores RUSTSEC-2026-0543. Apps that used `fylo
+  `deny.toml` no longer ignores RUSTSEC-2026-0543. Apps that used `byckr
   link` move to BYCKR's own clients or the machine protocol.
 - **The handshake reports where the root is.** `storage.rootLock` gains
   `systemDisk` and `placement` (`dataDisk`, `systemDiskAllowed`,
   `appOwned`).
 - **SQL comparisons with `NULL` match no row** (ADR 0035, Amendment 1).
-  In `fylo sql` and `executeSQL`, `=`, `<>` and `!=` with `NULL`, as a
+  In `byckr sql` and `executeSQL`, `=`, `<>` and `!=` with `NULL`, as a
   literal or as a bound `null` parameter, match nothing, as in PostgreSQL,
   MySQL, SQLite and SQL Server; `<> v` and `!= v` also leave out `NULL` and
   missing fields. Until now `= NULL` matched like `IS NULL`. Use `IS NULL`
@@ -53,7 +75,7 @@
 - **Four language clients are removed.** BYCKR's clients now follow
   TACHYON's languages. These files are gone from `clients/` and from the
   `fylo-clients.tar.gz` release asset:
-  - the Rust shim `clients/rust/fylo.rs`: Rust apps use the `fylo` crate;
+  - the Rust shim `clients/rust/fylo.rs`: Rust apps use the `byckr` crate;
   - the Swift WebView host `clients/swift/Fylo.swift`: iOS apps use the
     native `FyloKit` Swift package;
   - the Kotlin WebView host `clients/kotlin/Fylo.kt`: Android apps use the
@@ -128,12 +150,12 @@
   put went from 1,053 file calls to about 130, and a send of 25 documents
   from about 26,400 calls to about 870.
 
-- **An unknown `fylo` option is an error.** `fylo exec` and the other
+- **An unknown `byckr` option is an error.** `byckr exec` and the other
   subcommands refuse an option they do not read, and a value option with no
   value after it, with a message on stderr and exit code 1 (no answer
-  frame). Before, such options were ignored, so `fylo exec --bogus-flag
+  frame). Before, such options were ignored, so `byckr exec --bogus-flag
   --request -` answered `ok`, and a release without `--invocation` ran an
-  invocation as a plain `exec --request`. `fylo identity` already checked
+  invocation as a plain `exec --request`. `byckr identity` already checked
   its options. `--no-pager` stays accepted. Check scripts that pass extra
   options.
 - **A repeated document id answers `EDOCEXISTS`.** `putData` with an `id`
@@ -160,7 +182,7 @@
   opened before on NFS, SMB, WebDAV, AFP, FUSE (sshfs, rclone, gcsfuse) or a
   virtual machine's host share (virtiofs, 9p) is now refused with the new
   code `EREMOTEROOT`, before anything is written. This covers folder roots
-  and `.vdbx` databases, reads and writes, `fylo exec` in every mode and the
+  and `.vdbx` databases, reads and writes, `byckr exec` in every mode and the
   library. The reason: a file lock there can bind only one machine, so two
   machines could each own the root and write it at once (seen on an NFSv3
   mount on 2026-11-12). Move the root to a disk attached to the machine that
@@ -198,12 +220,12 @@
   registry now has 59 operations.
 - **Namespaces are refused until the layout release (slice L1-3b).** Until
   slice L1-5 namespaces do not keep data apart, so any namespace other than
-  `public` (the request field `namespace`, `fylo exec --namespace`, and the
+  `public` (the request field `namespace`, `byckr exec --namespace`, and the
   new operations below) fails with the new stable code
   `ENAMESPACEUNSUPPORTED` before anything is written.
 - **Namespaces, built and switched off (ADR 0033 sections 3 and 4, slice
   L1-3b).** New machine operations `createNamespace`, `listNamespaces` and
-  `dropNamespace` (with `cascade`), and the CLI `fylo namespace
+  `dropNamespace` (with `cascade`), and the CLI `byckr namespace
   create|drop|list [<name>] --root <drive>/<app> [--cascade]`, on app
   folders in the new layout. A drop fails with `EROOTLOCKED` while another
   process owns the namespace. New stable codes `ENAMESPACEEXISTS` and
@@ -215,7 +237,7 @@
   without a beat (`YCKR_LEASE_HEARTBEAT_SECONDS`,
   `YCKR_LEASE_TAKEOVER_SECONDS`), at once when the owner was a process on
   this machine that ended. Every commit checks the lease first
-  (`EROOTLEASELOST`). `fylo verify --root <root>` (machine `verifyRoot`)
+  (`EROOTLEASELOST`). `byckr verify --root <root>` (machine `verifyRoot`)
   lists every damaged file and exits non-zero; see
   `docs/operations/after-a-storage-crash.md`.
 - **The Store operations** (`api/machine/v2`, `api/store/v1`, ADR 0035):
@@ -239,7 +261,7 @@
 - **Temp cache folder (ADR 0030, slice S2).** A new `capabilities.tempCache`
   in every handshake, the options `--temp-cache <off|auto|on>`,
   `--temp-cache-bytes <n>` and `--temp-cache-dir <path>` (and
-  `fylo.tempCache` in `application.json`), and `fylo cache status|clear`.
+  `yckr.tempCache` in `application.json`), and `byckr cache status|clear`.
   The cache folder is private to the OS user (`0700`; on Windows a DACL for
   the current user only), and a folder that is a link, belongs to another
   user or is open to other users is refused and left alone. There is no
@@ -289,7 +311,7 @@
   survives the session. `capabilities.hotSet` gains `queries`, `queryHits`
   and `queryMisses`.
 
-- **`capabilities.invocation` in the handshake.** `fylo version --output
+- **`capabilities.invocation` in the handshake.** `byckr version --output
   json` and every `handshake` report `{ "version": 1, "command": "exec
   --invocation", "options": [...], "excludedOperations": [...],
   "createRequiresId": true, "waitsForRoot": true }`, so a host can check for
@@ -297,7 +319,7 @@
   `--root`, `--config` and `--filesystem-profile` are left out): `--request`,
   `--deadline-ms`, `--cleanup-reserve-ms`, `--max-request-bytes` and
   `--max-response-bytes`. It is `false` in the WebAssembly engine.
-- **`fylo exec --invocation` (ADR 0028, ADR 0011).** One request per
+- **`byckr exec --invocation` (ADR 0028, ADR 0011).** One request per
   process on a shared root: `--request <json|@path|->`, `--deadline-ms` and
   `--cleanup-reserve-ms`, with optional `--max-request-bytes` and
   `--max-response-bytes` frame limits. The process waits while another one
@@ -306,11 +328,11 @@
   `EDEADLINE` and `EINVOCATION`. `InvocationRuntime` now checkpoints its
   write-ahead logs before it releases the root lease. Local use only; not
   qualified for deployment.
-- **BYCKR's native engine on Android (ADR 0026).** A new crate, `fylo-ffi`,
-  gives the `fylo` crate a small C ABI (`byckr.h`: open, close, collections,
-  put, get, delete, find, `fylo_find_page`, identities), with handles that
-  are numbers, buffers BYCKR owns until `fylo_bytes_free`, and panics answered
-  as `YCKR_PANIC`. The Android library `io.github.d31ma:fylo-android`
+- **BYCKR's native engine on Android (ADR 0026).** A new crate, `byckr-ffi`,
+  gives the `byckr` crate a small C ABI (`byckr.h`: open, close, collections,
+  put, get, delete, find, `byckr_find_page`, identities), with handles that
+  are numbers, buffers BYCKR owns until `byckr_bytes_free`, and panics answered
+  as `BYCKR_PANIC`. The Android library `io.github.d31ma:fylo-android`
   (release asset `fylo-android-<version>.aar`, GitHub Packages) wraps it in
   Kotlin through JNI (`Fylo`, `FyloIdentity`). The engine crates build and
   pass their tests on the Android emulator (`bun run test:mobile android`);
@@ -319,7 +341,7 @@
   `fylo-ios-<version>.xcframework.zip` holds `Fylo.xcframework` (device and
   simulator, iOS 17 or newer) for the Swift package `FyloKit`
   (`bindings/mobile/ios/FyloKit`: `Fylo`, `FyloIdentity`, `FyloError`).
-  File attributes on iOS go through the new crate `fylo-xattr` (rustix).
+  File attributes on iOS go through the new crate `byckr-xattr` (rustix).
   The iOS tests run only in the release job (`mobile-ios`): XCTest and the
   engine crates' tests on a simulator, without the tests that start another
   process, which an iOS app cannot do. A crashed owner's takeover by another
@@ -329,10 +351,10 @@
   the iOS Data Protection keychain, readable after the first unlock, on this
   device only, never synchronized to iCloud.
 - **An encryption key given as a value (ADR 0026, the rules of ADR 0025).**
-  `fylo_open`'s key and `Fylo.open(path, options, key)` take an encrypted
+  `byckr_open`'s key and `Fylo.open(path, options, key)` take an encrypted
   `.vdbx` database's secret as bytes, at least 32; `create.mode:
   "encrypted"` makes one. A short or wrong key is `EKEY`; a key beside an
-  identity is `EBADREQUEST`. `fylo::OpenOptions::with_database_key` and
+  identity is `EBADREQUEST`. `byckr::OpenOptions::with_database_key` and
   `DatabaseCreation` give Rust apps the same.
 - **`android-keystore:<alias>` identities (ADR 0026, ADR 0021).** A P-256
   key made inside the Android Keystore (StrongBox when present) that signs
@@ -340,7 +362,7 @@
   Android library.
 
 - **Word search with `$match` (ADR 0023).** `setWordFields` (CLI
-  `fylo index words <collection> [<field>...]`, `words()` in the clients)
+  `byckr index words <collection> [<field>...]`, `words()` in the clients)
   names a collection's word fields and rebuilds its index; the list is kept in
   the collection descriptor (a directory root's catalog file, or a `.vdbx`
   database's directory block) and carried by `pack` and `unpack`. Every string
@@ -361,7 +383,7 @@
   is no in-memory sort. `findDocs` with `$sort` answers `{ items: [{ id, doc
   }], nextCursor }`, and `$after: nextCursor` reads the next page. The cursor
   is stateless (`fys1.…`), so it works in one-shot calls, `exec --loop`, the
-  `fylo` crate (`Collection::find_page`) and both browser engines; one from a
+  `byckr` crate (`Collection::find_page`) and both browser engines; one from a
   different query is `EINVALIDCURSOR`. **Documents whose sort field has no
   numeric value are not returned by a sorted query**; store timestamps as
   epoch milliseconds. `$sort` cannot be combined with the loop's `page`
@@ -408,11 +430,11 @@
 
 ### Fixed
 
-- **The first write of a `fylo` process is fast on Windows (ADR 0013
+- **The first write of a `byckr` process is fast on Windows (ADR 0013
   amendment 1).** The first collection lock records the process start time,
   which BYCKR asked WMI for by starting PowerShell: the first `putData` of
   every process took 0.4 to 5 s on Windows, long enough for a host that
-  stops `fylo` one second after its last request to cut it off. Checking a
+  stops `byckr` one second after its last request to cut it off. Checking a
   stale lock of another process paid the same again (47.7 s for a process
   that no longer exists). BYCKR now reads the time from the process handle
   (`GetProcessTimes`) and records the same value, so lock records of older

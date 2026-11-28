@@ -39,7 +39,7 @@ impl Fixture {
             .canonicalize()
             .unwrap()
             .join(format!(
-                "fylo-schema-counts-{}-{}",
+                "byckr-schema-counts-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));

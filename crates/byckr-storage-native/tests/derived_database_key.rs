@@ -24,7 +24,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(label: &str) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-derived-key-{label}-{}-{}-{}",
+            "byckr-derived-key-{label}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

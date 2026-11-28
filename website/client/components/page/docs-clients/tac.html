@@ -2,7 +2,7 @@
     <span class="eyebrow">SDK reference</span>
     <h1>Language clients</h1>
     <p class="doc-lede">
-        Every native shim owns the same versioned NDJSON conversation with the FYLO binary. The
+        Every native shim owns the same versioned NDJSON conversation with the BYCKR binary. The
         browser client embeds the portable engine locally instead of spawning a process.
     </p>
 
@@ -22,7 +22,7 @@
     <div class="doc-section">
         <h2>Native shims stay thin</h2>
         <p>
-            Native clients spawn <code>fylo exec --loop</code>, negotiate capabilities with a
+            Native clients spawn <code>byckr exec --loop</code>, negotiate capabilities with a
             handshake, and map stable error codes into language-native exceptions. Copy the
             version-matched client file from the release archive; there is no package registry or
             linked storage implementation to keep in sync.
@@ -35,7 +35,7 @@
     </div>
 
     <div class="doc-section">
-        <h2>Choose configuration for each FYLO child</h2>
+        <h2>Choose configuration for each BYCKR child</h2>
         <p>
             Every binary-backed SDK shim accepts an optional <code>config</code> path to an
             <code>application.json</code>. The native CLI reads the file without changing the host
@@ -44,7 +44,7 @@
         <docs-sample topic="configuration" hydrate="load" />
         <p>The same file can be used by every native shim:</p>
         <pre class="code-block"><code>&#123;
-    "fylo": &#123;
+    "yckr": &#123;
         "schema": "./schemas",
         "strict": true,
         "shard": &#123; "width": 2 &#125;,
@@ -57,7 +57,7 @@
             directory. An absent default file uses defaults; an explicitly selected missing file,
             invalid setting, or unresolved secret reference fails initialization. The same setting is available in the
             Node/TypeScript, Python, Ruby, PHP, Go, Java, C#, and Dart shims. The browser client
-            configures its storage adapters directly because it does not launch a FYLO child
+            configures its storage adapters directly because it does not launch a BYCKR child
             process.
         </p>
         <div class="doc-note doc-note--warn">
@@ -65,7 +65,7 @@
                 Paths inside JSON resolve from the configuration directory. Keep only secrets in
                 the adjacent <code>.env</code> and explicitly reference them using whole-value
                 <code>$&#123;NAME&#125;</code> strings. Injected environment secrets win over that file;
-                unreferenced variables do not configure FYLO.
+                unreferenced variables do not configure BYCKR.
             </p>
             <p>
                 Treat configuration and binary paths as trusted bootstrap input, never request or

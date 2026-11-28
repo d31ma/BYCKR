@@ -21,7 +21,7 @@ a transaction journal. Samuel asked for a database to be **one file** with its
 own extension that:
 
 1. holds the database's documents and indexes;
-2. only the `fylo` engine reads;
+2. only the `byckr` engine reads;
 3. is compressed but read in place, without extracting it first;
 4. grows and shrinks with the data, as a sparse disk image does.
 
@@ -117,7 +117,7 @@ the extent size sets the floor of a small database. At 8 MiB the 5k fixture
 folder on ATLAS, holding about 7 MiB of data, and an empty database took
 24 MiB; on a filesystem without sparse files (FAT, exFAT, NTFS unless the file
 is marked sparse) every byte of that is allocated. New databases, from
-`fylo create`, `NativeRoot::create_database` and `fylo pack`, now take 2 MiB
+`byckr create`, `NativeRoot::create_database` and `byckr pack`, now take 2 MiB
 extents. The on-disk format is unchanged: 2 MiB has been a valid extent size
 since version 1, every reader opens such a file, and existing files keep the
 size they were created with. Measured on ext4 (apparent size, which is what
@@ -126,7 +126,7 @@ apparent and 1.2 MiB allocated at 100, 11.7 MiB and 42.1 MiB at 5k):
 
 | Apparent / allocated                 | 8 MiB extents    | 2 MiB extents    | 1 MiB extents    |
 | ------------------------------------ | ---------------- | ---------------- | ---------------- |
-| empty (`fylo create`)                | 24 MiB / 16 KiB  | 6 MiB / 16 KiB   | 3 MiB / 16 KiB   |
+| empty (`byckr create`)                | 24 MiB / 16 KiB  | 6 MiB / 16 KiB   | 3 MiB / 16 KiB   |
 | 2 × 100 documents, put into the file | 48 MiB / 184 KiB | 12 MiB / 184 KiB | 6 MiB / 184 KiB  |
 | 2 × 100 documents, packed            | 80 MiB / 272 KiB | 20 MiB / 272 KiB | 10 MiB / 272 KiB |
 | 5k fixture, packed                   | 96 MiB / 7.2 MiB | 28 MiB / 7.3 MiB | 18 MiB / 7.3 MiB |
@@ -156,7 +156,7 @@ as zeros, which older readers do not. Smaller extents for the first extents
 of each kind, or one extent shared by several small snapshot runs, would
 remove more per collection, but both change the format: the first breaks the
 uniform payload capacity that segments, snapshot runs, the map, sealing and
-`fylo verify` all assume, and the second needs an offset in each snapshot
+`byckr verify` all assume, and the second needs an offset in each snapshot
 reference and a map that tracks space inside an extent. Sharing snapshot runs
 would bring the 5k fixture to about 56 MiB at 8 MiB extents, less than the
 default change gives without a format change.
@@ -222,7 +222,7 @@ is not stored: it opens the associated data of every sealed unit (section 9).
 | generation slot                               | `VDXG`             | 4     |
 | extent map copy                               | `VDXMAP\0\0`       | 8     |
 | dictionary header                             | `VDXC`             | 4     |
-| sealed image header (`fylo pack --sealed`)    | `VDXSEALD`         | 8     |
+| sealed image header (`byckr pack --sealed`)    | `VDXSEALD`         | 8     |
 | associated data of a sealed unit (not stored) | `VDXSEAL\x01`      | 8     |
 
 ### 4. Records
@@ -231,7 +231,7 @@ The record frame is ADR 0015's (sync marker, length, CRC-32C, body) with one
 added **frame header byte** for the codec, and a 4-byte dictionary id when a
 dictionary was used. When the file is encrypted, the frame also carries a
 12-byte nonce and a 16-byte tag (section 9), and the CRC covers the
-ciphertext so that `fylo verify` can check integrity without the key.
+ciphertext so that `byckr verify` can check integrity without the key.
 
 The manifest, the entry fields and their meaning are ADR 0015 section 3
 unchanged, so every rule that rebuilds locations, indexes or the per-document
@@ -298,14 +298,14 @@ drifts toward the front of the file. Space is returned to the disk two ways:
   free extent and remembered for the life of the handle; a failure only means
   the space is kept;
 - **tail truncation**, on every filesystem, including those with no hole
-  punching (NFS 4.1, FAT, exFAT): `fylo compact --shrink` relocates the live extents nearest the
+  punching (NFS 4.1, FAT, exFAT): `byckr compact --shrink` relocates the live extents nearest the
   end into free extents nearer the front, through the same copy, record and
   checkpoint steps, then truncates the file after the last owned extent.
 
 ### 7. Locking and processes
 
 - **Embedded, like SQLite** (Samuel, 2026-10-29). There is no BYCKR server
-  and no `fylo serve`: every process that uses a database opens the file
+  and no `byckr serve`: every process that uses a database opens the file
   itself, as it would a `.db` or `.sqlite` file. A server that reads a
   `.vdbx` file is just another such process, and BYCKR runs one only in tests.
 - **Several local processes** coordinate with OS byte-range locks on a
@@ -560,13 +560,13 @@ a better ratio; a point read then decompresses one block.
 
 Encryption is **opt-in per database and off by default**. The documentation
 and the website say so plainly wherever `.vdbx` is introduced, and
-`fylo inspect` reports `encrypted: false` for a plain file.
+`byckr inspect` reports `encrypted: false` for a plain file.
 
-When enabled at creation (`fylo create db.vdbx --encrypt`, or
+When enabled at creation (`byckr create db.vdbx --encrypt`, or
 `encryption: { file: true }` in `application.json`):
 
 - the file key is derived with HKDF-SHA256, built on the existing `hmac` and
-  `sha2` crates, from the secret named by `fylo.encryption.key` and a random
+  `sha2` crates, from the secret named by `yckr.encryption.key` and a random
   32-byte salt stored in the superblock;
 - every record frame, the collection directory, dictionaries and snapshot
   extents are sealed with **AES-256-GCM** (the `aes-gcm` crate the engine
@@ -582,20 +582,20 @@ When enabled at creation (`fylo create db.vdbx --encrypt`, or
 
 Without the key, only the superblock and extent headers are readable: sizes,
 counts and the format version, not collection names or documents. A process
-without the key opens the file **locked**: `fylo inspect` reports
+without the key opens the file **locked**: `byckr inspect` reports
 `encrypted: true, locked: true` and lists no collections, and every write
 fails with `EKEY` until the file is unlocked. A collection block's static part
 is sealed with its block number as associated data, so a block copied to
 another position is refused; its slots stay in the clear, since they hold only
 counts and positions. A lost key
-loses the database; `fylo unpack` to a directory root stays the way to keep a
+loses the database; `byckr unpack` to a directory root stays the way to keep a
 plain copy.
 
-The key is rotated with `fylo rekey db.vdbx --new-key '${NAME}'`, which names
-the new secret the way `fylo.encryption.key` names the current one: an
+The key is rotated with `byckr rekey db.vdbx --new-key '${NAME}'`, which names
+the new secret the way `yckr.encryption.key` names the current one: an
 environment variable, or a `.env` file beside the configuration; a literal key
-on the command line is refused. A rekey is a `fylo pack` of the database into
-itself. It takes the database exclusively, as `fylo compact --shrink` does,
+on the command line is refused. A rekey is a `byckr pack` of the database into
+itself. It takes the database exclusively, as `byckr compact --shrink` does,
 locks and recovers every collection, copies them into a staging file beside the
 database encrypted with the new secret under a fresh salt, checks the copy
 against the source with the pack oracle, flushes it and renames it over the
@@ -607,7 +607,7 @@ key fails with `EKEY` before anything is written. A writer that opened the old
 file while the rekey held it finds another key salt at the path once it gets
 in and opens the new file; a process that already had the old file open keeps
 reading it whole, and is refused every write until it opens the path again.
-`fylo rekey --encrypt` encrypts a plain database and `fylo rekey --decrypt`
+`byckr rekey --encrypt` encrypts a plain database and `byckr rekey --decrypt`
 writes an encrypted one plain; a key rotation of a plain database is refused.
 A sealed database is resealed under the new key, since nothing writes it. See
 `docs/vdbx-segment-backend.md`, "Rekeying".
@@ -615,7 +615,7 @@ A sealed database is resealed under the new key, since nothing writes it. See
 ### 10. WebAssembly and Fylo Explorer
 
 The container lives in the Rust storage crates and does all its I/O through
-the `fylo-vfs` seam, so `fylo.wasm` (WASI) and `fylo-browser.wasm` run the same
+the `byckr-vfs` seam, so `fylo.wasm` (WASI) and `fylo-browser.wasm` run the same
 code. It needs six host operations on one file, and the `HostVfs` table
 already has all of them (`open`, `stat`, `read_at`, `write_at`, `truncate`,
 `flush`), so the host ABI does not change. Hosts:
@@ -645,14 +645,14 @@ port it.
 
 ### 11. Packing, unpacking and operations
 
-- `fylo pack <root> --out db.vdbx` builds a `.vdbx` from a directory root (file
+- `byckr pack <root> --out db.vdbx` builds a `.vdbx` from a directory root (file
   or segment layout), with ADR 0015's staging, oracle and commit steps.
   `--sealed` produces a read-only, block-compressed file with no free extents.
-- `fylo unpack db.vdbx --out <root>` writes a directory root in the file
+- `byckr unpack db.vdbx --out <root>` writes a directory root in the file
   layout, byte-identical to ADR 0015's export.
-- `fylo compact db.vdbx [--shrink]`, `fylo verify db.vdbx`,
-  `fylo salvage db.vdbx --out <root>` (stepping over damage by sync marker and
-  extent header) and `fylo inspect db.vdbx` (extent counts by kind, free and
+- `byckr compact db.vdbx [--shrink]`, `byckr verify db.vdbx`,
+  `byckr salvage db.vdbx --out <root>` (stepping over damage by sync marker and
+  extent header) and `byckr inspect db.vdbx` (extent counts by kind, free and
   dead bytes, flags, encryption).
 - Every API that takes a root takes a `.vdbx` path. A root path that names an
   existing regular file is opened as a container; one that names a directory,
@@ -665,7 +665,7 @@ An older binary given a `.vdbx` path finds a regular file where it expects a
 root directory and fails before writing anything; the verification suite
 pins the exact error for the current release. A newer binary refuses an unknown
 incompatible flag with `EFORMATUNSUPPORTED`. Downgrading a database means
-`fylo unpack` first.
+`byckr unpack` first.
 
 ## Spikes before implementation
 
@@ -689,7 +689,7 @@ and released when the process closes any other read-write handle on the file;
 each operation costs a round trip, 8 to 25 ms median while the ATLAS
 benchmarks ran. BYCKR does not use it. `F_PUNCHHOLE` also fails with `ENOTSUP`
 and frees nothing (on local APFS it freed exactly the punched 8 MiB), so a
-`.vdbx` on the share returns space only by tail truncation (`fylo compact
+`.vdbx` on the share returns space only by tail truncation (`byckr compact
 --shrink`). Still open: locks between two client machines on the share, and
 the local NFS 4.1 server. Scripts and the full report are in
 `vdbx-spikes/REPORT.md` on HAVEN.
@@ -711,7 +711,7 @@ Costs:
 - an extent allocator, a free map and a reuse check that ADR 0015's
   directory layout does not need;
 - damage to both superblock copies or the directory loses access to the whole
-  database until `fylo salvage` recovers its records;
+  database until `byckr salvage` recovers its records;
 - one OS owner and mode for the whole database: per-collection OS permissions
   are gone (per-record access descriptors still apply, as in ADR 0015
   section 10);
@@ -739,7 +739,7 @@ Costs:
 
 ## Verification
 
-- `fylo-format` unit and fuzz targets for the superblock, directory, extent
+- `byckr-format` unit and fuzz targets for the superblock, directory, extent
   header, map and frame parsers: truncation at every byte, bit flips, both
   superblocks damaged, a reused extent with a stale sequence number, unknown
   flags of each class.
@@ -758,7 +758,7 @@ Costs:
 - **Browser:** Playwright opens a packed `.vdbx` read-only from a file input,
   edits an OPFS copy and saves it, with no cross-origin isolation; the
   WebAssembly size budget still passes; the artifact interchange script runs
-  the same NDJSON against `fylo` and `fylo.wasm` on a `.vdbx` database.
+  the same NDJSON against `byckr` and `fylo.wasm` on a `.vdbx` database.
 - **Multi-process:** the load harness with byte-range locks on each
   filesystem before it is qualified (section 7).
 - **Benchmarks:** point, selective, broad and range reads and durable writes
@@ -767,11 +767,11 @@ Costs:
 
 ## Operations
 
-- `fylo pack`, `unpack`, `compact [--shrink]`, `verify`, `salvage` and
+- `byckr pack`, `unpack`, `compact [--shrink]`, `verify`, `salvage` and
   `inspect`, as above.
 - On network storage, open the file directly from each machine. Where the
   filesystem's byte-range locks are qualified, writers on several machines
   share it; elsewhere they take turns through the lease. Readers on any
   machine are never blocked.
-- Back up a live database with `fylo pack --sealed` (a consistent copy), or
+- Back up a live database with `byckr pack --sealed` (a consistent copy), or
   copy the file while no writer has it open.

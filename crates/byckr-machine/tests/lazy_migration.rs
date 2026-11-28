@@ -54,7 +54,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-lazy-{}-{stamp}-{}",
+            "byckr-machine-lazy-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

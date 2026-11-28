@@ -37,7 +37,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-encrypted-record-{}-{stamp}-{}",
+            "byckr-encrypted-record-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

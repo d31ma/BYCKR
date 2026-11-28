@@ -292,7 +292,7 @@ mod tests {
     fn a_described_root_reports_its_volume_and_a_bare_one_does_not() {
         let root = std::fs::canonicalize(std::env::temp_dir())
             .unwrap()
-            .join("fylo-root-filesystem-volume");
+            .join("byckr-root-filesystem-volume");
         let described = RootFilesystem::describe(&root).unwrap();
         assert!(described.volume().is_some(), "{described:?}");
         assert_eq!(RootFilesystem::of(&root).unwrap().volume(), None);

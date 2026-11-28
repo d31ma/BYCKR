@@ -55,8 +55,10 @@ mod tests {
     use crate::record_metadata::{MetadataChanges, SidecarImage};
 
     fn record_file(name: &str) -> std::path::PathBuf {
-        let folder =
-            std::env::temp_dir().join(format!("fylo-attribute-plan-{}-{name}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!(
+            "byckr-attribute-plan-{}-{name}",
+            std::process::id()
+        ));
         std::fs::create_dir_all(&folder).unwrap();
         let path = folder.join("record.bin");
         std::fs::write(&path, b"payload").unwrap();

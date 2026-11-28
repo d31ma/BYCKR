@@ -1,8 +1,8 @@
 <doc-layout>
     <span class="eyebrow">Documentation</span>
-    <h1>FYLO, end to end.</h1>
+    <h1>BYCKR, end to end.</h1>
     <p class="doc-lede">
-        FYLO is a document store that ships as one self-contained binary. Documents are plain JSON
+        BYCKR is a document store that ships as one self-contained binary. Documents are plain JSON
         files on disk; indexes are zero-payload keys that accelerate queries without duplicating
         data. There is no server and no network protocol — like SQLite, your app opens the
         database files directly. This page takes you from an empty machine to a first query;
@@ -12,9 +12,9 @@
     <div class="doc-section">
         <h2>1. Install the binary</h2>
         <p>
-            FYLO is distributed through GitHub Releases, not a package registry. The installer
+            BYCKR is distributed through GitHub Releases, not a package registry. The installer
             detects your OS and architecture, verifies the release checksum, and puts
-            <code>fylo</code> on your PATH.
+            <code>byckr</code> on your PATH.
         </p>
         <pre class="code-block"><code>{documentationHome.installCode}</code></pre>
         <p>
@@ -28,12 +28,12 @@
     <div class="doc-section">
         <h2>2. Choose your configuration</h2>
         <p>
-            Native FYLO discovers <code>application.json</code> in the working directory. Put
-            settings under the <code>fylo</code> key; paths inside the file resolve relative to its
+            Native BYCKR discovers <code>application.json</code> in the working directory. Put
+            settings under the <code>byckr</code> key; paths inside the file resolve relative to its
             directory. This minimal setup does not require secrets or a schema.
         </p>
         <pre class="code-block"><code>&#123;
-  "fylo": &#123;
+  "yckr": &#123;
     "root": "./data",
     "shard": &#123; "width": 1 &#125;
   &#125;
@@ -80,7 +80,7 @@
     <div class="doc-section">
         <h2>5. Know what is on disk</h2>
         <p>
-            Nothing about a FYLO root is opaque. You can read a document with
+            Nothing about a BYCKR root is opaque. You can read a document with
             <code>cat</code>, diff a collection in Git, and restore one file from a backup without
             the engine's help.
         </p>
@@ -89,16 +89,16 @@
             <p>
                 Only <code>docs/</code> and <code>.deleted/</code> are the source of truth.
                 <code>index/</code> is derived and can be thrown away at any time —
-                <code>fylo rebuild &lt;collection&gt;</code> reconstructs it from the documents.
+                <code>byckr rebuild &lt;collection&gt;</code> reconstructs it from the documents.
                 That single property is what makes the rest of the design possible.
             </p>
         </div>
     </div>
 
     <div class="doc-section">
-        <h2>What FYLO is not</h2>
+        <h2>What BYCKR is not</h2>
         <p>
-            Reading this early saves time later. FYLO has no server, so there is nothing to connect
+            Reading this early saves time later. BYCKR has no server, so there is nothing to connect
             to over a network. When the database lives on network storage, run your app server next
             to the files rather than opening the root from another machine. No remote object store
             is in the query path. There are no cross-collection transactions: a write or a SQL

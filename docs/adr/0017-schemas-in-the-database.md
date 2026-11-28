@@ -14,7 +14,7 @@
 ## Context
 
 BYCKR validates documents with CHEX, a JSON schema whose every leaf is a regex.
-CHEX now runs in-process (`crates/fylo-chex`), and a collection can keep a
+CHEX now runs in-process (`crates/byckr-chex`), and a collection can keep a
 history of schema versions with a JavaScript upgrader between each pair,
 executed by the embedded Boa runtime. Reading the code on `develop` on
 2026-10-29 turned up six problems.
@@ -22,7 +22,7 @@ executed by the embedded Boa runtime. Reading the code on `develop` on
 1. **Some writes skip validation.** `putData`, `batchPutData` and
    `importBulkData` reach `WriteEngine::encode`, which validates in strict
    mode. `patchDoc`, `patchDocs` and SQL `INSERT` and `UPDATE` call the storage
-   writer directly (`fylo-machine/src/lib.rs`, `patch_document` and
+   writer directly (`byckr-machine/src/lib.rs`, `patch_document` and
    `execute_sql`) and never see the schema. A test against `f660b3e` in strict
    mode confirmed it: `putData` refused an invalid document, while `patchDoc`,
    `patchDocs`, SQL `INSERT` and SQL `UPDATE` all stored invalid values and
@@ -39,7 +39,7 @@ executed by the embedded Boa runtime. Reading the code on `develop` on
    Only the explicit `schemaMaterialize` operation runs the upgrader chain, so
    an application sees whatever version each document was written at.
 3. **The schema lives outside the database.** Schemas are files under
-   `fylo.schema`, beside the root rather than in it. Copying a root, packing a
+   `yckr.schema`, beside the root rather than in it. Copying a root, packing a
    `.vdbx` file or opening one in Explorer leaves the schema behind, a schema
    edited on disk applies to the next write with no record of the change, and
    nothing ties a schema change to the documents written under it.
@@ -130,11 +130,11 @@ MongoDB's split between what is checked and what happens on failure:
 
 - A new `.vdbx` database, and any collection created with a schema, defaults
   to `strict`.
-- An existing directory root keeps today's behavior: `fylo.strict: true`
-  means `strict`, otherwise `off`. `fylo schema mode <collection> <mode>`
+- An existing directory root keeps today's behavior: `yckr.strict: true`
+  means `strict`, otherwise `off`. `byckr schema mode <collection> <mode>`
   changes it.
 - `warn` exists for adopting a schema over data that does not yet match it.
-  `fylo schema check <collection>` lists the documents that fail.
+  `byckr schema check <collection>` lists the documents that fail.
 
 ### 3. The schema registry is part of the database
 
@@ -199,21 +199,21 @@ unvalidated documents or stopping its log scan at an unknown record kind. A `.vd
 `READ_ONLY_COMPAT_SCHEMAS` (bit 0), so a build that predates this ADR opens it
 read-only.
 
-**`fylo.schema` becomes the authoring folder.** The per-collection folder
+**`yckr.schema` becomes the authoring folder.** The per-collection folder
 layout (`manifest.json`, `history/`, `upgraders/`) stays the way schemas are
 written and kept in source control. The database no longer reads it on every
 write:
 
-- `fylo schema push <collection> [--schema-dir DIR]` compares the folder with
+- `byckr schema push <collection> [--schema-dir DIR]` compares the folder with
   the registry and commits each version the database does not have yet. It
   refuses a version whose label exists with a different `sha256`, because
   committed versions are immutable.
-- `fylo schema pull <collection> --out DIR` writes the registry back out as
+- `byckr schema pull <collection> --out DIR` writes the registry back out as
   the folder layout.
-- `fylo.schema.autoPush: true` pushes at open, which keeps today's "edit the
+- `yckr.schema.autoPush: true` pushes at open, which keeps today's "edit the
   file, the next write uses it" workflow for development. It is off by
   default.
-- The first time a binary with this ADR opens a root whose `fylo.schema`
+- The first time a binary with this ADR opens a root whose `yckr.schema`
   folder has versions the root does not, it pushes them once and records that
   it did, so upgrading does not silently drop validation.
 
@@ -230,7 +230,7 @@ when it creates the collection and before each write; a collection with a
 registry needs none. Every writer encrypts what the record lists as well as
 what its own folder declares, so one without the folder encrypts with the key
 or is refused with `EENGINE_ENCRYPTION` without it, and a keyed reader without
-the folder can decrypt. `fylo pack` and `unpack` carry the record; a dropped
+the folder can decrypt. `byckr pack` and `unpack` carry the record; a dropped
 collection takes it with it. A release without the record ignores the field.
 
 ### 4. One compiled validator, native and browser
@@ -240,7 +240,7 @@ CHEX source is compiled once per version, when it is pushed, into a
 nullable and record markers resolved, and the `$encrypted` paths listed. The
 engine keeps compiled schemas in memory keyed by `(collection, ordinal)`, and
 the hot set (ADR 0014) keeps them in each collection's resident header. Error
-names and messages stay byte-for-byte those of `fylo-chex`.
+names and messages stay byte-for-byte those of `byckr-chex`.
 
 Two rules are fixed at compile time:
 
@@ -289,14 +289,14 @@ dozen leaves stores tens of kilobytes per version.
 **Limits of the DFA form.** A Unicode word boundary (`\b` without `(?-u)`)
 cannot be compiled to a DFA. A version that uses one is marked
 `portable: false`: native builds validate it with `regex` as today, and the
-WebAssembly builds refuse writes to that collection (below). `fylo schema
+WebAssembly builds refuse writes to that collection (below). `byckr schema
 push` warns, and for a `.vdbx` database refuses such a version unless given
 `--native-only`. Today's CHEX already rejects `\p{…}` classes, so nothing else
 changes. The browser cannot compile a new pattern, so schemas are authored and
 pushed natively; Explorer shows them but does not edit them.
 
 Native and browser builds must agree on every document. The CHEX golden
-corpus (`crates/fylo-chex/tests/golden.rs`) and a new differential corpus run
+corpus (`crates/byckr-chex/tests/golden.rs`) and a new differential corpus run
 against both builds in CI, and any disagreement fails the build.
 
 **Fail closed.** A WebAssembly build that cannot validate a version (for
@@ -323,7 +323,7 @@ Paths are slash-separated, as in `$encrypted`.
 | `{"js": "upgraders/v1-to-v2.js"}`      | run a JavaScript upgrader, native only (below)              |
 
 Steps run in order and must leave a document that the target version
-accepts. `fylo schema push` dry-runs a new migration over a sample of the
+accepts. `byckr schema push` dry-runs a new migration over a sample of the
 collection (all of it below 10,000 documents) and refuses the push if any
 migrated document fails validation, reporting the first failures.
 
@@ -344,7 +344,7 @@ builds never execute JavaScript from a database.
   read fails with `ESCHEMASTALE` naming the collection and version.
 - **On write.** Any write to an old document stores it at the head (section 1,
   step 1), so a collection that is written converges on its own.
-- **Eager, in the background.** `fylo schema migrate <collection>` (and, in
+- **Eager, in the background.** `byckr schema migrate <collection>` (and, in
   an embedded process that holds the root's exclusive lease, an optional
   idle-time task) rewrites old documents in batches of 256 as
   ordinary commits with new LSNs, under the collection lock for one batch at a
@@ -352,7 +352,7 @@ builds never execute JavaScript from a database.
   compaction keeps an entry's LSN and bytes, so migration is never folded
   into compaction itself.
 
-`fylo pack` migrates eagerly by default, so a shipped `.vdbx` file has every
+`byckr pack` migrates eagerly by default, so a shipped `.vdbx` file has every
 document at its head and needs no upgrader to read; `--keep-versions` skips
 that.
 
@@ -363,15 +363,15 @@ writer maintains it from the pre-image and post-image `_v` of each commit, a
 checkpoint stores it in the schemas snapshot (or, for the file layout, beside
 the registry), and a rebuild recounts it by scan. When every count below the
 head is zero, the collection is **converged**: reads stop consulting
-migrations, and `fylo schema inspect` reports it.
+migrations, and `byckr schema inspect` reports it.
 
-`fylo schema inspect` and `schemaInspect` report, per collection: the mode,
+`byckr schema inspect` and `schemaInspect` report, per collection: the mode,
 the head, every version with its document count, whether each migration is
 declarative or eager-only, and whether the collection has converged.
 
 ### 7. Operations and error codes
 
-New CLI subcommands: `fylo schema push`, `pull`, `mode`, `check`, `migrate`.
+New CLI subcommands: `byckr schema push`, `pull`, `mode`, `check`, `migrate`.
 The existing `inspect`, `doctor`, `validate` and `materialize` keep their
 names, and read from the registry.
 
@@ -403,7 +403,7 @@ Each step lands on `develop` on its own and is useful by itself.
 3. **Compiled validator in WebAssembly**, within the budget, with the
    differential corpus.
 4. **Registry in the database**: schema records, the schemas snapshot, the
-   fences, `push` and `pull`, and the one-time import from `fylo.schema`.
+   fences, `push` and `pull`, and the one-time import from `yckr.schema`.
    Needs ADR 0015 merged; `.vdbx` support follows ADR 0016's format core.
 5. **Declarative migrations**, lazy reads, convergence counts, `migrate`, and
    Boa context reuse.
@@ -434,7 +434,7 @@ Costs:
 
 ## Alternatives considered
 
-- **Keep schemas in `fylo.schema` only.** Simplest, but a `.vdbx` file opened
+- **Keep schemas in `yckr.schema` only.** Simplest, but a `.vdbx` file opened
   anywhere else has no schema, and nothing records which schema a document was
   validated against.
 - **A source-of-truth schema extent in `.vdbx`.** Needs its own atomic publish

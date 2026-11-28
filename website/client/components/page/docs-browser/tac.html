@@ -2,7 +2,7 @@
     <span class="eyebrow">Guide</span>
     <h1>Browser & Explorer</h1>
     <p class="doc-lede">
-        The browser client is local-only. Its JavaScript storage host follows FYLO's logical model
+        The browser client is local-only. Its JavaScript storage host follows BYCKR's logical model
         and uses a Rust/Wasm kernel for portable index work. It reads and writes a store owned by
         that browser; there is no backend or network protocol.
     </p>
@@ -20,7 +20,7 @@
         <div class="doc-note doc-note--warn">
             <p>
                 The loader is executable code with this page's origin authority, including access to
-                the origin's FYLO data. Production applications should use the immutable version
+                the origin's BYCKR data. Production applications should use the immutable version
                 URL; reserve the mutable <code>version/latest/</code> alias for a controlled upgrade
                 policy.
             </p>
@@ -37,7 +37,7 @@
                 In this release the browser loader (<code>fylo.js</code> /
                 <code>fylo-web.mjs</code>) does not support schemas, field encryption, or raw-file
                 buckets (<code>kind: 'file'</code>). Such requests fail with an error instead of
-                being ignored; use the native <code>fylo</code> binary through a binary-backed
+                being ignored; use the native <code>byckr</code> binary through a binary-backed
                 client for them. Create a collection before its first <code>put</code>.
             </p>
         </div>
@@ -46,7 +46,7 @@
     <div class="doc-section">
         <h2>The engine itself in the browser</h2>
         <p>
-            The JavaScript host below reimplements FYLO's logical model, which is why the browser
+            The JavaScript host below reimplements BYCKR's logical model, which is why the browser
             has lagged the native engine on version control, schema, and encryption.
             <code>fylo-browser.wasm</code> replaces it with the engine itself: the same Rust that
             runs natively, owning browser storage through a table of plain C functions the embedder
@@ -95,7 +95,7 @@
     <div class="doc-section">
         <h2>Mounting a real folder</h2>
         <p>
-            Chromium can mount a user-selected FYLO root directly through the File System Access
+            Chromium can mount a user-selected BYCKR root directly through the File System Access
             API, so the browser reads the same directory the CLI writes.
         </p>
         <pre class="code-block"><code>{documentationBrowser.fileSystemAccessCode}</code></pre>
@@ -109,7 +109,7 @@
     <div class="doc-section">
         <h2>Fylo Explorer</h2>
         <p>
-            Explorer is a browser UI over a real FYLO root on your disk — no server, no protocol.
+            Explorer is a browser UI over a real BYCKR root on your disk — no server, no protocol.
             Pick the root once in the OS dialog and later visits reopen it automatically.
         </p>
         <pre class="code-block"><code>{documentationBrowser.explorerCode}</code></pre>
@@ -168,7 +168,7 @@
             <p>
                 Tachyon's generated component runtime currently uses <code>eval</code> for bindings
                 and event dispatch, so the deployment CSP must retain <code>unsafe-eval</code> until
-                Tachyon offers a CSP-safe compiler mode. FYLO's own runtime import uses neither
+                Tachyon offers a CSP-safe compiler mode. BYCKR's own runtime import uses neither
                 <code>eval</code> nor <code>new Function</code>.
             </p>
         </div>

@@ -11,12 +11,12 @@
         <h2>Creating and reading</h2>
         <p>
             Create the collection with kind <code>file</code>, then store a file by its local path
-            or a URL. FYLO copies the bytes in and keeps no link to the source.
+            or a URL. BYCKR copies the bytes in and keeps no link to the source.
         </p>
         <docs-sample topic="bucket" hydrate="load" />
         <div class="doc-note doc-note--warn">
             <p>
-                Buckets need the native <code>fylo</code> binary. The browser loader does not
+                Buckets need the native <code>byckr</code> binary. The browser loader does not
                 support them in this release and rejects <code>kind: 'file'</code> with an error.
             </p>
         </div>
@@ -33,7 +33,7 @@
             <code>path</code> when it exceeds one response frame. The layout below is internal and
             versioned: read through the operation, not the path.
         </p>
-        <p>FYLO stores the bytes unchanged:</p>
+        <p>BYCKR stores the bytes unchanged:</p>
         <pre class="code-block"><code>{documentationBuckets.pathCode}</code></pre>
         <p>
             The metadata it derives — <code>name</code>, <code>key</code>, <code>extension</code>,
@@ -44,7 +44,7 @@
         </p>
         <div class="doc-note">
             <p>
-                Databases written by older FYLO versions, where file collections lived under
+                Databases written by older BYCKR versions, where file collections lived under
                 <code>.collections/</code>, migrate to <code>.buckets/</code> automatically the
                 first time the engine opens them.
             </p>
@@ -62,7 +62,7 @@
         <pre class="code-block"><code>{documentationBuckets.keysCode}</code></pre>
         <p>
             Without a key, a file gets <code>/</code> followed by its source file name; a supplied
-            key is stored exactly as given. FYLO does not make keys unique, so pick unique keys in
+            key is stored exactly as given. BYCKR does not make keys unique, so pick unique keys in
             your application when you need them. To change a key, store the file again under the
             new key and delete the old record. The key is stored as a <code>user.fylo.key</code>
             extended attribute on the file, so it moves with the bytes.

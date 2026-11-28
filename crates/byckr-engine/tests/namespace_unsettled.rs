@@ -13,7 +13,7 @@ struct TestRoot(PathBuf);
 impl TestRoot {
     fn create() -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-engine-namespace-unsettled-{}-{}",
+            "byckr-engine-namespace-unsettled-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

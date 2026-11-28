@@ -626,7 +626,7 @@ fn timing_cached_compiled_schema_against_the_uncached_path() {
 
     // The engine's path: a schema file, read on every write.
     let dir = byckr_test_support::TestFolder::path()
-        .join(format!("fylo-chex-timing-{}", std::process::id()));
+        .join(format!("byckr-chex-timing-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join("timing.schema.json");
     std::fs::write(&path, serde_json::to_string(&schema).expect("json")).expect("write");

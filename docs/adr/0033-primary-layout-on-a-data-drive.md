@@ -86,9 +86,9 @@ Facts that decide the design:
   cannot tell these cases apart from the client. So "do not care about the
   type" (N5) needs a lease that is safe without trusting the kernel lock.
 - **Users pass one full root path per app today.** TACHYON:
-  `fylo exec --loop --root <path>` from `fylo://<path>`. Mesail:
+  `byckr exec --loop --root <path>` from `fylo://<path>`. Mesail:
   `fylo:///mnt/data/<service>`. Keeping `--root <drive>/<app>` keeps both.
-- **Mesail's parallel gate slices** each start their own `fylo` process. They
+- **Mesail's parallel gate slices** each start their own `byckr` process. They
   become namespaces of one app (Q2b), so two processes must be able to own
   two namespaces of one app at the same time (N9).
 
@@ -139,7 +139,7 @@ Rules:
   without it is not a BYCKR app folder (section 5.4).
 - **Backups.** The write-ahead log (ADR 0013) can hold the newest commits
   until a checkpoint. A copy of the visible tree is complete only after
-  `fylo checkpoint` or a clean stop. `fylo pack` is the safe backup of a live
+  `byckr checkpoint` or a clean stop. `byckr pack` is the safe backup of a live
   namespace.
 
 ### 2. App names and name rules
@@ -181,7 +181,7 @@ Q1: "its basically the equivalent of a `schema` in Postgres".
 - **Default namespace `public`**, as in Postgres.
 - **Choosing a namespace:**
   - every machine request may carry an optional field `"namespace"`;
-  - `fylo exec --loop --root <root> --namespace <ns>` sets the default for
+  - `byckr exec --loop --root <root> --namespace <ns>` sets the default for
     requests that name none (TACHYON passes it from the datasource URL, for
     example `fylo:///mnt/data/chat?namespace=slice-12`);
   - the other CLI commands take `--namespace <ns>`;
@@ -198,7 +198,7 @@ Q1: "its basically the equivalent of a `schema` in Postgres".
   namespaces too.
 - **New machine operations:** `createNamespace`, `dropNamespace` (with an
   explicit `cascade` flag; without it only an empty namespace can be
-  dropped) and `listNamespaces`. **New CLI:** `fylo namespace
+  dropped) and `listNamespaces`. **New CLI:** `byckr namespace
   create|drop|list --root <drive>/<app>`.
   - Create: under `<app>/.fylo/namespaces.lock`, make `<app>/<ns>/` with its
     `.fylo/` folder and guard files.
@@ -208,7 +208,7 @@ Q1: "its basically the equivalent of a `schema` in Postgres".
     leaves at most a folder in the trash; the next open of the app deletes
     it.
   - Callers that delete namespace folders with `rm -rf` (Mesail's gate
-    scripts today) switch to `fylo namespace drop`, which refuses while the
+    scripts today) switch to `byckr namespace drop`, which refuses while the
     namespace is in use.
 - **Permissions.** Folder roots have none. A protected `.vdbx` (ADR 0021) is
   one namespace (section 10), so its policy is per namespace, close to
@@ -364,7 +364,7 @@ documented, not checked.
 
 A root `<drive>/<app>` is admitted only when **all** of these hold. Each is
 checked before anything is written, at the points where ADR 0032 checks
-today (every `fylo exec` mode, the other commands and the library):
+today (every `byckr exec` mode, the other commands and the library):
 
 1. **The root's parent folder is a mount point** (Q2, Q2b: strict, no
    deeper folders). BYCKR compares the parent with the mount point of its own
@@ -413,12 +413,12 @@ README).
 #### 5.3 The opt-out and app mode stay
 
 - **The ADR 0032 opt-out, in all three forms** (`--allow-system-disk`,
-  `YCKR_ALLOW_SYSTEM_DISK=1`, `fylo.allowSystemDisk`), waives all three
+  `YCKR_ALLOW_SYSTEM_DISK=1`, `yckr.allowSystemDisk`), waives all three
   checks of section 5.1 and the app-name check, with the same single warning
   line on stderr. The handshake reports `placement: "systemDiskAllowed"`.
   TACHYON's tests, `ty dev` and `ty preview` use it with temporary folders.
 - **App mode stays the one exception** (N6). With `--app-id <id>`
-  (`YCKR_APP_ID`, `fylo.appId`), and always on iOS and Android, the app's own
+  (`YCKR_APP_ID`, `yckr.appId`), and always on iOS and Android, the app's own
   OS data folder plays the part of `<drive>/<app>`: namespaces live directly
   inside it. The app-name rule is not applied there (the id may contain dots
   and capitals); the handshake reports `storage.appName: null` and
@@ -499,7 +499,7 @@ Q3 and N1.
     the same collection, and refuses the write otherwise (`EFILELINK`, new,
     stable, not retryable).
   - **Deleting a linked file is allowed.** The link then points at nothing;
-    `fylo verify` reports such links. A reverse index to refuse those
+    `byckr verify` reports such links. A reverse index to refuse those
     deletes can come later, in its own decision.
 - **Counting toward "big"** (section 8): documents and files together.
 
@@ -518,7 +518,7 @@ Q6: "Shard only when big". N8: "Automatic (Rec.)".
   that too many small folders costs time too, so small collections stay
   flat.
 - The count comes from the collection's index, never a folder walk. The limit
-  is a setting (`fylo.shard.flatLimit`), but the width is recorded per
+  is a setting (`yckr.shard.flatLimit`), but the width is recorded per
   collection in its descriptor, so two processes never disagree.
 - **The move is automatic**, done only by the namespace's owner, with ADR
   0006's resumable `reshardCollection`:
@@ -532,12 +532,12 @@ Q6: "Shard only when big". N8: "Automatic (Rec.)".
   4. documents keep their bytes; query order does not change;
   5. the handshake and `inspectCollection` report the width and
      `resharding: true` while it runs.
-- **BYCKR never goes back to a smaller width by itself.** Only `fylo reshard`
+- **BYCKR never goes back to a smaller width by itself.** Only `byckr reshard`
   does that, so a collection near the limit does not move back and forth.
 - **Tools that read paths** find an entry as `<collection>/<TTID>.json` or
   `<collection>/*/<TTID>.json`, or ask BYCKR (`inspectCollection`, or the new
-  `fylo path <collection> <id>`). A copy of a live folder during a move can
-  miss or duplicate an entry; back up with `fylo pack` or after `fylo
+  `byckr path <collection> <id>`). A copy of a live folder during a move can
+  miss or duplicate an entry; back up with `byckr pack` or after `byckr
   checkpoint`.
 
 ### 9. The temp tier (ADR 0030)
@@ -567,22 +567,22 @@ Q8: "<drive>/<app>/<namespace>.vdbx (Rec.)".
   of section 4 where its file lock cannot be trusted. The inside of the file
   does not change for this ADR.
 - **Files in `.vdbx`.** A namespace with files can be a `.vdbx` once ADR
-  0034 (large objects) is built. Until then `fylo pack` refuses a namespace
+  0034 (large objects) is built. Until then `byckr pack` refuses a namespace
   with files with `ELAYOUTUNSUPPORTED`, as it refuses buckets today.
-- `fylo pack <drive>/<app> --namespace <ns> --out <drive>/<app>/<ns>.vdbx`
-  and `fylo unpack <ns>.vdbx --out <drive>/<app> --namespace <ns>`.
+- `byckr pack <drive>/<app> --namespace <ns> --out <drive>/<app>/<ns>.vdbx`
+  and `byckr unpack <ns>.vdbx --out <drive>/<app> --namespace <ns>`.
 - The browser (OPFS, IndexedDB) and mobile keep opening a `.vdbx` by its
   own path; there is no drive there.
 
-### 11. Migration: `fylo upgrade-root`
+### 11. Migration: `byckr upgrade-root`
 
 Q9: "Offline copy command (Rec.)".
 
-- `fylo upgrade-root --from <old root> --root <drive>/<app> [--namespace
+- `byckr upgrade-root --from <old root> --root <drive>/<app> [--namespace
   public]` copies an old root into one namespace of the new layout: documents
   and files (old buckets) into the namespace's collections, with their
   metadata, version control, queue and schemas. It checks every document and
-  file the way `fylo verify` does, and leaves the old root untouched. It
+  file the way `byckr verify` does, and leaves the old root untouched. It
   refuses to write into an existing namespace.
 - Old collection names longer than 64 bytes, or old document and bucket
   collections with the same name, are refused with a clear message before
@@ -590,9 +590,9 @@ Q9: "Offline copy command (Rec.)".
 - **Old roots open read-only.** The new binary opens an old-layout root
   (`.collections/` is a folder) for reads and exports, and refuses every
   write with `ELEGACYLAYOUT` (new, stable, not retryable), whose message
-  names `fylo upgrade-root`. A later release removes the read-only path; that
+  names `byckr upgrade-root`. A later release removes the read-only path; that
   release is marked as a breaking change too.
-- Document-only roots can also go through `fylo pack` and then `fylo unpack
+- Document-only roots can also go through `byckr pack` and then `byckr unpack
   --out <drive>/<app> --namespace <ns>`. The name `migrateLayout` stays for
   ADR 0015's segments operation.
 
@@ -669,7 +669,7 @@ now:
   at `~/Developer/FyloTestImage`, under the lock named in rule 2.
   `run -- <command>` gives each job the folder
   `<mount>/roots/<owner>-<pid>` as `YCKR_TEST_ROOT` and removes it at the
-  end. Rust tests read it through `fylo_test_support::TestFolder::path()`,
+  end. Rust tests read it through `byckr_test_support::TestFolder::path()`,
   bun tests through `testFolder()` in `tests/helpers/root.js`; both use the
   OS temp folder when it is unset (GitHub CI, the VMs).
 - These roots are not directly below the mount point. That is enough under
@@ -726,23 +726,23 @@ S5 release), never together with it. TACHYON and Mesail test against a
 Who must act before upgrading:
 
 1. **Every persistent root.** Stop the processes that use it. Then:
-   `fylo upgrade-root --from <old root> --root <drive>/<app> --namespace
-   public`, check the result, and point `--root` (or `fylo.root`, or the
+   `byckr upgrade-root --from <old root> --root <drive>/<app> --namespace
+   public`, check the result, and point `--root` (or `yckr.root`, or the
    `fylo://` URL) at `<drive>/<app>`. The old root stays as it was; keep it
-   until the new one is checked. Document-only roots may use `fylo pack`
-   then `fylo unpack --out <drive>/<app> --namespace public` instead.
+   until the new one is checked. Document-only roots may use `byckr pack`
+   then `byckr unpack --out <drive>/<app> --namespace public` instead.
 2. **Roots that are not directly below a mount point.** Move the app folder
    to the drive's top folder. Several roots that were sibling folders of one
    parent can become namespaces of one app.
-3. **Scripts that delete root folders** (`rm -rf`): use `fylo namespace
+3. **Scripts that delete root folders** (`rm -rf`): use `byckr namespace
    drop`, which refuses while the namespace is in use.
 4. **Tools that read BYCKR's paths** (`.collections/<c>/docs/<shard>/...`):
    read `<app>/<ns>/<c>/<TTID>.json` or `<app>/<ns>/<c>/*/<TTID>.json`, or
    ask BYCKR.
-5. **Backups that copy folders:** run `fylo checkpoint` first, or use `fylo
+5. **Backups that copy folders:** run `byckr checkpoint` first, or use `byckr
    pack`. The lease files are now inside the app folder; copy the app folder
    only while no process owns its namespaces.
-6. **Network roots** that ADR 0029 refused now open. Nothing to do; `fylo
+6. **Network roots** that ADR 0029 refused now open. Nothing to do; `byckr
    upgrade-root` probes the file system when it creates the app folder.
 7. **Tests:** temporary-folder roots keep working with the ADR 0032 opt-out
    (`YCKR_ALLOW_SYSTEM_DISK=1`).
@@ -753,14 +753,14 @@ after L1-5 is on `develop`):
 - **TACHYON** (TAC-FL1): a datasource `namespace` setting
   (`fylo://<drive>/<app>?namespace=<ns>`, passed as `--namespace`); its URL
   and exec arguments otherwise do not change. The test
-  `crates/tachyon-core/src/storage/tests/fylo_documents.rs` stops reading
+  `crates/tachyon-core/src/storage/tests/byckr_documents.rs` stops reading
   `.collections/hd-events/docs`. Its tests keep `--allow-system-disk`. No
   `efs-sidecar-v1` setting is needed any more.
 - **Mesail:** gate roots move from `<image>/slice-<id>/<app>` to
   `<image>/<app>` with the namespace `slice-<id>`; native runs use
   `<owner>-native`; slice and owner ids must fit the name rule; `gates.sh`
-  and `scripts/native/run-all.sh` use `fylo namespace drop`; persistent
-  dev-host roots go through `fylo upgrade-root`. Lambda roots
+  and `scripts/native/run-all.sh` use `byckr namespace drop`; persistent
+  dev-host roots go through `byckr upgrade-root`. Lambda roots
   (`/mnt/data/<service>`) and `realtime` (`/data/<app>`) keep their form and
   use `public`. The MS1048 capture tars `<app>/` (the lease files are inside
   it now).
@@ -785,7 +785,7 @@ yet, because its `Unreleased` section is the S5 release.
   collection gets shard folders by itself once it holds 10,000 entries.
   New codes: `EAPPNAME`, `ENAMESPACE`, `ENOTVOLUMEROOT`, `ENOTBYCKRROOT`,
   `EFSPROBE`, `EFILELINK`, `ELEGACYLAYOUT`. Old roots open read-only; copy
-  them with `fylo upgrade-root`. Older BYCKR binaries refuse the new layout.
+  them with `byckr upgrade-root`. Older BYCKR binaries refuse the new layout.
   See the migration note in ADR 0033.
 - **One lease per namespace, safe on any file system.** Two processes can
   own two namespaces of one app. The lease files are
@@ -793,7 +793,7 @@ yet, because its `Unreleased` section is the S5 release.
   heartbeat every 5 s and checks a fencing number before every commit;
   after a crash the next owner waits up to 20 s. New operations
   `createNamespace`, `dropNamespace`, `listNamespaces`, and
-  `fylo namespace create|drop|list`.
+  `byckr namespace create|drop|list`.
 - **Network file systems are admitted (ADR 0029 replaced).** BYCKR no longer
   refuses a root by file-system type, except memory file systems. It tests
   the file system once when it creates an app folder and picks extended
@@ -870,8 +870,8 @@ Each slice proves its part, in its own gates:
 - **L1-5 to L1-8:** the vertical path, files and links, the automatic
   reshard under writes with a crash in the middle, and two namespaces that
   never share a temp-tier entry.
-- **L1-10 migration:** `fylo upgrade-root` on the 5k fixture with buckets,
-  version control and a queue, then `fylo verify`; `ELEGACYLAYOUT` on a write
+- **L1-10 migration:** `byckr upgrade-root` on the 5k fixture with buckets,
+  version control and a queue, then `byckr verify`; `ELEGACYLAYOUT` on a write
   to an old root; an old binary refuses a new app folder.
 - **L1-11 tests:** one attach test per system, with Platform; the helper
   refuses to attach another system's image or the same image twice; two

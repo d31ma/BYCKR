@@ -3,7 +3,7 @@
 Status: accepted for isolated source implementation. Native behavior validation
 and runtime/backend qualification remain pending. No deployment is authorized.
 
-Extended by: [ADR 0028](0028-cli-invocation-mode.md) (the `fylo exec
+Extended by: [ADR 0028](0028-cli-invocation-mode.md) (the `byckr exec
 --invocation` CLI mode, and logs checkpointed before the lease is released).
 
 ## Context
@@ -47,7 +47,7 @@ an admission error rather than a machine failure frame.
 The first candidate refused `schemaValidate` and `strict_schema=true` because
 CHEX ran as an external helper with no invocation deadline or checked
 descendant teardown. Amended 2026-10-28: CHEX now runs in-process through the
-vendored `fylo-chex` crate, so there is no helper to contain and both are
+vendored `byckr-chex` crate, so there is no helper to contain and both are
 accepted. Validation is bounded by the schema (patterns of at most 500
 characters, compiled by a linear-time regex engine) and by the document frame.
 `schemaMaterialize` uses the embedded upgrader and remains in the existing

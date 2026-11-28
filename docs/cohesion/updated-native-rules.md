@@ -26,8 +26,8 @@ Apply the updated shared instructions to the existing index-cache and root-lease
 Run through the ANNEX launcher and the shared machine queue:
 
 ```sh
-bun scripts/run-rust.mjs cargo test -p fylo-storage-native --all-targets --locked --quiet
-bun scripts/run-rust.mjs cargo clippy -p fylo-storage-native --all-targets --all-features --locked --quiet -- -D warnings
+bun scripts/run-rust.mjs cargo test -p byckr-storage-native --all-targets --locked --quiet
+bun scripts/run-rust.mjs cargo clippy -p byckr-storage-native --all-targets --all-features --locked --quiet -- -D warnings
 ```
 
 The coordinator authorized the surgical rename of crate-internal `IndexInputs.wal` to `log`, including its initializer in storage `lib.rs`. Private maximum constants now spell out `MAXIMUM`. Persisted `pid`, `keys.wal`, and error strings deliberately remain compatible.

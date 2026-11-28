@@ -160,7 +160,7 @@ mod tests {
     impl Scratch {
         fn new(label: &str) -> Self {
             let directory = byckr_test_support::TestFolder::path().join(format!(
-                "fylo-generation-slots-{label}-{}-{}",
+                "byckr-generation-slots-{label}-{}-{}",
                 std::process::id(),
                 crate::write::next_ttid_tick().unwrap()
             ));

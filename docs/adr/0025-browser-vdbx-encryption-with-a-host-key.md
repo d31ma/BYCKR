@@ -41,7 +41,7 @@ of two keys:
 
 - **The secret as bytes** (`Uint8Array`, `ArrayBuffer`, a typed-array view,
   or a string taken as its UTF-8 bytes), at least 32 bytes. It is the same
-  secret native `fylo.encryption.key` names, so a file moves between native
+  secret native `yckr.encryption.key` names, so a file moves between native
   and the browser with no conversion. The engine derives the file key from
   it, as native does.
 - **A non-extractable HKDF `CryptoKey`** with the `deriveBits` usage,
@@ -74,7 +74,7 @@ salt is not the file's is a wrong key.
 ### 2. The key never travels as text
 
 The worker hands the key to the engine through a separate export,
-`fylo_set_database_key`, not the JSON of `fylo_configure`: one flags byte
+`byckr_set_database_key`, not the JSON of `byckr_configure`: one flags byte
 (1 = derived, 2 = create), then the secret, or salt, file key and check.
 The engine copies it into a `DatabaseKey` (zeroizing), and overwrites the
 input buffer with zeros before it returns. The worker wipes the bytes it
@@ -148,7 +148,7 @@ plain create path. The size is checked by
 
 - Mesail's device store can be encrypted in any current browser and WebView
   with OPFS, with no isolation headers.
-- One new module export, `fylo_set_database_key` (module ABI stays 2: the
+- One new module export, `byckr_set_database_key` (module ABI stays 2: the
   export is optional for hosts that do not encrypt).
 - Files made in the browser this way open natively with the same secret,
   and the reverse.

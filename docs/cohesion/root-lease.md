@@ -37,7 +37,7 @@ kernel unlock. No storage crate-root or unrelated module changes are planned.
 
 ## Recommended verification
 
-- `bun scripts/run-rust.mjs cargo test -p fylo-storage-native lease`
+- `bun scripts/run-rust.mjs cargo test -p byckr-storage-native lease`
 - Full native workspace tests and strict Clippy.
 - Focused cohesion AST audit of the three new production type files.
 

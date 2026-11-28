@@ -12,7 +12,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Scratch {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-ffi-panic-{}-{}-{}",
+            "byckr-ffi-panic-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

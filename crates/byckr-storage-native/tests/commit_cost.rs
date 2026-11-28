@@ -105,7 +105,7 @@ fn send(writer: &NativeWriteRoot, first: usize) {
 #[ignore = "measures a given folder; set YCKR_COMMIT_COST_DIR"]
 fn measure_single_put_and_a_send_of_25() {
     let base = PathBuf::from(std::env::var(MEASURE_DIR).expect("set YCKR_COMMIT_COST_DIR"));
-    let folder = base.join(format!("fylo-commit-cost-{}", std::process::id()));
+    let folder = base.join(format!("byckr-commit-cost-{}", std::process::id()));
     let root = folder.join("db");
     std::fs::create_dir_all(&root).unwrap();
     let (lease, writer) = open(&root);

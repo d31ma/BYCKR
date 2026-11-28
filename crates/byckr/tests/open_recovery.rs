@@ -37,7 +37,7 @@ impl Case {
     fn new(label: &str) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-open-recovery-{}-{}-{label}",
+            "byckr-open-recovery-{}-{}-{label}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

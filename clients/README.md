@@ -3,7 +3,7 @@
 Drop-in clients that let an app use Fylo like a library — no npm, no native
 addon. There are two kinds, sharing the same method names:
 
-- **Thin shims** spawn the compiled `fylo` binary and speak the machine protocol
+- **Thin shims** spawn the compiled `byckr` binary and speak the machine protocol
   over stdin/stdout. Install one binary, drop in one file for your language.
 - **Local-only clients** embed Fylo's engine on-device (a phone or a browser
   can't spawn the binary). Reads and writes hit the device's own OPFS store —
@@ -22,7 +22,7 @@ addon. There are two kinds, sharing the same method names:
 | Java     | `java/Fylo.java` | none (JDK)      |
 | Dart     | `dart/fylo.dart` | none (SDK)      |
 
-Rust apps link the engine directly through the `fylo` crate, so there is no
+Rust apps link the engine directly through the `byckr` crate, so there is no
 Rust shim.
 
 ### Local-only clients (embed the engine on-device)
@@ -52,8 +52,8 @@ irm https://fylo.del.ma/install.ps1 | iex
 
 The installer grabs the right binary for your OS/arch from the latest
 [GitHub release](https://github.com/d31ma/Fylo/releases), verifies its checksum,
-and puts `fylo` on your PATH. Or pick a build from the
-[download page](https://fylo.del.ma/download). Then verify: `fylo --help`.
+and puts `byckr` on your PATH. Or pick a build from the
+[download page](https://fylo.del.ma/download). Then verify: `byckr --help`.
 
 ## Get the client for your language
 
@@ -94,7 +94,7 @@ batch, bulk, deleted-document, and join helpers. Compact compiled-language
 shims intentionally expose a smaller dedicated-method set. Use the raw
 `request(op)` escape hatch for an operation that has no dedicated method in your
 language (including branching and schema administration); the authoritative
-operation list is in `fylo --help` and `api/machine/v1/operations.json`.
+operation list is in `byckr --help` and `api/machine/v1/operations.json`.
 
 Most shims unwrap and return the operation's `result`. Java returns the
 validated raw response JSON string from its dedicated methods, so callers
@@ -305,16 +305,16 @@ Per-record access was removed. No shim sends a `uid`, `gid`, `groups`, or
 `access` field with `EBADREQUEST`.
 
 Access is now granted per application identity on a protected `.vdbx`
-database. The shim's `fylo` process opens the database as one identity. Set the
-identity with `fylo.identity` in `application.json` or with `YCKR_IDENTITY`,
-and pin the expected signer with `fylo.trustAnchor` or `YCKR_TRUST_ANCHOR`. An
+database. The shim's `byckr` process opens the database as one identity. Set the
+identity with `yckr.identity` in `application.json` or with `YCKR_IDENTITY`,
+and pin the expected signer with `yckr.trustAnchor` or `YCKR_TRUST_ANCHOR`. An
 administrator grants each identity `read`, `write`, or `admin` with
-`fylo access grant`. To move an existing root, see
+`byckr access grant`. To move an existing root, see
 [Migrating to protected databases](../docs/migrating-to-protected-databases.md).
 
 ## How the shims work
 
-Each thin shim spawns **one** long-lived process — `fylo exec --loop --root <db>` —
+Each thin shim spawns **one** long-lived process — `byckr exec --loop --root <db>` —
 and talks to it over stdin/stdout as newline-delimited JSON: one request object
 per line, one response object per line, in order. The process keeps the engine
 (indexes, catalog) warm across every call, so you pay startup once, not per
@@ -338,7 +338,7 @@ console.log(identity.runtimeVersion, identity.commit, identity.machine)
 ```
 
 Every binary-backed shim accepts an optional `application.json` configuration
-path. Settings live under `fylo`, with nested keys such as `fylo.shard.width`.
+path. Settings live under `byckr`, with nested keys such as `yckr.shard.width`.
 The former `env` file/map option is replaced by `config`:
 
 | SDK             | Configuration                                                                  |
@@ -529,7 +529,7 @@ in this release:
 
 Such requests fail with the error code `EBROWSER_UNSUPPORTED` instead of being
 ignored. Use the native
-`fylo` binary, through any binary-backed shim, when you need them. Create each
+`byckr` binary, through any binary-backed shim, when you need them. Create each
 collection before its first write; writing to a collection that does not exist
 fails with `Collection not found`.
 
@@ -538,7 +538,7 @@ fails with `Collection not found`.
 ### Android native engine (`io.github.d31ma:fylo-android`)
 
 Since ADR 0026 an Android app links BYCKR's **native engine**: the same Rust
-engine as the `fylo` binary, with real files, `.vdbx` databases, schemas,
+engine as the `byckr` binary, with real files, `.vdbx` databases, schemas,
 identities and field encryption.
 (iOS gets the same engine through the Swift package `FyloKit`; see
 [iOS native engine](#ios-native-engine-fylokit).)
@@ -589,7 +589,7 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
 - Leave the database out of Android's backups (`android:dataExtractionRules`),
   so the file never leaves the device without its key.
 - `.vdbx` databases are the supported layout on phones. The C ABI under the
-  AAR (`byckr.h`, `crates/fylo-ffi`) is also usable from other native code.
+  AAR (`byckr.h`, `crates/byckr-ffi`) is also usable from other native code.
 
 ### iOS native engine (`FyloKit`)
 

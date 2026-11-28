@@ -7,7 +7,7 @@ needs an amendment to ADR 0035 and a notice to TACHYON's Build Coordinator.
 
 BYCKR's SQL is BYCKR's own small dialect. It is a front door to the
 [Store plan](../../store/v1/README.md): the same filters, order, pages, limits,
-results and error codes. It runs in `fylo sql`, the machine operation
+results and error codes. It runs in `byckr sql`, the machine operation
 `executeSQL` ([`api/machine/v2`](../../machine/v2/README.md)), the JavaScript
 `sql` tag and `Database::sql` in the Rust crate. There is no other SQL engine
 in BYCKR (Turso was removed by ADR 0035).

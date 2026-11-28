@@ -29,14 +29,14 @@ schema folder or a database.
 ### 1. No JavaScript steps
 
 - The `js` step is removed from ADR 0017's step table.
-- `fylo schema push` refuses a version whose migration names a `.js`
+- `byckr schema push` refuses a version whose migration names a `.js`
   upgrader, or whose schema folder has an `upgraders/` file for that step,
   with `ESCHEMA` and a message that names the file and points to this ADR.
 - `schemaMaterialize` runs the version's JSON steps instead of an upgrader
   chain. A collection that still has `upgraders/*.js` files and no JSON steps
   fails `schemaMaterialize` with the same message, so an old upgrader is
   never silently skipped.
-- `boa_engine` is removed from `fylo-engine`, with the module loader and the
+- `boa_engine` is removed from `byckr-engine`, with the module loader and the
   upgrader source normalizer.
 
 ### 2. String steps
@@ -58,7 +58,7 @@ reproduced byte for byte.
 
 A step whose source field is missing is a no-op, as in ADR 0017. A step whose
 source is not the type it needs (for example `lower` on a number) fails the
-migration, and `fylo schema push` reports it in its dry run.
+migration, and `byckr schema push` reports it in its dry run.
 
 ### 3. Anything else is an application update
 
@@ -69,7 +69,7 @@ A change the step table cannot express is made by the application, as data:
    against that version since phase 1 of ADR 0017;
 3. push a version that accepts only the new shape, with no steps.
 
-`fylo schema push` refuses step 3 while any live document still fails the new
+`byckr schema push` refuses step 3 while any live document still fails the new
 version, which is the same dry run ADR 0017 already requires.
 
 ### 4. What ADR 0017 no longer needs
@@ -78,8 +78,8 @@ version, which is the same dry run ADR 0017 already requires.
   `ESCHEMASTALE`, and Boa context reuse are dropped.
 - Explorer never has to disable writes for a collection waiting on a native
   migration.
-- `fylo schema migrate`, idle-time migration in an embedded process that
-  holds the exclusive lease, and migration in `fylo pack` stay, as ways to
+- `byckr schema migrate`, idle-time migration in an embedded process that
+  holds the exclusive lease, and migration in `byckr pack` stay, as ways to
   converge, not as requirements to read.
 
 ## Consequences
@@ -90,7 +90,7 @@ Benefits:
 - nothing in BYCKR executes code from a file it opens;
 - the native binary loses the JavaScript runtime (size measured when the
   change lands);
-- migrations are data, so `fylo schema doctor` can check them without running
+- migrations are data, so `byckr schema doctor` can check them without running
   them.
 
 Costs:
@@ -119,7 +119,7 @@ Costs:
   byte-identical results.
 - `slugify` against the README upgrader's output on a corpus of titles,
   including empty, punctuation-only and non-ASCII input.
-- `fylo schema push` refuses a `.js` upgrader; `schemaMaterialize` refuses a
+- `byckr schema push` refuses a `.js` upgrader; `schemaMaterialize` refuses a
   collection that has one and no JSON steps.
 - The native binary builds and passes its suite with no `boa_engine` in
   `cargo tree`.

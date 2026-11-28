@@ -1,4 +1,4 @@
-# ADR 0008: `fylo-wasm`, a portable engine artifact
+# ADR 0008: `byckr-wasm`, a portable engine artifact
 
 - Status: **Accepted**
 - Date: **2026-08-03**
@@ -10,7 +10,7 @@
 
 BYCKR currently ships two engines. The Rust engine owns native storage,
 recovery, indexing, querying, schema, permissions, encryption, and version
-control in 9,972 lines of `fylo-storage-native` plus 3,022 of `fylo-engine`.
+control in 9,972 lines of `byckr-storage-native` plus 3,022 of `byckr-engine`.
 The browser runs a separate JavaScript engine of 5,833 lines that reimplements
 the same semantics against OPFS and File System Access.
 
@@ -33,12 +33,12 @@ first-class target for the whole product, including mobile embeddings.
 SQLite is the reference case. `sqlite-wasm` did not port cleanly because it was
 C; it ported cleanly because SQLite has always routed every byte through one
 `sqlite3_vfs` interface, so a browser build meant writing one new VFS rather
-than touching the engine. BYCKR has no such layer: `fylo-storage-native` calls
+than touching the engine. BYCKR has no such layer: `byckr-storage-native` calls
 `std::fs` in roughly 300 places.
 
 ## Decision
 
-Build `fylo-wasm`: the BYCKR engine compiled to WebAssembly, owning storage.
+Build `byckr-wasm`: the BYCKR engine compiled to WebAssembly, owning storage.
 
 WebAssembly is not a browser technology. `wasm32-wasip1` has real files and
 real stdio, so the same engine runs under any WASI runtime — server, edge, or
@@ -47,7 +47,7 @@ identical argv. There are therefore three artifacts and one contract:
 
 | Artifact | Target | Storage | Reached by |
 | --- | --- | --- | --- |
-| `fylo` | native triples | `std::fs` | a spawned process |
+| `byckr` | native triples | `std::fs` | a spawned process |
 | `fylo.wasm` | `wasm32-wasip1` | `std::fs` over WASI preopens | any WASI runtime |
 | `fylo-browser.wasm` | `wasm32-unknown-unknown` | host `HostVfs` table | an embedder that fills the table |
 
@@ -68,9 +68,9 @@ merely quiet.
    implements over OPFS synchronous access handles in a dedicated Worker.
    Handles, permission prompts, and quota remain the host's; layout,
    transactions, recovery, and indexing become the engine's.
-3. **`fylo-wasm` is a peer of `fylo-cli`, not of the query kernel.** The
+3. **`byckr-wasm` is a peer of `byckr-cli`, not of the query kernel.** The
    existing narrow kernel in `src/browser/wasm` stays exactly as ADR 0005
-   describes it and keeps serving the JavaScript engine until `fylo-wasm`
+   describes it and keeps serving the JavaScript engine until `byckr-wasm`
    replaces it. Two Wasm artifacts coexist during the transition.
 4. **The browser is a different root, not a different format.** A browser root
    uses the same shard layout, the same canonical document encoding, and the
@@ -95,12 +95,12 @@ documented difference in the browser support tier.
 ### Unsafe policy
 
 ADR 0005 permits unsafe Rust in exactly three functions of the query kernel.
-`fylo-wasm` adds one further category: the host-import boundary, where calls
+`byckr-wasm` adds one further category: the host-import boundary, where calls
 into JavaScript-provided functions and views over host-written buffers cannot
 be expressed as safe Rust. That boundary lives in one module, every block
 carries a `SAFETY:` justification naming its pointer, length, and lifetime
 invariant, and `docs/security/unsafe-inventory.md` enumerates it. No other
-crate gains unsafe; `fylo-query` and `fylo-format` remain
+crate gains unsafe; `byckr-query` and `byckr-format` remain
 `unsafe_code = "forbid"`.
 
 ### Configuration
@@ -120,7 +120,7 @@ because they are no longer a second port.
 
 The costs are real. The Wasm artifact is much larger than the current query
 kernel and must carry a size budget. Debugging crosses a language boundary. The
-JavaScript engine must keep working until `fylo-wasm` passes the same recovery,
+JavaScript engine must keep working until `byckr-wasm` passes the same recovery,
 crash, and soak gates the native engine does, which means maintaining both for
 a period rather than fewer things at once. A browser cannot be trusted to
 persist storage, so eviction remains a first-class case rather than an error.
@@ -131,7 +131,7 @@ backend.
 
 ## Acceptance evidence
 
-- Complete: `fylo-wasm` builds for `wasm32-unknown-unknown` under the pinned
+- Complete: `byckr-wasm` builds for `wasm32-unknown-unknown` under the pinned
   toolchain.
 - Complete: no crate outside the kernel and the host-import module permits
   unsafe.

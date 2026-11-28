@@ -25,7 +25,7 @@ impl TakeoverFixture {
 
     fn new() -> Self {
         let directory = byckr_test_support::TestFolder::path()
-            .join(crate::write::unique_name("fylo-lease-takeover"));
+            .join(crate::write::unique_name("byckr-lease-takeover"));
         let root = directory.join("db");
         std::fs::create_dir_all(&root).unwrap();
         Self { directory, root }

@@ -75,7 +75,7 @@ reuse without relying on generation changes. Document permissions remain checked
 after selecting candidates.
 
 Validation on macOS arm64 with Rust 1.97.1 passed all 134 tests across
-`fylo-engine`, `fylo-query`, `fylo-storage-native`, and `fylo-machine`. Strict
+`byckr-engine`, `byckr-query`, `byckr-storage-native`, and `byckr-machine`. Strict
 Clippy (`--all-targets -- -D warnings`) and formatting checks passed for the
 three changed crates. The browser engine also passed a
 `wasm32-unknown-unknown` compile check using the existing build script's

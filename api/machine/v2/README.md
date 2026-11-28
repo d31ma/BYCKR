@@ -2,7 +2,7 @@
 
 **Frozen on 2026-11-21 by [ADR 0035](../../../docs/adr/0035-fylos-own-sdk-in-the-store-shape.md).
 Not built yet. It replaces [v1](../v1/README.md) in the next BYCKR release:
-`fylo exec --loop` and `fylo exec --invocation` then speak v2 only.** TACHYON
+`byckr exec --loop` and `byckr exec --invocation` then speak v2 only.** TACHYON
 and Mesail code against this text. A change needs an amendment to ADR 0035 and
 a notice to their Build Coordinators.
 
@@ -39,7 +39,7 @@ ignore unknown result fields. Every response carries `protocolVersion: 2`.
 - the ADR 0033 fields (`storage.layout`, `storage.volume`).
 
 A client that needs the Store checks `protocolVersion == 2` and
-`capabilities.store.version >= 1`, and refuses an older `fylo` with its own
+`capabilities.store.version >= 1`, and refuses an older `byckr` with its own
 error naming the needed version (TACHYON: a TY error). A client that opens a
 transaction over several collections checks
 `capabilities.store.multiCollectionTransactions == true`.

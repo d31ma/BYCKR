@@ -67,7 +67,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/d31ma/Fylo.git"
+        "url": "git+https://github.com/d31ma/BYCKR.git"
     },
     "homepage": "https://fylo.del.ma",
     "license": "MIT",
@@ -82,6 +82,6 @@
     ],
     "author": "Chidelma",
     "bugs": {
-        "url": "https://github.com/d31ma/Fylo/issues"
+        "url": "https://github.com/d31ma/BYCKR/issues"
     }
 }

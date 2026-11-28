@@ -17,7 +17,7 @@ impl Root {
 
     fn new() -> Self {
         let folder = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-namespace-off-{}-{}",
+            "byckr-namespace-off-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

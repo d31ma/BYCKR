@@ -1,4 +1,4 @@
-# ADR 0028: CLI invocation mode (`fylo exec --invocation`)
+# ADR 0028: CLI invocation mode (`byckr exec --invocation`)
 
 - Status: **Accepted** for local use (accepted by the user, 2026-11-12). Not
   qualified for deployment: ADR 0011's "No deployment is authorized" still
@@ -6,19 +6,19 @@
 - Date: **2026-11-12**
 - Owners: **BYCKR maintainers**
 - Extends: ADR 0011 (the `InvocationRuntime` it defines is now reachable
-  from the `fylo` binary) and amends its teardown order (logs are
+  from the `byckr` binary) and amends its teardown order (logs are
   checkpointed before the lease is released).
 
 ## Context
 
-Serverless hosts (TACHYON's Lambda containers) run one `fylo` process per
-request against one shared root. Every `fylo exec` session takes the root's
+Serverless hosts (TACHYON's Lambda containers) run one `byckr` process per
+request against one shared root. Every `byckr exec` session takes the root's
 kernel lease on its first request and does not wait for it ("Root owner" in
 `README.md`), so a request that meets another process's lease fails at
 once: on v26.45.07 a one-shot request on a root an `exec --loop
 --exclusive-root` held answered `EROOTLOCKED` in about 6 ms. ADR 0011's
 `InvocationRuntime` already waits, with bounded backoff, while another
-process holds the root, but only Rust hosts linking `fylo-machine` could
+process holds the root, but only Rust hosts linking `byckr-machine` could
 use it.
 
 ## Decision
@@ -26,7 +26,7 @@ use it.
 ### 1. The command
 
 ```
-fylo exec --invocation --request <json|@path|-> \
+byckr exec --invocation --request <json|@path|-> \
   --deadline-ms <n> --cleanup-reserve-ms <n> [--root <path>] \
   [--filesystem-profile <native|efs-sidecar-v1>] \
   [--max-request-bytes <n>] [--max-response-bytes <n>] [--config <path>]
@@ -35,7 +35,7 @@ fylo exec --invocation --request <json|@path|-> \
 One process answers one request through `InvocationRuntime::execute`, then
 exits. The deadline is counted in milliseconds from process start. The
 cleanup reserve is the part of it kept for release; it must be nonzero and
-smaller than the deadline. The root is `--root`, else `fylo.root`, and must
+smaller than the deadline. The root is `--root`, else `yckr.root`, and must
 already exist. `--loop` and `--exclusive-root` are refused with it.
 
 Every ADR 0011 rule applies unchanged: the root lease is taken for this one
@@ -47,7 +47,7 @@ repository operations are refused; the request frame limit is the same
 
 ### 2. Output, exit codes and error codes
 
-The same as `fylo exec --request`, so one driver reads both:
+The same as `byckr exec --request`, so one driver reads both:
 
 - An answer frame, one JSON line on stdout. Exit 0 when it is `ok`, else 1.
 - A host configuration error (a missing or invalid flag, request JSON that
@@ -87,7 +87,7 @@ uncertainty. The CLI mode does no further log close after the runtime.
 - Each invocation pays a process start, recovery and a checkpoint. On the
   Mac mini (APFS, local) one invocation process took p50 10.3 ms / p95
   11.6 ms for `getDoc` and p50 15.3 ms / p95 16.4 ms for `putData`
-  (`invocation_cost`, ignored test in `crates/fylo-cli/tests`).
+  (`invocation_cost`, ignored test in `crates/byckr-cli/tests`).
 - The lease is cooperative, kernel-admitted and local. Network filesystems
   (EFS included), provider lifecycle, response loss and fencing keep ADR
   0011's open qualification gates. This mode is a local and test tool until
@@ -115,7 +115,7 @@ change.
 
 ## Evidence
 
-`crates/fylo-cli/tests/invocation_command.rs` drives the real binary:
+`crates/byckr-cli/tests/invocation_command.rs` drives the real binary:
 parallel invocation processes on one root, a root held by `exec --loop
 --exclusive-root` (waits to the reserve, then `EROOTLOCKED` with the same
 envelope and code as `exec --request` and no change; a release inside the

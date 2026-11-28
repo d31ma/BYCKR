@@ -11,7 +11,7 @@
 ## Context
 
 ADR 0019 builds BYCKR's SQL layer on Turso's engine, `turso_core`, and ships
-BYCKR-built copies of Turso's own language-binding libraries (`fylo link`).
+BYCKR-built copies of Turso's own language-binding libraries (`byckr link`).
 ADR 0004 forbids `unsafe` in BYCKR's workspace and asks every dependency for
 a documented purpose, features, license and posture. Turso's engine and its
 binding crates contain `unsafe` code that BYCKR did not write and will not
@@ -31,13 +31,13 @@ rewrite: a binding is by nature a foreign-function boundary.
 
 - `vendor/turso_core` holds `turso_core` at the pinned release, from crates.io
   with its SHA-256 checked, plus BYCKR's patch
-  (`vendor/turso_core-<version>-fylo.patch`, behind a `fylo` feature).
+  (`vendor/turso_core-<version>-fylo.patch`, behind a `byckr` feature).
   `scripts/vendor-turso-core.sh --check` proves the tree equals the release
   plus the patch.
 - It is excluded from BYCKR's workspace: BYCKR's lints, tests and unsafe
   inventory do not cover it, and its own `unsafe` (649 occurrences of the
   keyword at 0.8.3) stays its upstream's responsibility. It is optional,
-  built only by the `fylo` crate's `sql` feature.
+  built only by the `byckr` crate's `sql` feature.
 - BYCKR's patch adds no `unsafe` code.
 - It must use BYCKR's feature set for `regex` and `regex-syntax`, because
   Cargo unifies features and Turso's defaults widened CHEX's dialect.
@@ -46,7 +46,7 @@ rewrite: a binding is by nature a foreign-function boundary.
 
 - `bindings/turso/build.sh` builds Turso's binding crates in Turso's own
   repository at the pinned tag, never in BYCKR's workspace, against the same
-  vendored `turso_core` and the `fylo` crate. Its patch
+  vendored `turso_core` and the `byckr` crate. Its patch
   (`bindings/turso/turso-<version>-bindings.patch`) adds two safe calls and
   two dependencies; it adds no `unsafe`.
 - Those crates keep their upstream `unsafe` code, which is the C ABI or
@@ -74,7 +74,7 @@ rewrite: a binding is by nature a foreign-function boundary.
 
 - **Exact pin:** one Turso version per BYCKR release, moved deliberately; both
   patches rebase with it.
-- **Third-party `unsafe` in shipped artifacts:** the `fylo link` libraries
+- **Third-party `unsafe` in shipped artifacts:** the `byckr link` libraries
   contain Turso's and napi-rs's `unsafe` code, as stock Turso SDKs do.
 - **Feature unification inside artifacts:** Turso's JavaScript addon enables
   full-text search, whose `tantivy` turns on `regex`'s full `unicode` feature
@@ -90,6 +90,6 @@ rewrite: a binding is by nature a foreign-function boundary.
   workspace's graph as to any direct dependency; ADR 0019 lists the licenses
   (all permissive, `turso_*` MIT).
 - A Turso security fix means moving the pin: rebase the patches, rebuild,
-  rerun the crash matrix and the `fylo link` conformance suite.
+  rerun the crash matrix and the `byckr link` conformance suite.
 - Release provenance for the binding artifacts records the Turso commit, the
   BYCKR commit and the patches (`fylo-link.json` beside each build).

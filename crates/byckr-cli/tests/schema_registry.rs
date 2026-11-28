@@ -19,7 +19,7 @@ impl Fixture {
     /// have `v1`.
     fn new(name: &str) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-cli-schema-registry-{name}-{}",
+            "byckr-cli-schema-registry-{name}-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&path);

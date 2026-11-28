@@ -23,7 +23,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(label: &str) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-vdbx-rekey-{label}-{}-{}-{}",
+            "byckr-vdbx-rekey-{label}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

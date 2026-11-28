@@ -33,7 +33,7 @@ impl Directory {
             .unwrap()
             .as_nanos();
         let path = parent.join(format!(
-            "fylo-xattr-probe-test-{}-{stamp}-{}",
+            "byckr-xattr-probe-test-{}-{stamp}-{}",
             std::process::id(),
             SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));

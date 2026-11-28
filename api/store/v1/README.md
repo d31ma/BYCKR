@@ -186,13 +186,13 @@ several collections). A transaction over one collection is ADR 0035 section
   name any collection of that namespace. `transactionCommit { transaction }`
   answers `{ "committed": true, "writes": n }`; `transactionRollback {
   transaction }` answers `{ "rolledBack": true }`.
-- **Handle:** an opaque string, valid only in the `fylo` process that gave
+- **Handle:** an opaque string, valid only in the `byckr` process that gave
   it. After that process ends, or for any other string: `ETXNUNKNOWN`.
 - **Time limit:** `timeoutMs` from begin, default 30,000, maximum 300,000
   (a BYCKR setting may lower the maximum). After it the transaction is rolled
   back; the next call with its handle answers `ETXNEXPIRED`. TACHYON passes
   the rest of its own store-time budget, so a transaction ends before TACHYON
-  stops `fylo`.
+  stops `byckr`.
 - **Size limits:** 1,000 writes, 8 MiB of documents, over every collection of
   the transaction: `ETXNLIMIT`, and the transaction rolls back.
 - **Reads** with the handle see the transaction's writes; reads without it

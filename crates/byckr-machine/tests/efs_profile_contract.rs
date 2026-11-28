@@ -32,7 +32,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-efs-machine-{}-{stamp}-{}",
+            "byckr-efs-machine-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

@@ -47,13 +47,13 @@ Use one Cargo workspace and one lockfile. Begin with these intended crate
 responsibilities, adding a crate only when its first working vertical slice is
 implemented:
 
-- `fylo-format`;
-- `fylo-query`;
-- `fylo-engine`;
-- `fylo-storage-native`;
-- `fylo-machine`;
-- `fylo-cli`;
-- `fylo-wasm`;
+- `byckr-format`;
+- `byckr-query`;
+- `byckr-engine`;
+- `byckr-storage-native`;
+- `byckr-machine`;
+- `byckr-cli`;
+- `byckr-wasm`;
 - `fylo-testkit` as a non-published test package.
 
 Rust crates are internal implementation boundaries. This ADR does not promise a
@@ -64,7 +64,7 @@ stable Rust library API or crates.io publication.
 - Portable crates do not depend on filesystem, process, network, or UI APIs.
 - Native and browser adapters depend inward on portable contracts.
 - The CLI is a composition root and is not imported by library crates.
-- `fylo-wasm` never depends on `fylo-storage-native`.
+- `byckr-wasm` never depends on `byckr-storage-native`.
 - Language clients communicate through the versioned machine protocol and do
   not reimplement engine semantics.
 - Cyclic crate dependencies are prohibited.

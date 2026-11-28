@@ -24,7 +24,7 @@ describe('website guided homepage', () => {
         expect(code).toBeDefined()
         const configuration = JSON.parse(code.replaceAll('&#123;', '{').replaceAll('&#125;', '}'))
         expect(configuration).toEqual({
-            fylo: {
+            yckr: {
                 root: './data',
                 shard: { width: 1 },
                 encryption: { key: '${YCKR_ENCRYPTION_KEY}' },
@@ -32,7 +32,7 @@ describe('website guided homepage', () => {
             }
         })
         expect(homepage).toContain('Encryption is optional.')
-        expect(homepage).toContain('environment variables no longer implicitly configure FYLO')
+        expect(homepage).toContain('environment variables no longer implicitly configure BYCKR')
     })
 
     test('reuses the documentation recipe for every language', () => {

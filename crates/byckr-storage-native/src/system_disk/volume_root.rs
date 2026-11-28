@@ -191,9 +191,9 @@ mod tests {
     #[test]
     fn the_volume_of_a_missing_root_in_the_temp_folder_is_read() {
         let temp = std::fs::canonicalize(std::env::temp_dir()).unwrap();
-        let root = temp.join("fylo-volume-root-test").join("root");
+        let root = temp.join("byckr-volume-root-test").join("root");
         let volume = VolumeRoot::of(&root).unwrap();
         assert!(volume.is_absolute(), "{}", volume.display());
-        assert_ne!(volume, temp.join("fylo-volume-root-test"));
+        assert_ne!(volume, temp.join("byckr-volume-root-test"));
     }
 }

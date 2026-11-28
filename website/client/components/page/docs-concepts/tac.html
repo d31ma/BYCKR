@@ -2,7 +2,7 @@
     <span class="eyebrow">Guide</span>
     <h1>Concepts</h1>
     <p class="doc-lede">
-        Ten words that mean something specific in FYLO. If you read one page before writing code,
+        Ten words that mean something specific in BYCKR. If you read one page before writing code,
         read this one — most confusion later is a word that meant something slightly different in
         the last store you used.
     </p>
@@ -12,11 +12,11 @@
         <p>
             A directory on a local filesystem, and the whole database. One process opens a root and
             owns it; there is no server in front of it and no protocol to reach it from elsewhere.
-            Everything FYLO writes lives under that path — documents, indexes, journals, version
+            Everything BYCKR writes lives under that path — documents, indexes, journals, version
             history, locks.
         </p>
         <p>
-            The root comes from <code>fylo.root</code> in <code>application.json</code>, a constructor argument, or
+            The root comes from <code>yckr.root</code> in <code>application.json</code>, a constructor argument, or
             <code>--root</code>. Long-lived supervisors that need exactly one authoritative writer
             can take a kernel lease on it with <code>--exclusive-root</code>.
         </p>
@@ -25,8 +25,8 @@
     <div class="doc-section">
         <h2>Collection and bucket</h2>
         <p>
-            A <strong>collection</strong> holds documents — records that FYLO parses, indexes field
-            by field, and can query. A <strong>bucket</strong> holds raw files — bytes FYLO stores
+            A <strong>collection</strong> holds documents — records that BYCKR parses, indexes field
+            by field, and can query. A <strong>bucket</strong> holds raw files — bytes BYCKR stores
             verbatim and describes with derived metadata.
         </p>
         <p>
@@ -56,7 +56,7 @@
             objects, and arrays of scalars.
         </p>
         <p>
-            It may <em>not</em> contain an array of objects at any depth. FYLO reads that shape as a
+            It may <em>not</em> contain an array of objects at any depth. BYCKR reads that shape as a
             sign the data wants to be its own collection, referenced by key, so that every field
             stays independently indexable. The write is rejected before any disk work with
             <code>EARRAYOFOBJECTS</code> and the offending field path.
@@ -134,7 +134,7 @@
         <p>
             <code>main</code> uses the root <code>.collections</code> tree. Other branches get
             hidden working trees under <code>.fylo-vcs/branches/</code>, so
-            <code>fylo checkout -b feature</code> isolates subsequent reads and writes without
+            <code>byckr checkout -b feature</code> isolates subsequent reads and writes without
             disturbing the base layout. See <a href="/docs/versioning">Version control</a>.
         </p>
     </div>
@@ -148,7 +148,7 @@
             commit, and — on buckets — is indexed and queryable.
         </p>
         <p>
-            Canonical metadata is the derived description FYLO maintains itself:
+            Canonical metadata is the derived description BYCKR maintains itself:
             <code>id</code>, <code>createdAt</code>, <code>updatedAt</code>, <code>mtime</code>,
             plus the file descriptor on buckets. Canonical names win if a custom key collides.
         </p>
@@ -157,14 +157,14 @@
     <div class="doc-section">
         <h2>Access control</h2>
         <p>
-            FYLO has no per-record access. Access is granted to application identities on a
+            BYCKR has no per-record access. Access is granted to application identities on a
             protected <code>.vdbx</code> database: an admin identity grants <code>read</code>,
             <code>write</code>, or <code>admin</code>, and each process opens the database as one
             identity.
         </p>
         <p>
             Records from an older root may still carry a <code>user.fylo.access</code> descriptor.
-            Reads ignore it, and <code>fylo pack --protect</code> drops it or keeps it as the
+            Reads ignore it, and <code>byckr pack --protect</code> drops it or keeps it as the
             metadata field <code>legacyAccess</code>. See
             <a href="/docs/security">Encryption & access</a>.
         </p>

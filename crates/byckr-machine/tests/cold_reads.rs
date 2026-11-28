@@ -59,7 +59,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "fylo-machine-cold-reads-{}-{stamp}-{}",
+            "byckr-machine-cold-reads-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

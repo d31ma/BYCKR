@@ -4649,7 +4649,7 @@ mod tests {
     #[test]
     fn inspect_database_describes_a_vdbx_file_without_a_root() {
         let dir = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-vdbx-{}-{}",
+            "byckr-machine-vdbx-{}-{}",
             std::process::id(),
             line!()
         ));
@@ -4684,7 +4684,7 @@ mod tests {
     #[test]
     fn read_recovery_names_every_collection_of_a_vdbx_database() {
         let dir = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-vdbx-{}-{}",
+            "byckr-machine-vdbx-{}-{}",
             std::process::id(),
             line!()
         ));
@@ -4713,7 +4713,7 @@ mod tests {
     #[test]
     fn verify_database_checks_a_vdbx_file_without_a_root() {
         let dir = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-vdbx-{}-{}",
+            "byckr-machine-vdbx-{}-{}",
             std::process::id(),
             line!()
         ));
@@ -4817,7 +4817,7 @@ mod tests {
     #[test]
     fn serverless_queue_protocol_publishes_claims_retries_and_acknowledges() {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-queue-{}-{}-{}",
+            "byckr-machine-queue-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -4871,7 +4871,7 @@ mod tests {
     #[test]
     fn queue_claim_honors_a_small_response_frame_before_leasing() {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-queue-budget-{}-{}-{}",
+            "byckr-machine-queue-budget-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -4971,7 +4971,7 @@ mod tests {
     #[test]
     fn exclusive_startup_reports_a_contending_owner_in_the_handshake_frame() {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-exclusive-{}-{}-{}",
+            "byckr-machine-exclusive-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -5012,7 +5012,7 @@ mod tests {
     #[test]
     fn a_full_collection_refuses_puts_with_index_full() {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-index-full-{}-{}-{}",
+            "byckr-machine-index-full-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -5064,7 +5064,7 @@ mod tests {
     #[test]
     fn reshard_moves_records_and_keeps_them_readable() {
         let scratch = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-reshard-{}-{}-{}",
+            "byckr-machine-reshard-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -5144,7 +5144,7 @@ mod tests {
     #[test]
     fn get_file_data_returns_bucket_content_inline_and_to_a_path() {
         let scratch = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-bucket-{}-{}-{}",
+            "byckr-machine-bucket-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -5200,7 +5200,7 @@ mod tests {
     #[test]
     fn every_timestamp_is_whole_milliseconds() {
         let scratch = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-timestamps-{}-{}-{}",
+            "byckr-machine-timestamps-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -5278,7 +5278,7 @@ mod tests {
     #[test]
     fn get_file_data_refuses_a_document_collection_and_an_occupied_path() {
         let scratch = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-bucket-refusal-{}-{}-{}",
+            "byckr-machine-bucket-refusal-{}-{}-{}",
             std::process::id(),
             byckr_storage_native::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)

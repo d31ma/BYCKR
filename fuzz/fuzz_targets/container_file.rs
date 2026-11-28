@@ -58,7 +58,7 @@ struct Template {
 
 fn scratch(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "fylo-fuzz-container-file-{}-{name}.vdbx",
+        "byckr-fuzz-container-file-{}-{name}.vdbx",
         std::process::id()
     ))
 }

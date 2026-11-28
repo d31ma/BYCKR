@@ -75,7 +75,7 @@ report so anyone can rerun the same gates. The script's tests are
 ### Development builds of `develop`
 
 Products that use BYCKR (TACHYON, Mesail) test against `develop` before a
-release. `scripts/ci/publish-dev-build.mjs` builds the `fylo` executable for
+release. `scripts/ci/publish-dev-build.mjs` builds the `byckr` executable for
 one `develop` commit on the maintainers' build Mac and publishes it:
 
 ```bash
@@ -98,7 +98,7 @@ It writes one folder per commit, under `$YCKR_DEV_BUILDS_ROOT` (default
 ```
 
 - Each build is a release-profile `build-executable.mjs` build with build kind
-  `development-compiled`, so `fylo version` reports
+  `development-compiled`, so `byckr version` reports
   `<newest release>-develop.<short sha>` and the exact commit.
 - macOS builds natively; Linux builds in an Ubuntu 24.04 container in Colima
   and must need glibc 2.39 or older; Windows builds natively in the ARM64
@@ -132,13 +132,13 @@ the opt-out (`YCKR_ALLOW_SYSTEM_DISK=1`) on for its own commands:
 `.cargo/config.toml` for every cargo command, `bunfig.toml` (through
 `tests/setup/allow-system-disk.js`) for every bun command,
 `playwright.config.mjs` for the browser tests, and the GitHub workflows for
-CI. This includes `cargo run` of the `fylo` server in a checkout, which then
+CI. This includes `cargo run` of the `byckr` server in a checkout, which then
 prints `BYCKR warning: system-disk check disabled by YCKR_ALLOW_SYSTEM_DISK=1`
 on stderr. Run a real server from a built release binary, not from
-`cargo run` in a checkout. Tests of the rule itself start `fylo` with the
-variable removed (`crates/fylo-cli/tests/system_disk.rs`). In Bun, a value the
+`cargo run` in a checkout. Tests of the rule itself start `byckr` with the
+variable removed (`crates/byckr-cli/tests/system_disk.rs`). In Bun, a value the
 preload file sets does not reach `Bun.spawn` unless the call passes
-`env: { ...process.env }`, so a test that starts `fylo` (or a client that
+`env: { ...process.env }`, so a test that starts `byckr` (or a client that
 starts it) passes its environment that way.
 
 Browser/Wasm changes also run `bun run build:web:wasm` and the compiled-module
@@ -161,7 +161,7 @@ scripts/ci/test-image.sh run --owner <name> -- cargo nextest run --workspace --a
   `~/Developer/FyloTestImage`; it is made once, 8 GiB maximum). It gives the
   command its own folder `<mount>/roots/<owner>-<pid>` as `YCKR_TEST_ROOT`
   and removes the folder when the command ends.
-- Rust tests take their folder from `fylo_test_support::TestFolder::path()`,
+- Rust tests take their folder from `byckr_test_support::TestFolder::path()`,
   bun tests from `testFolder()` in `tests/helpers/root.js`. Without
   `YCKR_TEST_ROOT` (GitHub CI, the VMs, a laptop) both use the OS temp
   folder. `TMPDIR` never changes. Files that are not roots, such as the

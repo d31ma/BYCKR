@@ -10,14 +10,14 @@
     <div class="doc-section">
         <h2>Embedded and brokerless</h2>
         <p>
-            Queue state lives beside the collections under the same FYLO root. Messages are
+            Queue state lives beside the collections under the same BYCKR root. Messages are
             immutable, claims are durable before their receipts are returned, and each consumer
             group advances independently.
         </p>
         <pre class="code-block"><code>{documentationQueue.layoutCode}</code></pre>
         <div class="doc-note doc-note--warn">
             <p>
-                Serverless does not mean distributed multi-writer storage. FYLO still permits one
+                Serverless does not mean distributed multi-writer storage. BYCKR still permits one
                 owning engine process per root. Concurrent tasks share that process, and another
                 process takes over only after the filesystem lease is released.
             </p>

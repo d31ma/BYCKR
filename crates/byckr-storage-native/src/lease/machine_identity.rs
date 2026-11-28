@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 pub(super) struct MachineIdentity;
 
 impl MachineIdentity {
-    const HASH_PREFIX: &str = "fylo-machine-v1\n";
+    const HASH_PREFIX: &str = "byckr-machine-v1\n";
     const NAME_BYTES: usize = 16;
     #[cfg(feature = "test-support")]
     const TEST_VARIABLE: &str = "YCKR_TEST_LEASE_MACHINE";

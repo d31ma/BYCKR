@@ -39,7 +39,7 @@ impl Fixture {
             .canonicalize()
             .unwrap()
             .join(format!(
-                "fylo-efs-profile-{}-{stamp}-{}",
+                "byckr-efs-profile-{}-{stamp}-{}",
                 std::process::id(),
                 SEQUENCE.fetch_add(1, Ordering::Relaxed)
             ));

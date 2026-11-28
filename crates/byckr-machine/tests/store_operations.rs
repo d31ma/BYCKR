@@ -27,7 +27,7 @@ impl Fixture {
 
     fn new() -> Self {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-store-{}-{}",
+            "byckr-machine-store-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));
@@ -44,7 +44,7 @@ impl Fixture {
 
     fn database() -> Self {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-store-db-{}-{}",
+            "byckr-machine-store-db-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));
@@ -812,7 +812,7 @@ fn a_raw_file_collection_cannot_hold_a_transaction() {
 #[test]
 fn a_sidecar_store_root_holds_transactions_on_unix() {
     let folder = byckr_test_support::TestFolder::path().join(format!(
-        "fylo-machine-store-efs-{}-{}",
+        "byckr-machine-store-efs-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed),
     ));

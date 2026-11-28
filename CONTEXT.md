@@ -59,7 +59,7 @@ truth.
   new one.
 - **Legacy access descriptor**: the POSTIX `uid`, `gid` and `mode` an
   earlier release stored on a record (`user.fylo.access`). It is ignored
-  and never written; `fylo pack --protect` drops it or keeps it as the
+  and never written; `byckr pack --protect` drops it or keeps it as the
   metadata field `legacyAccess`.
 - **S3 client**: any compatible object-storage client used for additive
   backup/restore; it does not replace the authoritative local root.

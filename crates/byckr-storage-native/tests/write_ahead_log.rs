@@ -11,7 +11,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn create(label: &str) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-wal-{label}-{}-{}-{}",
+            "byckr-wal-{label}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

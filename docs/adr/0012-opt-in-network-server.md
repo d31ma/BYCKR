@@ -7,7 +7,7 @@
   stands as written
 
 > **Withdrawn 2026-10-29.** BYCKR is an embedded library, like SQLite: apps open
-> the database files directly in their own process. `fylo serve`, its flags,
+> the database files directly in their own process. `byckr serve`, its flags,
 > `Fylo.connect` and the `fyloServe` hello were removed before release, and no
 > network server ships. The hot set moved to embedded sessions that hold the
 > root's exclusive lease (`exec --loop --exclusive-root`; see ADR 0014). A
@@ -28,7 +28,7 @@ cross a socket unchanged.
 
 ## Decision
 
-Add `fylo serve`, an opt-in, long-running process that owns one root and
+Add `byckr serve`, an opt-in, long-running process that owns one root and
 answers the machine protocol v1 over TCP.
 
 - **One owner.** The server takes the root lease at startup and holds it until
@@ -58,7 +58,7 @@ answers the machine protocol v1 over TCP.
   the server fetch a URL (`importBulkData`). File bytes travel inline as base64
   only. The handshake says so in `capabilities.networkServer` and in
   `capabilities.documentBuckets`.
-- **Shutdown.** `fylo serve --stop` (a hello with `"shutdown":true`) stops
+- **Shutdown.** `byckr serve --stop` (a hello with `"shutdown":true`) stops
   accepting, lets running frames finish and write their responses, closes idle
   connections within 200 ms, and releases the root with the checked release
   that removes its owner record. Killing the process is a crash: the kernel
@@ -78,7 +78,7 @@ Benefits:
 Costs and limits:
 
 - **No transport encryption yet.** The token and every document cross the
-  network in clear text. Run `fylo serve` on loopback, a trusted LAN, or behind
+  network in clear text. Run `byckr serve` on loopback, a trusted LAN, or behind
   a tunnel (WireGuard, SSH). TLS or mTLS is the next step and needs no protocol
   change, since the hello is transport-level.
 - A token holder has full read and write access to the served root, including
@@ -90,17 +90,17 @@ Costs and limits:
 
 ## Rollback
 
-`fylo serve` is a new command; nothing else changes behavior. Removing it
+`byckr serve` is a new command; nothing else changes behavior. Removing it
 removes the network surface entirely, and roots it served are ordinary roots
 any local process can open.
 
 ## Verification
 
-- `crates/fylo-machine/tests/network_server_contract.rs`: put, patch, read and
+- `crates/byckr-machine/tests/network_server_contract.rs`: put, patch, read and
   delete over TCP; the lease held until shutdown and released after; wrong and
   missing tokens; remote-policy refusals; oversized frames; the connection cap;
   concurrent writers on one collection all committing; graceful shutdown with
   an idle session; the idle timeout.
 - `tests/interop/network-server.test.js`: the Node and Rust shims against the
   built binary, a server killed with `SIGKILL` and its root recovered by the
-  next server, and `fylo serve --stop` releasing the root to the next owner.
+  next server, and `byckr serve --stop` releasing the root to the next owner.

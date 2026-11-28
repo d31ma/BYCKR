@@ -40,7 +40,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-changes-{}-{stamp}-{}",
+            "byckr-machine-changes-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

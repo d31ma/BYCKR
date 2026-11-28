@@ -56,7 +56,7 @@ that descriptor is the authority: readers derive the shard from it and never
 guess.
 
 The width for collections that do not exist yet comes from `RootConfig`,
-which the CLI fills from `--shard-width` or `fylo.shard.width` in `application.json`. It defaults to
+which the CLI fills from `--shard-width` or `yckr.shard.width` in `application.json`. It defaults to
 **1** and is capped at 4 — 36^4 is already 1.7 million directories, past which
 enumeration costs more than the fan-out saves. It is validated where the
 collection is created, not only where the CLI parses it, because a host that
@@ -91,7 +91,7 @@ relocate every record back and forth indefinitely.
 
 A record write into a collection whose recorded width differs from the
 configured one therefore fails closed with `ESHARDWIDTH`, naming the
-`fylo reshard <collection> --width <n>` that resolves it. Relocating every
+`byckr reshard <collection> --width <n>` that resolves it. Relocating every
 record is bounded only by collection size, so it never happens implicitly
 inside a write.
 
@@ -125,7 +125,7 @@ by identifier before returning. Any layout change that alters the relationship
 between a record's path and its identifier has to answer this question.
 
 Writers always use the shard recorded for the collection. `reshardCollection`
-— a machine operation and the `fylo reshard` CLI command — moves an existing
+— a machine operation and the `byckr reshard` CLI command — moves an existing
 collection to a new width: it records the destination and the width
 being left _before_ moving a single record, so an interrupted run leaves every
 record findable under one candidate or the other, and re-running finishes what

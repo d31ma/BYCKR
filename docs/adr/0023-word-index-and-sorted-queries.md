@@ -59,14 +59,14 @@ keys. The list is stored in the collection descriptor as `"words": [...]`,
 beside `"encrypted"`: in `.fylo-catalog/collections/<name>.json` for a
 directory root, and in the static part of the collection's directory block
 for a `.vdbx` database, rewritten in place exactly as the encrypted-fields
-record is. `fylo pack` and `unpack` carry it.
+record is. `byckr pack` and `unpack` carry it.
 
 It is set, replaced or cleared by one operation:
 
 | Surface | Form |
 | --- | --- |
 | Machine protocol | `{"op":"setWordFields","collection":"messages","fields":["body","subject"]}` → `{"collection":"messages","fields":[...],"rebuilt":true}` |
-| CLI | `fylo index words <collection> [<field>...]` (no fields clears the list) |
+| CLI | `byckr index words <collection> [<field>...]` (no fields clears the list) |
 | Inspection | `inspectCollection` reports `wordFields` |
 
 `setWordFields` takes the collection's writer lock, rebuilds the collection's
@@ -239,7 +239,7 @@ of the encoded word. A prefix search is therefore one key range.
 
 `$after` takes the `nextCursor` of the previous page. It is **stateless**: the
 engine keeps nothing between calls, so it works for one-shot processes, the
-loop, the `fylo` crate and both browser engines, and never expires.
+loop, the `byckr` crate and both browser engines, and never expires.
 
 ```text
 fys1.<a|d>.<16 hex digits: sortable value>.<encodeURIComponent(id)>.<16 hex digits: query digest>
@@ -277,7 +277,7 @@ bridge behave like the Rust engine:
   `findDocs` returning `{ items, nextCursor }` from `collect()` when `$sort`
   is present).
 
-ADR 0008 keeps the JavaScript engine until `fylo-wasm` replaces it; this ADR
+ADR 0008 keeps the JavaScript engine until `byckr-wasm` replaces it; this ADR
 does not change that plan.
 
 ### 8. Compatibility and migration of existing roots

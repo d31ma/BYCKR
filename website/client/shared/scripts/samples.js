@@ -582,7 +582,7 @@ function recipeImports(lang, steps) {
 function nativeOnlyNote(lang) {
     const cmt = LANGS.find((l) => l.key === lang)?.cmt || '//'
     return [
-        `${cmt} Raw-file buckets (kind "file") need the native fylo binary.`,
+        `${cmt} Raw-file buckets (kind "file") need the native byckr binary.`,
         `${cmt} The browser loader rejects them with an error in this release.`,
         `${cmt} Use a binary-backed client (Python, Ruby, Node.js, PHP, Go, C#,`,
         `${cmt} Java or Dart) instead.`

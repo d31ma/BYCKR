@@ -38,7 +38,7 @@ impl Place {
     fn with_profile(profile: &'static [&'static str]) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-temp-tier-processes-{}-{}",
+            "byckr-temp-tier-processes-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -262,7 +262,7 @@ impl DataDiskRoot {
     fn below(parent: &Path) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let name = format!(
-            "fylo-temp-tier-data-disk-{}-{}",
+            "byckr-temp-tier-data-disk-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         );
@@ -422,7 +422,7 @@ impl NetworkRoot {
     fn below(parent: &Path) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let folder = parent.join(format!(
-            "fylo-temp-tier-network-{}-{}",
+            "byckr-temp-tier-network-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

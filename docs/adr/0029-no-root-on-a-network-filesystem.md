@@ -20,8 +20,8 @@ Evidence (Mesail trial, 2026-11-12, develop 9d5d7f2):
 
 - The root was on an NFSv3 export mounted on the Mac with `locallocks`
   (kestrel's `/Volumes/ANVIL/Builds/targets`, served by unfsd).
-- kestrel held the root with `fylo exec --loop --exclusive-root`.
-- At the same time the Mac's `fylo exec --invocation` also took the root and
+- kestrel held the root with `byckr exec --loop --exclusive-root`.
+- At the same time the Mac's `byckr exec --invocation` also took the root and
   wrote to it.
 - Both handshakes reported `rootLock {owned:true, kernelEnforced:true,
   remoteQualified:false}`. Two owners wrote one root.
@@ -45,7 +45,7 @@ to this machine.
 
 The check runs:
 
-- when a root lease is taken (`fylo exec --loop`, `--exclusive-root`,
+- when a root lease is taken (`byckr exec --loop`, `--exclusive-root`,
   `--invocation`, `--request`, queues, and the library's `RootLease`);
 - when a folder root or a `.vdbx` database is opened (`NativeRoot`,
   `NativeWriteRoot`, and everything built on them);
@@ -113,9 +113,9 @@ filesystem the lease found. `kernelEnforced` is never `true` when `remote` is
 
 - Unit tests map every listed name and magic number to remote or local, and
   check the message and the EFS exception
-  (`crates/fylo-storage-native/src/byte_range_lock/filesystem.rs`,
+  (`crates/byckr-storage-native/src/byte_range_lock/filesystem.rs`,
   `src/root_filesystem.rs`).
-- `crates/fylo-cli/tests/remote_root.rs` checks the handshake on a local root,
+- `crates/byckr-cli/tests/remote_root.rs` checks the handshake on a local root,
   and, opt-in, refuses real network mounts named in
   `YCKR_TEST_NETWORK_ROOTS`: a loop with and without `--exclusive-root`, an
   invocation, a one-shot request, an existing root, a new and a copied

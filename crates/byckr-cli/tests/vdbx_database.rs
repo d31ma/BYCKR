@@ -12,7 +12,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new(name: &str) -> Self {
         let path = byckr_test_support::TestFolder::path()
-            .join(format!("fylo-cli-vdbx-{name}-{}", std::process::id()));
+            .join(format!("byckr-cli-vdbx-{name}-{}", std::process::id()));
         fs::create_dir_all(&path).unwrap();
         Self(path)
     }

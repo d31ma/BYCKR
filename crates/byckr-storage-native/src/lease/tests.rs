@@ -15,7 +15,7 @@ impl LeaseFixture {
 
     fn new() -> Self {
         let directory = byckr_test_support::TestFolder::path()
-            .join(crate::write::unique_name("fylo-lease-contract"));
+            .join(crate::write::unique_name("byckr-lease-contract"));
         let lease = RootLease::acquire(directory.join(Self::ROOT_NAME)).unwrap();
         let metadata_path = directory.join(".db.fylo-root-owner.lock.json");
         Self {

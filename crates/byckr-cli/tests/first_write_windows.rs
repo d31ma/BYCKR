@@ -26,7 +26,7 @@ impl LoopProcess {
 
     fn start(name: &str) -> Self {
         let root =
-            TestFolder::path().join(format!("fylo-first-write-{}-{name}", std::process::id()));
+            TestFolder::path().join(format!("byckr-first-write-{}-{name}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
         let mut child = Command::new(Self::BINARY)
             .args(["exec", "--loop", "--root"])

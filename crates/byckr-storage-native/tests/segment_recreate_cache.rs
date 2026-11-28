@@ -64,7 +64,7 @@ struct Scratch {
 impl Scratch {
     fn new(label: &str, medium: Medium) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-recreate-cache-{label}-{}-{}-{}-{}",
+            "byckr-recreate-cache-{label}-{}-{}-{}-{}",
             medium.name(),
             std::process::id(),
             std::time::SystemTime::now()

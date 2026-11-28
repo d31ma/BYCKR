@@ -1,6 +1,6 @@
 @Service
 export default class DocumentationSchemaService {
-    layoutCode = `<fylo.schema>/
+    layoutCode = `<yckr.schema>/
   <collection>/
     manifest.json          # { current, versions: [{ v, sha256?, addedAt? }] }
     history/
@@ -42,7 +42,7 @@ export default class DocumentationSchemaService {
 { "template": "a", "value": "{first} {name/last}" }  # {{ and }} are literal braces
 { "slugify": "a", "from": "title" }          # a-z0-9 runs joined by -, or "untitled"`
 
-    cliCode = `fylo schema inspect article --schema-dir ./schemas --json
-fylo schema doctor  article --schema-dir ./schemas
-fylo schema validate article @article.json --schema-dir ./schemas --json`
+    cliCode = `byckr schema inspect article --schema-dir ./schemas --json
+byckr schema doctor  article --schema-dir ./schemas
+byckr schema validate article @article.json --schema-dir ./schemas --json`
 }

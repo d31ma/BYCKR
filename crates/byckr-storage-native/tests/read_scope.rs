@@ -15,7 +15,7 @@ impl ScopeFixture {
 
     fn new(name: &str) -> Self {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-read-scope-{name}-{}-{}-{}",
+            "byckr-read-scope-{name}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

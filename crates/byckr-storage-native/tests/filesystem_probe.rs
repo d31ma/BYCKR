@@ -26,7 +26,7 @@ impl Directory {
             .unwrap()
             .as_nanos();
         let path = parent.join(format!(
-            "fylo-filesystem-probe-test-{}-{stamp}-{}",
+            "byckr-filesystem-probe-test-{}-{stamp}-{}",
             std::process::id(),
             SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));

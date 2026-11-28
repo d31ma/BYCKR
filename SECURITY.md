@@ -15,7 +15,7 @@ fixes are prioritized on the default branch.
 ## Reporting a vulnerability
 
 Do not open a public issue for a suspected vulnerability. Use the repository's
-[private vulnerability reporting form](https://github.com/d31ma/Fylo/security/advisories/new).
+[private vulnerability reporting form](https://github.com/d31ma/BYCKR/security/advisories/new).
 
 Include:
 

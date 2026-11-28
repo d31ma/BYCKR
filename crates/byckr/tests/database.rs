@@ -15,7 +15,7 @@ impl Fixture {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-crate-vdbx-{}-{}",
+            "byckr-crate-vdbx-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

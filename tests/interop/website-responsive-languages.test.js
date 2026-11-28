@@ -80,9 +80,9 @@ describe('website application identity guidance', () => {
 
         expect(features).toContain('Encryption & application identities')
         expect(features).toMatch(/signed grants for application\s+identities on protected \.vdbx/)
-        expect(security).toContain('fylo identity create')
-        expect(security).toContain('fylo create app.vdbx --admin file:admin.pem')
-        expect(security).toContain('fylo access grant app.vdbx --grantee web')
+        expect(security).toContain('byckr identity create')
+        expect(security).toContain('byckr create app.vdbx --admin file:admin.pem')
+        expect(security).toContain('byckr access grant app.vdbx --grantee web')
         expect(security).toContain('--trust-anchor fid1:')
         expect(security).not.toContain('.as(')
         expect(security).not.toContain('POSTIX')
@@ -94,7 +94,7 @@ describe('website application identity guidance', () => {
     })
 })
 
-describe('website child-scoped FYLO configuration', () => {
+describe('website child-scoped BYCKR configuration', () => {
     test('documents every binary shim and the nested-application isolation model', async () => {
         const [sample, sampleMarkup, clients, operations, features, browserEntry] =
             await Promise.all([
@@ -137,9 +137,9 @@ describe('website child-scoped FYLO configuration', () => {
             expect(clients).toContain(client)
         }
         expect(clients).toContain('"shard": &#123; "width": 2 &#125;')
-        expect(operations).toContain('<code>fylo.shard.width</code>')
+        expect(operations).toContain('<code>yckr.shard.width</code>')
         expect(operations).toMatch(
-            /<td><code>fylo.shard.width<\/code><\/td>[\s\S]*?<td><code>1<\/code><\/td>/
+            /<td><code>yckr.shard.width<\/code><\/td>[\s\S]*?<td><code>1<\/code><\/td>/
         )
         expect(operations).not.toContain('<code>YCKR_LOGGING</code>')
         expect(operations).toContain('Resolution and isolation')
@@ -228,7 +228,7 @@ describe('website serverless queue guidance', () => {
         expect(queueJs).toContain('@db.queue_consumer(')
         expect(queueJs).toContain('One bounded serverless invocation')
         expect(nav).toContain('<a href="/docs/queue">Serverless queue</a>')
-        expect(manifest.tac.metadata.routes['/docs/queue'].title).toBe('Serverless queue — FYLO')
+        expect(manifest.tac.metadata.routes['/docs/queue'].title).toBe('Serverless queue — BYCKR')
         expect(features).toContain('Serverless without a broker')
     })
 

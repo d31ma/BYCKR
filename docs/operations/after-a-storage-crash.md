@@ -14,7 +14,7 @@ BYCKR cannot see this loss when it happens. It finds it when it reads:
   `damaged BYCKR document file /data/app/.collections/items/docs/4V/4VRNF530001.json: ...`.
 - A stored file whose bytes no longer match its recorded checksum is refused
   with `ENATIVE_METADATA` and its path.
-- An index that no longer matches its documents makes `fylo verify` report
+- An index that no longer matches its documents makes `byckr verify` report
   `ENATIVE_INDEX` for that collection.
 
 BYCKR never returns damaged data and never guesses its content. Documents are
@@ -28,7 +28,7 @@ a lost document cannot.
 2. **Open the root once and verify it.**
 
     ```bash
-    fylo verify --root /data/app
+    byckr verify --root /data/app
     ```
 
     The command first finishes any write the crash interrupted (an unfinished
@@ -62,10 +62,10 @@ a lost document cannot.
    documents again:
 
     ```bash
-    fylo rebuild <collection> --root /data/app
+    byckr rebuild <collection> --root /data/app
     ```
 
-5. **Verify again** with `fylo verify --root /data/app`. Start the writers only
+5. **Verify again** with `byckr verify --root /data/app`. Start the writers only
    when it exits with code 0.
 
 ## Restoring a whole snapshot
@@ -76,7 +76,7 @@ is needed while it is taken. To restore one:
 
 1. Stop every writer of the root.
 2. Put the snapshot in place.
-3. Run `fylo verify --root <root>` (step 2 above). `fylo rebuild` is needed
+3. Run `byckr verify --root <root>` (step 2 above). `byckr rebuild` is needed
    only for a collection the report names.
 
 The restored lease record still names the owner that ran when the snapshot

@@ -73,7 +73,7 @@ struct Fixture {
 impl Fixture {
     fn create(label: &str, medium: Medium) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-seg-{label}-{}-{}-{}",
+            "byckr-seg-{label}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -626,7 +626,7 @@ fn attributes(_path: &std::path::Path) -> Vec<(String, Vec<u8>)> {
 #[test]
 fn migration_round_trips_a_file_collection_exactly() {
     let path = byckr_test_support::TestFolder::path().join(format!(
-        "fylo-seg-migrate-{}-{}-{}",
+        "byckr-seg-migrate-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -702,7 +702,7 @@ fn migration_round_trips_a_file_collection_exactly() {
 
 fn file_layout_fixture(label: &str) -> (Fixture, NativeWriteRoot) {
     let path = byckr_test_support::TestFolder::path().join(format!(
-        "fylo-seg-{label}-{}-{}-{}",
+        "byckr-seg-{label}-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -796,7 +796,7 @@ fn migration_of_one_document_after_a_write_in_segments() {
 
 fn scratch(label: &str) -> PathBuf {
     byckr_test_support::TestFolder::path().join(format!(
-        "fylo-seg-out-{label}-{}-{}-{}",
+        "byckr-seg-out-{label}-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

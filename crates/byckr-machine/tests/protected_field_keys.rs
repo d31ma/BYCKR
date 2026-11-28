@@ -33,7 +33,7 @@ impl Fixture {
     /// A folder holding the identities `admin` and `reader`.
     fn new() -> Self {
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-protected-field-keys-{}-{}",
+            "byckr-protected-field-keys-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

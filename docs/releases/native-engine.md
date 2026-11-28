@@ -1,7 +1,7 @@
 # Native Rust engine
 
 BYCKR has one native implementation: the Rust workspace under `crates/`. The
-`fylo` executable owns filesystem access, transactions, recovery, queries,
+`byckr` executable owns filesystem access, transactions, recovery, queries,
 permissions, encryption, version control, and the bounded machine protocol.
 
 JavaScript remains only where the platform requires it:

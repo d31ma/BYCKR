@@ -60,7 +60,7 @@ fn timed(action: impl FnOnce()) -> Duration {
 #[ignore = "measures a given folder; set YCKR_LEASE_MEASURE_DIR"]
 fn measure_open_read_commit_and_fencing_latency() {
     let base = PathBuf::from(std::env::var(MEASURE_DIR).expect("set YCKR_LEASE_MEASURE_DIR"));
-    let folder = base.join(format!("fylo-lease-latency-{}", std::process::id()));
+    let folder = base.join(format!("byckr-lease-latency-{}", std::process::id()));
     let root = folder.join("db");
     std::fs::create_dir_all(&root).unwrap();
     {

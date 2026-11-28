@@ -44,7 +44,7 @@ Facts that decide the design:
    explicit EFS profile (ADR 0029 refuses other network roots). That profile
    uses the files layout only: one JSON file per document plus a mandatory
    `.fylo-attrs` manifest, no write-ahead log, no segments, no `.vdbx`.
-2. On AWS Lambda each request is one `fylo exec --invocation` process
+2. On AWS Lambda each request is one `byckr exec --invocation` process
    (ADR 0028). Memory dies with the process; `/tmp` lives as long as the warm
    container. Other containers write the same EFS root at the same time.
 3. Folder roots have no per-actor access since POSTIX was removed (ADR 0021):
@@ -303,7 +303,7 @@ the verified `.fylo-attrs` manifest), then a CRC-32C of the body.
   removes.
 - **Wiped temp folder** (OS cleaner, Lambda recycle, a user): reads miss, and
   the folders are created again with the same checks.
-- `fylo cache clear` deletes this user's cache folder; `fylo cache status`
+- `byckr cache clear` deletes this user's cache folder; `byckr cache status`
   prints its size and entry count.
 
 #### 4.6 What is cached on disk, and what is not
@@ -353,9 +353,9 @@ files, anything of a `.vdbx`.
 
 | Setting | CLI | `application.json` / `ApplicationConfig` | Default |
 | --- | --- | --- | --- |
-| temp tier mode | `--temp-cache off\|auto\|on` | `fylo.tempCache.mode` / `temp_cache.mode` | `auto` (decision D1) |
-| temp tier size | `--temp-cache-bytes <n>` | `fylo.tempCache.bytes` | 256 MiB, capped at half the free space |
-| temp tier folder | `--temp-cache-dir <path>` | `fylo.tempCache.dir` | the OS temp folder |
+| temp tier mode | `--temp-cache off\|auto\|on` | `yckr.tempCache.mode` / `temp_cache.mode` | `auto` (decision D1) |
+| temp tier size | `--temp-cache-bytes <n>` | `yckr.tempCache.bytes` | 256 MiB, capped at half the free space |
+| temp tier folder | `--temp-cache-dir <path>` | `yckr.tempCache.dir` | the OS temp folder |
 | query results | under `--hot-set-bytes` | `hot_set_bytes` | on wherever the hot set is on |
 
 All `exec` modes accept the temp flags (`--loop`, `--request`,
@@ -441,14 +441,14 @@ hides one that a primary read would have raised at the same state.
 ## Slice R: fewer file calls per read (built 2026-11-14)
 
 Decision D6 put this first. A call trace (an interposed library that logs
-every path-based file call of `fylo exec --loop`) showed one `getDoc` on an
+every path-based file call of `byckr exec --loop`) showed one `getDoc` on an
 EFS-profile root making about 254 path-based calls in a shared session and
 130 in an exclusive one. About half re-checked root ownership: the owner
 record was read about 48 times, the profile descriptor 20 times, and the
 root path was resolved about 6 times per request.
 
 **Change.** A read-only machine frame (the hot set's read list) runs inside a
-`ReadScope` (`fylo-storage-native`, one per thread). Inside it a root's
+`ReadScope` (`byckr-storage-native`, one per thread). Inside it a root's
 ownership and profile checks, and the canonical form of a path, are worked
 out once and reused for the rest of the frame. Write frames, recovery
 between read attempts, and every `NativeWriteRoot` check every time as
@@ -502,7 +502,7 @@ unsafe code, which ADR 0004 confines to two modules); it uses a hash of
 the volume serial number and file index, the size, and the last-write and
 creation times. `auto` never turns the temp tier on there.
 
-Tests (`crates/fylo-storage-native/tests/collection_stamp.rs`): an
+Tests (`crates/byckr-storage-native/tests/collection_stamp.rs`): an
 inserted, a changed and a deleted document, a collection dropped and
 created again, the same `state.json` written again by rename and in place,
 a restored commit, a rebuild and a reshard each give another stamp; a
@@ -540,11 +540,11 @@ building the 50-document answer. S1 removes only the planning and the
 predicate checks. It was merged because the user asked for this memory
 tier by name; the network cost is the temp tier's target (S2 to S5).
 
-Tests: `crates/fylo-engine/tests/hot_set_queries.rs` (every limit of a
+Tests: `crates/byckr-engine/tests/hot_set_queries.rs` (every limit of a
 kept query equals storage, a cut query is not kept, changed, deleted and
 inserted documents and a re-created collection after a clear, the budget
 bounds the lists, an over-budget list is not kept, a zero budget keeps
-none) and `crates/fylo-machine/tests/hot_set_query_writes.rs` (insert,
+none) and `crates/byckr-machine/tests/hot_set_query_writes.rs` (insert,
 update and delete frames are seen by the next query in an exclusive
 session; a new session sees what another writer did after the last one
 ended; query hits are counted).
@@ -567,7 +567,7 @@ ended; query hits are counted).
 ## Rollback
 
 `--temp-cache off` turns the temp tier off without a release, and
-`--hot-set-bytes 0` the memory tiers. `fylo cache clear` removes every temp
+`--hot-set-bytes 0` the memory tiers. `byckr cache clear` removes every temp
 entry. Removing the code leaves only the incarnation files, which older and
 newer releases ignore.
 
@@ -587,7 +587,7 @@ Per slice, in short:
 
 ## Slice S2: temp cache folder manager (built 2026-11-14)
 
-`fylo-storage-native` gains `TempCache` and its parts (`temp_tier/`): the
+`byckr-storage-native` gains `TempCache` and its parts (`temp_tier/`): the
 per-OS location (4.2), `PrivateFolder` (creation with mode `0700`, the
 checks of an existing folder, and no-follow opens of files below it,
 relative to the open folder handle on Unix), `CacheSweep` (4.5: least
@@ -595,8 +595,8 @@ recently used entries first down to 90% of the budget, partial files older
 than 10 minutes, `sweep.stamp` with the last totals), and `CacheBudget`
 (256 MiB, at most half the free space). The machine protocol reports
 `capabilities.tempCache` (section 7), and the CLI takes `--temp-cache`,
-`--temp-cache-bytes` and `--temp-cache-dir`, `fylo.tempCache` in
-`application.json`, and `fylo cache status|clear`.
+`--temp-cache-bytes` and `--temp-cache-dir`, `yckr.tempCache` in
+`application.json`, and `byckr cache status|clear`.
 
 There is no read path yet, so the tier is never active: when every rule of
 4.1 passes, the reason is `read path not built`. `auto` creates nothing for
@@ -664,15 +664,15 @@ pid, the time and a serial, so a restarted process with the same pid never
 meets an old partial file. A payload over 1/64 of the budget is not kept, and a
 read attempt holds back at most a tenth of the budget.
 
-**Tests.** `fylo-machine/tests/temp_tier_reads.rs` (17): every read equals
+**Tests.** `byckr-machine/tests/temp_tier_reads.rs` (17): every read equals
 the read without the tier, cold and warm, on plain and encrypted
 collections; encrypted values never appear in any cache file; a write, a
 delete, a drop and re-create, a rebuild and a `state.json` put back to an
 older generation by another session are all seen; truncated, flipped,
 foreign-document, foreign-collection and older entries are refused;
 oversized documents are not kept; `auto` on a local root and `.vdbx` roots
-create nothing. `fylo-cli/tests/temp_tier_processes.rs` (3): separate
-`fylo` processes see each other's writes, and a process stopped in the
+create nothing. `byckr-cli/tests/temp_tier_processes.rs` (3): separate
+`byckr` processes see each other's writes, and a process stopped in the
 middle of an entry, or before renaming it
 (`YCKR_RUST_TEMP_CACHE_FAILPOINT`), leaves only a partial file.
 
@@ -793,7 +793,7 @@ HAVEN and ATLAS are production volumes and are not used for tests (the
 user's rule, 2026-11-21); a later measurement needs a test export on ANVIL
 or HANGAR.
 
-**Tests.** `fylo-machine/tests/temp_tier_reads.rs` adds index tests on
+**Tests.** `byckr-machine/tests/temp_tier_reads.rs` adds index tests on
 native and EFS roots: queries read the index from the tier; a document
 written after the index was kept is found; a damaged index entry is refused;
 an index over its share of the budget is not kept; and `$match` answers the

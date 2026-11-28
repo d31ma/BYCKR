@@ -46,7 +46,7 @@ tree can be exported exactly.
 The first implementation covers **document collections on the `Native`
 profile, on Unix and Windows**. It is opt-in per collection: new collections
 still default to the file layout until the segment layout has passed a
-release. A root-level default (`fylo.layout` in `application.json`) is added
+release. A root-level default (`yckr.layout` in `application.json`) is added
 but defaults to `"files"`.
 
 These stay on the file layout and refuse the segment layout with
@@ -55,12 +55,12 @@ These stay on the file layout and refuse the segment layout with
 - raw-file collections (buckets), whose payloads are large blobs that gain
   nothing from packing;
 - the `EfsSidecarV1` profile;
-- the WASI and browser builds (the format is in `fylo-format`, so they can
+- the WASI and browser builds (the format is in `byckr-format`, so they can
   follow later without a format change);
 - roots with document version control initialized. VCS commit, checkout,
   restore and merge read and write the per-document tree. Moving them to the
   logical record view (same blob hashes, so history is unchanged) is a
-  follow-up ADR. Until then `fylo vcs init` refuses a root with a segment
+  follow-up ADR. Until then `byckr vcs init` refuses a root with a segment
   collection, and migration refuses a root with VCS.
 
 ### 2. Files
@@ -86,7 +86,7 @@ creates a file only once per 64 MiB written.
 
 ### 3. Segment and record format
 
-Defined in `fylo-format` beside the log types, so the browser kernel, the
+Defined in `byckr-format` beside the log types, so the browser kernel, the
 salvage tool and offline readers share one parser.
 
 **Segment header** (32 bytes): ADR 0013's header with magic `FYLOSEG\0`,
@@ -206,7 +206,7 @@ A record is dead when every entry in it has been superseded by a higher LSN.
 A sealed segment's dead bytes are counted from the location table. A segment
 is compacted when at least half of it is dead, and segments smaller than
 16 MiB are merged with their neighbours. Triggers: at checkpoint time, and
-`fylo compact <collection>`.
+`byckr compact <collection>`.
 
 1. **Copy, without the lock.** Sealed segments never change, so the compactor
    reads the chosen segments and writes the live entries into a new segment,
@@ -257,14 +257,14 @@ abort names, delete orphan and replaced segments, and publish `stable`. If a
 snapshot hash does not match, the location table or the prefix index is
 rebuilt from segments.
 
-A full rebuild (`fylo rebuild`, or recovery that cannot trust any derived
+A full rebuild (`byckr rebuild`, or recovery that cannot trust any derived
 file) scans every segment in number order, keeps the highest-LSN entry per
 id, and writes both the location table and the prefix index from those
 documents. This is today's "index rebuilds iterate documents", with records in
 place of files.
 
-**Damaged records.** `fylo verify` checks every frame CRC and body SHA-256.
-`fylo salvage <collection> --out DIR` exports every readable document to the
+**Damaged records.** `byckr verify` checks every frame CRC and body SHA-256.
+`byckr salvage <collection> --out DIR` exports every readable document to the
 file layout, using the sync marker to step past damage, and lists the ids it
 could not recover. That keeps the property that one damaged file costs one
 document: here one damaged record costs the documents in that record.
@@ -278,7 +278,7 @@ second fence, `.fylo-transactions/.../state.json` is written once as
 `fylo.collection-segments.v1` with `"layout": "segments"`, which older
 binaries already refuse with `ENATIVE_CORRUPT_METADATA`.
 
-**Migration** is `fylo layout <collection> --to segments|files` (and
+**Migration** is `byckr layout <collection> --to segments|files` (and
 `db.<collection>.layout(...)` in the shims). It is a structural operation on
 the transaction journal, like `reshard`:
 
@@ -300,7 +300,7 @@ recovery rolls forward. A round trip files → segments → files reproduces the
 original tree's bodies, attributes, modes and times exactly. Owners are
 reproduced when the process may `chown`.
 
-**Export.** `fylo export <collection> --layout files --out DIR` writes the
+**Export.** `byckr export <collection> --layout files --out DIR` writes the
 per-document tree, byte-identical to what migration would produce, without
 changing the collection. It works for backups, grep and diff, and it is the
 supported way to get "one JSON file per document" out of a segment
@@ -314,7 +314,7 @@ migration. No data moves, because segments are not sharded.
 
 **Superseded by ADR 0021 (phase 6).** POSTIX was removed: descriptors an
 earlier release stored in segment records are kept as opaque attributes,
-ignored on read, and migrated by `fylo pack --protect`. The text below
+ignored on read, and migrated by `byckr pack --protect`. The text below
 records the original decision.
 
 The access descriptor travels inline and the engine evaluates it on every read,
@@ -333,7 +333,7 @@ consequences:
   directly, where today they could read the records whose mode allowed it.
 
 A collection that relies on per-record OS ownership for processes outside
-BYCKR should stay on the file layout. `fylo layout --to segments` warns and
+BYCKR should stay on the file layout. `byckr layout --to segments` warns and
 requires `--allow-engine-only-access` when the collection holds any record
 whose descriptor names a uid or gid other than the root owner's.
 
@@ -344,9 +344,9 @@ documents in append-only segments made of log records, the active segment as
 the write-ahead log, inline attributes, derived location and index files that
 rebuild from segments, and an exact export back to one file per document.
 
-- **Code.** The format is in `fylo-format` (`LogSegmentKind`, the marked
+- **Code.** The format is in `byckr-format` (`LogSegmentKind`, the marked
   frame, `LogSalvage`, record kind `4` compaction). The read side is
-  `crates/fylo-storage-native/src/segments/`. The write side lives beside the
+  `crates/byckr-storage-native/src/segments/`. The write side lives beside the
   write-ahead log in `src/write/commit_log/segment_*.rs`, and the log writer
   is generic over the plan (`LoggedPlan`), so file and segment collections
   share the append, flush, abort and busy-period code.
@@ -365,7 +365,7 @@ rebuild from segments, and an exact export back to one file per document.
   recovery, a rebuild), so a process that caches a table extends it only
   while the epoch holds.
 - **Reads** check each frame's CRC-32C. The body's SHA-256 is checked by
-  `fylo verify-segments`, not on every read, so a broad query does not hash
+  `byckr verify-segments`, not on every read, so a broad query does not hash
   every document twice. A query reads candidates in batches of 256 from a
   segment collection, and one at a time from a file collection as before.
 - **Older binaries.** The catalog descriptor is not parsed with
@@ -374,7 +374,7 @@ rebuild from segments, and an exact export back to one file per document.
   took the `v3` generation format for its schema fence), which
   older releases refuse, and a plain file named `docs`, where they expect a
   directory.
-- **Compaction** runs only on request (`fylo compact`, `compactCollection`).
+- **Compaction** runs only on request (`byckr compact`, `compactCollection`).
   There is no automatic trigger yet; running it inside a writer's checkpoint
   would stall that writer. A request seals the active segment first if it
   holds documents. The copy is written as `compacting-<pid>.tmp` under a
@@ -384,7 +384,7 @@ rebuild from segments, and an exact export back to one file per document.
   refers to, which covers a compaction's inputs and an unadopted output.
 - **Recovery** refuses to cut the active segment when readable records follow
   the first damaged one. That is damage inside committed data, not a torn
-  tail, and it asks for `fylo salvage`.
+  tail, and it asks for `byckr salvage`.
 - **Migration** does not use the transaction journal, because the journal
   writes `state.json`, which a segment collection keeps as its fixed marker.
   It builds the copy in `.layout-staging`, verifies it with the full oracle,
@@ -395,14 +395,14 @@ rebuild from segments, and an exact export back to one file per document.
   whole swap.
 - **Errors and names.** A request the segment layout does not support
   returns `ENATIVE_UNSUPPORTED` rather than a new `ELAYOUTUNSUPPORTED` code.
-  `fylo verify` already re-hashes raw files, so the segment check is `fylo
+  `byckr verify` already re-hashes raw files, so the segment check is `byckr
 verify-segments`.
 - **One location per document.** A put whose identifier is soft-deleted is
   refused with "document identifier already exists". The file layout allowed
   a live and a deleted copy of one identifier at once.
 - **Version control.** Commit, checkout, restore and merge refuse a root
   that holds a segment collection, and migration to segments refuses a root
-  with `.fylo-vcs`. There is no separate `fylo vcs init` to guard: the first
+  with `.fylo-vcs`. There is no separate `byckr vcs init` to guard: the first
   commit initializes the repository, so the commit check covers it.
 - **Shims.** The Node client has `createCollection(name, kind, { layout })`,
   `migrateLayout`, `compactCollection` and the facade's `layout()` and
@@ -459,7 +459,7 @@ Costs:
 
 ## Verification
 
-- `fylo-format` unit and fuzz targets for the segment parser: truncation at
+- `byckr-format` unit and fuzz targets for the segment parser: truncation at
   every byte, bit flips, a damaged record in the middle (salvage resumes at
   the next marker), oversized lengths, LSN gaps and unknown kinds.
 - Engine conformance: the existing document, query, SQL, access, schema,
@@ -487,9 +487,9 @@ Costs:
 
 ## Operations
 
-- `fylo layout <collection> --to segments|files`, `fylo export`,
-  `fylo compact`, `fylo verify` and `fylo salvage`, as above.
-- `fylo inspect` reports the layout, segment count and sizes, dead-byte ratio
+- `byckr layout <collection> --to segments|files`, `byckr export`,
+  `byckr compact`, `byckr verify` and `byckr salvage`, as above.
+- `byckr inspect` reports the layout, segment count and sizes, dead-byte ratio
   and the last checkpoint.
 - Before a downgrade, migrate segment collections back to files with
-  `fylo layout --to files`; older binaries refuse them otherwise.
+  `byckr layout --to files`; older binaries refuse them otherwise.

@@ -6,10 +6,10 @@
   with ADRs 0033 and 0034 ("there should be no later BYCKR release").
 - Date: **2026-11-21**
 - Owners: **BYCKR maintainers**
-- Supersedes: **ADR 0019** sections 2, 3, 4 and 6 (`fylo link`, SQL through
+- Supersedes: **ADR 0019** sections 2, 3, 4 and 6 (`byckr link`, SQL through
   Turso's engine, the Turso pin, the end of BYCKR's own clients) and **ADR
   0020** (Turso's engine and binding builds) as a whole. ADR 0019 sections 1
-  and 5 (the `fylo` crate is BYCKR's native API; no listener), which ADR 0026
+  and 5 (the `byckr` crate is BYCKR's native API; no listener), which ADR 0026
   accepted, stay.
 - Amends: **ADR 0004** (the dependency list loses `turso_core`, `turso_ext`
   and the binding workspace), **ADR 0013** (one log record may now hold a
@@ -41,7 +41,7 @@ The user's answers to the spec's questions, quoted exactly:
 
 | Question | Answer |
 | -------- | ------ |
-| Q1 `fylo link` | "Remove with Turso (Rec.)" |
+| Q1 `byckr link` | "Remove with Turso (Rec.)" |
 | Q2 SQL | "Own thin SQL, v1 (Rec.)" |
 | Q2b joins, `GROUP BY`, `OR` | "Keep them (Rec.)" |
 | Q3 language clients | "lets have the same languages that TACHYON project support" |
@@ -51,7 +51,7 @@ The user's answers to the spec's questions, quoted exactly:
 | Q5 old machine operations | "Remove with the SDK" |
 | Q6 transactions | "One-collection only" |
 | Q7 names | "TACHYON's names (Rec.)" |
-| Q8 a `fylo store` command | "No (Rec.)" |
+| Q8 a `byckr store` command | "No (Rec.)" |
 
 Then, on the release plan:
 
@@ -61,12 +61,12 @@ Then, on the release plan:
 
 What the spec found (BYCKR `develop` 7f0a190):
 
-- Turso runs only one optional path: SQL through the `fylo` crate's `sql`
-  feature (`Root::sql`), plus `fylo link` and `bindings/turso`. The CLI
-  (`fylo sql`), the machine protocol (`executeSQL`), the browser engine and
-  every client use BYCKR's own SQL parser (`fylo-query/src/sql.rs`).
-- No shipped artifact contains Turso. TACHYON does not depend on the `fylo`
-  crate; it runs `fylo exec --loop`.
+- Turso runs only one optional path: SQL through the `byckr` crate's `sql`
+  feature (`Root::sql`), plus `byckr link` and `bindings/turso`. The CLI
+  (`byckr sql`), the machine protocol (`executeSQL`), the browser engine and
+  every client use BYCKR's own SQL parser (`byckr-query/src/sql.rs`).
+- No shipped artifact contains Turso. TACHYON does not depend on the `byckr`
+  crate; it runs `byckr exec --loop`.
 - Turso brings 96 packages into `Cargo.lock` that nothing else needs (among
   them `chrono`, whose advisory RUSTSEC-2026-0543 `deny.toml` ignores only
   for Turso, and `aegis`, the reason windows-vm keeps LLVM), plus 389,002
@@ -105,7 +105,7 @@ segments, identities, verify and rebuild.
 
 ### 2. Machine protocol v2
 
-- `fylo exec --loop` and `fylo exec --invocation` speak **protocol v2**.
+- `byckr exec --loop` and `byckr exec --invocation` speak **protocol v2**.
   Framing, limits, the handshake request and the error envelope are those of
   v1. The handshake answers `protocolVersion: 2` and adds
   `capabilities.store: 1` and `capabilities.sql: 1`.
@@ -137,10 +137,10 @@ segments, identities, verify and rebuild.
 - The subset is versioned as `api/sql/v1`. Anything outside it fails with
   `EUNSUPPORTEDSQL`.
 
-### 4. Turso and `fylo link` are removed
+### 4. Turso and `byckr link` are removed
 
-- The `fylo` crate's `sql` feature, `vendor/turso_core`, its patch and
-  `scripts/vendor-turso-core.sh`, `bindings/turso`, `fylo link` and
+- The `byckr` crate's `sql` feature, `vendor/turso_core`, its patch and
+  `scripts/vendor-turso-core.sh`, `bindings/turso`, `byckr link` and
   `LinkIdentity` are deleted (Q1). `deny.toml` drops the RUSTSEC-2026-0543
   exception.
 - `Root::sql` is replaced by `Database::sql(statement, parameters)` on BYCKR's
@@ -182,7 +182,7 @@ segments, identities, verify and rebuild.
 
 - BYCKR ships a client with the `Store` model for each TACHYON Yon (server)
   language, one per runtime: JavaScript and TypeScript, Python, Ruby, PHP, the
-  JVM (Java, Kotlin, Groovy), .NET (C#, F#), Go, Rust (the `fylo` crate), Dart,
+  JVM (Java, Kotlin, Groovy), .NET (C#, F#), Go, Rust (the `byckr` crate), Dart,
   Lua and C++. Tac (browser) languages need no client; the browser engine
   keeps its `Store` class.
 - **Keep:** JavaScript and TypeScript (the Node client and the browser
@@ -328,7 +328,7 @@ instead of `ETXNSCOPE`. `api/store/v1` and `api/machine/v2` carry it.
 ## Consequences
 
 - **Breaking Changes** (CHANGELOG of the next release): machine protocol v2;
-  the removed operations listed by name; `fylo link` gone; the crate's `sql`
+  the removed operations listed by name; `byckr link` gone; the crate's `sql`
   feature, `Root::sql`, `TURSO_PIN`, `install_turso_open_hook` and
   `is_fylo_root` gone; the crate's `Root`/`Collection` replaced by
   `Database`/`Store`; the Rust shim and the WebView hosts gone.
@@ -345,7 +345,7 @@ instead of `ETXNSCOPE`. `api/store/v1` and `api/machine/v2` carry it.
 | Route | Why |
 | ----- | --- |
 | Keep Turso SDKs as BYCKR's SDK (ADR 0019) | the user chose BYCKR's own SDK in TACHYON's shape |
-| Drop SQL | breaks `fylo sql`, `executeSQL` and TACHYON's documented SQL datasource on BYCKR |
+| Drop SQL | breaks `byckr sql`, `executeSQL` and TACHYON's documented SQL datasource on BYCKR |
 | A new SQL engine (GlueSQL, DataFusion, SQLite virtual tables) | swaps one large third-party engine for another; `unsafe` or size problems |
 | Keep the old operations one more release | the user chose to remove them with the SDK (Q5) |
 | Transactions across namespaces | each namespace has its own lease and log (ADR 0033, N9); a cross-namespace commit would need both leases and a second commit point |

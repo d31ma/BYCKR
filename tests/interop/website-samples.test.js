@@ -42,7 +42,7 @@ describe('website language samples match the shipped clients', () => {
 
     test('raw-file bucket samples are shown only for binary-backed clients', () => {
         const code = sampleCode('bucket', 'web')
-        expect(code).toContain('need the native fylo binary')
+        expect(code).toContain('need the native byckr binary')
         expect(code).not.toContain('create(')
         expect(sampleCode('bucket', 'node')).toContain("await db.assets.create('file')")
     })

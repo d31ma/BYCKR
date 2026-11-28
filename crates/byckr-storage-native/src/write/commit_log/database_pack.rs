@@ -849,7 +849,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-adopt-{name}-{}-{}-{}",
+            "byckr-adopt-{name}-{}-{}-{}",
             std::process::id(),
             crate::wall_clock()
                 .duration_since(std::time::UNIX_EPOCH)

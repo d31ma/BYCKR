@@ -4983,7 +4983,7 @@ mod tests {
 
     impl TestRoot {
         fn create() -> Self {
-            Self::create_named("fylo-native")
+            Self::create_named("byckr-native")
         }
 
         fn create_named(prefix: &str) -> Self {
@@ -5122,7 +5122,7 @@ mod tests {
 
     #[test]
     fn reads_from_a_unicode_root() {
-        let fixture = TestRoot::create_named("fylo-native-ü-日本語");
+        let fixture = TestRoot::create_named("byckr-native-ü-日本語");
         let collection = NativeRoot::open(&fixture.0)
             .unwrap()
             .collection("users")

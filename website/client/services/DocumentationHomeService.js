@@ -6,7 +6,7 @@ curl -fsSL https://fylo.del.ma/install.sh | sh
 # Windows (PowerShell)
 irm https://fylo.del.ma/install.ps1 | iex
 
-fylo --version`
+byckr --version`
 
     layoutCode = `<root>/
   .collections/users/          # documents — one JSON file each

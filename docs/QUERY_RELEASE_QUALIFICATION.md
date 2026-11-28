@@ -30,7 +30,7 @@ been promoted.
   Unchanged-generation corruption and unsafe paths still fail closed.
 - The retained scheduled-fuzz artifact from GitHub run `36122996084` exposed drift
   of a large finite JSON number after encoding and reparsing. The
-  `serde_json/float_roundtrip` feature, enabled by `fylo-format` and so present in
+  `serde_json/float_roundtrip` feature, enabled by `byckr-format` and so present in
   every build that parses documents, fixes this. Regression tests cover the exact
   90-byte artifact and 4,096 deterministic floating-point bit patterns. This is
   preservation of decoded finite floating-point values, not arbitrary-precision
@@ -317,7 +317,7 @@ should retain checkpoints outside temporary storage so evidence survives reboot.
 These are the retained end-to-end baselines for `develop`. The harness binaries
 were built from a tree whose `crates/`, `Cargo.toml`, and `Cargo.lock` match
 `1b64fbdf` byte for byte. The only later engine change before this record,
-`2d350d66`, touches `fylo-machine`, which none of the harness crates depend on.
+`2d350d66`, touches `byckr-machine`, which none of the harness crates depend on.
 Host: Apple M4 (10 cores), 16 GiB, macOS 26.6.2, Rust 1.97.1, release
 opt-level 3. Fixtures lived on an APFS sparse image stored on the external ANNEX
 SSD.
@@ -538,14 +538,14 @@ bounded multi-process load (30 s) committed 1,297 writes, served 18,458
 coherent reads, and passed all 100 settled checks with no lost writes or
 duplicate owners.
 
-## Hot set, 2026-10-28 (measured in the since-removed fylo serve)
+## Hot set, 2026-10-28 (measured in the since-removed byckr serve)
 
-`fylo serve` was removed on 2026-10-29: BYCKR is embedded, and the hot set now
+`byckr serve` was removed on 2026-10-29: BYCKR is embedded, and the hot set now
 runs in sessions that hold the root's exclusive lease
 (`exec --loop --exclusive-root`), where reads run one at a time. The numbers
 below are kept as measured.
 
-**Change.** `fylo serve` keeps parsed documents, index snapshots, id lists and
+**Change.** `byckr serve` keeps parsed documents, index snapshots, id lists and
 collection headers in memory under a byte budget (ADR 0014, default 64 MiB).
 Reads share the executor; any other frame runs alone and clears the hot set.
 Separately, `getDoc` and `findDocs` no longer list the whole collection to
@@ -586,7 +586,7 @@ investigated further, because the hot set is on by default.
 **From the Surface.** The Surface is on Wi-Fi. Each sample is paired with an
 empty round trip (`handshake`) taken just before it, reported as RTT. 100
 samples (30 for broad), two runs each, p50. These times include a network hop
-to `fylo serve` that no longer exists; an embedded app does not pay it.
+to `byckr serve` that no longer exists; an embedded app does not pay it.
 
 | Read (p50, ms)               |            Before |       RTT |       Hot set off |       RTT |  Hot set on |       RTT |
 | ---------------------------- | ----------------: | --------: | ----------------: | --------: | ----------: | --------: |
@@ -604,7 +604,7 @@ the hot set, took 39–64 ms on the image and 212–298 ms on the raw share
 (1,460–1,645 ms before). One first query, on the freshly created image, took
 14.8 s and did not repeat.
 
-**Concurrency and budget.** `crates/fylo-machine/tests/hot_set_server.rs`
+**Concurrency and budget.** `crates/byckr-machine/tests/hot_set_server.rs`
 ran, over TCP at the time, four rounds of three readers and two writers and
 checked every row for coherence and for going backwards, and every acknowledged write with a
 settled `getDoc` and `findDocs` on another connection: 768 settled checks, no
@@ -709,13 +709,13 @@ body oracles for the selective, broad and range results.
 `.vdbx` on the share at all. The lease file was flushed with
 `File::sync_data`, which is `F_FULLFSYNC` on Apple platforms, and macOS
 `smbfs` refuses that with `ENOTSUP`; it now uses a plain `fsync`
-(`0a65795`). `fylo pack` then still failed at the end, because it names
+(`0a65795`). `byckr pack` then still failed at the end, because it names
 its output with a hard link, `smbfs` refuses `link` with `ENOTSUP`, and Rust
 reports that errno as `Uncategorized`, so the rename fallback never ran;
 the fallback now takes any refused link (`9f666cd`). The timings below were
 taken at `512879d`, which has the first fix, on databases packed locally and
-copied to the share. At `9f666cd`, `fylo pack` straight onto the share
-succeeded in 9.7 s (5k) and 24.4 s (25k), and `fylo verify` passed on both.
+copied to the share. At `9f666cd`, `byckr pack` straight onto the share
+succeeded in 9.7 s (5k) and 24.4 s (25k), and `byckr verify` passed on both.
 The pack still leaves its staging file's lease, marked free, behind as
 `.<name>.vdbx.pack-staging.lease.1`.
 
@@ -763,7 +763,7 @@ Mac's SMB client may still have held pages.
 
 The 25k first query costs about 240 ms on the local disk as well, so
 after the first contact it is bound by loading the index snapshot, not by
-the share. A `fylo find` process for the same query took 98–302 ms at 5k
+the share. A `byckr find` process for the same query took 98–302 ms at 5k
 and 284–421 ms at 25k after a touch and cache drop.
 
 **Puts.** 100 durable puts in one process into the `items` collection,
@@ -778,7 +778,7 @@ after the reads, with the default `process` durability:
 On the share the writer holds the lock-free lease (the next section), and
 before every commit it lists the lease directory to check it still owns
 the lease. Each commit also flushes to the server. Locally it holds the
-lease byte through byte-range locks instead. `fylo verify` passed on both
+lease byte through byte-range locks instead. `byckr verify` passed on both
 share databases after the puts (0.75 s and 0.70 s).
 
 **Locks (spike 2).** On the share `FilesystemInfo` reports `smbfs`,
@@ -811,7 +811,7 @@ the two defects.
 `bun run cloudrun:local` and `bun run azure:local`
 (`scripts/verify-serverless-local.mjs`) run the EFS-profile crash suite, the
 two-instance root lease drill, and the HTTP invocation adapter
-(`crates/fylo-machine/examples/http_invocation.rs`) as two instances on each
+(`crates/byckr-machine/examples/http_invocation.rs`) as two instances on each
 platform's shared storage. Run on an arm64 WSL2 host with Docker 29.8:
 
 | Mount                                             | Crash suite         | Lease across instances                                                                                       | Two service instances                         |

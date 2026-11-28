@@ -23,7 +23,7 @@ impl Fixture {
     fn with_score(score: usize) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-index-reuse-{}-{}",
+            "byckr-index-reuse-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

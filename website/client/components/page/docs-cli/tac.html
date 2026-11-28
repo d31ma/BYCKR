@@ -3,7 +3,7 @@
     <h1>CLI</h1>
     <p class="doc-lede">
         The same engine your application drives, with a human at the keyboard. Every command takes
-        <code>--root</code> (or reads <code>fylo.root</code> from <code>application.json</code>), and most take <code>--json</code> for
+        <code>--root</code> (or reads <code>yckr.root</code> from <code>application.json</code>), and most take <code>--json</code> for
         machine-readable output and scriptable exit codes.
     </p>
 
@@ -45,7 +45,7 @@
         <h2>Filesystem snapshot and restore</h2>
         <pre class="code-block"><code>{documentationCli.recoveryCode}</code></pre>
         <p>
-            FYLO has no built-in object-storage client. Snapshot tooling must preserve native
+            BYCKR has no built-in object-storage client. Snapshot tooling must preserve native
             metadata, and restore always targets a new directory rather than merging into a live
             root. The full runbook is on
             <a href="/docs/replication">Backup & sync</a>.
@@ -55,7 +55,7 @@
     <div class="doc-section">
         <h2>Machine mode</h2>
         <p>
-            <code>fylo exec</code> is the interface every non-JavaScript client uses. It reads one
+            <code>byckr exec</code> is the interface every non-JavaScript client uses. It reads one
             JSON request and writes one JSON response, or holds a persistent NDJSON loop.
         </p>
         <pre class="code-block"><code>{documentationCli.execCode}</code></pre>
@@ -70,7 +70,7 @@
         <pre class="code-block"><code>{documentationCli.versionCode}</code></pre>
         <p>
             <code>version --output json</code> and the <code>handshake</code> operation share one
-            stable identity payload: FYLO runtime and protocol versions, the immutable release
+            stable identity payload: BYCKR runtime and protocol versions, the immutable release
             commit and build target, required CHEX and TTID versions plus their current
             availability, effective frame limits, and supported capabilities. Source and locally
             compiled builds report an unknown commit; release builds embed the exact source

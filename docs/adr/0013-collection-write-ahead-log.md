@@ -111,9 +111,9 @@ exists only between "new segment durable" and "old segment removed".
 
 ### 3. Record format
 
-Defined and versioned in `fylo-format` (`LogSegment`, `LogRecord`), so the
+Defined and versioned in `byckr-format` (`LogSegment`, `LogRecord`), so the
 browser kernel and offline tooling share one parser. All integers are little
-endian. The checksum is CRC-32C, implemented in `fylo-format` with a
+endian. The checksum is CRC-32C, implemented in `byckr-format` with a
 known-answer test, so no dependency is added.
 
 Segment header, 32 bytes:
@@ -230,10 +230,10 @@ on the collection lock as they do today. A process that holds the root's
 exclusive lease (`exec --loop --exclusive-root`) is where concurrent writers
 meet one queue.
 
-Clarified 2026-11-12: two `fylo exec` processes never write one root at the
-same time. Every `fylo exec` session, with or without `--exclusive-root`,
+Clarified 2026-11-12: two `byckr exec` processes never write one root at the
+same time. Every `byckr exec` session, with or without `--exclusive-root`,
 holds the root's kernel lease from its first request until it exits (ADR
-0003; "Root owner" in `README.md`). A second `fylo exec` on the same root gets
+0003; "Root owner" in `README.md`). A second `byckr exec` on the same root gets
 `EROOTLOCKED` for every request until the first exits; it does not wait for
 the collection lock.
 
@@ -340,9 +340,9 @@ after a checkpoint. While a collection has records since its last checkpoint,
 cannot see. A clean close checkpoints, so a root closed by the new binary
 opens in the old one. The released-rollback gate
 (`verify-rust-released-rollback.mjs`) gets a case for this, and the operations
-runbook says to close or run `fylo recover` before a downgrade.
+runbook says to close or run `byckr recover` before a downgrade.
 
-The browser and Wasm builds use the same code through `fylo-vfs`. Where the
+The browser and Wasm builds use the same code through `byckr-vfs`. Where the
 host has no flush, the log is exactly as durable as today's files are there.
 
 ## Implementation notes (2026-10-28)
@@ -400,7 +400,7 @@ source of truth, and the durability promise above.
   and the collection failed every read and write with `ENATIVE_FILE_SIZE`.
   Compaction reads the log with the snapshot's 256 MiB limit, so recovery and
   the next write fold such a log. A clean close is
-  `NativeWriteRoot::close_logs()`, which the write CLI and `fylo exec` (single
+  `NativeWriteRoot::close_logs()`, which the write CLI and `byckr exec` (single
   request and `--loop`) call on exit.
 - **Locks.** There is no `--exclusive-root` shortcut: a process started
   without that flag never checks the lease, so the file lock stays. A native
@@ -415,7 +415,7 @@ source of truth, and the durability promise above.
   cannot also fail the apply that leads there. The crash matrix gains raw-file
   `set-access`, `delete` and `restore` scenarios, which keep the journal's
   access and move failpoints covered.
-- **Setting.** The setting is `fylo.durability` in `application.json`:
+- **Setting.** The setting is `yckr.durability` in `application.json`:
   `"process"` (the default) or `"power-loss"`.
 
 ## Consequences
@@ -455,7 +455,7 @@ Costs:
 
 ## Verification
 
-- `fylo-format` unit and fuzz targets for the segment and record parser:
+- `byckr-format` unit and fuzz targets for the segment and record parser:
   truncation at every byte, bit flips, oversized lengths, LSN gaps and
   unknown kinds all stop the scan without panicking.
 - New failpoints, declared in `FAILPOINTS` so the crash matrix must reach
@@ -480,9 +480,9 @@ Costs:
 
 ## Operations
 
-- `fylo recover --collection <name>` replays and checkpoints.
-- `fylo inspect` reports the log's LSN range, segment size and checkpoint age.
-- Before a downgrade, close every writer or run `fylo recover` on each
+- `byckr recover --collection <name>` replays and checkpoints.
+- `byckr inspect` reports the log's LSN range, segment size and checkpoint age.
+- Before a downgrade, close every writer or run `byckr recover` on each
   collection.
 
 ## Amendment 1 (2026-11-21): the Windows start time comes from the process handle
@@ -497,16 +497,16 @@ On Windows, `process_identity` asked WMI for a process's start time by
 starting PowerShell (`Get-CimInstance Win32_Process`). On the ARM64 Windows
 test VM one call took 1.0 to 3.3 s, 10 s right after boot, and 47.7 s for a
 process that no longer exists. Section 4 computes the writer's own identity
-once per process, so every `fylo` process paid it on its first lock, which
+once per process, so every `byckr` process paid it on its first lock, which
 comes with its first write: the first `putData` took 1.6 to 5.0 s on
-26.45.07 while later ones took 6 to 60 ms. A host that stops `fylo` one
+26.45.07 while later ones took 6 to 60 ms. A host that stops `byckr` one
 second after its last request (TACHYON) could cut that write off. Checking
 another process's lock record paid it again, uncached.
 
 Decision: read the start time with `OpenProcess`
 (`PROCESS_QUERY_LIMITED_INFORMATION` and `PROCESS_SYNCHRONIZE`) and
 `GetProcessTimes`, in one function (`ProcessStartTime::creation` in
-`crates/fylo-storage-native/src/process_start_time.rs`, Windows only). Windows
+`crates/byckr-storage-native/src/process_start_time.rs`, Windows only). Windows
 still opens a process that has exited while another process holds a handle
 to it, for example the host that killed it, and WMI lists it no longer. So the
 function first asks `WaitForSingleObject` with a zero timeout: a process that
@@ -792,7 +792,7 @@ reader must not serve that older state. The rule:
   may hold no lease and no write access, and a read-only tool must not write.
   After the normal read retries it fails with `EENGINE_NAMESPACE_UNSETTLED`
   (retryable), whose message says that a writer must open the root (any
-  write, or `fylo recover`) and that the read can then run again. A
+  write, or `byckr recover`) and that the read can then run again. A
   collection the log does not hold back reads normally meanwhile.
 
 #### Limits (answers for Mesail and TACHYON)
@@ -825,7 +825,7 @@ reader must not serve that older state. The rule:
 New failpoints: `before-namespace-log-sync`, `after-namespace-log-sync`,
 `after-namespace-apply-part`, `before-namespace-collection-append`. The crash
 matrix gains a namespace transaction scenario that reaches each of them.
-Tests in `crates/fylo-storage-native/tests/namespace_transaction.rs`: two
+Tests in `crates/byckr-storage-native/tests/namespace_transaction.rs`: two
 and three collections, a failing write writes nothing, raw-file and repeated
 collections refused, a part lost from a collection log is recovered,
 overlapping transactions in three threads never deadlock, a crash at each

@@ -14,7 +14,7 @@ impl AppFixture {
 
     fn new() -> Self {
         let drive = byckr_test_support::TestFolder::path()
-            .join(crate::write::unique_name("fylo-namespaces"));
+            .join(crate::write::unique_name("byckr-namespaces"));
         std::fs::create_dir_all(&drive).unwrap();
         let drive = std::fs::canonicalize(drive).unwrap();
         let layout = RootLayout::checked(drive.join("chat")).unwrap();

@@ -15,7 +15,7 @@ impl Place {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let parent = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-cache-sweep-{}-{}",
+            "byckr-cache-sweep-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

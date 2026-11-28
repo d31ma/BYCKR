@@ -15,7 +15,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(name: &str) -> Scratch {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-xattr-{name}-{}-{}-{}",
+            "byckr-xattr-{name}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

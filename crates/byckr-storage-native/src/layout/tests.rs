@@ -12,7 +12,7 @@ struct TestDrive(PathBuf);
 
 impl TestDrive {
     fn new() -> Self {
-        let folder = std::env::temp_dir().join(crate::write::unique_name("fylo-layout-test"));
+        let folder = std::env::temp_dir().join(crate::write::unique_name("byckr-layout-test"));
         fs::create_dir_all(&folder).expect("create the test drive folder");
         Self(folder)
     }

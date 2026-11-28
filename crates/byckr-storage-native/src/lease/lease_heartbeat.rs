@@ -28,7 +28,7 @@ pub(super) struct LeaseHeartbeat {
 }
 
 impl LeaseHeartbeat {
-    const THREAD_NAME: &str = "fylo-lease-heartbeat";
+    const THREAD_NAME: &str = "byckr-lease-heartbeat";
 
     /// `record_lock` is held for every read and write of the record, by
     /// this thread and by the owner.

@@ -306,7 +306,7 @@ mod tests {
     impl Fixture {
         fn create() -> Self {
             let path =
-                byckr_test_support::TestFolder::path().join(unique_name("fylo-segment-replay"));
+                byckr_test_support::TestFolder::path().join(unique_name("byckr-segment-replay"));
             std::fs::create_dir(&path).unwrap();
             let fixture = Self(std::fs::canonicalize(path).unwrap());
             fixture

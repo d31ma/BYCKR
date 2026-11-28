@@ -29,7 +29,7 @@ const reports = await db.assets.find({
 //   corrupt: [{ id, namespace, expected, actual }] }`
 
     cronCode = `# Weekly integrity audit, Sunday 03:00 — the alert fires on a non-zero exit
-0 3 * * 0  fylo verify assets --root /mnt/fylo --json || notify "fylo: corruption detected"`
+0 3 * * 0  byckr verify assets --root /mnt/fylo --json || notify "byckr: corruption detected"`
 
     metaCode = `await db.setMeta('assets', id, { rating: 4, starred: null }) // update + remove
 await db.getMeta('assets', id)

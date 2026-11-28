@@ -10,8 +10,8 @@
 > WIN11-VM is now HANGAR and UBUNTU-VM is now ANVIL.
 >
 > **Superseded (2026-11-21).** [ADR 0035](adr/0035-fylos-own-sdk-in-the-store-shape.md)
-> replaced this design: Turso's engine, the `fylo` crate's `sql` feature,
-> `fylo link` and the Turso SDK builds (`bindings/turso`) are removed
+> replaced this design: Turso's engine, the `byckr` crate's `sql` feature,
+> `byckr link` and the Turso SDK builds (`bindings/turso`) are removed
 > (BYCKR-SDK1). Nothing in this note describes current BYCKR.
 
 - Status: **design note**, not a decision.
@@ -51,7 +51,7 @@
 6. **Approved** (2026-11-01, "yes … with your recommendations"):
    - the exact Turso version pin
    - BYCKR inside TACHYON's Yon process through the crate
-   - no public `fylo exec --loop` or WASI contract
+   - no public `byckr exec --loop` or WASI contract
    - native BYCKR on Tac's app targets
    - parking for Tac's synchronous Wasm languages
    - starting phase 1 (a separate session is running it)
@@ -62,7 +62,7 @@
 **Recommendation, adjusted for TACHYON:** BYCKR's engine plus a SQL layer built
 on Turso's engine (`turso_core`), shipped as **one Rust crate**.
 
-**Layer 1: the `fylo` crate** (supported API; TACHYON and every Rust app).
+**Layer 1: the `byckr` crate** (supported API; TACHYON and every Rust app).
 
 - It opens a BYCKR root in the host's own process.
 - It offers two APIs on that root:
@@ -70,17 +70,17 @@ on Turso's engine (`turso_core`), shipped as **one Rust crate**.
   - **A Turso SQL connection** on which collections are tables.
 - No binary, no child process, no listener.
 - Cargo pins the Turso version.
-- TACHYON's Yon server switches its BYCKR datasource from the `fylo exec --loop`
+- TACHYON's Yon server switches its BYCKR datasource from the `byckr exec --loop`
   subprocess to this crate. It is the only consumer whose deployment had a
   real choice, and it isn't a Turso SDK user (§7).
 
-**Layer 2: `fylo link`** (BYCKR's engine inside Turso's SDKs).
+**Layer 2: `byckr link`** (BYCKR's engine inside Turso's SDKs).
 
 - It covers apps written in the other Turso languages (JS/TS, Python, Go, Java,
   .NET).
 - BYCKR ships builds of each Turso binding's native library, compiled with
   layer 1 inside.
-- `fylo link` points the app's installed Turso SDK at that build.
+- `byckr link` points the app's installed Turso SDK at that build.
 - The app then opens its BYCKR root as its database:
 
   ```js
@@ -98,7 +98,7 @@ patch registers BYCKR in both.
    - layer 1: through Cargo
    - layer 2: through about 18 binding builds per release, and apps install the
      exact SDK version BYCKR names
-2. **The JS and Python placements of `fylo link` are hacks.** A symlink inside
+2. **The JS and Python placements of `byckr link` are hacks.** A symlink inside
    `node_modules` restored by `postinstall`, and a `.pth` import hook. Go and
    Java are semi-supported; .NET and Rust are supported.
 3. **TACHYON gives up process isolation.** BYCKR runs inside Yon instead of in a
@@ -117,7 +117,7 @@ as Yon's BYCKR datasource.
   Worker, over one `.vdbx` file in OPFS. That is BYCKR's equivalent of
   sqlite-wasm's `opfs-sahpool` VFS: one synchronous access handle, a Web Lock
   for a single owner, and no cross-origin isolation.
-- **In TACHYON's native apps** it runs native BYCKR through the `fylo` crate,
+- **In TACHYON's native apps** it runs native BYCKR through the `byckr` crate,
   linked into the app host. macOS and iOS serve pages from `tachyon-app://`,
   which is not a secure context, so OPFS isn't available there.
 - **No SQL engine is needed in the browser** for Tac, because Tac stores send
@@ -136,10 +136,10 @@ as Yon's BYCKR datasource.
   - Tac's built-in Store isn't wired for Java, F#, Python, Lua or C++, or for
     natively run services.
 - **Standalone, with no TACHYON,** a language uses one of three routes:
-  - **Turso SDK plus `fylo link`:** JS/TS, Python, Go, Java, .NET.
-  - **The `fylo` crate:** Rust.
+  - **Turso SDK plus `byckr link`:** JS/TS, Python, Go, Java, .NET.
+  - **The `byckr` crate:** Rust.
   - **BYCKR's build of Turso's C library** (the same `turso_sdk_kit` file that
-    `fylo link` ships for Go), which C, C++ and Swift import from its header,
+    `byckr link` ships for Go), which C, C++ and Swift import from its header,
     with no binding code.
 - **Free riders:** the other JVM languages (Kotlin, Groovy) ride Java's SDK,
   and F# rides .NET's.
@@ -164,16 +164,16 @@ What `origin/develop` ships:
 
 - **Process model.** An "embedded library, like SQLite" with no network
   protocol.
-  - Native languages spawn `fylo exec --loop` and speak NDJSON machine
+  - Native languages spawn `byckr exec --loop` and speak NDJSON machine
     protocol v1: about 50 ops, stable `error.code`s and a `handshake`.
   - [ADR 0007](adr/0007-filesystem-only-native-storage.md): BYCKR uses the
     filesystem only.
   - [ADR 0012](adr/0012-opt-in-network-server.md), a network server, was
     withdrawn on 2026-10-29.
 - **Artifacts** ([ADR 0008](adr/0008-fylo-wasm-browser-and-mobile-engine.md)):
-  `fylo`, `fylo.wasm` (WASI), and `fylo-browser.wasm` over a `HostVfs` table.
-- **Crates.** Every crate is `publish = false`. `fylo-engine`,
-  `fylo-storage-native` and `fylo-query` already form an in-process engine
+  `byckr`, `fylo.wasm` (WASI), and `fylo-browser.wasm` over a `HostVfs` table.
+- **Crates.** Every crate is `publish = false`. `byckr-engine`,
+  `byckr-storage-native` and `byckr-query` already form an in-process engine
   that the CLI and machine layer wrap.
 - **Clients** (`clients/`, 6,077 lines):
   - nine thin shims (Python, Ruby, Node, PHP, Go, Rust, C#, Java, Dart)
@@ -181,7 +181,7 @@ What `origin/develop` ships:
   - Swift and Kotlin WebView hosts
   - Flutter
   - the mobile bridge
-- **SQL.** BYCKR's own small dialect (`executeSQL`, `fylo sql`). No bound
+- **SQL.** BYCKR's own small dialect (`executeSQL`, `byckr sql`). No bound
   parameters, no aggregates.
 - **Data model.**
   - JSON documents may not contain arrays of objects.
@@ -204,7 +204,7 @@ What `origin/develop` ships:
 | Go | `tursogo` 0.8.3 | purego `dlopen` of an embedded, sha256-checked `libturso_sync_sdk_kit`. `InitLibrary({LoadStrategy:"system"})` searches the library path and the working directory. | **Semi-supported:** one `InitLibrary` line plus a symlink on the library path |
 | Java / Kotlin (JVM) | `tech.turso:turso` 0.8.3 (JDBC) | `System.loadLibrary("_turso_java")` first | **Semi-supported:** a symlink in `~/Library/Java/Extensions` (macOS default) or on `-Djava.library.path` |
 | .NET / C# | `Turso.Data.Sqlite.Provider` 0.8.3 | `[DllImport("turso_sdk_kit")]`, plus `EnableExtensions()` and `LoadExtension()` | **Supported:** `LoadExtension` |
-| Rust | `turso` 0.8.3 / `turso_core` | static crate | **Supported:** depend on the `fylo` crate (§6.1) |
+| Rust | `turso` 0.8.3 / `turso_core` | static crate | **Supported:** depend on the `byckr` crate (§6.1) |
 | Browser | `@tursodatabase/database-wasm` | static Wasm; extension loading compiled out | none; BYCKR's own browser engine stays |
 | React Native | `@tursodatabase/sync-react-native` | native module | not studied; only as a hack |
 
@@ -226,7 +226,7 @@ Facts that matter:
 
 ## 4. The shared core: BYCKR collections as SQL tables
 
-Both layers use it. It lives in the `fylo` crate, behind its `sql` feature, as a
+Both layers use it. It lives in the `byckr` crate, behind its `sql` feature, as a
 `turso_core` virtual-table module.
 
 ### Opening a root
@@ -275,16 +275,16 @@ Both layers use it. It lives in the `fylo` crate, behind its `sql` feature, as a
 - Writes in `BEGIN … COMMIT` are buffered per collection, and cursors read the
   transaction's own writes.
 - `COMMIT` is one ADR 0013 group commit.
-- A second collection in the same transaction fails with `EYCKR_TXN_SCOPE`
+- A second collection in the same transaction fails with `EBYCKR_TXN_SCOPE`
   until `.vdbx` §6 lands.
 
 ### Non-CRUD
 
 - In SQL:
-  - `fylo_version()`
-  - `fylo_queue_publish` / `_claim` (table-valued) / `_ack` / `_nack` /
+  - `byckr_version()`
+  - `byckr_queue_publish` / `_claim` (table-valued) / `_ack` / `_nack` /
     `_extend`
-  - `fylo_deleted`, `fylo_restore`
+  - `byckr_deleted`, `byckr_restore`
 - In the crate's typed API: the same operations, plus collection admin.
 - On the CLI: version control and schema administration.
 
@@ -312,14 +312,14 @@ Both layers use it. It lives in the `fylo` crate, behind its `sql` feature, as a
 
 ## 6. The recommendation in detail
 
-### 6.1 Layer 1: the `fylo` Rust crate (supported API)
+### 6.1 Layer 1: the `byckr` Rust crate (supported API)
 
-**The crate.** One published crate, `fylo` (working name), re-exporting
-`fylo-engine`, `fylo-storage-native`, `fylo-query` and `fylo-format` behind a
+**The crate.** One published crate, `byckr` (working name), re-exporting
+`byckr-engine`, `byckr-storage-native`, `byckr-query` and `byckr-format` behind a
 small facade:
 
 ```rust
-let root = fylo::Root::open("/srv/catalog", fylo::OpenOptions::default())?;   // canonical path, lease, recovery
+let root = byckr::Root::open("/srv/catalog", byckr::OpenOptions::default())?;   // canonical path, lease, recovery
 let id   = root.collection("products")?.put(json!({ "name": "Ada" }))?;      // typed API, synchronous
 let docs = root.collection("products")?.find(&query)?;
 let tx   = root.queue("orders").claim("billing", 10, lease)?;
@@ -335,7 +335,7 @@ conn.execute("UPDATE products SET doc = json_set(doc,'$.price',?) WHERE id = ?",
   Cargo enforces the pin.
 - **Platforms.**
   - Desktop: macOS, Linux and Windows.
-  - Mobile: iOS and Android work natively through `fylo-vfs`'s `std::fs`
+  - Mobile: iOS and Android work natively through `byckr-vfs`'s `std::fs`
     path.
   - Browser: `wasm32-unknown-unknown` works through `HostVfs`, but that is
     BYCKR's own browser engine, not a Turso SDK.
@@ -345,11 +345,11 @@ conn.execute("UPDATE products SET doc = json_set(doc,'$.price',?) WHERE id = ?",
   - Documents stay the truth.
   - Writes are synchronous.
 
-### 6.2 Layer 2: `fylo link` for the other Turso languages
+### 6.2 Layer 2: `byckr link` for the other Turso languages
 
 **BYCKR's release pipeline:**
 
-1. Patch `turso_core` at the pinned tag: a `fylo` feature that calls the `fylo`
+1. Patch `turso_core` at the pinned tag: a `byckr` feature that calls the `byckr`
    crate's registration when the opened path is a BYCKR root.
 2. Build each binding's native library with that feature (about 18 artifacts):
 
@@ -362,9 +362,9 @@ conn.execute("UPDATE products SET doc = json_set(doc,'$.price',?) WHERE id = ?",
    | .NET | the SDK kit, or a `turso_ext` cdylib |
 
 3. Sign them and record their provenance, keeping Turso's MIT notice.
-4. `fylo version --output json` reports `tursoLink`.
+4. `byckr version --output json` reports `tursoLink`.
 
-**`fylo link [--check | --undo]`:**
+**`byckr link [--check | --undo]`:**
 
 - detects the SDKs installed in the project or environment
 - refuses a version mismatch, and prints the exact install command for the
@@ -373,13 +373,13 @@ conn.execute("UPDATE products SET doc = json_set(doc,'$.price',?) WHERE id = ?",
 
 | SDK | Placement | Label | What undoes it | Upkeep |
 |---|---|---|---|---|
-| JS | symlink `node_modules/@tursodatabase/database/turso.<triple>.node`. The loader tries it before the platform package; Node and Bun load through it (tested). | **Hack** | `npm ci` and `bun install` remove it (tested). The app's `"postinstall": "fylo link"` restores it (tested). `--ignore-scripts` and Yarn PnP defeat it. | Re-check the loader on each Turso bump. Switch to `NAPI_RS_NATIVE_LIBRARY_PATH` once Turso ships the fixed loader. |
-| Python | a `fylo_turso.pth` import hook mapping `turso._turso` to BYCKR's build | **Hack** | survives a pyturso reinstall; removing the `.pth` undoes it | low |
-| Go | the app calls `tursogo.InitLibrary(... "system")` once; `fylo link` symlinks `libturso_sync_sdk_kit` onto the library path or into the working directory | **Semi-supported** | – | low |
+| JS | symlink `node_modules/@tursodatabase/database/turso.<triple>.node`. The loader tries it before the platform package; Node and Bun load through it (tested). | **Hack** | `npm ci` and `bun install` remove it (tested). The app's `"postinstall": "byckr link"` restores it (tested). `--ignore-scripts` and Yarn PnP defeat it. | Re-check the loader on each Turso bump. Switch to `NAPI_RS_NATIVE_LIBRARY_PATH` once Turso ships the fixed loader. |
+| Python | a `byckr_turso.pth` import hook mapping `turso._turso` to BYCKR's build | **Hack** | survives a pyturso reinstall; removing the `.pth` undoes it | low |
+| Go | the app calls `tursogo.InitLibrary(... "system")` once; `byckr link` symlinks `libturso_sync_sdk_kit` onto the library path or into the working directory | **Semi-supported** | – | low |
 | Java / Kotlin (JVM) | symlink `lib_turso_java` in `~/Library/Java/Extensions` (on macOS's default `java.library.path`; tested). On Linux use `-Djava.library.path=` or `LD_LIBRARY_PATH`; on Windows, `PATH`. | **Semi-supported** | – | Newer JDKs warn about native access. |
-| .NET / C# | `conn.EnableExtensions(); conn.LoadExtension(path)`, with the path printed by `fylo link` | **Supported** | – | low; the `turso_ext` interface follows the engine version |
+| .NET / C# | `conn.EnableExtensions(); conn.LoadExtension(path)`, with the path printed by `byckr link` | **Supported** | – | low; the `turso_ext` interface follows the engine version |
 
-**Windows:** symlinks need Developer Mode or admin, so `fylo link` falls back
+**Windows:** symlinks need Developer Mode or admin, so `byckr link` falls back
 to a hard link or a copy, and `--check` compares hashes.
 
 **What symlinks fix:** placement. No package file is overwritten, no lockfile
@@ -415,8 +415,8 @@ the handler preludes, and `docs/SUPPORT_TIERS.md`.
 
 **BYCKR is a first-class driver** (`fylo:///absolute/root`, ADR 0032).
 
-- **Process.** `FyloStore` finds `fylo` on `PATH` (`ty doctor` checks it, as
-  "fylo datasource"). It holds **one long-lived `fylo exec --loop`
+- **Process.** `FyloStore` finds `byckr` on `PATH` (`ty doctor` checks it, as
+  "byckr datasource"). It holds **one long-lived `byckr exec --loop`
   subprocess** and speaks NDJSON machine protocol v1.
 - **Operations used.** `putData`, `patchDoc`, `getDoc`, `getLatest`, `delDoc`,
   `findDocs`, `createCollection`, `dropCollection`, `inspectCollection`,
@@ -455,9 +455,9 @@ the handler preludes, and `docs/SUPPORT_TIERS.md`.
 
 | Question | Answer |
 |---|---|
-| Does TACHYON load Turso or libSQL SDKs in-process? | **No.** It's a Rust server with `sqlx`, `tiberius` and a BYCKR subprocess, so `fylo link` (layer 2) has nothing to link. |
-| Can it run `fylo link`, or does it need a Rust crate API? | **A crate API: layer 1.** `fylo link` is for apps using Turso's language SDKs. TACHYON should depend on the `fylo` crate and drop the subprocess. That is why the recommendation now leads with the crate. |
-| Can it live with the exact pin? | **Yes.** TACHYON already pins BYCKR, and its CI lanes install a pinned BYCKR. Through Cargo, the Turso pin comes with the `fylo` crate version, and `Cargo.lock` enforces it. The cost is that `turso_core` and its dependencies join TACHYON's graph and `cargo deny` review. A `storage-fylo` feature can keep them out of builds that don't use BYCKR. |
+| Does TACHYON load Turso or libSQL SDKs in-process? | **No.** It's a Rust server with `sqlx`, `tiberius` and a BYCKR subprocess, so `byckr link` (layer 2) has nothing to link. |
+| Can it run `byckr link`, or does it need a Rust crate API? | **A crate API: layer 1.** `byckr link` is for apps using Turso's language SDKs. TACHYON should depend on the `byckr` crate and drop the subprocess. That is why the recommendation now leads with the crate. |
+| Can it live with the exact pin? | **Yes.** TACHYON already pins BYCKR, and its CI lanes install a pinned BYCKR. Through Cargo, the Turso pin comes with the `byckr` crate version, and `Cargo.lock` enforces it. The cost is that `turso_core` and its dependencies join TACHYON's graph and `cargo deny` review. A `storage-fylo` feature can keep them out of builds that don't use BYCKR. |
 | Browser, Wasm and mobile targets? | **Unaffected by the server change.** Tac's browser, WebView and mobile targets don't use BYCKR today; their stores are IndexedDB or custom adapters, and Yon runs on the host. Adding BYCKR to Tac (BYCKR-Wasm on the web, the native crate in app hosts) is designed in §7.4. |
 | Do TACHYON's Ruby, PHP, Dart, F#, C++ handlers lose BYCKR when BYCKR drops those languages? | **No.** They reach BYCKR through Yon's resource channel, and Yon is Rust. BYCKR's language scope and TACHYON's language scope are independent. |
 | Does the new scope break TACHYON? | **Yes, if BYCKR drops NDJSON protocol v1 before TACHYON moves to the crate.** Both repos must move together (§7.3). |
@@ -467,7 +467,7 @@ the handler preludes, and `docs/SUPPORT_TIERS.md`.
 **Driver:**
 
 1. **`FyloStore`.** Replace the subprocess and NDJSON client (`fylo.rs` and its
-   ten submodules) with calls on `fylo::Root`. The typed API covers
+   ten submodules) with calls on `byckr::Root`. The typed API covers
    documents, collections and the queue; `root.sql()` covers raw SQL.
    - Blocking engine calls run in `spawn_blocking`.
    - The resource-channel commands, and every language's `DataSource` API,
@@ -491,19 +491,19 @@ the handler preludes, and `docs/SUPPORT_TIERS.md`.
    already says the scroll snapshot "can move back into BYCKR without a change
    to the API".
 5. **Transactions.** Single-collection transactions become possible. Today
-   TACHYON refuses them. It's optional, under `EYCKR_TXN_SCOPE` rules.
+   TACHYON refuses them. It's optional, under `EBYCKR_TXN_SCOPE` rules.
 6. **Patch.** The patch queue can go if BYCKR's patch returns the stored
    document atomically.
 
 **Tooling and dependencies:**
 
-7. **Doctor and toolchain.** The "fylo datasource" requirement no longer needs
-   the `fylo` binary on `PATH`. Keep it only if TACHYON still calls the CLI for
+7. **Doctor and toolchain.** The "byckr datasource" requirement no longer needs
+   the `byckr` binary on `PATH`. Keep it only if TACHYON still calls the CLI for
    admin.
 8. **Dependency policy.**
    - `turso_core` (pre-1.0, MIT) and BYCKR's crates enter `Cargo.lock`, behind
      a `storage-fylo` feature.
-   - The Linux and Windows CI lanes stop installing a pinned `fylo` binary for
+   - The Linux and Windows CI lanes stop installing a pinned `byckr` binary for
      the storage tests and compile the crate instead.
    - Expect a longer build.
 9. **Process.** BYCKR's root lease, and optionally its hot set, are held by the
@@ -633,7 +633,7 @@ Java (TeaVM), Kotlin, Swift, C#, Ruby, Rust, Dart, C++ and others.
 | Target | Secure context? | OPFS synchronous handles | BYCKR for Tac |
 |---|---|---|---|
 | Web, over HTTPS | yes | Chrome 102 (all synchronous from 108), Firefox 111, Safari 16.4. Off in Lockdown Mode. | **`fylo-browser.wasm` over one `.vdbx` file in OPFS**, in a dedicated Worker |
-| macOS and iOS WKWebView, `tachyon-app://bundle` | **no**, per TACHYON ADR 0065. WKWebView has no public API to mark a custom scheme secure. | **unavailable**: WebKit's OPFS interfaces are `[SecureContext]` | **Native BYCKR in the app host**: link the `fylo` crate into the host's Rust companion, which TACHYON already does for Rust services. Reach it through the native bridge (ADR 0089). Store the root in the app's container. |
+| macOS and iOS WKWebView, `tachyon-app://bundle` | **no**, per TACHYON ADR 0065. WKWebView has no public API to mark a custom scheme secure. | **unavailable**: WebKit's OPFS interfaces are `[SecureContext]` | **Native BYCKR in the app host**: link the `byckr` crate into the host's Rust companion, which TACHYON already does for Rust services. Reach it through the native bridge (ADR 0089). Store the root in the app's container. |
 | Android WebView, `https://appassets.tachyon.local` | yes (intercepted HTTPS) | WebView 109+ | Wasm works, but **native is recommended**: one implementation for every app target, durable app storage, outside WebView eviction |
 | Windows WebView2, `https://tachyon.local` | yes | follows Edge | Wasm works; **native recommended** for the same reasons |
 | Linux WebKitGTK, `tachyon://app` | only if registered as secure (`webkit_security_manager_register_uri_scheme_as_secure`) | **off by default until WebKitGTK 2.56**, not yet released | **native** |
@@ -729,7 +729,7 @@ send, so neither fits Tac as it stands.
    Worker, `host-vfs.mjs`) into `dist/web`, pinned to the same BYCKR version as
    the server crate and loaded lazily.
 3. **Native hosts** (macOS, iOS, Android, Windows, Linux):
-   - link the `fylo` crate into the Rust companion
+   - link the `byckr` crate into the Rust companion
    - add a storage bridge operation that answers entity commands natively
    - keep the root in the app's data folder
 4. **Synchronous Wasm languages:** use ADR 0090 parking for `"fylo"`, not
@@ -766,9 +766,9 @@ cover.
 | **Yon** | The language's TACHYON `DataSource` / Store reaches Yon's BYCKR datasource through the resource channel. Yon runs BYCKR through the crate, in-process (§7.3). | supported (TACHYON API) |
 | **Tac-W** | Tac's built-in `"fylo"` adapter, on the web: `.vdbx` in OPFS, in a Worker (§7.4) | supported once built |
 | **Tac-N** | Tac's built-in `"fylo"` adapter, in native apps: the crate in the app host, reached over the native bridge (§7.4) | supported once built |
-| **SDK** | the Turso SDK plus `fylo link` (§6.2) | see §6.2 for each placement's label |
-| **Crate** | the `fylo` Rust crate (§6.1) | supported |
-| **C** | BYCKR's build of Turso's C library (`turso_sdk_kit` with BYCKR compiled in, the same file `fylo link` ships for Go). Its header is Turso's C API, and SQL over §4's tables reaches documents and the queue. | supported (C ABI); version pinned |
+| **SDK** | the Turso SDK plus `byckr link` (§6.2) | see §6.2 for each placement's label |
+| **Crate** | the `byckr` Rust crate (§6.1) | supported |
+| **C** | BYCKR's build of Turso's C library (`turso_sdk_kit` with BYCKR compiled in, the same file `byckr link` ships for Go). Its header is Turso's C API, and SQL over §4's tables reaches documents and the queue. | supported (C ABI); version pinned |
 | **FFI** | a thin binding over **C**, in the language's own FFI | BYCKR-maintained, generated where a generator exists |
 
 **Coverage per language:**
@@ -868,30 +868,30 @@ through §4's tables and functions.
 
 | Item | Why |
 |---|---|
-| `clients/python`, `node`, `go`, `rust`, `csharp`, `java` (≈3,300 lines) | Turso SDKs plus `fylo link`, or the crate for Rust |
+| `clients/python`, `node`, `go`, `rust`, `csharp`, `java` (≈3,300 lines) | Turso SDKs plus `byckr link`, or the crate for Rust |
 | `clients/ruby`, `php`, `dart` (≈1,100 lines) | These languages stay **supported inside TACHYON** (Yon and Tac, §7.5), which doesn't use these shims. Standalone use, if wanted later, comes back as thin FFI bindings over the C library, not as NDJSON shims. |
 | `clients/flutter` (a WebView host of the JS engine) | Dart stays in scope through TACHYON. A standalone Flutter route would be FFI over the C library (§7.5), not a WebView. |
 | `tests/interop/shim-interop.test.js` | no shims; replaced by a Turso-SDK conformance suite |
 | the `fylo-clients.tar.gz` release asset and its install docs | no clients |
-| BYCKR's own SQL dialect (`fylo-query/src/sql.rs` planner and the `executeSQL` subset) | Replaced by Turso SQL over the §4 tables; `fylo sql` runs on `turso_core`. **Deferred to the release after next:** TACHYON 26.36.01's raw SQL calls `executeSQL` (see "Release order" below). |
+| BYCKR's own SQL dialect (`byckr-query/src/sql.rs` planner and the `executeSQL` subset) | Replaced by Turso SQL over the §4 tables; `byckr sql` runs on `turso_core`. **Deferred to the release after next:** TACHYON 26.36.01's raw SQL calls `executeSQL` (see "Release order" below). |
 | the **public** NDJSON client contract (`api/machine/v1` as a versioned interface for third-party clients) | No external client but TACHYON speaks it. **Frozen in the next release and removed in the one after** (see "Release order"). |
 
 **Kept, possibly reshaped:**
 
 | Item | Status |
 |---|---|
-| `fylo` CLI (admin, version control, schema, pack, verify) | kept |
-| `fylo exec --loop` (the CLI's public NDJSON loop) and the WASI artifact's interchange contract | **Kept, frozen and deprecated, for one release; then removed.** TACHYON 26.36.01 and its current release candidate run `fylo exec --loop` with machine protocol v1 (ADR 0032). Removal follows once a TACHYON release on the crate has shipped (see "Release order"). |
-| The batch interface inside the module (`fylo_exec`) and the Worker's message protocol | **Kept, private:** shipped only together with BYCKR's own browser loader, and checked by `fylo_abi_version`. Not a public contract. |
+| `byckr` CLI (admin, version control, schema, pack, verify) | kept |
+| `byckr exec --loop` (the CLI's public NDJSON loop) and the WASI artifact's interchange contract | **Kept, frozen and deprecated, for one release; then removed.** TACHYON 26.36.01 and its current release candidate run `byckr exec --loop` with machine protocol v1 (ADR 0032). Removal follows once a TACHYON release on the crate has shipped (see "Release order"). |
+| The batch interface inside the module (`byckr_exec`) and the Worker's message protocol | **Kept, private:** shipped only together with BYCKR's own browser loader, and checked by `byckr_abi_version`. Not a public contract. |
 | `fylo-browser.wasm`, the `.vdbx` Worker (`fylo-single-file-worker.mjs`, `single-file-vfs.mjs`, `host-vfs.mjs`), and the `clients/browser` loader | **Kept and promoted:** a `.vdbx` file in OPFS becomes the default browser storage, and Tac's `"fylo"` adapter builds on it (§7.4). JS is a Turso language, and the browser has no Turso route. |
 | The folder-root browser mode (two Workers and a `SharedArrayBuffer`) and the older JS engine (`FyloBrowser` over OPFS or File System Access) | **The user decides (§10).** Explorer's folder picking uses them, and they need cross-origin isolation. Neither is needed by Tac. |
 | `clients/swift`, `clients/kotlin`, `clients/mobile` (WebView hosts of the JS engine) | **Replaced, not just removed** (reopened 2026-11-01). Swift and Kotlin stay supported: inside TACHYON through Tac-N (the native hosts link the crate), and standalone through the C library (Swift: module map plus `.xcframework`) and the Java route with an Android AAR (Kotlin) (§7.5). The WebView hosts and the mobile bridge go, because they run the weaker JS engine. |
-| **New:** BYCKR's build of Turso's C library, shipped for C, C++ and Swift, plus Swift and Android packaging | The same `turso_sdk_kit` file `fylo link` already builds for Go, published with its header, an `.xcframework`, and an Android AAR. |
+| **New:** BYCKR's build of Turso's C library, shipped for C, C++ and Swift, plus Swift and Android packaging | The same `turso_sdk_kit` file `byckr link` already builds for Go, published with its header, an `.xcframework`, and an Android AAR. |
 
 **New:**
 
-- the `fylo` crate, published
-- `fylo link`
+- the `byckr` crate, published
+- `byckr link`
 - the binding artifacts per release
 - `api/sql/v1` (the table mapping, functions, errors and transaction scope)
 - a conformance suite running each stock Turso SDK, at the pinned version,
@@ -905,18 +905,18 @@ This section follows constraints from TACHYON's Release Coordinator,
 **The constraint.** BYCKR's next release must not break TACHYON 26.36.01, or
 TACHYON's current release candidate.
 
-- Both start `fylo` from `PATH` and drive `fylo exec --loop` over machine
+- Both start `byckr` from `PATH` and drive `byckr exec --loop` over machine
   protocol v1 (TACHYON ADR 0032, `crates/tachyon-core/src/storage/fylo.rs`).
 - Their raw SQL goes through `executeSQL`, in BYCKR's own dialect.
-- A user who upgrades `fylo` on `PATH` would break an installed TACHYON if v1
+- A user who upgrades `byckr` on `PATH` would break an installed TACHYON if v1
   disappeared.
 
 **Option A: compatibility window (recommended).**
 
 - **BYCKR's next release** ships all of the new interfaces: the crate,
-  `fylo link`, the C library and the browser `.vdbx` default.
+  `byckr link`, the C library and the browser `.vdbx` default.
 - **It also keeps, frozen and deprecated:**
-  - `fylo exec --loop`
+  - `byckr exec --loop`
   - machine protocol v1, with the operations ADR 0032 uses
   - `executeSQL` with BYCKR's dialect
 
@@ -924,14 +924,14 @@ TACHYON's current release candidate.
   v1, and the deprecation is documented.
 - **TACHYON's next release** moves Yon to the crate, adds Tac's `"fylo"`
   adapter, and closes its two gaps (§7.5).
-- **The BYCKR release after that** removes v1, `fylo exec --loop` and BYCKR's
+- **The BYCKR release after that** removes v1, `byckr exec --loop` and BYCKR's
   SQL dialect. Only once TACHYON's crate-based release is out.
 - **Why A:**
   - The two release trains don't wait for each other.
   - TACHYON 26.36.01 and the current release candidate keep working against
     any BYCKR from now until the removal.
   - The cost is one more release of code that already exists and is tested
-    (`fylo-machine`, the `exec` CLI, `fylo-query/src/sql.rs`), frozen.
+    (`byckr-machine`, the `exec` CLI, `byckr-query/src/sql.rs`), frozen.
 
 **Option B: ship together.**
 
@@ -939,7 +939,7 @@ TACHYON's current release candidate.
   TACHYON's current release candidate.
 - v1 is removed at once.
 - It is simpler in code, but it couples the two schedules. An older TACHYON
-  still breaks if someone upgrades `fylo` alone, unless TACHYON's installers pin
+  still breaks if someone upgrades `byckr` alone, unless TACHYON's installers pin
   BYCKR and doctor refuses a mismatch.
 
 **This softens rule 4 ("no backward compatibility").** That is for TACHYON's
@@ -956,15 +956,15 @@ as a question in §10.
 
 **Phase 1: layer 1 spike, in BYCKR and TACHYON together.**
 
-1. `fylo` crate facade (`Root`, documents, queue) without SQL.
+1. `byckr` crate facade (`Root`, documents, queue) without SQL.
 2. In a TACHYON worktree, switch `FyloStore` to it behind a feature.
 3. Run TACHYON's BYCKR tests (`storage/tests/fylo_*`,
-   `tachyon-cli/tests/it/fylo_datasource.rs`) unchanged.
+   `tachyon-cli/tests/it/byckr_datasource.rs`) unchanged.
 4. Measure latency against the subprocess, and check cancellation behaviour.
 
 **Phase 2: SQL core.**
 
-1. Patch `turso_core` at 0.8.3 to add the `fylo` feature. Build read-only
+1. Patch `turso_core` at 0.8.3 to add the `byckr` feature. Build read-only
    tables with pushdown.
 2. Then add writes, transactions and the queue functions.
 3. In TACHYON, move raw SQL to bound parameters and drop the SEC-3 escaping.
@@ -973,7 +973,7 @@ as a question in §10.
 **Phase 3: layer 2.**
 
 1. Build the binding artifacts for JS and Go first.
-2. Add `fylo link [--check|--undo]`.
+2. Add `byckr link [--check|--undo]`.
 3. Run the conformance suite for `@tursodatabase/database` and `tursogo`.
 4. Then Python, Java and .NET.
 5. Cover macOS, Linux and Windows, with the hard-link or copy fallback on
@@ -1015,15 +1015,15 @@ phase 3).
    - Delete the §8 items that TACHYON doesn't use: the nine NDJSON shims, the
      shim interop tests, the WebView hosts, and the `fylo-clients.tar.gz`
      asset.
-   - Ship the crate, `fylo link`, the binding artifacts, the C library and the
+   - Ship the crate, `byckr link`, the binding artifacts, the C library and the
      browser `.vdbx` default.
-   - **Keep `fylo exec --loop`, machine protocol v1 and `executeSQL` frozen
+   - **Keep `byckr exec --loop`, machine protocol v1 and `executeSQL` frozen
      and deprecated.**
-   - Rewrite the README Quick Start around Turso SDKs plus `fylo link`, and
+   - Rewrite the README Quick Start around Turso SDKs plus `byckr link`, and
      the crate.
    - Before release, run TACHYON 26.36.01's BYCKR storage tests
-     (`storage::tests::fylo_*`, `tachyon-cli/tests/it/fylo_datasource.rs`)
-     against the new `fylo` binary. That proves nothing broke.
+     (`storage::tests::fylo_*`, `tachyon-cli/tests/it/byckr_datasource.rs`)
+     against the new `byckr` binary. That proves nothing broke.
 2. **TACHYON's next release** (all of these target it):
    - Yon's `FyloStore` on the in-process crate, with bound parameters replacing
      the SEC-3 literal rendering (§11)
@@ -1032,8 +1032,8 @@ phase 3).
      run services
    - Lua datasource access (§7.5)
 3. **The BYCKR release after TACHYON's ships:**
-   - remove machine protocol v1, `fylo exec --loop`, `executeSQL` and BYCKR's
-     SQL dialect (`fylo-query/src/sql.rs`)
+   - remove machine protocol v1, `byckr exec --loop`, `executeSQL` and BYCKR's
+     SQL dialect (`byckr-query/src/sql.rs`)
    - retire `api/machine/v1`
 
 Under Option B, steps 1 and 3 merge into one BYCKR release that ships with step 2,
@@ -1052,7 +1052,7 @@ after TACHYON's current release candidate.
 - **approved on 2026-11-01:**
   - the exact Turso pin
   - TACHYON running BYCKR in-process through the crate
-  - no public `fylo exec --loop` or WASI contract (its removal now waits one
+  - no public `byckr exec --loop` or WASI contract (its removal now waits one
     release; see question 3)
   - native BYCKR on Tac's app targets
   - parking for synchronous Wasm languages
@@ -1085,7 +1085,7 @@ after TACHYON's current release candidate.
    Confirm?
 3. **Release order with TACHYON** (§8 "Release order"). This softens the "no
    backward compatibility" rule. Choose one:
-   - **(A, recommended)** BYCKR's next release keeps `fylo exec --loop`,
+   - **(A, recommended)** BYCKR's next release keeps `byckr exec --loop`,
      machine protocol v1 and `executeSQL` frozen and deprecated, so TACHYON
      26.36.01 and its current release candidate keep working. Remove them in
      the BYCKR release after TACHYON's crate-based release ships.
@@ -1105,7 +1105,7 @@ Minor, with defaults the plan follows unless the user says otherwise:
 **BYCKR:**
 - **New ADR 0019:**
   - the crate as the native API
-  - `fylo link`
+  - `byckr link`
   - the Turso pin
   - the no-listener rule restated, with ADR 0007 standing and ADR 0012 still
     withdrawn
@@ -1113,7 +1113,7 @@ Minor, with defaults the plan follows unless the user says otherwise:
 - **ADR 0004:** amended for `turso_core` and for shipping third-party binding
   builds.
 - **New `api/sql/v1`.**
-- **`api/errors/v1.json`:** gains `EYCKR_TXN_SCOPE`.
+- **`api/errors/v1.json`:** gains `EBYCKR_TXN_SCOPE`.
 - **Retired:** `api/machine/v1` as a public contract. It is frozen and
   deprecated in the next release and removed in the release after TACHYON's
   crate-based release (§8 "Release order"). ADR 0019 records the window.
@@ -1196,10 +1196,10 @@ Read from source, not run:
 **BYCKR** (`24f43a6`)
 - `README.md`, `clients/README.md`
 - ADRs 0004, 0007, 0008, 0012, 0013, 0014, 0016, 0017
-- `crates/fylo-query/src/sql.rs`
-- `crates/fylo-machine/src/lib.rs`
-- `crates/fylo-vfs/src/lib.rs`
-- `crates/fylo-format/src/ttid_timestamps.rs`
+- `crates/byckr-query/src/sql.rs`
+- `crates/byckr-machine/src/lib.rs`
+- `crates/byckr-vfs/src/lib.rs`
+- `crates/byckr-format/src/ttid_timestamps.rs`
 - `api/machine/v1/`
 - `tests/interop/`
 

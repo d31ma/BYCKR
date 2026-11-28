@@ -12,7 +12,7 @@
         <h2>Rebuilding an index</h2>
         <p>
             Run this after operator-level recovery, or whenever an external process has modified
-            data files directly — FYLO cannot see writes it did not make.
+            data files directly — BYCKR cannot see writes it did not make.
         </p>
         <docs-sample topic="rebuild" hydrate="load" />
         <pre class="code-block"><code>{documentationRecovery.rebuildCliCode}</code></pre>
@@ -53,7 +53,7 @@
             <code>state</code> and <code>generation</code> come from the durable
             collection-generation record; <code>transactionId</code> is also present while that
             record is <code>writing</code>. <code>activity</code> reports the latest rollback or
-            startup recovery this FYLO instance observed — <code>rolling-back</code>,
+            startup recovery this BYCKR instance observed — <code>rolling-back</code>,
             <code>recovering</code>, <code>idle</code>, or <code>failed</code> — with transaction,
             operation, phase, timestamps, and failure detail where available. A malformed durable
             record returns <code>state: 'corrupt'</code> with a <code>detail</code> field.
@@ -93,7 +93,7 @@
         <p>
             Alert on every <code>.failed</code> event and record elapsed time from the paired
             timestamps. Event handlers are best-effort observability hooks, not a durable audit log:
-            FYLO catches handler failures so monitoring code cannot break a storage operation.
+            BYCKR catches handler failures so monitoring code cannot break a storage operation.
         </p>
     </div>
 

@@ -18,7 +18,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn create(label: &str) -> Self {
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-txn2-{label}-{}-{}",
+            "byckr-txn2-{label}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -607,7 +607,7 @@ fn a_long_namespace_log_is_settled_by_the_writer() {
 fn a_sidecar_root_commits_and_recovers_over_two_collections() {
     use byckr_storage_native::FilesystemProfile;
     let path = byckr_test_support::TestFolder::path().join(format!(
-        "fylo-txn2-sidecar-{}-{}",
+        "byckr-txn2-sidecar-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

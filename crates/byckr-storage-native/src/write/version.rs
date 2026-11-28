@@ -2700,7 +2700,7 @@ mod tests {
     #[test]
     fn recovery_does_not_normalize_an_idle_javascript_repository() {
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-idle-version-repository-{}",
+            "byckr-idle-version-repository-{}",
             generate_ttid().unwrap()
         ));
         fs::create_dir_all(root.join(".fylo-vcs/staging")).unwrap();

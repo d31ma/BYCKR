@@ -25,7 +25,7 @@ impl Database {
     fn create() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-engine-vdbx-{}-{}",
+            "byckr-engine-vdbx-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

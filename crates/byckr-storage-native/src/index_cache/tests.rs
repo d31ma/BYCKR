@@ -25,7 +25,7 @@ impl IndexCacheFixture {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-index-cache-{}-{}-{}",
+            "byckr-index-cache-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

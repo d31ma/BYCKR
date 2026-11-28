@@ -11,7 +11,7 @@ filesystems have passed.
 
 ## Choosing locks or the lock-free lease
 
-At open, BYCKR checks two things, both in `fylo-storage-native`:
+At open, BYCKR checks two things, both in `byckr-storage-native`:
 
 - `FilesystemInfo::of(file)` names the filesystem (`fstatfs` on Linux and
   macOS, `GetVolumeInformationByHandleW` and the remote-protocol query on
@@ -34,7 +34,7 @@ OS lock call.
 
 ## The locks
 
-`fylo_storage_native::ByteRangeLockFile` takes one byte, shared or exclusive,
+`byckr_storage_native::ByteRangeLockFile` takes one byte, shared or exclusive,
 with a non-waiting `try_lock` or a waiting `lock(byte, mode, timeout)`.
 `open(path)` opens the file for reading and writing; `open_read_only(path)`
 works on a read-only file or mount too, shares the process's existing handle
@@ -90,9 +90,9 @@ already in `Cargo.lock`, so the graph gains no crate.
 
 | Crate                | Owner                 | Features                                                         | Why                                                                                   | License             | Target impact                          |
 | -------------------- | --------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------- | -------------------------------------- |
-| `libc` 0.2.189       | `fylo-storage-native` | none (`default-features = false`)                                | `struct flock` and the `F_OFD_*` commands differ per target; hand-written declarations would get one wrong | MIT or Apache-2.0   | Unix only; already linked via `errno`, `getrandom`, `rustix` |
-| `rustix` 1.1.4 (now on all Unix, was Apple only) | `fylo-storage-native` | `fs` | safe `fstatfs` for `FilesystemInfo` | Apache-2.0 WITH LLVM-exception, Apache-2.0 or MIT | already linked |
-| `windows-sys` 0.61.2 | `fylo-storage-native` | `Win32_Foundation`, `Win32_Storage_FileSystem`, `Win32_System_IO` | `LockFileEx`, `UnlockFileEx`, `GetFileInformationByHandle`                            | MIT or Apache-2.0   | Windows only; already linked via `errno`, `tokio` |
+| `libc` 0.2.189       | `byckr-storage-native` | none (`default-features = false`)                                | `struct flock` and the `F_OFD_*` commands differ per target; hand-written declarations would get one wrong | MIT or Apache-2.0   | Unix only; already linked via `errno`, `getrandom`, `rustix` |
+| `rustix` 1.1.4 (now on all Unix, was Apple only) | `byckr-storage-native` | `fs` | safe `fstatfs` for `FilesystemInfo` | Apache-2.0 WITH LLVM-exception, Apache-2.0 or MIT | already linked |
+| `windows-sys` 0.61.2 | `byckr-storage-native` | `Win32_Foundation`, `Win32_Storage_FileSystem`, `Win32_System_IO` | `LockFileEx`, `UnlockFileEx`, `GetFileInformationByHandle`                            | MIT or Apache-2.0   | Windows only; already linked via `errno`, `tokio` |
 
 Removal path: `std` offers only whole-file locks (`File::lock`), and `rustix`
 only whole-file `fcntl` locks. If either gains byte ranges, the module can drop
@@ -100,10 +100,10 @@ its `unsafe` and both direct dependencies.
 
 ## The harness
 
-`fylo-lock-harness` is a binary of `fylo-storage-native`.
+`fylo-lock-harness` is a binary of `byckr-storage-native`.
 
 ```sh
-cargo build --release -p fylo-storage-native --bin fylo-lock-harness
+cargo build --release -p byckr-storage-native --bin fylo-lock-harness
 target/release/fylo-lock-harness qualify --dir <directory on the filesystem> \
     --procs 8 --threads 2 --seconds 10 --label "<filesystem>" --json result.json
 ```
@@ -139,7 +139,7 @@ It creates a 32 KiB scratch file in the directory and runs:
    counter must equal the number of entries the holders reported, so an
    overlap or a lost update fails the run.
 
-The exit status is 1 when any check fails. `cargo test -p fylo-storage-native`
+The exit status is 1 when any check fails. `cargo test -p byckr-storage-native`
 runs a two-second version.
 
 Across machines (spike 2), every machine runs part of the load on one shared
@@ -186,7 +186,7 @@ flags without a `--`.
 
 On the ATLAS share, writing a `.vdbx` first needed two fixes, both on
 develop: the lease file is flushed with `fsync`, because `smbfs` refuses
-`F_FULLFSYNC` (`0a65795`), and `fylo pack` falls back to a rename when the
+`F_FULLFSYNC` (`0a65795`), and `byckr pack` falls back to a rename when the
 filesystem refuses hard links with any error (`9f666cd`). Numbers and the
 full sequence are in `docs/QUERY_RELEASE_QUALIFICATION.md`, "Single-file
 `.vdbx` databases on ATLAS".
@@ -213,8 +213,8 @@ through the release CLI and the spike harness
 | ----- | ----------------- | --------------------- |
 | What BYCKR picks | lease, lease byte held exclusive (probe granted, unqualified) | byte-range locks (qualified) |
 | CLI round trip | passed | passed |
-| `fylo pack` onto the filesystem | passed (10.7 s for 2 × 2,000 documents) | passed (3.4 s) |
-| `fylo unpack` onto the filesystem | **fails**: directory root, see below | passed, all 2,000 documents match |
+| `byckr pack` onto the filesystem | passed (10.7 s for 2 × 2,000 documents) | passed (3.4 s) |
+| `byckr unpack` onto the filesystem | **fails**: directory root, see below | passed, all 2,000 documents match |
 | `compact`, then `compact --shrink` | passed; 112 → 120 → 112 MiB, 0 extents punched | passed; 112 → 120 → 112 MiB, 1 extent punched |
 | `verify` after shrinking | ok | ok |
 | Second and third writer while the first holds the file | `EBUSY` after 5.0 s each | both wrote at once (73 ms, 51 ms) |
@@ -243,22 +243,22 @@ Known failures:
   in progress). macOS writes AppleDouble `._<name>` files next to a root's
   shard directories. Building a directory root there then fails with
   `ENATIVE_UNSAFE_PATH: document shard is not a regular directory:
-  …/.collections/items/docs/._0`, and `fylo unpack` onto exFAT fails with
+  …/.collections/items/docs/._0`, and `byckr unpack` onto exFAT fails with
   `ENATIVE_METADATA: layout copy failed verification: document 4VRNF520000
   differs in the copy`.
-- **`cargo test -p fylo-storage-native` does not compile on Windows.** The
+- **`cargo test -p byckr-storage-native` does not compile on Windows.** The
   test helper `copy_frame` in
   `src/segments/container_medium/tests/encryption.rs:402` imports
   `std::os::unix::fs::FileExt`, which fails with `E0433` and then `E0599`
   for `read_exact_at` and `write_all_at`. All nine integration test targets
   of the crate pass on Windows, among them `vdbx_pack` (10) and `vdbx_root`
-  (8). So does `cargo test -p fylo-cli --test vdbx_database` (12).
+  (8). So does `cargo test -p byckr-cli --test vdbx_database` (12).
 - **The ENOTTY corruption, fixed in `70d468b`.** Before that commit,
   `ENOTTY` from `F_PUNCHHOLE` on exFAT failed `clear_extent` after the
   extent had already been allocated. The first `createCollection` on a
   fresh database failed. Later writes reported `ENATIVE_CONCURRENT_WRITE`,
   reads reported "segment collection has no valid generation slot", and
-  `fylo verify` found an `extentHeaderMismatch`. `70d468b` makes the punch
+  `byckr verify` found an `extentHeaderMismatch`. `70d468b` makes the punch
   fall back to writing zeros. A failed clear still leaves the extent
   allocated, so another filesystem error at that point could leave the same
   mismatch.
@@ -268,7 +268,7 @@ Logs and raw JSON: `/Volumes/FORGE/Logs/BYCKR/fxdb-atlas/exfat/` and
 the ENOTTY fix, is in `exfat-7f7d1ec/`.
 
 A filesystem joins `QUALIFIED` in
-`crates/fylo-storage-native/src/byte_range_lock/filesystem.rs`, the list of
+`crates/byckr-storage-native/src/byte_range_lock/filesystem.rs`, the list of
 those where `.vdbx` byte-range locks are enabled, only with a passed row here.
 A filesystem whose probe fails is recorded as "lease fallback": it is
 supported, through the lock-free lease.

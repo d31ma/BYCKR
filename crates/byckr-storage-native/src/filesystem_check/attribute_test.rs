@@ -87,7 +87,7 @@ mod tests {
     #[test]
     fn an_apple_double_file_beside_the_probe_file_means_no_native_attributes() {
         let directory =
-            std::env::temp_dir().join(format!("fylo-apple-double-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("byckr-apple-double-test-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("probe.tmp");
         std::fs::write(ProbeFiles::apple_double_of(&path), b"emulated").unwrap();
@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn no_apple_double_file_means_native_attributes() {
-        let path = std::env::temp_dir().join("fylo-apple-double-missing-probe.tmp");
+        let path = std::env::temp_dir().join("byckr-apple-double-missing-probe.tmp");
 
         AttributeTest::require_no_apple_double(&path).unwrap();
     }

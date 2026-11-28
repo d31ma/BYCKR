@@ -10,7 +10,7 @@
     <div class="doc-section">
         <h2>Layout</h2>
         <p>
-            Schemas live under <code>fylo.schema</code> in <code>application.json</code>, one
+            Schemas live under <code>yckr.schema</code> in <code>application.json</code>, one
             directory per collection. Any directory there containing a <code>manifest.json</code> is
             auto-created as a collection when the database opens.
         </p>
@@ -28,7 +28,7 @@
         <p>
             A migration is JSON, not code (ADR 0018). <code>migrations/v1-to-v2.json</code> lists
             the steps that turn a v1 document into a v2 one. Steps run in order on the document with
-            <code>_v</code> removed, then <code>_v</code> is stamped with the target version. FYLO
+            <code>_v</code> removed, then <code>_v</code> is stamped with the target version. BYCKR
             chains the step files along the manifest history, so a v1 document written two years ago
             is materialized in v3 shape without ever being rewritten on disk.
         </p>
@@ -44,7 +44,7 @@
             of the wrong type, such as <code>lower</code> on a number, fails the migration.
         </p>
         <p>
-            FYLO never runs JavaScript from a schema folder: a version step that has only an old
+            BYCKR never runs JavaScript from a schema folder: a version step that has only an old
             <code>upgraders/v1-to-v2.js</code> file fails with an error pointing at ADR 0018. A
             change the steps cannot express is an application update in two versions: add a version
             whose schema accepts both shapes, rewrite the documents with <code>patchDocs</code> or
@@ -65,7 +65,7 @@
             <li>
                 Queries and SQL <code>UPDATE</code> and <code>DELETE</code> match the migrated
                 document, so a query on a renamed field gives the same answer before and after
-                <code>fylo schema migrate</code>. Until the collection converges, a query on a field a
+                <code>byckr schema migrate</code>. Until the collection converges, a query on a field a
                 migration writes or renames reads every document instead of the index; other fields
                 keep it.
             </li>
@@ -81,14 +81,14 @@
                 <code>_v</code> the schema does not list fails the read with <code>ESCHEMA</code>.
             </li>
             <li>
-                <code>fylo schema inspect &lt;collection&gt;</code> reports the validation mode, the
+                <code>byckr schema inspect &lt;collection&gt;</code> reports the validation mode, the
                 head, how many documents are stored at each version and whether the collection has
                 converged, every document at the head. A converged collection's reads cost one
                 comparison of <code>_v</code>. The writer keeps the count for a registry collection
                 beside its registry and recounts it by scan whenever it is stale.
             </li>
             <li>
-                <code>fylo schema migrate &lt;collection&gt;</code> rewrites every document below
+                <code>byckr schema migrate &lt;collection&gt;</code> rewrites every document below
                 the head version at the head, validating and encrypting it as a write would. It
                 skips documents without <code>_v</code> unless given
                 <code>--include-unversioned</code>.
@@ -103,7 +103,7 @@
     <div class="doc-section">
         <h2>No arrays of objects</h2>
         <p>
-            FYLO schemas do not support arrays of objects — declare each nested object as its own
+            BYCKR schemas do not support arrays of objects — declare each nested object as its own
             collection. A schema that would accept <code>items</code> as a list of records throws on
             first read, naming the offending path. Arrays of scalars and nested objects used as
             fields are fine.
@@ -118,7 +118,7 @@
     <div class="doc-section">
         <h2>Strict mode</h2>
         <p>
-            Set <code>fylo.strict</code> to <code>true</code> to validate every document against the
+            Set <code>yckr.strict</code> to <code>true</code> to validate every document against the
             head schema before it is written. Without it, schemas still drive migrations and
             encryption registration but do not gate writes.
         </p>
@@ -133,7 +133,7 @@
     <div class="doc-section">
         <h2>Schemas drive encryption</h2>
         <p>
-            The <code>$encrypted</code> array in a schema is what tells FYLO which fields to encrypt
+            The <code>$encrypted</code> array in a schema is what tells BYCKR which fields to encrypt
             and, just as importantly, which fields must be decryptable on read. That registration is
             loaded on first read, so a read-only replica decrypts correctly without ever writing.
             See <a href="/docs/security">Encryption & access</a>.

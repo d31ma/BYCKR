@@ -1,13 +1,13 @@
 # Native configuration
 
-BYCKR reads native runtime settings from `application.json`, under the `fylo`
+BYCKR reads native runtime settings from `application.json`, under the `byckr`
 key. Environment variables no longer configure the engine implicitly. Keep
 non-secret settings in JSON and secrets in a secret manager or a private `.env`
 file beside that JSON file.
 
 ```json
 {
-    "fylo": {
+    "yckr": {
         "root": "./data",
         "schema": "./schemas",
         "strict": true,
@@ -28,7 +28,7 @@ for a configuration that does not require any secrets or schemas.
 ## Durability
 
 Every write is in its collection's write-ahead log before it returns
-([ADR 0013](adr/0013-collection-write-ahead-log.md)). `fylo.durability` chooses
+([ADR 0013](adr/0013-collection-write-ahead-log.md)). `yckr.durability` chooses
 how hard that log is flushed:
 
 - `"process"` (the default) flushes with `fsync`. Every acknowledged write
@@ -41,16 +41,16 @@ how hard that log is flushed:
   Mac.
 
 ```json
-{ "fylo": { "durability": "power-loss" } }
+{ "yckr": { "durability": "power-loss" } }
 ```
 
-Before downgrading BYCKR, stop every writer or run `fylo recover` on each
+Before downgrading BYCKR, stop every writer or run `byckr recover` on each
 collection: a release older than the write-ahead log refuses a collection
 whose log has not been checkpointed, rather than ignore its writes.
 
 ## Collection layout
 
-`fylo.layout` chooses how document collections created from now on store
+`yckr.layout` chooses how document collections created from now on store
 their documents ([ADR 0015](adr/0015-append-only-document-segments.md)):
 
 - `"files"` (the default) keeps one JSON file per document under `docs/`,
@@ -61,40 +61,40 @@ their documents ([ADR 0015](adr/0015-append-only-document-segments.md)):
   appends to a file that already exists.
 
 ```json
-{ "fylo": { "layout": "segments" } }
+{ "yckr": { "layout": "segments" } }
 ```
 
 The setting never changes an existing collection. `createCollection` also
-takes `"layout"` for one collection, and `fylo layout <collection> --to
+takes `"layout"` for one collection, and `byckr layout <collection> --to
 segments|files` moves an existing one, after checking the copy against every
 document. Raw-file collections, the EFS profile and roots with version control
 keep the file layout. A segment collection enforces `.as()` access in BYCKR
 but gives records no operating-system owner of their own, so a collection
 whose records name other owners needs `--allow-engine-only-access` to move.
 
-`fylo compact <collection>` reclaims the space old versions take,
-`fylo export <collection> --out <directory>` writes the one-file-per-document
-tree without changing the collection, and `fylo verify-segments` and
-`fylo salvage` check and rescue a damaged one. Before downgrading to a release
+`byckr compact <collection>` reclaims the space old versions take,
+`byckr export <collection> --out <directory>` writes the one-file-per-document
+tree without changing the collection, and `byckr verify-segments` and
+`byckr salvage` check and rescue a damaged one. Before downgrading to a release
 older than segments, move each segment collection back with
-`fylo layout <collection> --to files`; older releases refuse it.
+`byckr layout <collection> --to files`; older releases refuse it.
 
-`fylo pack <root> --out app.vdbx` copies a whole directory root, in either
+`byckr pack <root> --out app.vdbx` copies a whole directory root, in either
 layout, into a new single-file `.vdbx` database, after checking the copy
-against every document; `fylo unpack app.vdbx --out <directory>` writes a
+against every document; `byckr unpack app.vdbx --out <directory>` writes a
 database back out as a directory root in the file layout, each collection
-as `fylo export` writes it. Pack refuses a root with buckets, version
+as `byckr export` writes it. Pack refuses a root with buckets, version
 control or the embedded queue, which a database does not hold yet, and
 never replaces an existing file (ADR 0016).
 
 ## Encrypted databases
 
 A `.vdbx` database is plain unless you ask for encryption: it is opt-in per
-database and off by default. `fylo.encryption.file` asks for it:
+database and off by default. `yckr.encryption.file` asks for it:
 
 ```json
 {
-    "fylo": {
+    "yckr": {
         "root": "./app.vdbx",
         "encryption": { "key": "${YCKR_ENCRYPTION_KEY}", "file": true }
     }
@@ -102,10 +102,10 @@ database and off by default. `fylo.encryption.file` asks for it:
 ```
 
 With `file` set, a database this configuration creates (by a session that
-finds none at `fylo.root`, by `fylo create`, or by `fylo pack`) seals its
+finds none at `yckr.root`, by `byckr create`, or by `byckr pack`) seals its
 records, dictionaries, schema snapshots and directory with a key derived
-from `fylo.encryption.key` (ADR 0016 section 9). `fylo create app.vdbx
---encrypt` and `fylo pack <root> --out app.vdbx --encrypt` ask for it for
+from `yckr.encryption.key` (ADR 0016 section 9). `byckr create app.vdbx
+--encrypt` and `byckr pack <root> --out app.vdbx --encrypt` ask for it for
 one file and also need the key. `file` needs the key, but the key alone with
 `file` set needs no cipher salt: the salt pairs with the key only for
 `$encrypted` fields. Without `file`, the key and salt configure field
@@ -113,24 +113,24 @@ encryption as above, and the key also opens an encrypted database.
 
 An encrypted database opened without its key is locked: it lists no
 collections, and a read of a collection and every write fail with `EKEY`.
-A different key fails with `EKEY` too. `fylo verify app.vdbx` checks the
-file without the key, and `fylo inspect app.vdbx` reports `encrypted` and
+A different key fails with `EKEY` too. `byckr verify app.vdbx` checks the
+file without the key, and `byckr inspect app.vdbx` reports `encrypted` and
 `locked`. Losing the key loses the documents: there is no recovery.
 
-`fylo rekey app.vdbx --new-key '${YCKR_NEW_ENCRYPTION_KEY}'` rewrites an
+`byckr rekey app.vdbx --new-key '${YCKR_NEW_ENCRYPTION_KEY}'` rewrites an
 encrypted database under another key. `--new-key` names the new secret the
-way `fylo.encryption.key` names the current one, from the environment or a
+way `yckr.encryption.key` names the current one, from the environment or a
 `.env` file beside the configuration, and a literal key is refused; the
-database opens with `fylo.encryption.key` first, so a wrong one changes
+database opens with `yckr.encryption.key` first, so a wrong one changes
 nothing. The new file replaces the old in one rename, so a stop leaves one
-or the other whole. Then set `fylo.encryption.key` to the new secret.
-`fylo rekey app.vdbx --new-key '${NAME}' --encrypt` encrypts a plain
-database and `fylo rekey app.vdbx --decrypt` writes an encrypted one plain.
+or the other whole. Then set `yckr.encryption.key` to the new secret.
+`byckr rekey app.vdbx --new-key '${NAME}' --encrypt` encrypts a plain
+database and `byckr rekey app.vdbx --decrypt` writes an encrypted one plain.
 
 ## Discovery and precedence
 
 The CLI looks for `application.json` in its current working directory. Use
-`fylo --config /srv/app/application.json ...` to select a different file. Native
+`byckr --config /srv/app/application.json ...` to select a different file. Native
 SDKs expose the same selection through an optional `config` path; they do not
 load JSON or secret files themselves.
 
@@ -158,7 +158,7 @@ Use an exact, whole-value `${NAME}` string to reference a secret. BYCKR resolves
 only explicitly referenced names, first from the process's inherited environment,
 then from the `.env` beside the selected configuration. The variable name does
 not need a `YCKR_` prefix. Unreferenced variables never become engine settings.
-For example, setting `YCKR_ROOT` in a shell has no effect on `fylo.root`.
+For example, setting `YCKR_ROOT` in a shell has no effect on `yckr.root`.
 
 References are not shell expressions: no commands, recursive expansion, or
 embedded interpolation is performed. A missing reference fails with a sanitized
@@ -179,21 +179,21 @@ nested key:
 
 | Old environment setting | New JSON location         | JSON type               |
 | ----------------------- | ------------------------- | ----------------------- |
-| `YCKR_ROOT`             | `fylo.root`               | string path             |
-| `YCKR_SCHEMA`           | `fylo.schema`             | string path             |
-| `YCKR_STRICT`           | `fylo.strict`             | boolean                 |
-| `YCKR_SHARD_WIDTH`      | `fylo.shard.width`        | integer, 1-4            |
+| `YCKR_ROOT`             | `yckr.root`               | string path             |
+| `YCKR_SCHEMA`           | `yckr.schema`             | string path             |
+| `YCKR_STRICT`           | `yckr.strict`             | boolean                 |
+| `YCKR_SHARD_WIDTH`      | `yckr.shard.width`        | integer, 1-4            |
 | `YCKR_CHEX_BINARY`      | removed; CHEX is built in | —                       |
-| `YCKR_ENCRYPTION_KEY`   | `fylo.encryption.key`     | string secret reference |
-| `YCKR_CIPHER_SALT`      | `fylo.cipher.salt`        | string secret reference |
+| `YCKR_ENCRYPTION_KEY`   | `yckr.encryption.key`     | string secret reference |
+| `YCKR_CIPHER_SALT`      | `yckr.cipher.salt`        | string secret reference |
 
-`fylo.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
+`yckr.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
 `path` is the folder, and `autoPush` (default `false`) pushes the folder's new
 versions into the root's schema registry whenever a write opens the root, as
-`fylo schema push` would (ADR 0017 section 3).
+`byckr schema push` would (ADR 0017 section 3).
 
-CHEX schema validation now runs inside BYCKR, so `fylo.chex.binary` no longer
-exists. A configuration that still sets `fylo.chex` fails with a message asking
+CHEX schema validation now runs inside BYCKR, so `yckr.chex.binary` no longer
+exists. A configuration that still sets `yckr.chex` fails with a message asking
 you to remove it.
 
 Replace native SDK `env` options (file paths or environment maps) with `config`
@@ -212,8 +212,8 @@ replaces POSTIX, the per-record `uid`, `gid` and `mode` removed in this
 release (see [Migrating to protected databases](migrating-to-protected-databases.md)).
 
 ```bash
-fylo identity create --store keychain:com.example.app   # prints fid1:p256:...
-fylo identity show keychain:com.example.app
+byckr identity create --store keychain:com.example.app   # prints fid1:p256:...
+byckr identity show keychain:com.example.app
 ```
 
 | Reference | Private key |
@@ -268,7 +268,7 @@ the owner's session no longer saw its own keys, and BYCKR reported
 `%APPDATA%\Microsoft\Crypto\Keys`. After a reboot the keys worked again.
 This is Windows' DPAPI behaviour, not BYCKR's.
 
-- Do not run `fylo identity create` again for that name. The new key would
+- Do not run `byckr identity create` again for that name. The new key would
   replace the existing one, and its identifier, which databases grant,
   would be lost.
 - Run a process that uses a `cng:` identity under an account that logs on
@@ -281,18 +281,18 @@ This is Windows' DPAPI behaviour, not BYCKR's.
 ### Protected databases (phase 3)
 
 ```bash
-fylo create app.vdbx --admin keychain:com.example.admin   # prints the trustAnchor
-fylo identity show keychain:com.example.app --json        # the app's publicKey, fpk1:p256:...
-fylo access grant app.vdbx --grantee app --key fpk1:p256:... --actions write --collection orders \
+byckr create app.vdbx --admin keychain:com.example.admin   # prints the trustAnchor
+byckr identity show keychain:com.example.app --json        # the app's publicKey, fpk1:p256:...
+byckr access grant app.vdbx --grantee app --key fpk1:p256:... --actions write --collection orders \
     --identity keychain:com.example.admin --trust-anchor fid1:p256:...
-fylo access list app.vdbx --identity keychain:com.example.app --trust-anchor fid1:p256:...
-fylo access revoke app.vdbx --rule app-collection:orders \
+byckr access list app.vdbx --identity keychain:com.example.app --trust-anchor fid1:p256:...
+byckr access revoke app.vdbx --rule app-collection:orders \
     --identity keychain:com.example.admin --trust-anchor fid1:p256:...
 ```
 
 ```json
 {
-    "fylo": {
+    "yckr": {
         "root": "./app.vdbx",
         "identity": "keychain:com.example.app",
         "trustAnchor": "fid1:p256:..."
@@ -302,25 +302,25 @@ fylo access revoke app.vdbx --rule app-collection:orders \
 
 | Setting | Environment | Flag | Meaning |
 | --- | --- | --- | --- |
-| `fylo.identity` | `YCKR_IDENTITY` | `--identity <reference>` | The identity a protected database opens with |
-| `fylo.trustAnchor` | `YCKR_TRUST_ANCHOR` | `--trust-anchor <fid1:...>` | The admin that must have created it |
+| `yckr.identity` | `YCKR_IDENTITY` | `--identity <reference>` | The identity a protected database opens with |
+| `yckr.trustAnchor` | `YCKR_TRUST_ANCHOR` | `--trust-anchor <fid1:...>` | The admin that must have created it |
 | | | `--trust-on-first-use` | Trust whoever created it, with a warning |
 
 A flag wins over the environment, which wins over `application.json`. These
 two variables are read directly (ADR 0021, Q9). A protected database opened without an anchor fails with `EPOLICY` and
-names the anchor to pin. A new database is protected by default: `fylo
+names the anchor to pin. A new database is protected by default: `byckr
 create` needs `--admin <reference>` or `--unprotected`, and the machine
-protocol (`fylo exec`) creates a missing `.vdbx` protected with the
+protocol (`byckr exec`) creates a missing `.vdbx` protected with the
 configured identity as admin, or refuses with `ENOIDENTITY` without one.
 
-In Rust, the `fylo` crate takes the same identity:
+In Rust, the `byckr` crate takes the same identity:
 
 ```rust
-let identity = fylo::Identity::from_reference("keychain:com.example.app")?;
-let anchor = fylo::IdentityId::parse("fid1:p256:...")?;
-let root = fylo::Root::open(
+let identity = byckr::Identity::from_reference("keychain:com.example.app")?;
+let anchor = byckr::IdentityId::parse("fid1:p256:...")?;
+let root = byckr::Root::open(
     "app.vdbx",
-    fylo::OpenOptions::default().with_identity(identity, fylo::AccessTrust::Pinned(anchor)),
+    byckr::OpenOptions::default().with_identity(identity, byckr::AccessTrust::Pinned(anchor)),
 )?;
 ```
 

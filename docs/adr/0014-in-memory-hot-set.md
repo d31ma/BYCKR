@@ -7,14 +7,14 @@
   exclusive lease may now keep document bodies in memory)
 - Revised: **2026-10-29**. BYCKR is an embedded library, like SQLite: an
   application opens its database files in its own process and there is no
-  `fylo serve` (ADR 0012 is withdrawn). The hot set was built for that server
+  `byckr serve` (ADR 0012 is withdrawn). The hot set was built for that server
   and now lives in embedded sessions that hold the root's exclusive lease.
   The sections below describe the revised decision; the context is kept as
   written.
 
 ## Context
 
-`fylo serve` (ADR 0012) moved the network to the far side of the engine, so a
+`byckr serve` (ADR 0012) moved the network to the far side of the engine, so a
 remote read costs one round trip plus the server's own time. That server time
 was still file calls: every `getDoc` and `findDocs` opened the root and the
 collection, read `state.json` twice for a stable generation, listed every
@@ -27,7 +27,7 @@ SMB round trip.
 promoted to a cache key: any process may write the root, a missing state file
 reads as generation zero, and replacement, restore and branch copies can leave
 or reuse a generation. Those objections hold for an engine that shares its
-root. They do not hold for `fylo serve`, which holds the root lease for its
+root. They do not hold for `byckr serve`, which holds the root lease for its
 whole life and through which every write passes.
 
 ## Decision
@@ -40,7 +40,7 @@ application drives from its own transport. The lease forbids every other
 BYCKR writer for the session's life, so every write passes through the session
 and it can clear the hot set around each one.
 
-- **Scope.** The hot set lives in `fylo-engine` (`HotSet`), and a read-only
+- **Scope.** The hot set lives in `byckr-engine` (`HotSet`), and a read-only
   engine uses it only when given one (`ReadOnlyEngine::with_hot_set`). Only an
   exclusive persistent session gives one, and only for requests that name
   neither their own `root` nor their own `schemaDir`. One-frame `exec`,
@@ -105,7 +105,7 @@ Costs and limits:
   after each write. Per-collection invalidation from the write-ahead log's
   commit records is the next step and needs no format change.
 - A session answers one frame at a time, so a long query still delays the
-  frames behind it. The shared-reads executor `fylo serve` had is gone with
+  frames behind it. The shared-reads executor `byckr serve` had is gone with
   it.
 - Sessions that share a root (no exclusive lease) get nothing from the hot
   set. Keeping it there needs a cheap per-read check that the collection has
@@ -121,7 +121,7 @@ changes no format.
 
 ## Verification
 
-- `crates/fylo-engine/tests/hot_set.rs`: warm results equal storage results
+- `crates/byckr-engine/tests/hot_set.rs`: warm results equal storage results
   for planned, limited, range and unplanned queries and for gets, and a warm
   pass reads nothing; a cleared hot set sees the next write; a write it was not
   told about is caught on the next miss and the hot set is cleared; a listed
@@ -130,7 +130,7 @@ changes no format.
   `tests/find_delete_race.rs`); the budget
   holds while evicting; an entry over budget is served and not kept; file
   collections; per-actor access with denied documents left unparsed.
-- `crates/fylo-machine/tests/embedded_hot_set.rs`, against a test-only
+- `crates/byckr-machine/tests/embedded_hot_set.rs`, against a test-only
   application server (`tests/support/app_server.rs`) that embeds one
   exclusive `FrameSession` and takes frames from local TCP clients: four
   rounds of three readers and two writers with coherence, monotonic and
@@ -139,5 +139,5 @@ changes no format.
   no misses; the budget sampled from another client under load; a zero
   budget; and no hot set without the exclusive lease.
 - Measurements: `docs/QUERY_RELEASE_QUALIFICATION.md`, section "Hot set,
-  2026-10-28 (measured in the since-removed fylo serve)". The in-process
+  2026-10-28 (measured in the since-removed byckr serve)". The in-process
   numbers there are `FrameSession::answer`, which is the embedded path.

@@ -12,7 +12,7 @@ impl SchemaFixture {
     pub(super) fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-schema-rules-{}-{}",
+            "byckr-schema-rules-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

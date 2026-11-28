@@ -133,7 +133,7 @@ impl Drop for Fixture {
 
 fn scratch(label: &str) -> PathBuf {
     byckr_test_support::TestFolder::path().join(format!(
-        "fylo-seg-schemas-{label}-{}-{}-{}",
+        "byckr-seg-schemas-{label}-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

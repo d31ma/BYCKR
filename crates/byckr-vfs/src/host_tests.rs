@@ -419,7 +419,7 @@ fn a_host_without_an_identity_refuses_every_crypto_call() {
 
 fn scratch(name: &str) -> PathBuf {
     let path = byckr_test_support::TestFolder::path().join(format!(
-        "fylo-vfs-host-{}-{}-{name}-{}",
+        "byckr-vfs-host-{}-{}-{name}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

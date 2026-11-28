@@ -22,15 +22,15 @@
                     "requiredHeaders": {},
                     "requiredScriptSrcTokens": ["'unsafe-eval'"],
                     "probes": [
-                        { "path": "/", "contains": "FYLO", "contentTypes": ["text/html"] },
+                        { "path": "/", "contains": "BYCKR", "contentTypes": ["text/html"] },
                         {
                             "path": "/docs",
-                            "contains": "FYLO documentation",
+                            "contains": "BYCKR documentation",
                             "contentTypes": ["text/html"]
                         },
                         {
                             "path": "/download",
-                            "contains": "Download FYLO",
+                            "contains": "Download BYCKR",
                             "contentTypes": ["text/html"]
                         },
                         {
@@ -59,15 +59,15 @@
                     "requiredHeaders": {},
                     "requiredScriptSrcTokens": ["'unsafe-eval'"],
                     "probes": [
-                        { "path": "/", "contains": "FYLO", "contentTypes": ["text/html"] },
+                        { "path": "/", "contains": "BYCKR", "contentTypes": ["text/html"] },
                         {
                             "path": "/docs",
-                            "contains": "FYLO documentation",
+                            "contains": "BYCKR documentation",
                             "contentTypes": ["text/html"]
                         },
                         {
                             "path": "/download",
-                            "contains": "Download FYLO",
+                            "contains": "Download BYCKR",
                             "contentTypes": ["text/html"]
                         },
                         {
@@ -96,17 +96,17 @@
             "probes": [
                 {
                     "path": "/",
-                    "contains": "FYLO",
+                    "contains": "BYCKR",
                     "contentTypes": ["text/html"]
                 },
                 {
                     "path": "/docs",
-                    "contains": "FYLO, end to end.",
+                    "contains": "BYCKR, end to end.",
                     "contentTypes": ["text/html"]
                 },
                 {
                     "path": "/download",
-                    "contains": "Download FYLO",
+                    "contains": "Download BYCKR",
                     "contentTypes": ["text/html"]
                 },
                 {

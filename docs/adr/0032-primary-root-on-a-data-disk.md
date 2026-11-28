@@ -66,11 +66,11 @@ creates the root, the lock file or any other file.
 The rule runs at exactly the points of ADR 0029 section 1, in the same
 check (`RootFilesystem::admit`), right after the network check:
 
-- when a root lease is taken (`fylo exec --loop`, `--exclusive-root`,
+- when a root lease is taken (`byckr exec --loop`, `--exclusive-root`,
   `--invocation`, `--request`, queues, the library's `RootLease`);
 - when a folder root or a `.vdbx` database is opened (`NativeRoot`,
   `NativeWriteRoot` and everything built on them);
-- when a `.vdbx` database is created (`fylo create`, `pack --out`), and when
+- when a `.vdbx` database is created (`byckr create`, `pack --out`), and when
   `unpack --out` makes a folder root.
 
 `export --out` and `salvage --out` write plain document trees, not roots,
@@ -98,7 +98,7 @@ message on stderr:
 | `exec --invocation`            | its one frame: `ESYSTEMDISK` when the request needs the root lease                                                                             | the same                           |
 
 So a host can check a root before using it, from the handshake's
-`systemDisk` and `placement`. `crates/fylo-cli/tests/system_disk.rs` checks
+`systemDisk` and `placement`. `crates/byckr-cli/tests/system_disk.rs` checks
 every row.
 
 ### 2. What "the system disk" is, per OS
@@ -256,14 +256,14 @@ One explicit setting, in three forms. Any one of them turns it on:
 | -------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | CLI flag             | `--allow-system-disk`    | no value                                                                                                  |
 | Environment variable | `YCKR_ALLOW_SYSTEM_DISK` | `1` or `true` turn it on; unset, empty, `0` or `false` leave it off; any other value is an error at start |
-| Config key           | `fylo.allowSystemDisk`   | `true` or `false`                                                                                         |
+| Config key           | `yckr.allowSystemDisk`   | `true` or `false`                                                                                         |
 
 - The flag is a global option, like `--root`: it works with every command
   that opens a root, including `exec --loop`, `exec --request` and
   `exec --invocation`.
 - The environment variable is read by the library at the root check, so it
   reaches every mode of the CLI and every library open (`NativeRoot`,
-  `RootLease`, the `fylo` crate) without code in the host.
+  `RootLease`, the `byckr` crate) without code in the host.
 - The library also takes it as an explicit option (section 5).
 - It admits a local root on the system disk and on a memory filesystem. It
   never admits a network root (ADR 0029 is unchanged); a test checks this.
@@ -276,13 +276,13 @@ One explicit setting, in three forms. Any one of them turns it on:
     ```
 
     `<source>` is `--allow-system-disk`, `YCKR_ALLOW_SYSTEM_DISK=1` or
-    `fylo.allowSystemDisk` (the first that is on, in that order). The
+    `yckr.allowSystemDisk` (the first that is on, in that order). The
     handshake also shows it, as `placement:"systemDiskAllowed"`. So nobody
     runs a server with the opt-out on without seeing it.
 
 - **Note for contributors:** the repository's `.cargo/config.toml` turns the
   opt-out on for every cargo command in a checkout (section 7), which
-  includes `cargo run` of the `fylo` server. That is intended for
+  includes `cargo run` of the `byckr` server. That is intended for
   development, and the stderr line above shows it. `CONTRIBUTING.md` says
   this, and says to run a real server from a built release binary, not from
   `cargo run` in a checkout.
@@ -295,7 +295,7 @@ An app that keeps BYCKR data in its own per-app data folder declares it:
 | -------------------- | ----------------------------------------------------------------------- | ------------ |
 | CLI flag             | `--app-id <id>`                                                         | the app's id |
 | Environment variable | `YCKR_APP_ID`                                                           | the app's id |
-| Config key           | `fylo.appId`                                                            | the app's id |
+| Config key           | `yckr.appId`                                                            | the app's id |
 | Library              | `RootPlacement::AppOwned(AppId)`, installed for the process (section 5) | the app's id |
 
 The flag wins over the environment variable, which wins over the config key.
@@ -353,8 +353,8 @@ data on another local disk: a disk under /Volumes on macOS, a mounted disk
 such as /mnt/<disk> on Linux, or a drive other than the Windows drive on
 Windows. To use the system disk anyway (tests, CI, a laptop), pass
 --allow-system-disk, set YCKR_ALLOW_SYSTEM_DISK=1 or set
-fylo.allowSystemDisk to true. An app that keeps its data in its own data
-folder passes --app-id <id> (YCKR_APP_ID, fylo.appId).
+yckr.allowSystemDisk to true. An app that keeps its data in its own data
+folder passes --app-id <id> (YCKR_APP_ID, yckr.appId).
 ```
 
 The message is one line in the error frame; it is wrapped here only for
@@ -366,7 +366,7 @@ message is the same in every variant, so a host can map `ESYSTEMDISK` alone.
 
 ### 5. Library API
 
-`fylo-storage-native` adds, in `src/system_disk/`:
+`byckr-storage-native` adds, in `src/system_disk/`:
 
 ```rust
 pub enum RootPlacement {
@@ -392,7 +392,7 @@ pub struct PlacementSettings {
   once, when it loads its configuration.
 - A host that installs nothing gets `RootPlacement::current()`, which reads
   `YCKR_ALLOW_SYSTEM_DISK` and `YCKR_APP_ID` alone. So every library open
-  (`NativeRoot`, `NativeWriteRoot`, `RootLease`, the `fylo` crate) and the C
+  (`NativeRoot`, `NativeWriteRoot`, `RootLease`, the `byckr` crate) and the C
   ABI (ADR 0026) follow the environment without code in the host; a C ABI
   host on a desktop sets `YCKR_APP_ID` for app mode.
 - `RootFilesystem::admit(path, profile)` keeps its signature and runs the
@@ -428,7 +428,7 @@ the repository**, so a lane needs no setup of its own:
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cargo test`, `cargo nextest` (all crates, also on the Linux and Windows lanes and the nightly run) | new `.cargo/config.toml` in the repository: `[env] YCKR_ALLOW_SYSTEM_DISK = "1"`                                                                           |
 | `bun test` (`tests/browser`, `tests/interop`, every language client the interop tests start)        | new `bunfig.toml`: `[test] preload = ["./tests/setup/allow-system-disk.js"]`, which sets `process.env.YCKR_ALLOW_SYSTEM_DISK ??= "1"`; children inherit it |
-| `scripts/*.mjs` verify scripts that start `fylo` on temp roots                                      | set it in their spawn environment (one shared helper)                                                                                                      |
+| `scripts/*.mjs` verify scripts that start `byckr` on temp roots                                      | set it in their spawn environment (one shared helper)                                                                                                      |
 | GitHub workflows (`ci.yml`, `rust-nightly.yml`, `publish.yml`)                                      | workflow-level `env: YCKR_ALLOW_SYSTEM_DISK: "1"`                                                                                                          |
 | Local nightly (`nightly-full`, BYCKR product script) and the Linux (Colima) and Windows VM gates     | covered by the two files above; the nightly product script also exports it, so a run outside the repository's cargo and bun config is covered too          |
 
@@ -438,7 +438,7 @@ opt-out on in the parent environment:
 
 - unit tests pass `RootPlacement` explicitly, with fake disk descriptions,
   so the environment is never read;
-- CLI tests start `fylo` with `env_remove("YCKR_ALLOW_SYSTEM_DISK")` and
+- CLI tests start `byckr` with `env_remove("YCKR_ALLOW_SYSTEM_DISK")` and
   `env_remove("YCKR_APP_ID")`, with no `--allow-system-disk` or `--app-id`,
   and with `--config` pointing at a test `application.json` that sets neither
   key (so a stray `./application.json` cannot turn it on);
@@ -448,7 +448,7 @@ opt-out on in the parent environment:
 
 New tests:
 
-- Unit (`crates/fylo-storage-native/src/system_disk/`): the macOS BSD-name
+- Unit (`crates/byckr-storage-native/src/system_disk/`): the macOS BSD-name
   rule (`/dev/disk3s1s1` and `/dev/disk3s5` same disk; `/dev/disk7s1` not);
   Linux mountinfo rules (same device, bind mount, btrfs, partition parent,
   LVM over dm-crypt, ZFS pool, overlay root in a container, tmpfs);
@@ -493,7 +493,7 @@ New tests:
   image (network, admitted, opt-in); on Linux a loop device on a file in the
   VM's root disk (refused) and on its data disk (admitted), where the gate
   can attach loops.
-- CLI (`crates/fylo-cli/tests/system_disk.rs`): a temp root is refused in
+- CLI (`crates/byckr-cli/tests/system_disk.rs`): a temp root is refused in
   every mode with nothing written; the flag, the environment variable and the
   config key each admit it; the handshake fields; app mode on the host OS.
   Opt-in, like ADR 0029: roots named in `YCKR_TEST_DATA_DISK_ROOTS` must be
@@ -529,16 +529,16 @@ Who must act before upgrading:
     - a folder root: copy it with its extended attributes (macOS `ditto
 <old> <new>`, Linux `cp -a` or `rsync -aHAX`, Windows `robocopy <old>
 <new> /E /COPY:DATSO /DCOPY:DAT`);
-    - point `fylo.root` (or `--root`) at the new place, and run `fylo verify
+    - point `yckr.root` (or `--root`) at the new place, and run `byckr verify
 <collection>` for each collection.
 
-    Or keep it there and set `fylo.allowSystemDisk: true` (or the flag, or
+    Or keep it there and set `yckr.allowSystemDisk: true` (or the flag, or
     the environment variable).
 
 2. **Tests, CI and laptops.** Set `YCKR_ALLOW_SYSTEM_DISK=1` in the test or
    CI environment.
 3. **Desktop apps** that keep data in their own data folder: pass the app
-   id (`--app-id`, `YCKR_APP_ID`, `fylo.appId`, or the library and C ABI
+   id (`--app-id`, `YCKR_APP_ID`, `yckr.appId`, or the library and C ABI
    option). Mobile apps need nothing.
 4. **Linux roots on tmpfs:** move them to a disk, or use the opt-out.
 
@@ -562,16 +562,16 @@ Known users on 2026-11-14:
   macOS, a mounted disk on Linux, a drive other than the Windows drive on
   Windows. A root on the system disk (also the OS temp folder, and on Linux
   `tmpfs`) is refused with the new code `ESYSTEMDISK` before anything is
-  written, in every `fylo exec` mode, the other commands and the library.
+  written, in every `byckr exec` mode, the other commands and the library.
   BYCKR compares disks, not paths: on macOS the APFS container, on Linux the
   device and its whole disk, on Windows the volume and its physical disk.
   A disk image counts as its disk, but an image whose file is on the system
   disk is refused too (on macOS BYCKR asks `/usr/bin/hdiutil`).
   To keep using the system disk (tests, CI, a laptop), pass
   `--allow-system-disk`, set `YCKR_ALLOW_SYSTEM_DISK=1` or set
-  `fylo.allowSystemDisk` to `true`; BYCKR then prints one warning line on
+  `yckr.allowSystemDisk` to `true`; BYCKR then prints one warning line on
   stderr saying the check is off. A desktop app that keeps its data in its
-  own data folder passes `--app-id <id>` (`YCKR_APP_ID`, `fylo.appId`);
+  own data folder passes `--app-id <id>` (`YCKR_APP_ID`, `yckr.appId`);
   iOS and Android apps need nothing. Network roots stay refused
   (`EREMOTEROOT`, ADR 0029); the EFS profile works as before. See the
   migration note in ADR 0032.
@@ -598,7 +598,7 @@ Known users on 2026-11-14:
   rule cannot be built without them. The user allowed them ("Yes, with
   review (Recommended)", through the hub, 2026-11-15) on these terms:
     - all of them live in one small module
-      (`crates/fylo-storage-native/src/system_disk/windows.rs`), and no other
+      (`crates/byckr-storage-native/src/system_disk/windows.rs`), and no other
       file gains unsafe code;
     - every unsafe block has a `// SAFETY:` note saying why its pointers,
       buffer sizes and handles are valid;

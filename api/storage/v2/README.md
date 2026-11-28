@@ -95,7 +95,7 @@ The byte layout of the chunk frame header is fixed by slice L1-9a.
 ## Compatibility
 
 - v1 roots (a folder with a `.collections/` folder) open **read-only** in the
-  layout release; writes fail with `ELEGACYLAYOUT`. `fylo upgrade-root` copies
+  layout release; writes fail with `ELEGACYLAYOUT`. `byckr upgrade-root` copies
   a v1 root into a v2 namespace.
 - Older binaries fail on a v2 app folder or namespace folder, because
   `.collections` is a plain file there.

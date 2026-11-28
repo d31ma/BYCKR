@@ -24,7 +24,7 @@ struct Fixture {
 impl Fixture {
     fn create(label: &str) -> Self {
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-vdbx-root-{label}-{}-{}-{}",
+            "byckr-vdbx-root-{label}-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

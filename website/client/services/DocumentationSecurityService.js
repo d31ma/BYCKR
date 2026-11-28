@@ -9,24 +9,24 @@ export default class DocumentationSecurityService {
     "payload?": { "verifier?": "^.+$" }
 }`
 
-    identityCode = `fylo identity create --store file:admin.pem
-fylo identity create --store file:app.pem
-fylo identity show file:app.pem --json
-fylo create app.vdbx --admin file:admin.pem`
+    identityCode = `byckr identity create --store file:admin.pem
+byckr identity create --store file:app.pem
+byckr identity show file:app.pem --json
+byckr create app.vdbx --admin file:admin.pem`
 
-    grantCode = `fylo access grant app.vdbx --grantee web --key fpk1:p256:... \\
+    grantCode = `byckr access grant app.vdbx --grantee web --key fpk1:p256:... \\
     --actions read --collection users \\
     --identity file:admin.pem --trust-anchor fid1:p256:...
-fylo access list app.vdbx --identity file:app.pem --trust-anchor fid1:p256:...`
+byckr access list app.vdbx --identity file:app.pem --trust-anchor fid1:p256:...`
 
     configCode = `{
-    "fylo": {
+    "yckr": {
         "root": "./app.vdbx",
         "identity": "file:app.pem",
         "trustAnchor": "fid1:p256:..."
     }
 }`
 
-    migrateCode = `fylo access report ./old-root
-fylo pack ./old-root --out app.vdbx --protect --admin file:admin.pem --drop-record-access`
+    migrateCode = `byckr access report ./old-root
+byckr pack ./old-root --out app.vdbx --protect --admin file:admin.pem --drop-record-access`
 }

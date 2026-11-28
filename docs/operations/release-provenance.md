@@ -52,7 +52,7 @@ command. On Windows:
 gh attestation verify .\fylo-windows-x64.exe --repo d31ma/Fylo
 ```
 
-The release SBOM is named `fylo-<CalVer>.spdx.json`; it is itself covered by
+The release SBOM is named `byckr-<CalVer>.spdx.json`; it is itself covered by
 the checksum file and signed provenance.
 
 ## Require provenance during installation

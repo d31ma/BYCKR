@@ -23,7 +23,7 @@ impl Fixture {
             .unwrap()
             .as_nanos();
         let directory = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-machine-sql-{}-{stamp}-{}",
+            "byckr-machine-sql-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
         ));

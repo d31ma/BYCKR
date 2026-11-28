@@ -64,7 +64,7 @@ commit.
 
 Why coalesced, not a full history:
 
-- `fylo compact` keeps only the newest entry of each document, at its
+- `byckr compact` keeps only the newest entry of each document, at its
   original LSN. A full per-change history would need a second log that
   compaction does not touch, and a retention rule to bound it. A coalesced
   feed gives the same answer before and after compaction.
@@ -92,8 +92,8 @@ LSNs start again from 1, because then an old LSN would point into a
 different history:
 
 - a drop and re-create of the collection;
-- `fylo pack`, `fylo rekey` (which packs) and import into a new `.vdbx`;
-- a move to the segments layout (`fylo layout --to segments`);
+- `byckr pack`, `byckr rekey` (which packs) and import into a new `.vdbx`;
+- a move to the segments layout (`byckr layout --to segments`);
 - an older copy of the files put back (the cursor's LSN is then past the
   collection's next LSN).
 
@@ -121,7 +121,7 @@ The cursor carries it, and a cursor whose lineage differs is expired.
 - **Segments layout and `.vdbx`:** yes, natively, in WASI and in
   `fylo-browser.wasm` (which reads `.vdbx`).
 - **Files layout:** refused with `ELAYOUTUNSUPPORTED`, naming
-  `fylo layout <collection> --to segments`. Keeping a feed there would need
+  `byckr layout <collection> --to segments`. Keeping a feed there would need
   a new durable log beside the write-ahead log, which this decision avoids.
 - **Raw-file collections and buckets:** refused the same way.
 - **The JavaScript browser engine (`fylo-web.mjs`):** served from its own
@@ -251,7 +251,7 @@ Limits, stated and not fixed:
 
 ## Verification
 
-- `crates/fylo-machine/tests/change_feed.rs`: pages, coalescing, delete
+- `crates/byckr-machine/tests/change_feed.rs`: pages, coalescing, delete
   and restore, a commit of many documents across pages, compaction, drop and
   re-create (`ECURSOR_EXPIRED`), a cursor past the end, bad cursors and
   limits, the files layout refused, and a move to segments and back to files.

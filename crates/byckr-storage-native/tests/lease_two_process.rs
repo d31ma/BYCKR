@@ -50,7 +50,7 @@ impl Scratch {
         let base = std::env::var(TEST_DIR)
             .map_or_else(|_| byckr_test_support::TestFolder::path(), PathBuf::from);
         let folder = base.join(format!(
-            "fylo-lease-{label}-{}-{}",
+            "byckr-lease-{label}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

@@ -26,7 +26,7 @@ impl Bucket {
     fn create() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let root = byckr_test_support::TestFolder::path().join(format!(
-            "fylo-stripped-raw-file-{}-{}",
+            "byckr-stripped-raw-file-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
