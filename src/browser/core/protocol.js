@@ -2,6 +2,7 @@ import '../../core/extensions.js'
 import { safeRecord } from '../../query/safe-record.js'
 
 export const FYLO_BROWSER_PROTOCOL_VERSION = 1
+export const BYCKR_BROWSER_PROTOCOL_VERSION = FYLO_BROWSER_PROTOCOL_VERSION
 
 /**
  * @typedef {import('./types.js').BrowserRequest} BrowserRequest

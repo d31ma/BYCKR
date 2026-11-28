@@ -1,7 +1,7 @@
 @Service
 export default class DocumentationBrowserService {
     loaderCode =
-        `<script src="https://d31ma.github.io/FYLO/version/26.45.07/fylo.js"></` + `script>`
+        `<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></` + `script>`
 
     useCode = `const db = await Fylo.open()
 

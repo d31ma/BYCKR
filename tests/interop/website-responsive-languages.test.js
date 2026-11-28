@@ -173,7 +173,7 @@ describe('website child-scoped BYCKR configuration', () => {
 
         const browserEnvironment = sampleCode('web', 'configuration')
         expect(browserEnvironment).toContain(
-            'https://d31ma.github.io/FYLO/version/26.45.07/fylo.js'
+            'https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js'
         )
         expect(browserEnvironment).toContain('const db = await Fylo.open({')
         expect(browserEnvironment).toContain('<script type="module">')

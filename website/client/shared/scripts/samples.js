@@ -12,7 +12,7 @@ const LANGS = [
     { key: 'web', label: 'JS (Browser)', dir: 'web', cmt: '//' }
 ]
 
-const YCKR_BROWSER_LOADER = 'https://d31ma.github.io/FYLO/version/26.45.07/fylo.js'
+const BYCKR_BROWSER_LOADER = 'https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js'
 
 // Native object/array literal syntax, one row per language: quote, list open and close,
 // object open and close, and the text before each value ("%k" is the key). Object
@@ -231,7 +231,7 @@ const SCAFFOLD = {
     },
     web: {
         open: [
-            `<script src="${YCKR_BROWSER_LOADER}"></script>`,
+            `<script src="${BYCKR_BROWSER_LOADER}"></script>`,
             '<script type="module">',
             '  const db = await Fylo.open()'
         ],
@@ -306,7 +306,7 @@ Future<void> main() async {
     config: './config/application.json',
   );
 }`,
-    web: `<script src="${YCKR_BROWSER_LOADER}"></script>
+    web: `<script src="${BYCKR_BROWSER_LOADER}"></script>
 <script type="module">
   const db = await Fylo.open({
     storage: 'opfs',

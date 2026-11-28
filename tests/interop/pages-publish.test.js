@@ -70,8 +70,8 @@ describe('GitHub Pages browser client publishing', () => {
     test('documents both pinned and latest Pages URLs', async () => {
         const clients = await Bun.file(path.join(root, 'clients/README.md')).text()
 
-        expect(clients).toContain('https://d31ma.github.io/FYLO/version/26.45.07/fylo.js')
-        expect(clients).toContain('https://d31ma.github.io/FYLO/version/latest/fylo.js')
+        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js')
+        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/latest/fylo.js')
     })
 
     test('keeps website browser examples aligned with the Pages loader', async () => {
@@ -79,7 +79,7 @@ describe('GitHub Pages browser client publishing', () => {
             path.join(root, 'website/client/shared/scripts/samples.js')
         ).text()
 
-        expect(samples).toContain('https://d31ma.github.io/FYLO/version/26.45.07/fylo.js')
+        expect(samples).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js')
         expect(samples).toContain('const db = await Fylo.open()')
         expect(samples).not.toContain("createBrowserClient } from './fylo-web.mjs'")
     })

@@ -849,6 +849,28 @@ jobs:
                   dependency-snapshot: false
                   syft-version: v1.49.0
 
+            - name: Add BYCKR-named copies of the release assets
+              working-directory: release-assets
+              env:
+                  VERSION: ${{ needs.version.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  # FYLO is now BYCKR. For the transition every fylo* asset is
+                  # also published under its byckr name, with the same bytes.
+                  for asset in fylo-* fylo.wasm; do
+                    case "$asset" in
+                      *.sha256) continue ;;
+                    esac
+                    cp "$asset" "byckr${asset#fylo}"
+                  done
+                  checksum=$(awk '{print $1}' "fylo-site-${VERSION}.zip.sha256")
+                  echo "$checksum  byckr-site-${VERSION}.zip" > "byckr-site-${VERSION}.zip.sha256"
+                  # The yckr dispatcher downloads <asset>.sha256 beside each binary
+                  # and compares the whole file, trimmed, with the SHA-256 in hex.
+                  for binary in byckr-linux-arm64 byckr-linux-x64 byckr-macos-arm64 byckr-macos-x64 byckr-windows-x64.exe; do
+                    sha256sum "$binary" | awk '{print $1}' > "$binary.sha256"
+                  done
+
             - name: Checksum and verify release assets
               working-directory: release-assets
               env:
@@ -856,6 +878,27 @@ jobs:
               run: |
                   set -euo pipefail
                   expected=$(cat <<EOF
+                  byckr-${VERSION}.spdx.json
+                  byckr-android-${VERSION}.aar
+                  byckr-browser.wasm
+                  byckr-clients.tar.gz
+                  byckr-explorer-${VERSION}.zip
+                  byckr-index.wasm
+                  byckr-ios-${VERSION}.xcframework.zip
+                  byckr-linux-arm64
+                  byckr-linux-arm64.sha256
+                  byckr-linux-x64
+                  byckr-linux-x64.sha256
+                  byckr-macos-arm64
+                  byckr-macos-arm64.sha256
+                  byckr-macos-x64
+                  byckr-macos-x64.sha256
+                  byckr-site-${VERSION}.zip
+                  byckr-site-${VERSION}.zip.sha256
+                  byckr-web.mjs
+                  byckr-windows-x64.exe
+                  byckr-windows-x64.exe.sha256
+                  byckr.wasm
                   dedicated.js
                   fylo-${VERSION}.spdx.json
                   fylo-android-${VERSION}.aar
@@ -879,7 +922,7 @@ jobs:
                   EOF
                   )
                   actual=$(find . -maxdepth 1 -type f -print | sed 's|^./||' | sort)
-                  diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual")
+                  diff -u <(printf '%s\n' "$expected" | sort) <(printf '%s\n' "$actual")
                   while IFS= read -r asset; do
                     sha256sum "$asset"
                   done <<<"$expected" > SHA256SUMS

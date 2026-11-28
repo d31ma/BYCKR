@@ -66,6 +66,15 @@ curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/fylo-clients.t
 # then copy e.g. clients/python/fylo.py into your project
 ```
 
+**New names.** Each language also has a `byckr` file beside its `fylo` file:
+`node/byckr.mjs`, `python/byckr.py`, `ruby/byckr.rb`, `php/byckr.php`,
+`dart/byckr.dart`, `go/byckr.go`, `csharp/Byckr.cs`, `java/Byckr.java` and
+`browser/byckr.js`. Copy it together with the `fylo` file. `Byckr` is the same
+client and starts the `byckr` program unless you name another one; `Fylo` keeps
+working for one release. In Go, C#, Java and Dart, `Byckr` opens a `Fylo`
+(`fylo.OpenByckr`, `Byckr.Open`, `Byckr.open`); the type keeps its name until
+the clients move fully.
+
 ## The API
 
 Each shim exposes a named method per operation, so you call
