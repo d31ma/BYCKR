@@ -521,7 +521,7 @@ impl ContainerExtentAllocator {
         self.extent_count()
     }
 
-    /// How many extents are in each state, for `fylo inspect`.
+    /// How many extents are in each state, for `byckr inspect`.
     #[must_use]
     pub fn census(&self) -> ContainerExtentCensus {
         let mut census = ContainerExtentCensus::default();
@@ -548,7 +548,7 @@ impl ContainerExtentAllocator {
         census
     }
 
-    /// What one extent holds, for `fylo verify`: its kind, owner and
+    /// What one extent holds, for `byckr verify`: its kind, owner and
     /// sequence number when it is in use (owned or sealed), `None` when it
     /// is free, released, reserved or past the end of the map.
     pub(crate) fn in_use(&self, index: u64) -> Option<(ContainerExtentKind, u32, u64)> {

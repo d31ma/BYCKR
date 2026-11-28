@@ -8,7 +8,7 @@ use crate::{EngineError, ReadOnlyEngine};
 /// Store writes planned against the committed documents with an open
 /// transaction's overlay laid over them (`api/store/v1`, "Documents and
 /// ids"). A plan reads only; the caller writes it to storage at once or
-/// holds it in its transaction. The machine protocol and the `fylo` crate
+/// holds it in its transaction. The machine protocol and the `byckr` crate
 /// share these plans, so both answer the same.
 impl ReadOnlyEngine {
     /// The fields of the document `id` as the overlay shows it, or `None`

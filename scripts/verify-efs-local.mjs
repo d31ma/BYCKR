@@ -41,7 +41,7 @@ const binaries = '/target/debug'
 // Every crash case spawns several processes; loading them from the container's
 // own disk instead of a shared build mount halves the suite's runtime.
 const local = '/opt/fylo'
-const install = `mkdir -p ${local} && cp ${binaries}/fylo-rust ${binaries}/byckr-write-preview ${local}/`
+const install = `mkdir -p ${local} && cp ${binaries}/byckr ${binaries}/byckr-write-preview ${local}/`
 const cache = options['cache-dir']
     ? { target: join(options['cache-dir'], 'target'), cargo: join(options['cache-dir'], 'cargo') }
     : { target: `${NAME}-target`, cargo: `${NAME}-cargo` }
@@ -71,8 +71,8 @@ try {
             'sh',
             '-c',
             'cp -a /src /work && cd /work && ' +
-                'cargo build --locked -p fylo-cli --bin fylo-rust --bin byckr-write-preview && ' +
-                'cargo build --locked -p fylo-machine --example lambda_invocation'
+                'cargo build --locked -p byckr-cli --bin byckr --bin byckr-write-preview && ' +
+                'cargo build --locked -p byckr-machine --example lambda_invocation'
         ])
     )
     await step('Start NFS 4.1 server', startNfsServer)
@@ -190,7 +190,7 @@ async function crossClientDrill() {
                 'exec',
                 '-i',
                 `${NAME}-${client}`,
-                `${local}/fylo-rust`,
+                `${local}/byckr`,
                 'exec',
                 '--loop',
                 '--root',
@@ -217,7 +217,7 @@ async function crossClientDrill() {
             `${NAME}-a`,
             'sh',
             '-c',
-            `(echo '{"op":"handshake"}'; sleep 600) | ${local}/fylo-rust exec --loop --root /mnt/nfs/drill/root ` +
+            `(echo '{"op":"handshake"}'; sleep 600) | ${local}/byckr exec --loop --root /mnt/nfs/drill/root ` +
                 '--exclusive-root --filesystem-profile efs-sidecar-v1'
         ],
         { check: false, quiet: true }
@@ -228,7 +228,7 @@ async function crossClientDrill() {
         refused.ok === false && refused.error?.code === 'EROOTLOCKED',
         `a second client was not refused while the root was held: ${JSON.stringify(refused)}`
     )
-    await docker(['exec', `${NAME}-a`, 'pkill', '-KILL', '-f', 'fylo-rust exec'], { quiet: true })
+    await docker(['exec', `${NAME}-a`, 'pkill', '-KILL', '-f', 'byckr exec'], { quiet: true })
     await holder
 
     const written = await machine('b', [

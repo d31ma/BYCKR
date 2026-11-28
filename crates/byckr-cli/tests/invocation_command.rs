@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 struct Fixture(PathBuf, bool);
 
 impl Fixture {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const COLLECTION: &'static str = "records";
     const ID: &'static str = "4VRNF52JPCO";
     const ID_PREFIX: &'static str = "4VRNF52JP";

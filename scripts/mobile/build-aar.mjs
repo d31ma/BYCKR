@@ -22,7 +22,7 @@ class AarBuild {
         [MobileTargets.ANDROID_ARM]: 'arm64-v8a',
         [MobileTargets.ANDROID_X86]: 'x86_64'
     }
-    static LIBRARY = 'libfylo_ffi.so'
+    static LIBRARY = 'libbyckr_ffi.so'
     static PROFILE = 'mobile'
 
     static async run(options) {
@@ -52,7 +52,7 @@ class AarBuild {
                 '--target',
                 target,
                 '-p',
-                'fylo-ffi'
+                'byckr-ffi'
             ],
             MobileTargets.environment(target, process.env)
         )

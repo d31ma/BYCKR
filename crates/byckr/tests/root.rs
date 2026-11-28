@@ -1,4 +1,4 @@
-//! The `fylo` crate opens a root in-process, holds its lease, and answers
+//! The `byckr` crate opens a root in-process, holds its lease, and answers
 //! documents, collections and the queue with the machine protocol's codes.
 
 use std::fs;

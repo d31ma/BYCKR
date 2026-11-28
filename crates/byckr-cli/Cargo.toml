@@ -8,7 +8,7 @@ repository.workspace = true
 publish = false
 
 [[bin]]
-name = "byckr-rust"
+name = "byckr"
 path = "src/main.rs"
 
 [dependencies]
@@ -29,6 +29,6 @@ sha2.workspace = true
 workspace = true
 
 # The migration tests seed a root an earlier release wrote, whose record
-# files carry POSTIX access descriptors in the `user.byckr.access` xattr.
+# files carry POSTIX access descriptors in the `user.fylo.access` xattr.
 [target.'cfg(unix)'.dev-dependencies]
 byckr-xattr = { version = "0.1.0", path = "../byckr-xattr" }

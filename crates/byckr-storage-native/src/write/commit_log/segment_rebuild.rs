@@ -75,7 +75,7 @@ impl SegmentRebuild {
             let scan = LogSegment::scan_segment(medium, number)?.ok_or_else(|| {
                 NativeStorageError::new(
                     NativeStorageErrorCode::CorruptDocument,
-                    format!("segment {number} has no valid header; run fylo salvage"),
+                    format!("segment {number} has no valid header; run byckr salvage"),
                 )
             })?;
             scans.push((number, scan));

@@ -58,7 +58,7 @@ pub(crate) struct Open {
     /// The key an encrypted file was unlocked with, for every file this
     /// open reads afresh.
     cipher: Option<Arc<ContainerCipher>>,
-    /// Whether `fylo rekey` replaced the file at the path with another,
+    /// Whether `byckr rekey` replaced the file at the path with another,
     /// which this open never writes: it reads the file it has on, and every
     /// write fails ([`ContainerOpen::writable`]).
     retired: bool,
@@ -164,14 +164,14 @@ impl ContainerOpen {
         &self.path
     }
 
-    /// What a write through an open of a file `fylo rekey` replaced fails
+    /// What a write through an open of a file `byckr rekey` replaced fails
     /// with: the database at `path` is another file now, which a new open
     /// reads, with its key.
     pub(crate) fn replaced(path: &Path) -> NativeStorageError {
         NativeStorageError::new(
             NativeStorageErrorCode::RootLeaseLost,
             format!(
-                "the .vdbx database {} was replaced (fylo rekey) after this process opened it; \
+                "the .vdbx database {} was replaced (byckr rekey) after this process opened it; \
                  open it again, with its new key",
                 path.display()
             ),
@@ -224,7 +224,7 @@ impl ContainerOpen {
     /// # Errors
     ///
     /// Returns `EROOTLEASELOST` when this open no longer writes the file,
-    /// or a lost lease, after which it reads on, or a file `fylo rekey`
+    /// or a lost lease, after which it reads on, or a file `byckr rekey`
     /// replaced.
     pub(crate) fn keep_writing(&self) -> Result<u64, NativeStorageError> {
         #[cfg_attr(target_family = "wasm", allow(unused_mut))]
@@ -529,20 +529,20 @@ impl Open {
         Ok(())
     }
 
-    /// Mark this open's file as replaced by `fylo rekey`: it reads on, and
+    /// Mark this open's file as replaced by `byckr rekey`: it reads on, and
     /// never writes again ([`Self::retired`]).
     pub(crate) fn retire(&mut self) {
         self.retired = true;
     }
 
-    /// Whether `fylo rekey` replaced this open's file ([`Self::retire`]).
+    /// Whether `byckr rekey` replaced this open's file ([`Self::retire`]).
     pub(crate) const fn is_retired(&self) -> bool {
         self.retired
     }
 
     /// Give up writing: read on through a reader's open, unlocked with the
     /// key this open keeps, so the next write opens the file to write
-    /// afresh and claims its collections again. Where `fylo rekey` replaced
+    /// afresh and claims its collections again. Where `byckr rekey` replaced
     /// the file meanwhile, this open reads the one it has on and is retired.
     #[cfg(not(target_family = "wasm"))]
     fn demote(&mut self, path: &Path) {
@@ -564,7 +564,7 @@ impl Open {
     }
 
     /// Refuse to write `file`, just opened at `path`, in place of this
-    /// open's: `fylo rekey` replaced the file since this process read it.
+    /// open's: `byckr rekey` replaced the file since this process read it.
     /// This open reads the one it has on and is retired.
     fn require_same_file(
         &mut self,

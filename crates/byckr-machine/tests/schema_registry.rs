@@ -288,7 +288,7 @@ fn push_commits_each_folder_version_once_and_pull_writes_them_back() {
             .is_some_and(|text| !text.is_empty()),
         "{first}"
     );
-    assert_eq!(first["committed"]["actor"], "fylo schema push", "{first}");
+    assert_eq!(first["committed"]["actor"], "byckr schema push", "{first}");
     let second = fixture.version_record(2);
     assert_eq!(second["migration"], rename(), "{second}");
 

@@ -1210,7 +1210,7 @@ fn the_access_report_names_a_pending_rotation_and_the_command() {
     assert!(notice.message.contains("since policy version 3"));
     assert_eq!(
         notice.command,
-        format!("fylo access settle {}", database.path().display())
+        format!("byckr access settle {}", database.path().display())
     );
 }
 

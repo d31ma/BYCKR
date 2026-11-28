@@ -838,8 +838,8 @@ fun main(args: Array<String>) {
 
     test('Rust can drive FYLO through the machine JSON protocol', async () => {
         await requireCommand('rustc')
-        const root = await tempRoot('fylo-rust-')
-        const workspace = await tempWorkspace('fylo-rust-src-')
+        const root = await tempRoot('byckr-')
+        const workspace = await tempWorkspace('byckr-src-')
         const source = path.join(workspace, 'interop.rs')
         const executable = path.join(workspace, 'interop-rust')
         await writeFile(

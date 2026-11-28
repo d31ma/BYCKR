@@ -111,7 +111,7 @@ impl StoreTransactions {
     fn unknown(handle: &str) -> MachineError {
         MachineError::new(
             Self::UNKNOWN,
-            format!("transaction {handle} is not open in this fylo process"),
+            format!("transaction {handle} is not open in this byckr process"),
         )
     }
 

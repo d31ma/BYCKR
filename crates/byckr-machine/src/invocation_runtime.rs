@@ -36,7 +36,7 @@ impl InvocationRuntime {
     ];
 
     /// The handshake's `capabilities.invocation`: what a host needs to know
-    /// before it starts `fylo exec --invocation` (ADR 0028).
+    /// before it starts `byckr exec --invocation` (ADR 0028).
     #[must_use]
     pub fn capability() -> Value {
         json!({

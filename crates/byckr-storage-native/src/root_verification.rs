@@ -6,7 +6,7 @@ use std::path::Path;
 
 /// Walk every collection of a folder root and read every live document and
 /// file, so that every file a storage crash damaged is found at once
-/// (L1 spec 20.2, `fylo verify --root <root>`).
+/// (L1 spec 20.2, `byckr verify --root <root>`).
 ///
 /// Each collection first finishes a transaction a crash interrupted, as the
 /// next writer would: an unfinished one rolls back, a committed one rolls

@@ -18,7 +18,7 @@ export function documentNumber(text) {
 
 /**
  * The number a predicate compares, or `null` when the value has none. Mirrors
- * `numeric_value` in `crates/fylo-query/src/lib.rs`.
+ * `numeric_value` in `crates/byckr-query/src/lib.rs`.
  * @param {unknown} value
  * @returns {number | null}
  */
@@ -33,7 +33,7 @@ function numericValue(value) {
 }
 
 /**
- * FYLO's loose equality. Mirrors `loose_equal` in `crates/fylo-query/src/lib.rs`:
+ * FYLO's loose equality. Mirrors `loose_equal` in `crates/byckr-query/src/lib.rs`:
  * arrays and objects never equal anything, a missing field equals only null,
  * and mixed scalars compare as numbers.
  * @param {unknown} actual
@@ -92,7 +92,7 @@ export class BrowserQueryEngine {
 
     /**
      * The value a predicate tests. Unlike a join path, empty segments are
-     * skipped, as `value_at_path` in `crates/fylo-query/src/lib.rs` does.
+     * skipped, as `value_at_path` in `crates/byckr-query/src/lib.rs` does.
      * @param {Record<string, any>} target
      * @param {string} fieldPath
      * @returns {unknown}

@@ -5,7 +5,7 @@ use crate::MachineError;
 
 /// The namespace a machine request names in its optional `"namespace"`
 /// field (ADR 0033 section 3), or the session's default: the `--namespace`
-/// of `fylo exec`, else `public`.
+/// of `byckr exec`, else `public`.
 pub(crate) struct RequestNamespace;
 
 impl RequestNamespace {

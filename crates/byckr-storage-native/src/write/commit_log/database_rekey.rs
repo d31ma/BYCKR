@@ -8,22 +8,22 @@ use crate::{
     DatabaseKey, NativeCollection, NativeRoot, NativeStorageError, NativeStorageErrorCode,
 };
 
-/// What `fylo rekey` leaves a `.vdbx` database encrypted with (ADR 0016
+/// What `byckr rekey` leaves a `.vdbx` database encrypted with (ADR 0016
 /// section 9).
 #[derive(Clone, Copy, Debug)]
 pub enum DatabaseRekey<'a> {
     /// Encrypt an encrypted database with another secret: key rotation.
     Rotate(&'a DatabaseKey),
-    /// Encrypt a plain database with a secret (`fylo rekey --encrypt`).
+    /// Encrypt a plain database with a secret (`byckr rekey --encrypt`).
     Encrypt(&'a DatabaseKey),
-    /// Write an encrypted database plain (`fylo rekey --decrypt`).
+    /// Write an encrypted database plain (`byckr rekey --decrypt`).
     Decrypt,
 }
 
-/// `fylo rekey db.vdbx` (ADR 0016 section 9, `docs/vdbx-segment-backend.md`,
+/// `byckr rekey db.vdbx` (ADR 0016 section 9, `docs/vdbx-segment-backend.md`,
 /// "Rekeying").
 ///
-/// A rekey is a `fylo pack` of the database into itself. With the old key
+/// A rekey is a `byckr pack` of the database into itself. With the old key
 /// checked at open, every collection is locked and recovered, then copied
 /// into a staging file beside the database, `.<name>.pack-staging`,
 /// encrypted with the new secret under a salt drawn for it, and checked
@@ -35,7 +35,7 @@ pub enum DatabaseRekey<'a> {
 /// which is never read and which the next pack or rekey of that name
 /// removes; a failure the process survives removes it at once.
 ///
-/// The database is held exclusively throughout, as `fylo compact --shrink`
+/// The database is held exclusively throughout, as `byckr compact --shrink`
 /// holds it: writers in other processes are waited out first, and refused
 /// until the rename. One that opened the file while it waited finds a file
 /// with another key salt at the path once it gets in, and opens the new
@@ -46,7 +46,7 @@ pub enum DatabaseRekey<'a> {
 /// until it opens the database again.
 ///
 /// A sealed database is never written, so it takes no hold: it is resealed
-/// into a new sealed file, as `fylo pack --sealed` writes one, and renamed
+/// into a new sealed file, as `byckr pack --sealed` writes one, and renamed
 /// over the old the same way.
 impl NativeWriteRoot {
     /// Rewrite this `.vdbx` database under another key, or encrypt or
@@ -74,10 +74,10 @@ impl NativeWriteRoot {
             return Err(SegmentCompactor::maintenance_unsupported());
         }
         self.root.assert_profile_owned()?;
-        let database = self.require_database("fylo rekey <db.vdbx>")?;
+        let database = self.require_database("byckr rekey <db.vdbx>")?;
         if database.is_protected() {
             return Err(Self::pack_unsupported(
-                "a protected database has no shared key to rotate; fylo rekey rewrites it under \
+                "a protected database has no shared key to rotate; byckr rekey rewrites it under \
                  fresh keys with the admin's identity (rekey_protected_database)",
             ));
         }
@@ -129,12 +129,12 @@ impl NativeWriteRoot {
     ) -> Result<(), NativeStorageError> {
         let refusal = match (database.is_encrypted(), rekey) {
             (false, DatabaseRekey::Rotate(_)) => {
-                "fylo rekey gives an encrypted .vdbx database another key, and this one is \
-                 plain; fylo rekey --encrypt encrypts it"
+                "byckr rekey gives an encrypted .vdbx database another key, and this one is \
+                 plain; byckr rekey --encrypt encrypts it"
             }
             (false, DatabaseRekey::Decrypt) => "the .vdbx database is plain already",
             (true, DatabaseRekey::Encrypt(_)) => {
-                "the .vdbx database is encrypted already; fylo rekey --new-key gives it \
+                "the .vdbx database is encrypted already; byckr rekey --new-key gives it \
                  another key"
             }
             _ => return Ok(()),
@@ -204,7 +204,7 @@ impl NativeWriteRoot {
                 } else {
                     Err(NativeStorageError::new(
                         NativeStorageErrorCode::RootLeaseLost,
-                        "fylo rekey lost its hold on the .vdbx database while it copied it; \
+                        "byckr rekey lost its hold on the .vdbx database while it copied it; \
                          another writer may have written it, so nothing was changed",
                     ))
                 }

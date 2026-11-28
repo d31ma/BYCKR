@@ -1,7 +1,7 @@
 use serde_json::Value;
 
+use crate::byckr_status::ByckrStatus;
 use crate::call_failure::CallFailure;
-use crate::byckr_status::FyloStatus;
 
 /// What one call produced, before it crosses the C boundary.
 #[derive(Debug)]
@@ -34,14 +34,14 @@ impl CallOutcome {
         CallOutcome::Failed(failure)
     }
 
-    pub(crate) fn status(&self) -> FyloStatus {
+    pub(crate) fn status(&self) -> ByckrStatus {
         match self {
-            CallOutcome::Done(_) => FyloStatus::Ok,
-            CallOutcome::NotFound => FyloStatus::NotFound,
-            CallOutcome::Failed(_) => FyloStatus::Error,
-            CallOutcome::Invalid(_) => FyloStatus::InvalidArgument,
-            CallOutcome::Closed => FyloStatus::Closed,
-            CallOutcome::Panicked => FyloStatus::Panic,
+            CallOutcome::Done(_) => ByckrStatus::Ok,
+            CallOutcome::NotFound => ByckrStatus::NotFound,
+            CallOutcome::Failed(_) => ByckrStatus::Error,
+            CallOutcome::Invalid(_) => ByckrStatus::InvalidArgument,
+            CallOutcome::Closed => ByckrStatus::Closed,
+            CallOutcome::Panicked => ByckrStatus::Panic,
         }
     }
 

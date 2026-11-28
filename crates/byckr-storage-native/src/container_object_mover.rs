@@ -6,7 +6,7 @@ use crate::{
 };
 
 /// Moves a large object's extents nearer the front of the file, for
-/// `fylo compact --shrink` (ADR 0034 section 6).
+/// `byckr compact --shrink` (ADR 0034 section 6).
 ///
 /// The sealed chunk frames are copied unchanged: nothing is encrypted
 /// again, so no key ever seals a chunk number twice, and the frames stay

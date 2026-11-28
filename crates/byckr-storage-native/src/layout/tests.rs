@@ -120,7 +120,7 @@ fn an_old_layout_root_is_refused_and_left_alone() {
     let error = prepare(&layout, "26.50.02").unwrap_err();
     assert_eq!(error.code().as_str(), "ENOTBYCKRROOT");
     assert!(
-        error.message().contains("fylo upgrade-root"),
+        error.message().contains("byckr upgrade-root"),
         "{}",
         error.message()
     );

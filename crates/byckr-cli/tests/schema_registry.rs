@@ -1,4 +1,4 @@
-//! `fylo schema push` and `pull` from the command line, and a push
+//! `byckr schema push` and `pull` from the command line, and a push
 //! interrupted between writing its version file and moving the descriptor's
 //! head (ADR 0017 section 3).
 
@@ -9,7 +9,7 @@ use std::process::{Command, Output};
 use byckr_storage_native::{CollectionKind, NativeRoot, NativeWriteRoot};
 use serde_json::{Value, json};
 
-const BINARY: &str = env!("CARGO_BIN_EXE_fylo-rust");
+const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
 const WRITE_PREVIEW: &str = env!("CARGO_BIN_EXE_byckr-write-preview");
 
 struct Fixture(PathBuf);

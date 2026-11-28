@@ -4,8 +4,8 @@
 use std::path::PathBuf;
 
 use super::CAbi;
-use crate::byckr_bytes::FyloBytes;
-use crate::byckr_status::FyloStatus;
+use crate::byckr_bytes::ByckrBytes;
+use crate::byckr_status::ByckrStatus;
 
 struct Scratch(PathBuf);
 
@@ -54,13 +54,13 @@ fn open_plain(path: &str) -> u64 {
             std::ptr::null_mut(),
         )
     };
-    assert_eq!(status, FyloStatus::Ok);
+    assert_eq!(status, ByckrStatus::Ok);
     root
 }
 
-fn create_collection(root: u64) -> FyloStatus {
+fn create_collection(root: u64) -> ByckrStatus {
     let name = "notes";
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     // SAFETY: `name` addresses its length; `out` is writable.
     let status =
         unsafe { CAbi::byckr_create_collection(root, name.as_ptr(), name.len(), &raw mut out) };
@@ -69,7 +69,7 @@ fn create_collection(root: u64) -> FyloStatus {
     status
 }
 
-fn close(root: u64) -> FyloStatus {
+fn close(root: u64) -> ByckrStatus {
     // SAFETY: a null error slot is ignored.
     unsafe { CAbi::byckr_close(root, std::ptr::null_mut()) }
 }
@@ -83,10 +83,10 @@ fn a_panic_returns_byckr_panic_and_kills_only_its_handle() {
 
     let outcome = CAbi::root_call(root, || panic!("a test panic inside a call"));
 
-    assert_eq!(outcome.status(), FyloStatus::Panic);
-    assert_eq!(create_collection(root), FyloStatus::Panic);
-    assert_eq!(create_collection(bystander), FyloStatus::Ok);
-    assert_eq!(close(root), FyloStatus::Ok);
-    assert_eq!(create_collection(root), FyloStatus::Closed);
-    assert_eq!(close(bystander), FyloStatus::Ok);
+    assert_eq!(outcome.status(), ByckrStatus::Panic);
+    assert_eq!(create_collection(root), ByckrStatus::Panic);
+    assert_eq!(create_collection(bystander), ByckrStatus::Ok);
+    assert_eq!(close(root), ByckrStatus::Ok);
+    assert_eq!(create_collection(root), ByckrStatus::Closed);
+    assert_eq!(close(bystander), ByckrStatus::Ok);
 }

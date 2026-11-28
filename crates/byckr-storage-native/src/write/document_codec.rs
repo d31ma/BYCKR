@@ -107,7 +107,7 @@ static SCHEMA_VIOLATIONS: Mutex<BTreeMap<(PathBuf, String), u64>> = Mutex::new(B
 /// mode although the schema rejected them.
 ///
 /// The count lives in memory: it starts at zero in every process, and a
-/// one-shot CLI invocation always reports zero. `fylo schema check` finds the
+/// one-shot CLI invocation always reports zero. `byckr schema check` finds the
 /// documents themselves.
 #[must_use]
 pub fn schema_violations(root: &Path, collection: &str) -> u64 {
@@ -177,7 +177,7 @@ impl<'a> DocumentPolicy<'a> {
                 .or_default() += violations.len() as u64;
             for reason in violations {
                 eprintln!(
-                    "fylo: warning: collection \"{}\" stored a document its schema rejects \
+                    "byckr: warning: collection \"{}\" stored a document its schema rejects \
                      (validation: warn): {reason}",
                     self.collection
                 );

@@ -10,7 +10,7 @@
         "bundle": "bun --no-env-file run browser:sync && bun --no-env-file node_modules/@d31ma/tachyon/src/cli/index.js bundle && bun --no-env-file ../scripts/fingerprint-assets.mjs",
         "bundle:release": "bun --no-env-file ../scripts/sync-explorer-browser-assets.mjs && bun --no-env-file node_modules/@d31ma/tachyon/src/cli/index.js bundle && bun --no-env-file ../scripts/fingerprint-assets.mjs",
         "preview": "bun node_modules/@d31ma/tachyon/src/cli/index.js preview --watch",
-        "seed": "(cd .. && bun ./scripts/run-rust.mjs cargo build --locked -p fylo-cli --bin fylo-rust) && bun seed.mjs"
+        "seed": "(cd .. && bun ./scripts/run-rust.mjs cargo build --locked -p byckr-cli --bin byckr) && bun seed.mjs"
     },
     "devDependencies": {
         "@d31ma/tachyon": "github:d31ma/TACHYON#47775135e456cd8db3c80f4dfde0afaf1273296b"

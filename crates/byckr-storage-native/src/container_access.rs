@@ -75,7 +75,7 @@ impl ContainerWriteAccess {
     }
 
     /// Hold the file as the only writer process, for an operation that
-    /// needs it to itself (`fylo compact --shrink`): a writer sharing the
+    /// needs it to itself (`byckr compact --shrink`): a writer sharing the
     /// file takes its lease byte exclusive, waiting up to `wait` for the
     /// other writers to let it go; under the lease this process already is
     /// the only writer. [`Self::share`] undoes it.
@@ -134,7 +134,7 @@ impl ContainerFile {
     /// the way its filesystem allows.
     ///
     /// The file is opened before the right to write is taken, so a writer
-    /// that waited for it while `fylo rekey` replaced the file at `path`
+    /// that waited for it while `byckr rekey` replaced the file at `path`
     /// holds the replaced file once it gets it. It then lets the right go
     /// and opens `path` again, until the file it holds is the one `path`
     /// names: never writing a file no longer in the directory.

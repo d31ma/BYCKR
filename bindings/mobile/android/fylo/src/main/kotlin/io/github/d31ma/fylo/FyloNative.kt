@@ -1,14 +1,14 @@
 package io.github.d31ma.fylo
 
 /**
- * The JNI functions of `libfylo_ffi.so` (fylo-ffi's `jni_calls.rs`).
+ * The JNI functions of `libbyckr_ffi.so` (byckr-ffi's `jni_calls.rs`).
  *
  * Every function takes UTF-8 bytes and answers one byte array: the first byte
  * is the [FyloStatus], the rest is JSON. Calls block and may write to disk, so
  * never call them on the main thread.
  */
 internal object FyloNative {
-    private const val LIBRARY = "fylo_ffi"
+    private const val LIBRARY = "byckr_ffi"
 
     init {
         System.loadLibrary(LIBRARY)

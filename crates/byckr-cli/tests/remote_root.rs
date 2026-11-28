@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 struct Place(PathBuf);
 
 impl Place {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const NETWORK_ROOTS: &'static str = "YCKR_TEST_NETWORK_ROOTS";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
 

@@ -184,7 +184,7 @@ impl NativeWriteRoot {
     }
 
     /// Settle the namespace log when it names `collection`, so an explicit
-    /// recovery (`fylo recover`) of that collection always applies its parts,
+    /// recovery (`byckr recover`) of that collection always applies its parts,
     /// even in a process that settled the namespace before.
     pub(crate) fn recover_namespace_naming(
         &self,

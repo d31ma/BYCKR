@@ -96,7 +96,7 @@ fn main() -> ExitCode {
     print_outcome(run(&arguments))
 }
 
-/// `fylo cache status|clear` on the cache folder the configuration and
+/// `byckr cache status|clear` on the cache folder the configuration and
 /// `--temp-cache-dir` name.
 fn run_cache(arguments: &[String]) -> Result<String, String> {
     let positionals = positionals(arguments);
@@ -218,9 +218,9 @@ fn administrative_command(command: &str, arguments: &[String]) -> Option<Result<
         .then(|| run_segment_command(command, arguments))
 }
 
-/// `fylo pack [<root>] --out <db.vdbx>` packs the root named by argument,
-/// by `--root` or by the configuration; `fylo unpack <db.vdbx> --out
-/// <directory>`, `fylo create <db.vdbx>` and `fylo rekey <db.vdbx>` name
+/// `byckr pack [<root>] --out <db.vdbx>` packs the root named by argument,
+/// by `--root` or by the configuration; `byckr unpack <db.vdbx> --out
+/// <directory>`, `byckr create <db.vdbx>` and `byckr rekey <db.vdbx>` name
 /// their database by argument or by `--root`. `rekey --new-key` takes a
 /// `${NAME}` secret reference, resolved as `yckr.encryption.key` is.
 fn run_pack_command(command: &str, arguments: &[String]) -> Result<String, String> {
@@ -307,9 +307,9 @@ fn run_segment_command(command: &str, arguments: &[String]) -> Result<String, St
     output
 }
 
-/// The `.vdbx` database that `fylo compact <db.vdbx>` or `fylo salvage
+/// The `.vdbx` database that `byckr compact <db.vdbx>` or `byckr salvage
 /// <db.vdbx>` names, by argument or by `--root` with no collection (ADR
-/// 0016 section 11). `fylo compact <collection> --root <db.vdbx>` names
+/// 0016 section 11). `byckr compact <collection> --root <db.vdbx>` names
 /// one collection of it instead.
 fn database_target(command: &str, arguments: &[String]) -> Option<PathBuf> {
     if !matches!(command, "compact" | "salvage") {
@@ -380,7 +380,7 @@ fn run_machine(arguments: &[String]) -> ExitCode {
         }
     };
     if arguments.iter().any(|argument| argument == "--worm") {
-        eprintln!("fylo-rust exec does not support process-local WORM mode");
+        eprintln!("byckr exec does not support process-local WORM mode");
         return ExitCode::FAILURE;
     }
     let application = match machine_config(arguments) {
@@ -453,8 +453,8 @@ fn run_machine(arguments: &[String]) -> ExitCode {
     }
 }
 
-/// The `.vdbx` operation and file that `fylo inspect <db.vdbx>` or
-/// `fylo verify <db.vdbx>` names, by argument or by `--root` (ADR 0016
+/// The `.vdbx` operation and file that `byckr inspect <db.vdbx>` or
+/// `byckr verify <db.vdbx>` names, by argument or by `--root` (ADR 0016
 /// section 11). Any other command, or another path, is not one.
 fn database_command(arguments: &[String]) -> Option<(&'static str, PathBuf)> {
     let operation = match arguments.first().map(String::as_str) {
@@ -477,7 +477,7 @@ fn database_command(arguments: &[String]) -> Option<(&'static str, PathBuf)> {
         .map(|path| (operation, PathBuf::from(path)))
 }
 
-/// The folder root `fylo verify --root <root>` names when no collection
+/// The folder root `byckr verify --root <root>` names when no collection
 /// follows `verify`: every collection is checked (L1 spec 20.2). A `.vdbx`
 /// file goes to [`database_command`] instead.
 fn root_verify_command(arguments: &[String]) -> Option<PathBuf> {
@@ -487,7 +487,7 @@ fn root_verify_command(arguments: &[String]) -> Option<PathBuf> {
     root.filter(|_| verify && alone)
 }
 
-/// `fylo namespace create|drop|list [<name>] --root <drive>/<app>
+/// `byckr namespace create|drop|list [<name>] --root <drive>/<app>
 /// [--cascade]` (ADR 0033 section 3): one machine request against the app
 /// folder, never opened as a folder root of the layout before ADR 0033.
 fn run_namespace(arguments: &[String]) -> Result<String, String> {
@@ -498,7 +498,7 @@ fn run_namespace(arguments: &[String]) -> Result<String, String> {
 }
 
 fn namespace_request(arguments: &[String]) -> Result<Value, String> {
-    let usage = "usage: fylo namespace create|drop|list [<name>] --root <drive>/<app> [--cascade]";
+    let usage = "usage: byckr namespace create|drop|list [<name>] --root <drive>/<app> [--cascade]";
     let values = positionals(arguments);
     let root = option(arguments, "--root").ok_or(usage)?;
     let cascade = arguments.iter().any(|argument| argument == "--cascade");
@@ -757,7 +757,7 @@ fn apply_identity_options(
         config.trust_anchor = None;
         config.trust_on_first_use = true;
         eprintln!(
-            "warning: --trust-on-first-use trusts whichever admin created the database; pin it with --trust-anchor (fylo access list shows it)"
+            "warning: --trust-on-first-use trusts whichever admin created the database; pin it with --trust-anchor (byckr access list shows it)"
         );
     }
     config.open_identity()
@@ -1032,11 +1032,11 @@ fn collection_request(
     Ok(())
 }
 
-/// `fylo index words <collection> [<field>...]`: replace the collection's
+/// `byckr index words <collection> [<field>...]`: replace the collection's
 /// word fields; no field clears them (ADR 0023).
 fn word_fields_request(request: &mut Map<String, Value>, values: &[String]) -> Result<(), String> {
     if values.get(1).map(String::as_str) != Some("words") {
-        return Err("usage: fylo index words <collection> [<field>...]".into());
+        return Err("usage: byckr index words <collection> [<field>...]".into());
     }
     collection_request(
         request,
@@ -1378,7 +1378,7 @@ fn render_schema(action: &str, result: &Value) -> Result<String, String> {
     }
 }
 
-/// `fylo schema inspect`: the collection's versions and, for a collection
+/// `byckr schema inspect`: the collection's versions and, for a collection
 /// with documents to count, how many are stored at each version and whether
 /// every one is at the head (ADR 0017 section 6).
 fn render_schema_inspect(result: &Value) -> String {
@@ -2042,15 +2042,15 @@ const RETIRED_COMMANDS: &[&str] = &["backup", "reconcile", "restore-backup"];
 
 fn retired_command(command: &str) -> String {
     format!(
-        "fylo {command} was retired in 26.31.06 (ADR 0007, filesystem-only native storage).\n\
+        "byckr {command} was retired in 26.31.06 (ADR 0007, filesystem-only native storage).\n\
          Whole-root backup, verification, and restore are filesystem procedures: see\n\
-         docs/operations/filesystem-snapshot-restore.md. `fylo verify <collection>` remains\n\
+         docs/operations/filesystem-snapshot-restore.md. `byckr verify <collection>` remains\n\
          the in-process integrity check."
     )
 }
 
 fn usage() -> String {
-    "Usage:\n  fylo checkout [-b] <branch> [--root <path>] [--json]\n  fylo branch [--root <path>] [--json]\n  fylo commit -m <message> [--root <path>] [--json]\n  fylo log [--root <path>] [--json]\n  fylo status [--root <path>] [--json]\n  fylo diff [<from>] [<to>] [--root <path>] [--json]\n  fylo restore-commit <commit-id> [--root <path>] [--force] [--json]\n  fylo merge <ref> [-m <message>] [--root <path>] [--json]\n  fylo version [--output json]\n  fylo \"<SQL>\"\n  fylo sql \"<SQL>\"\n  fylo exec --request <json|@path|-> [--root <path>]\n  fylo exec --loop [--root <path>] [--namespace <ns>] [--exclusive-root [--hot-set-bytes <n>]]\n  fylo exec --invocation --request <json|@path|-> --deadline-ms <n> --cleanup-reserve-ms <n> [--root <path>] [--max-request-bytes <n>] [--max-response-bytes <n>]\n  fylo inspect <collection> [--root <path>] [--json]\n  fylo inspect <db.vdbx>\n  fylo get <collection> <doc-id> [--root <path>] [--json]\n  fylo latest <collection> <doc-id> [--root <path>] [--json] [--id-only]\n  fylo rebuild <collection> [--root <path>] [--json]\n  fylo index words <collection> [<field>...] [--root <path>] [--json]\n  fylo reshard <collection> --width <n> [--root <path>] [--json]\n  fylo verify <collection> [--root <path>] [--json]\n  fylo verify --root <path>\n  fylo namespace create|drop|list [<name>] --root <drive>/<app> [--cascade]\n  fylo layout <collection> --to <files|segments> [--root <path>]\n  fylo compact <collection> [--root <path>]\n  fylo compact <db.vdbx> [--shrink]\n  fylo export <collection> --out <directory> [--root <path>]\n  fylo verify-segments <collection> [--root <path>]\n  fylo salvage <collection> --out <directory> [--root <path>]\n  fylo salvage <db.vdbx> --out <directory>\n  fylo verify <db.vdbx>\n  fylo create <db.vdbx> --admin <reference>\n  fylo create <db.vdbx> --unprotected [--encrypt]\n  fylo access report <root|db.vdbx>\n  fylo access list <db.vdbx> --identity <reference> [--trust-anchor <fid1:...> | --trust-on-first-use]\n  fylo access audit <db.vdbx> --identity <reference> [--trust-anchor <fid1:...> | --trust-on-first-use]\n  fylo access grant <db.vdbx> --grantee <name> --key <fpk1:...> --actions <read,write,admin> (--collection <name> | --all-collections | --database) [--rule <id>] [--label <text>]\n  fylo access revoke <db.vdbx> --rule <id>\n  fylo access settle <db.vdbx>\n  fylo pack [<root>] --out <db.vdbx> [--encrypt]\n  fylo pack <root|db.vdbx> --out <db.vdbx> --sealed [--encrypt]\n  fylo pack [<root>|<db.vdbx>] --out <db.vdbx> --protect --admin <reference> [--drop-record-access | --keep-record-access-as-metadata] [--grants <file.json>]\n  fylo unpack <db.vdbx> --out <directory>\n  fylo rekey <db.vdbx> --new-key '${NAME}' [--encrypt]\n  fylo rekey <db.vdbx> --decrypt\n  fylo rekey <db.vdbx> [--collection <name>] --identity <reference> (protected: as an admin)\n  fylo deleted <collection> [--root <path>] [--json]\n  fylo restore <collection> <doc-id> [--root <path>] [--json]\n  fylo schema inspect <collection> [--schema-dir <path>] [--json]\n  fylo schema current <collection> [--schema-dir <path>] [--json]\n  fylo schema history <collection> [--schema-dir <path>] [--json]\n  fylo schema doctor <collection> [--schema-dir <path>] [--json]\n  fylo schema validate <collection> <json|@path|-> [--schema-dir <path>] [--json]\n  fylo schema materialize <collection> <json|@path|-> [--schema-dir <path>] [--json]\n  fylo schema migrate <collection> [--include-unversioned] [--schema-dir <path>] [--json]\n  fylo schema mode <collection> [off|warn|strict] [--json]\n  fylo schema check <collection> [--limit <n>] [--schema-dir <path>] [--json]\n  fylo schema push <collection> [--schema-dir <path>] [--json]\n  fylo schema pull <collection> --out <path> [--json]\n  fylo cache status [--temp-cache-dir <path>] [--json]\n  fylo cache clear [--temp-cache-dir <path>] [--json]\n  fylo identity create --store <reference> [--json]\n  fylo identity show <reference> [--json]\n\nOptions:\n  --config <path> Load application.json (default: ./application.json)\n  --root <path>   Override yckr.root for this command\n  --allow-system-disk Allow a root on the system disk, for tests, CI and laptops (yckr.allowSystemDisk, YCKR_ALLOW_SYSTEM_DISK=1; ADR 0032)\n  --app-id <id>   Allow a root in this app's own data folder (yckr.appId, YCKR_APP_ID; ADR 0032)\n  --schema-dir <path> Override fylo.schema for schema admin commands\n  --json          Emit machine-readable JSON output\n  --id-only       Return only the resolved document id for latest\n  -b              Create a new branch during checkout\n  -m, --message <v> Commit message\n  --force         Allow restore-commit to overwrite uncommitted changes\n  --cascade       Let namespace drop delete the namespace's collections too\n  --include-unversioned Also migrate documents with no _v, as the oldest version\n  --request <v>   Machine request payload, @file path, or - for stdin\n  --namespace <ns> Namespace of exec requests that name none (default public; ADR 0033; other namespaces are refused until the layout release)\n  --exclusive-root Acquire an exclusive crash-safe root lease for exec --loop\n  --invocation    Answer one exec request under a bounded root lease, waiting while another process holds the root (ADR 0011; not qualified for deployment)\n  --deadline-ms <n> Milliseconds an exec --invocation may use, counted from process start\n  --cleanup-reserve-ms <n> Milliseconds of --deadline-ms kept for releasing the root; must be nonzero and smaller than --deadline-ms\n  --hot-set-bytes <n> Memory an --exclusive-root session keeps for warm reads; 0 turns it off (default 67108864)\n  --temp-cache <mode> Temp-disk read tier: off, auto (default; only for an EFS-profile root) or on (yckr.tempCache.mode)\n  --temp-cache-bytes <n> Temp-disk read tier budget, capped at half the free space (default 268435456; yckr.tempCache.bytes)\n  --temp-cache-dir <path> Folder that holds the temp cache folder instead of the OS temp folder (yckr.tempCache.dir)\n  --strict-schema Validate writes against the collection head schema (fylo.strict)\n  --shard-width <n> Shard width for collections created by this session (fylo.shard.width)\n  --width <n>     Destination shard width for reshard\n  --to <layout>   Destination layout for layout: files or segments\n  --shrink        Give the space compact frees in a .vdbx database back to the disk\n  --out <directory> Empty directory export and salvage write the per-document tree to, and unpack the root to\n  --out <db.vdbx> New .vdbx database pack writes; it must not exist\n  --encrypt       Encrypt the database create or pack writes with yckr.encryption.key, or with rekey a plain one with --new-key\n  --sealed        Pack a read-only database recompressed in 64 KiB blocks; it also copies a live .vdbx database\n  --new-key '${NAME}' Secret reference (environment or .env, as yckr.encryption.key) rekey encrypts the database with; with --encrypt it encrypts a plain one\n  --decrypt       Rewrite an encrypted database plain with rekey\n  --limit <n>     Failing documents schema check lists (default 100)\n  --out <path>    Folder schema pull writes the fylo.schema layout to\n  --max-request-bytes <n> Maximum NDJSON request bytes, excluding LF\n  --max-response-bytes <n> Maximum NDJSON response bytes, excluding LF\n  --output <mode> Output mode for version: text or json\n  --admin <reference> Admin and trust anchor of the protected database create makes (ADR 0021)\n  --protect       Pack into a protected database whose admin and trust anchor --admin names (ADR 0021)\n  --drop-record-access Let pack --protect drop records' POSTIX access descriptors\n  --keep-record-access-as-metadata Let pack --protect keep each descriptor as the metadata field legacyAccess, unenforced\n  --grants <file.json> Grants pack --protect adds: {\"grants\": [{\"grantee\", \"key\", \"actions\", \"collection\" | \"allCollections\" | \"database\"}]}\n  --unprotected   Let create make a database with no identities; new databases are protected by default\n  --identity <reference> Application identity a protected database opens with (fylo.identity, YCKR_IDENTITY)\n  --trust-anchor <fid1:...> Admin a protected database must have been created by (fylo.trustAnchor, YCKR_TRUST_ANCHOR)\n  --trust-on-first-use Trust a protected database's creator, whoever it is, with a warning\n  --store <reference> Key store fylo identity create writes a new key to: file:<path>, keychain:<label>, enclave:<label>, cng:<name>, tpm:<name>, creds:<name> or webcrypto:<name>\n  --version       Print the BYCKR runtime version\n  --help          Show this message"
+    "Usage:\n  byckr checkout [-b] <branch> [--root <path>] [--json]\n  byckr branch [--root <path>] [--json]\n  byckr commit -m <message> [--root <path>] [--json]\n  byckr log [--root <path>] [--json]\n  byckr status [--root <path>] [--json]\n  byckr diff [<from>] [<to>] [--root <path>] [--json]\n  byckr restore-commit <commit-id> [--root <path>] [--force] [--json]\n  byckr merge <ref> [-m <message>] [--root <path>] [--json]\n  byckr version [--output json]\n  byckr \"<SQL>\"\n  byckr sql \"<SQL>\"\n  byckr exec --request <json|@path|-> [--root <path>]\n  byckr exec --loop [--root <path>] [--namespace <ns>] [--exclusive-root [--hot-set-bytes <n>]]\n  byckr exec --invocation --request <json|@path|-> --deadline-ms <n> --cleanup-reserve-ms <n> [--root <path>] [--max-request-bytes <n>] [--max-response-bytes <n>]\n  byckr inspect <collection> [--root <path>] [--json]\n  byckr inspect <db.vdbx>\n  byckr get <collection> <doc-id> [--root <path>] [--json]\n  byckr latest <collection> <doc-id> [--root <path>] [--json] [--id-only]\n  byckr rebuild <collection> [--root <path>] [--json]\n  byckr index words <collection> [<field>...] [--root <path>] [--json]\n  byckr reshard <collection> --width <n> [--root <path>] [--json]\n  byckr verify <collection> [--root <path>] [--json]\n  byckr verify --root <path>\n  byckr namespace create|drop|list [<name>] --root <drive>/<app> [--cascade]\n  byckr layout <collection> --to <files|segments> [--root <path>]\n  byckr compact <collection> [--root <path>]\n  byckr compact <db.vdbx> [--shrink]\n  byckr export <collection> --out <directory> [--root <path>]\n  byckr verify-segments <collection> [--root <path>]\n  byckr salvage <collection> --out <directory> [--root <path>]\n  byckr salvage <db.vdbx> --out <directory>\n  byckr verify <db.vdbx>\n  byckr create <db.vdbx> --admin <reference>\n  byckr create <db.vdbx> --unprotected [--encrypt]\n  byckr access report <root|db.vdbx>\n  byckr access list <db.vdbx> --identity <reference> [--trust-anchor <fid1:...> | --trust-on-first-use]\n  byckr access audit <db.vdbx> --identity <reference> [--trust-anchor <fid1:...> | --trust-on-first-use]\n  byckr access grant <db.vdbx> --grantee <name> --key <fpk1:...> --actions <read,write,admin> (--collection <name> | --all-collections | --database) [--rule <id>] [--label <text>]\n  byckr access revoke <db.vdbx> --rule <id>\n  byckr access settle <db.vdbx>\n  byckr pack [<root>] --out <db.vdbx> [--encrypt]\n  byckr pack <root|db.vdbx> --out <db.vdbx> --sealed [--encrypt]\n  byckr pack [<root>|<db.vdbx>] --out <db.vdbx> --protect --admin <reference> [--drop-record-access | --keep-record-access-as-metadata] [--grants <file.json>]\n  byckr unpack <db.vdbx> --out <directory>\n  byckr rekey <db.vdbx> --new-key '${NAME}' [--encrypt]\n  byckr rekey <db.vdbx> --decrypt\n  byckr rekey <db.vdbx> [--collection <name>] --identity <reference> (protected: as an admin)\n  byckr deleted <collection> [--root <path>] [--json]\n  byckr restore <collection> <doc-id> [--root <path>] [--json]\n  byckr schema inspect <collection> [--schema-dir <path>] [--json]\n  byckr schema current <collection> [--schema-dir <path>] [--json]\n  byckr schema history <collection> [--schema-dir <path>] [--json]\n  byckr schema doctor <collection> [--schema-dir <path>] [--json]\n  byckr schema validate <collection> <json|@path|-> [--schema-dir <path>] [--json]\n  byckr schema materialize <collection> <json|@path|-> [--schema-dir <path>] [--json]\n  byckr schema migrate <collection> [--include-unversioned] [--schema-dir <path>] [--json]\n  byckr schema mode <collection> [off|warn|strict] [--json]\n  byckr schema check <collection> [--limit <n>] [--schema-dir <path>] [--json]\n  byckr schema push <collection> [--schema-dir <path>] [--json]\n  byckr schema pull <collection> --out <path> [--json]\n  byckr cache status [--temp-cache-dir <path>] [--json]\n  byckr cache clear [--temp-cache-dir <path>] [--json]\n  byckr identity create --store <reference> [--json]\n  byckr identity show <reference> [--json]\n\nOptions:\n  --config <path> Load application.json (default: ./application.json)\n  --root <path>   Override yckr.root for this command\n  --allow-system-disk Allow a root on the system disk, for tests, CI and laptops (yckr.allowSystemDisk, YCKR_ALLOW_SYSTEM_DISK=1; ADR 0032)\n  --app-id <id>   Allow a root in this app's own data folder (yckr.appId, YCKR_APP_ID; ADR 0032)\n  --schema-dir <path> Override fylo.schema for schema admin commands\n  --json          Emit machine-readable JSON output\n  --id-only       Return only the resolved document id for latest\n  -b              Create a new branch during checkout\n  -m, --message <v> Commit message\n  --force         Allow restore-commit to overwrite uncommitted changes\n  --cascade       Let namespace drop delete the namespace's collections too\n  --include-unversioned Also migrate documents with no _v, as the oldest version\n  --request <v>   Machine request payload, @file path, or - for stdin\n  --namespace <ns> Namespace of exec requests that name none (default public; ADR 0033; other namespaces are refused until the layout release)\n  --exclusive-root Acquire an exclusive crash-safe root lease for exec --loop\n  --invocation    Answer one exec request under a bounded root lease, waiting while another process holds the root (ADR 0011; not qualified for deployment)\n  --deadline-ms <n> Milliseconds an exec --invocation may use, counted from process start\n  --cleanup-reserve-ms <n> Milliseconds of --deadline-ms kept for releasing the root; must be nonzero and smaller than --deadline-ms\n  --hot-set-bytes <n> Memory an --exclusive-root session keeps for warm reads; 0 turns it off (default 67108864)\n  --temp-cache <mode> Temp-disk read tier: off, auto (default; only for an EFS-profile root) or on (yckr.tempCache.mode)\n  --temp-cache-bytes <n> Temp-disk read tier budget, capped at half the free space (default 268435456; yckr.tempCache.bytes)\n  --temp-cache-dir <path> Folder that holds the temp cache folder instead of the OS temp folder (yckr.tempCache.dir)\n  --strict-schema Validate writes against the collection head schema (fylo.strict)\n  --shard-width <n> Shard width for collections created by this session (fylo.shard.width)\n  --width <n>     Destination shard width for reshard\n  --to <layout>   Destination layout for layout: files or segments\n  --shrink        Give the space compact frees in a .vdbx database back to the disk\n  --out <directory> Empty directory export and salvage write the per-document tree to, and unpack the root to\n  --out <db.vdbx> New .vdbx database pack writes; it must not exist\n  --encrypt       Encrypt the database create or pack writes with yckr.encryption.key, or with rekey a plain one with --new-key\n  --sealed        Pack a read-only database recompressed in 64 KiB blocks; it also copies a live .vdbx database\n  --new-key '${NAME}' Secret reference (environment or .env, as yckr.encryption.key) rekey encrypts the database with; with --encrypt it encrypts a plain one\n  --decrypt       Rewrite an encrypted database plain with rekey\n  --limit <n>     Failing documents schema check lists (default 100)\n  --out <path>    Folder schema pull writes the fylo.schema layout to\n  --max-request-bytes <n> Maximum NDJSON request bytes, excluding LF\n  --max-response-bytes <n> Maximum NDJSON response bytes, excluding LF\n  --output <mode> Output mode for version: text or json\n  --admin <reference> Admin and trust anchor of the protected database create makes (ADR 0021)\n  --protect       Pack into a protected database whose admin and trust anchor --admin names (ADR 0021)\n  --drop-record-access Let pack --protect drop records' POSTIX access descriptors\n  --keep-record-access-as-metadata Let pack --protect keep each descriptor as the metadata field legacyAccess, unenforced\n  --grants <file.json> Grants pack --protect adds: {\"grants\": [{\"grantee\", \"key\", \"actions\", \"collection\" | \"allCollections\" | \"database\"}]}\n  --unprotected   Let create make a database with no identities; new databases are protected by default\n  --identity <reference> Application identity a protected database opens with (fylo.identity, YCKR_IDENTITY)\n  --trust-anchor <fid1:...> Admin a protected database must have been created by (fylo.trustAnchor, YCKR_TRUST_ANCHOR)\n  --trust-on-first-use Trust a protected database's creator, whoever it is, with a warning\n  --store <reference> Key store byckr identity create writes a new key to: file:<path>, keychain:<label>, enclave:<label>, cng:<name>, tpm:<name>, creds:<name> or webcrypto:<name>\n  --version       Print the BYCKR runtime version\n  --help          Show this message\n\nRun any of these commands as `yckr --b <command>` through the Vyckr dispatcher, or call the byckr program directly."
         .replace(
             "  --root <path>   Override yckr.root for this command",
             "  --root <path>   Override yckr.root for this command\n  --filesystem-profile <native|efs-sidecar-v1> Select metadata profile explicitly",
@@ -2100,9 +2100,11 @@ mod tests {
     #[test]
     fn help_is_a_compatible_command_and_uses_the_published_binary_name() {
         let output = usage();
-        assert!(output.starts_with("Usage:\n  fylo checkout"));
-        assert!(output.contains("fylo exec --loop"));
-        assert!(!output.contains("fylo-rust"));
+        assert!(output.starts_with("Usage:\n  byckr checkout"));
+        assert!(output.contains("byckr exec --loop"));
+        assert!(output.contains("yckr --b <command>"));
+        assert!(!output.contains("byckr-rust"));
+        assert!(!output.contains("fylo "));
     }
 
     #[test]

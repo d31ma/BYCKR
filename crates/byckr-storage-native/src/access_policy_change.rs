@@ -18,15 +18,15 @@ pub struct AccessPolicyChange {
 }
 
 impl AccessPolicyChange {
-    /// `fylo access grant` added a rule.
+    /// `byckr access grant` added a rule.
     pub const GRANT: &'static str = "grant";
-    /// `fylo access revoke` removed a rule.
+    /// `byckr access revoke` removed a rule.
     pub const REVOKE: &'static str = "revoke";
-    /// `fylo rekey` rewrote the database under fresh keys.
+    /// `byckr rekey` rewrote the database under fresh keys.
     pub const REKEY: &'static str = "rekey";
-    /// `fylo rekey --collection` rewrote one collection under a new key.
+    /// `byckr rekey --collection` rewrote one collection under a new key.
     pub const REKEY_COLLECTION: &'static str = "rekeyCollection";
-    /// `fylo access settle`, or an admin's first write, finished a
+    /// `byckr access settle`, or an admin's first write, finished a
     /// catalog-key rotation a revocation left pending.
     pub const SETTLE: &'static str = "settle";
     const KEYS: [&'static str; 4] = ["kind", "rule", "collection", "at"];

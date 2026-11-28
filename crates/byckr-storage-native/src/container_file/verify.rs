@@ -1,4 +1,4 @@
-//! `fylo verify` for a `.vdbx` container (ADR 0016 sections 3, 6, 9 and 11).
+//! `byckr verify` for a `.vdbx` container (ADR 0016 sections 3, 6, 9 and 11).
 //!
 //! Verification reads the file and changes nothing. It needs no key: the
 //! superblocks, extent headers, map and slots are in the clear, a sealed
@@ -38,7 +38,7 @@ use super::{BLOCK_BYTES, ContainerError, ContainerFile, SUPERBLOCK_BYTES};
 /// The largest read verification makes at once while hashing a snapshot.
 const HASH_CHUNK_BYTES: u64 = 1 << 20;
 
-/// What `fylo verify` found in a container.
+/// What `byckr verify` found in a container.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContainerVerifyReport {
@@ -65,7 +65,7 @@ pub enum ContainerProblemSeverity {
     Warning,
 }
 
-/// One thing `fylo verify` found.
+/// One thing `byckr verify` found.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContainerProblem {
@@ -141,7 +141,7 @@ impl Findings {
 
 impl ContainerFile {
     /// Check the container's structures against each other without changing
-    /// anything and without the key, for `fylo verify`: both superblock
+    /// anything and without the key, for `byckr verify`: both superblock
     /// copies, the file's length against the map, the header of every
     /// extent the map shows in use, every collection block and slot pair in
     /// the directory, each collection's newest location and index
@@ -663,7 +663,7 @@ impl ContainerFile {
     /// neither a frame nor a checkpoint names, which the next compaction
     /// releases. Each segment is read to the first frame that does not
     /// check; whatever follows is a torn tail or damage that recovery and
-    /// `fylo verify-segments` report.
+    /// `byckr verify-segments` report.
     fn verify_frame_dictionaries(
         &self,
         file_bytes: u64,
@@ -748,7 +748,7 @@ impl ContainerFile {
     }
 
     /// In a protected file (ADR 0021 section 7), warn of a catalog-key
-    /// rotation a revocation left pending: until `fylo access settle`
+    /// rotation a revocation left pending: until `byckr access settle`
     /// finishes it, directory blocks under the old catalog key stay
     /// readable by the identity it revoked. Read without any key; with an
     /// identity the warning names the policy version it started at.

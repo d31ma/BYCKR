@@ -61,7 +61,7 @@ const network = NAME
 const binaries = '/target/debug'
 const local = '/opt/fylo'
 const install =
-    `mkdir -p ${local} && cp ${binaries}/fylo-rust ${binaries}/byckr-write-preview ` +
+    `mkdir -p ${local} && cp ${binaries}/byckr ${binaries}/byckr-write-preview ` +
     `${binaries}/examples/http_invocation ${local}/`
 const cache = options['cache-dir']
     ? { target: join(options['cache-dir'], 'target'), cargo: join(options['cache-dir'], 'cargo') }
@@ -133,8 +133,8 @@ try {
             'sh',
             '-c',
             'cp -a /src /work && cd /work && ' +
-                'cargo build --locked -p fylo-cli --bin fylo-rust --bin byckr-write-preview && ' +
-                'cargo build --locked -p fylo-machine --example http_invocation'
+                'cargo build --locked -p byckr-cli --bin byckr --bin byckr-write-preview && ' +
+                'cargo build --locked -p byckr-machine --example http_invocation'
         ])
     )
     await docker(['network', 'create', network], { check: false, quiet: true })
@@ -392,7 +392,7 @@ async function crossClientDrill(mount) {
                 'exec',
                 '-i',
                 `${NAME}-${client}`,
-                `${local}/fylo-rust`,
+                `${local}/byckr`,
                 'exec',
                 '--loop',
                 '--root',
@@ -419,14 +419,14 @@ async function crossClientDrill(mount) {
             `${NAME}-a`,
             'sh',
             '-c',
-            `(echo '{"op":"handshake"}'; sleep 600) | ${local}/fylo-rust exec --loop --root /mnt/state/drill/root ` +
+            `(echo '{"op":"handshake"}'; sleep 600) | ${local}/byckr exec --loop --root /mnt/state/drill/root ` +
                 '--exclusive-root --filesystem-profile efs-sidecar-v1'
         ],
         { check: false, quiet: true }
     )
     await Bun.sleep(3000)
     const [refused] = await machine('b', [{ op: 'handshake' }])
-    await docker(['exec', `${NAME}-a`, 'pkill', '-KILL', '-f', 'fylo-rust exec'], {
+    await docker(['exec', `${NAME}-a`, 'pkill', '-KILL', '-f', 'byckr exec'], {
         check: false,
         quiet: true
     })

@@ -7,7 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use byckr_ffi::{CAbi, FyloBytes, FyloStatus};
+use byckr_ffi::{ByckrBytes, ByckrStatus, CAbi};
 use serde_json::{Value, json};
 
 struct Fixture(PathBuf);
@@ -41,11 +41,11 @@ impl Drop for Fixture {
 
 /// One call's status and the JSON it handed out, its buffer given back.
 struct Answer {
-    status: FyloStatus,
+    status: ByckrStatus,
     json: Value,
 }
 
-fn answer(status: FyloStatus, bytes: FyloBytes) -> Answer {
+fn answer(status: ByckrStatus, bytes: ByckrBytes) -> Answer {
     let json = if bytes.len == 0 {
         Value::Null
     } else {
@@ -62,7 +62,7 @@ fn open(path: &str, options: &str) -> (Answer, u64) {
 
 fn open_with_key(path: &str, options: &str, key: &[u8]) -> (Answer, u64) {
     let mut root = 0_u64;
-    let mut error = FyloBytes::empty();
+    let mut error = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_open(
             path.as_ptr(),
@@ -80,25 +80,25 @@ fn open_with_key(path: &str, options: &str, key: &[u8]) -> (Answer, u64) {
 
 fn open_plain(fixture: &Fixture) -> u64 {
     let (opened, root) = open(&fixture.database(), r#"{"create": {"mode": "plain"}}"#);
-    assert_eq!(opened.status, FyloStatus::Ok, "{}", opened.json);
+    assert_eq!(opened.status, ByckrStatus::Ok, "{}", opened.json);
     root
 }
 
 fn close(root: u64) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe { CAbi::byckr_close(root, &raw mut out) };
     answer(status, out)
 }
 
 fn create_collection(root: u64, name: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status =
         unsafe { CAbi::byckr_create_collection(root, name.as_ptr(), name.len(), &raw mut out) };
     answer(status, out)
 }
 
 fn put(root: u64, collection: &str, document: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_put(
             root,
@@ -113,7 +113,7 @@ fn put(root: u64, collection: &str, document: &str) -> Answer {
 }
 
 fn get(root: u64, collection: &str, id: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_get(
             root,
@@ -128,7 +128,7 @@ fn get(root: u64, collection: &str, id: &str) -> Answer {
 }
 
 fn delete(root: u64, collection: &str, id: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_delete(
             root,
@@ -143,7 +143,7 @@ fn delete(root: u64, collection: &str, id: &str) -> Answer {
 }
 
 fn find(root: u64, collection: &str, query: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_find(
             root,
@@ -158,7 +158,7 @@ fn find(root: u64, collection: &str, query: &str) -> Answer {
 }
 
 fn find_page(root: u64, collection: &str, query: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_find_page(
             root,
@@ -173,14 +173,14 @@ fn find_page(root: u64, collection: &str, query: &str) -> Answer {
 }
 
 fn identity_create(reference: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status =
         unsafe { CAbi::byckr_identity_create(reference.as_ptr(), reference.len(), &raw mut out) };
     answer(status, out)
 }
 
 fn identity_show(reference: &str) -> Answer {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status =
         unsafe { CAbi::byckr_identity_show(reference.as_ptr(), reference.len(), &raw mut out) };
     answer(status, out)
@@ -212,26 +212,26 @@ fn a_plain_database_is_created_written_read_found_and_deleted() {
     let after = get(root, "messages", &id);
     let closed = close(root);
 
-    assert_eq!(created.status, FyloStatus::Ok);
+    assert_eq!(created.status, ByckrStatus::Ok);
     assert_eq!(
         created.json,
         json!({"collection": "messages", "kind": "document"})
     );
-    assert_eq!(stored.status, FyloStatus::Ok);
-    assert_eq!(read.status, FyloStatus::Ok);
+    assert_eq!(stored.status, ByckrStatus::Ok);
+    assert_eq!(read.status, ByckrStatus::Ok);
     assert_eq!(
         read.json,
         json!({ id.clone(): {"subject": "Hello", "size": 3} })
     );
-    assert_eq!(found.status, FyloStatus::Ok);
+    assert_eq!(found.status, ByckrStatus::Ok);
     assert_eq!(
         found.json,
         json!({ id.clone(): {"subject": "Hello", "size": 3} })
     );
     assert_eq!(deleted.json, json!({"deleted": true}));
-    assert_eq!(after.status, FyloStatus::NotFound);
+    assert_eq!(after.status, ByckrStatus::NotFound);
     assert_eq!(after.json, Value::Null);
-    assert_eq!(closed.status, FyloStatus::Ok);
+    assert_eq!(closed.status, ByckrStatus::Ok);
 }
 
 #[test]
@@ -239,7 +239,7 @@ fn a_missing_database_without_create_is_not_made() {
     let fixture = Fixture::new();
     let (opened, root) = open(&fixture.database(), "");
 
-    assert_eq!(opened.status, FyloStatus::Error);
+    assert_eq!(opened.status, ByckrStatus::Error);
     assert_eq!(root, 0);
     assert!(opened.json["code"].is_string());
     assert!(!PathBuf::from(fixture.database()).exists());
@@ -253,25 +253,25 @@ fn a_closed_handle_answers_closed() {
     let again = close(root);
     let read = get(root, "messages", "x");
 
-    assert_eq!(again.status, FyloStatus::Closed);
+    assert_eq!(again.status, ByckrStatus::Closed);
     assert_eq!(again.json["code"], "EROOTCLOSED");
-    assert_eq!(read.status, FyloStatus::Closed);
+    assert_eq!(read.status, ByckrStatus::Closed);
 }
 
 #[test]
 fn a_handle_that_never_existed_answers_closed() {
     let answered = get(u64::MAX, "messages", "x");
 
-    assert_eq!(answered.status, FyloStatus::Closed);
+    assert_eq!(answered.status, ByckrStatus::Closed);
 }
 
 #[test]
 fn a_null_pointer_with_a_length_is_an_invalid_argument() {
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe { CAbi::byckr_identity_show(std::ptr::null(), 4, &raw mut out) };
     let answered = answer(status, out);
 
-    assert_eq!(answered.status, FyloStatus::InvalidArgument);
+    assert_eq!(answered.status, ByckrStatus::InvalidArgument);
     assert_eq!(answered.json["code"], "EBADREQUEST");
 }
 
@@ -280,14 +280,14 @@ fn text_that_is_not_utf8_is_an_invalid_argument() {
     let fixture = Fixture::new();
     let root = open_plain(&fixture);
     let collection = [0xFF_u8, 0xFE];
-    let mut out = FyloBytes::empty();
+    let mut out = ByckrBytes::empty();
     let status = unsafe {
         CAbi::byckr_create_collection(root, collection.as_ptr(), collection.len(), &raw mut out)
     };
     let answered = answer(status, out);
     close(root);
 
-    assert_eq!(answered.status, FyloStatus::InvalidArgument);
+    assert_eq!(answered.status, ByckrStatus::InvalidArgument);
 }
 
 #[test]
@@ -298,7 +298,7 @@ fn options_with_an_unknown_field_are_an_invalid_argument() {
         r#"{"create": {"mode": "plain"}, "cache": 1}"#,
     );
 
-    assert_eq!(opened.status, FyloStatus::InvalidArgument);
+    assert_eq!(opened.status, ByckrStatus::InvalidArgument);
     assert!(!PathBuf::from(fixture.database()).exists());
 }
 
@@ -310,7 +310,7 @@ fn a_document_that_is_not_an_object_is_an_invalid_argument() {
     let stored = put(root, "messages", "[1, 2]");
     close(root);
 
-    assert_eq!(stored.status, FyloStatus::InvalidArgument);
+    assert_eq!(stored.status, ByckrStatus::InvalidArgument);
 }
 
 #[test]
@@ -320,7 +320,7 @@ fn an_engine_refusal_is_an_error_with_its_code() {
     let stored = put(root, "missing", r#"{"a": 1}"#);
     close(root);
 
-    assert_eq!(stored.status, FyloStatus::Error);
+    assert_eq!(stored.status, ByckrStatus::Error);
     assert!(stored.json["code"].as_str().unwrap().starts_with('E'));
 }
 
@@ -337,7 +337,7 @@ fn a_plain_database_takes_no_key() {
         &KEY,
     );
 
-    assert_eq!(opened.status, FyloStatus::InvalidArgument);
+    assert_eq!(opened.status, ByckrStatus::InvalidArgument);
     assert!(!PathBuf::from(fixture.database()).exists());
 }
 
@@ -353,7 +353,7 @@ fn an_encrypted_database_is_created_and_reopened_with_its_key() {
     let read = get(root, "notes", &id);
     close(root);
 
-    assert_eq!(reopened.status, FyloStatus::Ok);
+    assert_eq!(reopened.status, ByckrStatus::Ok);
     assert_eq!(read.json, json!({ id.clone(): {"secret": "lighthouse"} }));
     let bytes = fs::read(fixture.database()).unwrap();
     assert!(!bytes.windows(10).any(|window| window == b"lighthouse"));
@@ -374,7 +374,7 @@ fn a_wrong_key_is_refused_when_opening() {
 
     let (opened, _) = open_with_key(&fixture.database(), "", &OTHER_KEY);
 
-    assert_eq!(opened.status, FyloStatus::Error);
+    assert_eq!(opened.status, ByckrStatus::Error);
     assert_eq!(opened.json["code"], json!("EKEY"));
 }
 
@@ -387,7 +387,7 @@ fn without_its_key_an_encrypted_database_opens_locked() {
     let read = get(root, "notes", &id);
     close(root);
 
-    assert_eq!(opened.status, FyloStatus::Ok);
+    assert_eq!(opened.status, ByckrStatus::Ok);
     assert_eq!(read.json["code"], json!("EKEY"));
 }
 
@@ -396,7 +396,7 @@ fn a_short_key_is_refused_without_naming_it() {
     let fixture = Fixture::new();
     let (opened, _) = open_with_key(&fixture.database(), CREATE_ENCRYPTED, &[7; 31]);
 
-    assert_eq!(opened.status, FyloStatus::Error);
+    assert_eq!(opened.status, ByckrStatus::Error);
     assert_eq!(opened.json["code"], json!("EKEY"));
     assert_eq!(
         opened.json["message"],
@@ -423,7 +423,7 @@ fn a_key_and_an_identity_are_refused_together() {
 
     let (opened, _) = open_with_key(&fixture.database(), &options, &KEY);
 
-    assert_eq!(opened.status, FyloStatus::InvalidArgument);
+    assert_eq!(opened.status, ByckrStatus::InvalidArgument);
     assert!(!PathBuf::from(fixture.database()).exists());
 }
 
@@ -445,7 +445,7 @@ fn an_identity_is_created_shown_and_opens_the_database_it_protects() {
     let reread = get(again, "messages", &id);
     close(again);
 
-    assert_eq!(created.status, FyloStatus::Ok);
+    assert_eq!(created.status, ByckrStatus::Ok);
     assert!(
         created.json["id"]
             .as_str()
@@ -459,9 +459,9 @@ fn an_identity_is_created_shown_and_opens_the_database_it_protects() {
             .starts_with("fpk1:p256:")
     );
     assert_eq!(shown.json, created.json);
-    assert_eq!(opened.status, FyloStatus::Ok, "{}", opened.json);
+    assert_eq!(opened.status, ByckrStatus::Ok, "{}", opened.json);
     assert_eq!(read.json, json!({ id.clone(): {"body": "sealed"} }));
-    assert_eq!(reopened.status, FyloStatus::Ok, "{}", reopened.json);
+    assert_eq!(reopened.status, ByckrStatus::Ok, "{}", reopened.json);
     assert_eq!(reread.json, json!({ id: {"body": "sealed"} }));
 }
 
@@ -478,7 +478,7 @@ fn a_protected_database_opened_without_an_identity_refuses_reads() {
     let read = get(locked, "messages", "x");
     close(locked);
 
-    assert_eq!(read.status, FyloStatus::Error);
+    assert_eq!(read.status, ByckrStatus::Error);
 }
 
 #[test]
@@ -502,14 +502,14 @@ fn calls_from_many_threads_share_one_handle() {
             })
         })
         .collect();
-    let statuses: Vec<FyloStatus> = workers
+    let statuses: Vec<ByckrStatus> = workers
         .into_iter()
         .flat_map(|worker| worker.join().unwrap())
         .collect();
     let found = find(root, "messages", r#"{"$ops": []}"#);
     close(root);
 
-    assert!(statuses.iter().all(|status| *status == FyloStatus::Ok));
+    assert!(statuses.iter().all(|status| *status == ByckrStatus::Ok));
     assert_eq!(found.json.as_object().unwrap().len(), 20);
 }
 
@@ -543,7 +543,7 @@ fn sorted_pages_follow_the_cursor_to_the_last_page() {
         r#"{"$sort": {"sentAt": "asc"}, "$limit": 1, "$onlyIds": true}"#,
     );
 
-    assert_eq!(first.status, FyloStatus::Ok);
+    assert_eq!(first.status, ByckrStatus::Ok);
     let subjects: Vec<&str> = first.json["items"]
         .as_array()
         .unwrap()
@@ -566,7 +566,7 @@ fn a_page_without_sort_is_an_engine_error() {
 
     let page = find_page(root, "messages", r#"{"$limit": 2}"#);
 
-    assert_eq!(page.status, FyloStatus::Error);
+    assert_eq!(page.status, ByckrStatus::Error);
     assert!(
         page.json["code"].as_str().unwrap().starts_with('E'),
         "{}",

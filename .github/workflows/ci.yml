@@ -63,7 +63,7 @@ jobs:
                   bun run rust:check
                   bun run rust:clippy
                   bun run rust:test
-                  bun ./scripts/run-rust.mjs cargo build --locked -p fylo-cli --bin fylo-rust
+                  bun ./scripts/run-rust.mjs cargo build --locked -p byckr-cli --bin byckr
 
             - name: Install pinned wasm32 targets
               run: |
@@ -179,7 +179,7 @@ jobs:
             - name: Build a release executable with its dependency list embedded
               run: >-
                   bun ./scripts/run-rust.mjs cargo auditable build
-                  --release --locked -p fylo-cli --bin fylo-rust
+                  --release --locked -p byckr-cli --bin byckr
 
             - name: Retain provenance inputs
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -187,7 +187,7 @@ jobs:
                   name: rust-provenance-${{ github.sha }}
                   path: |
                       **/*.cdx.json
-                      target/release/fylo-rust
+                      target/release/byckr
                   if-no-files-found: error
                   retention-days: 90
 
@@ -219,7 +219,7 @@ jobs:
 
             - name: Build native, WASI, and browser engines
               run: |
-                  bun ./scripts/run-rust.mjs cargo build --release --locked -p fylo-cli --bin fylo-rust
+                  bun ./scripts/run-rust.mjs cargo build --release --locked -p byckr-cli --bin byckr
                   bun run rust:build:wasi
                   bun run build:web:wasm
 
@@ -294,7 +294,7 @@ jobs:
             - name: Test native storage, engine, machine, and CLI
               run: >-
                   bun ./scripts/run-rust.mjs cargo test --locked
-                  -p fylo-storage-native -p fylo-engine -p fylo-machine -p fylo-cli
+                  -p byckr-storage-native -p byckr-engine -p byckr-machine -p byckr-cli
 
             - name: Build exact Rust candidate
               shell: bash
@@ -420,7 +420,7 @@ jobs:
                   --output target/wasm-budget-${{ matrix.browser }}.json
 
             - name: Build the native CLI the browser corpus drives
-              run: bun ./scripts/run-rust.mjs cargo build --release --locked -p fylo-cli --bin fylo-rust
+              run: bun ./scripts/run-rust.mjs cargo build --release --locked -p byckr-cli --bin byckr
 
             - name: Run real-browser OPFS, restart, and fallback corpus
               env:

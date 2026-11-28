@@ -14,9 +14,9 @@ use serde_json::{Value, json};
 /// budget (deadline and cleanup reserve).
 type InvocationSettings = (RootOpenOptions, FrameLimits, (Instant, Duration));
 
-/// `fylo exec --invocation`: one request in one process, under one bounded
+/// `byckr exec --invocation`: one request in one process, under one bounded
 /// root lease (ADR 0011). The answer frame, the exit code and the use of
-/// stdout and stderr are the same as `fylo exec --request`.
+/// stdout and stderr are the same as `byckr exec --request`.
 pub struct InvocationCommand;
 
 impl InvocationCommand {
@@ -29,7 +29,7 @@ impl InvocationCommand {
     const FAILED_CODE: &'static str = "EINVOCATION";
     const REQUEST_TOO_LARGE: &'static str =
         "EFRAME_REQUEST_TOO_LARGE: invocation request exceeds the configured frame limit";
-    const ERROR_NAME: &'static str = "FyloMachineError";
+    const ERROR_NAME: &'static str = "ByckrMachineError";
     const CODE_SEPARATOR: &'static str = ": ";
 
     /// Answer one request and exit: 0 when the answer frame is `ok`, 1 for

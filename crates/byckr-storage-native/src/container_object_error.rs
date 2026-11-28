@@ -91,7 +91,7 @@ impl fmt::Display for ContainerObjectError {
             ),
             Self::TooManyRuns { runs } => write!(
                 formatter,
-                "the file would need {runs} extent runs, more than 4096; run `fylo compact --shrink` to make free space contiguous"
+                "the file would need {runs} extent runs, more than 4096; run `byckr compact --shrink` to make free space contiguous"
             ),
             Self::NotFound => formatter.write_str("the file is no longer in the database"),
             Self::Damaged(what) => write!(formatter, "the stored file is damaged: {what}"),

@@ -11,7 +11,7 @@ use crate::container_allocator::ContainerTailExtent;
 use crate::container_database::ContainerDatabase;
 use crate::{NativeCollection, NativeStorageError, NativeStorageErrorCode};
 
-/// `fylo compact db.vdbx [--shrink]` and `fylo salvage db.vdbx --out
+/// `byckr compact db.vdbx [--shrink]` and `byckr salvage db.vdbx --out
 /// <root>` (ADR 0016 sections 6 and 11, `docs/vdbx-segment-backend.md`,
 /// "Compaction and shrinking").
 ///
@@ -47,7 +47,7 @@ impl NativeWriteRoot {
             return Err(SegmentCompactor::maintenance_unsupported());
         }
         self.root.assert_profile_owned()?;
-        let database = self.require_database("fylo compact <db.vdbx>")?;
+        let database = self.require_database("byckr compact <db.vdbx>")?;
         database.require_key()?;
         let mut report = DatabaseCompactionReport {
             file_bytes_before: database.file_bytes()?,
@@ -173,7 +173,7 @@ impl NativeWriteRoot {
             return Err(SegmentCompactor::maintenance_unsupported());
         }
         self.root.assert_profile_owned()?;
-        let database = self.require_database("fylo salvage <db.vdbx>")?;
+        let database = self.require_database("byckr salvage <db.vdbx>")?;
         database.require_key()?;
         let salvaged = Self::writing(Self::empty_output(out)?);
         let mut report = DatabaseSalvageReport::default();

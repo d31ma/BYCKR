@@ -10,19 +10,19 @@ use crate::{
     NativeStorageError, NativeStorageErrorCode, RootOpenOptions,
 };
 
-/// `fylo pack --protect` (ADR 0021, phase 6): a directory root, or a
+/// `byckr pack --protect` (ADR 0021, phase 6): a directory root, or a
 /// `.vdbx` database that is plain or encrypted with the shared key, copied
 /// into a new protected database whose admin and trust anchor is the
 /// identity given.
 ///
-/// The copy is built as a staging file beside `out`, as `fylo pack` builds
+/// The copy is built as a staging file beside `out`, as `byckr pack` builds
 /// one: every collection with its documents, deleted documents and schema
 /// registry, its prefix index folded again from the records at the first
 /// checkpoint, and every record signed by the admin. Each record's POSTIX
 /// access descriptor is dropped or kept as metadata, as
 /// [`RecordAccessMigration`] says; the grants are added as the next policy
 /// versions. The staging file is then checked against the source with the
-/// oracle, collection by collection, and as `fylo verify` checks it with
+/// oracle, collection by collection, and as `byckr verify` checks it with
 /// the admin's identity (structures and every signature), flushed, and only
 /// then given its name. The source is never written, but by the recovery
 /// any open runs, and every collection's lock is held from the first read
@@ -85,7 +85,7 @@ impl NativeWriteRoot {
     ) -> Result<(), NativeStorageError> {
         if database.is_protected() {
             return Err(Self::pack_unsupported(
-                "the source is a protected database already; fylo pack --protect takes a \
+                "the source is a protected database already; byckr pack --protect takes a \
                  directory root or a plain or shared-key .vdbx database",
             ));
         }
@@ -139,7 +139,7 @@ impl NativeWriteRoot {
         Ok(())
     }
 
-    /// Check the staging file as `fylo verify` does with the admin's
+    /// Check the staging file as `byckr verify` does with the admin's
     /// identity: its structures and every record's signature.
     pub(super) fn verify_protected(
         staging: &Path,

@@ -94,9 +94,9 @@ const cargo = [
     '--release',
     '--locked',
     '-p',
-    'fylo-cli',
+    'byckr-cli',
     '--bin',
-    'fylo-rust'
+    'byckr'
 ]
 if (target.rustTarget) cargo.push('--target', target.rustTarget)
 const build = await run(cargo, {
@@ -111,7 +111,7 @@ const build = await run(cargo, {
 if (build.exitCode !== 0) process.exit(build.exitCode)
 
 const targetIsWindows = target.identity.startsWith('windows-')
-const executable = targetIsWindows ? 'fylo-rust.exe' : 'fylo-rust'
+const executable = targetIsWindows ? 'byckr.exe' : 'byckr'
 const built = CargoArtifacts.path(
     ...(target.rustTarget ? [target.rustTarget] : []),
     'release',

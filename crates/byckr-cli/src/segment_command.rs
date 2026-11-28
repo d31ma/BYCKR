@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 /// `salvage` of a whole `.vdbx` database (ADR 0016 section 11).
 ///
 /// They write outside the machine protocol on purpose: `export` and
-/// `salvage` take an output directory, which a remote `fylo serve` client
+/// `salvage` take an output directory, which a remote `byckr serve` client
 /// must never be able to name.
 pub struct SegmentCommand;
 

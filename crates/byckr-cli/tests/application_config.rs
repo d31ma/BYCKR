@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 struct Fixture(PathBuf);
 impl Fixture {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const APPLICATION_FILE: &'static str = "application.json";
     const SECRETS_FILE: &'static str = ".env";
     const DEFAULT_ROOT: &'static str = ".fylo-data";

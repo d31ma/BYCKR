@@ -75,7 +75,7 @@ jobs:
             - name: Test the native Rust storage contract
               run: >-
                   bun ./scripts/run-rust.mjs cargo test --locked
-                  -p fylo-storage-native -p fylo-engine -p fylo-machine -p fylo-cli
+                  -p byckr-storage-native -p byckr-engine -p byckr-machine -p byckr-cli
 
             - name: Recover every interrupted native durable transition
               run: bun run rust:crash:matrix
@@ -307,7 +307,7 @@ jobs:
             - name: Test native Rust storage crates
               run: >-
                   bun ./scripts/run-rust.mjs cargo test --locked
-                  -p fylo-storage-native -p fylo-engine -p fylo-machine -p fylo-cli
+                  -p byckr-storage-native -p byckr-engine -p byckr-machine -p byckr-cli
 
             - name: Build exact native Rust release executable
               env:
@@ -384,7 +384,7 @@ jobs:
                   bun run rust:fmt
                   bun run rust:clippy
                   bun run rust:test
-                  bun ./scripts/run-rust.mjs cargo build --locked -p fylo-cli --bin fylo-rust
+                  bun ./scripts/run-rust.mjs cargo build --locked -p byckr-cli --bin byckr
 
             - name: Test the browser host against the native engine
               run: bun test tests/browser/*.test.js --timeout 120000 --parallel=1
@@ -775,7 +775,7 @@ jobs:
                   chmod +x release-assets/fylo-linux-x64
                   bun ./scripts/verify-artifact-interchange.mjs \
                     --binary release-assets/fylo-linux-x64 \
-                    --wasm target/wasm32-wasip1/release/fylo-rust.wasm
+                    --wasm target/wasm32-wasip1/release/byckr.wasm
                   bun ./scripts/verify-browser-wasm-host.mjs \
                     --binary release-assets/fylo-linux-x64
                   bun ./scripts/verify-browser-wasm-budgets.mjs \
@@ -819,7 +819,7 @@ jobs:
                   cp dist-web/dedicated.js release-assets/dedicated.js
                   cp dist-web/fylo-index.wasm release-assets/fylo-index.wasm
                   cp dist-web/fylo-browser.wasm release-assets/fylo-browser.wasm
-                  cp target/wasm32-wasip1/release/fylo-rust.wasm release-assets/fylo.wasm
+                  cp target/wasm32-wasip1/release/byckr.wasm release-assets/fylo.wasm
                   cp website/client/shared/assets/install.sh release-assets/install.sh
                   cp website/client/shared/assets/install.ps1 release-assets/install.ps1
 

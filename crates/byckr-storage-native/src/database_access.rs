@@ -63,16 +63,16 @@ type EpochKey = (u32, u32, Zeroizing<[u8; 32]>);
 /// Which keys a copy of a protected database renews (ADR 0021 section 7).
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum RekeyScope<'a> {
-    /// None: `fylo pack --sealed` copies it with every key and the policy
+    /// None: `byckr pack --sealed` copies it with every key and the policy
     /// chain as they are.
     Nothing,
-    /// One collection's key: `fylo rekey --collection`.
+    /// One collection's key: `byckr rekey --collection`.
     Collection(&'a str),
-    /// The catalog key and every collection key: `fylo rekey`.
+    /// The catalog key and every collection key: `byckr rekey`.
     Everything,
 }
 
-/// What a protected `fylo rekey` writes its new file with (ADR 0021
+/// What a protected `byckr rekey` writes its new file with (ADR 0021
 /// section 7): the same database id, a catalog key, the access slot of the
 /// new file (every policy version sealed under that key, then a `rekey`
 /// version signed by the admin, and the catalog key wrapped for everyone the
@@ -227,7 +227,7 @@ impl DatabaseAccess {
         self.read().grants.clone()
     }
 
-    /// Every policy version, oldest first, as `fylo access audit` lists it:
+    /// Every policy version, oldest first, as `byckr access audit` lists it:
     /// its signer, its change and the rules it added and removed.
     #[must_use]
     pub fn audit(&self) -> Vec<crate::AccessAuditEntry> {
@@ -681,7 +681,7 @@ impl DatabaseAccess {
     /// Prepare the access document without the previous catalog key, once
     /// every directory block is sealed under the current one. With
     /// `record`, which only an admin passes, the document also gets a
-    /// `settle` policy version signed by this identity, so `fylo access
+    /// `settle` policy version signed by this identity, so `byckr access
     /// audit` lists who finished the rotation; when that version would not
     /// fit in the access slot, the rotation is finished without it, since
     /// dropping the previous key matters more than its record.
@@ -881,7 +881,7 @@ impl DatabaseAccess {
     }
 
     /// Give each collection named in `keys` those keys when this file
-    /// creates it: the new file of a protected `fylo rekey`.
+    /// creates it: the new file of a protected `byckr rekey`.
     pub(crate) fn inherit(&self, keys: BTreeMap<String, CollectionKeys>) {
         *self
             .inherited
@@ -889,7 +889,7 @@ impl DatabaseAccess {
             .unwrap_or_else(PoisonError::into_inner) = keys;
     }
 
-    /// Plan a protected `fylo rekey` (ADR 0021 section 7). With
+    /// Plan a protected `byckr rekey` (ADR 0021 section 7). With
     /// `collection`, only that collection's key is new, at the epoch after
     /// its newest, and the catalog key and every other collection's epochs
     /// carry over; without, the catalog key and every collection key are
@@ -1037,7 +1037,7 @@ impl DatabaseAccess {
     /// admin. Every collection the rule covered starts a new key epoch, and
     /// the keyring is rebuilt, so an identity the rule granted gets no key
     /// for what is written from now on. What was written before stays
-    /// sealed with the old epoch until `fylo rekey` rewrites it. The version
+    /// sealed with the old epoch until `byckr rekey` rewrites it. The version
     /// records each covered collection's next LSN, from `next_lsns`, as the
     /// boundary past which a record must be signed by an identity that can
     /// still write it.

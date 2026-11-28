@@ -1,6 +1,6 @@
 /**
  * Turns text into the normalized words of a word index (ADR 0023 section 2).
- * `crates/fylo-query/src/word_text.rs` implements the same rules;
+ * `crates/byckr-query/src/word_text.rs` implements the same rules;
  * `tests/fixtures/word-normalization-v1.json` keeps the two equal.
  */
 export class WordText {

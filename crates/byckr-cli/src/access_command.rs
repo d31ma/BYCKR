@@ -9,11 +9,11 @@ use byckr_storage_native::{
 };
 use serde_json::{Value, json};
 
-/// `fylo access report <root|db.vdbx>` and `fylo access list|grant|revoke
+/// `byckr access report <root|db.vdbx>` and `byckr access list|grant|revoke
 /// <db.vdbx>` (ADR 0021):
 /// - `report` lists what a directory root or a database uses today (the
 ///   POSTIX access descriptors its records carry, its encryption) and what
-///   `fylo pack --protect` would change; it reads every record and writes
+///   `byckr pack --protect` would change; it reads every record and writes
 ///   nothing, and opens the root with the configured key and identity, if
 ///   any.
 ///
@@ -42,9 +42,9 @@ pub struct AccessCommand;
 impl AccessCommand {
     const COMMANDS: [&'static str; 6] = ["report", "list", "grant", "revoke", "audit", "settle"];
 
-    const USAGE: &'static str = "Usage:\n  fylo access report <root|db.vdbx>\n  fylo access list <db.vdbx>\n  fylo access audit <db.vdbx>\n  fylo access grant <db.vdbx> --grantee <name> --key <fpk1:...> --actions <read|write|admin>[,...] (--collection <name> | --all-collections | --database) [--rule <id>] [--label <text>]\n  fylo access revoke <db.vdbx> --rule <id>\n  fylo access settle <db.vdbx>\nEach runs as --identity <reference> with --trust-anchor <fid1:...> or --trust-on-first-use.";
+    const USAGE: &'static str = "Usage:\n  byckr access report <root|db.vdbx>\n  byckr access list <db.vdbx>\n  byckr access audit <db.vdbx>\n  byckr access grant <db.vdbx> --grantee <name> --key <fpk1:...> --actions <read|write|admin>[,...] (--collection <name> | --all-collections | --database) [--rule <id>] [--label <text>]\n  byckr access revoke <db.vdbx> --rule <id>\n  byckr access settle <db.vdbx>\nEach runs as --identity <reference> with --trust-anchor <fid1:...> or --trust-on-first-use.";
 
-    /// Run `fylo access` with all its arguments and its positional
+    /// Run `byckr access` with all its arguments and its positional
     /// arguments after `access`.
     ///
     /// # Errors

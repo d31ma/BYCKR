@@ -8,7 +8,7 @@ use super::schema_registry::SchemaRegistry;
 use crate::EngineError;
 use crate::schema::schema_paths::SchemaPaths;
 
-/// `fylo schema pull`: write a collection's registry back out as the
+/// `byckr schema pull`: write a collection's registry back out as the
 /// `fylo.schema` folder layout, so it can be edited and pushed again.
 pub(crate) struct SchemaPull;
 

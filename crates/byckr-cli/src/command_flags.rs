@@ -1,12 +1,12 @@
 use crate::pack_command::PackCommand;
 use crate::segment_command::SegmentCommand;
 
-/// The options one `fylo` subcommand reads: options that take a value and
+/// The options one `byckr` subcommand reads: options that take a value and
 /// options that stand alone.
 ///
 /// An option a subcommand does not read, or a value option given without its
 /// value, is a configuration error, so a misspelled or unsupported option is
-/// never ignored. `fylo identity` checks its own arguments, and an unknown
+/// never ignored. `byckr identity` checks its own arguments, and an unknown
 /// subcommand gets the usage text from the dispatcher.
 pub struct CommandFlags {
     command: String,
@@ -218,7 +218,7 @@ impl CommandFlags {
 
     fn unknown(&self, argument: &str) -> String {
         format!(
-            "unknown option {argument} for fylo {}; run fylo --help to see the options",
+            "unknown option {argument} for byckr {}; run byckr --help to see the options",
             self.command
         )
     }

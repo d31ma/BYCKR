@@ -42,8 +42,8 @@ function metadata() {
             },
             {
                 id: 'support-id',
-                name: 'fylo-test-support',
-                manifest_path: '/work/crates/fylo-test-support/Cargo.toml',
+                name: 'byckr-test-support',
+                manifest_path: '/work/crates/byckr-test-support/Cargo.toml',
                 dependencies: []
             },
             {
@@ -69,7 +69,7 @@ test('workspace crates leave out packages that are not members', () => {
         'b',
         'c',
         'd',
-        'fylo-test-support',
+        'byckr-test-support',
         'inner'
     ])
 })
@@ -110,7 +110,7 @@ test.each([
     'deny.toml',
     '.cargo/config.toml',
     '.config/nextest.toml',
-    'crates/fylo-test-support/src/lib.rs',
+    'crates/byckr-test-support/src/lib.rs',
     'VERSION',
     'tests/fixtures/rust-sql-v1.json',
     'vendor/outside/src/lib.rs',

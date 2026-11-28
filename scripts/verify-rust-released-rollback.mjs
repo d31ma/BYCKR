@@ -22,7 +22,7 @@ const expectedRustCommit = option('--expected-rust-commit')
 const output = resolve(
     option('--output') ?? CargoArtifacts.path('rollback/released-compatibility.json')
 )
-const workspace = await mkdtemp(join(tmpdir(), 'fylo-rust-released-rollback-'))
+const workspace = await mkdtemp(join(tmpdir(), 'byckr-released-rollback-'))
 const root = join(workspace, 'root')
 const collection = 'records'
 let identifier

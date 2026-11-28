@@ -4,7 +4,7 @@ use crate::platform_companion::read_dir_without_companions;
 use crate::{FilesystemProfile, NativeRoot, NativeStorageError, path_exists_no_follow};
 
 /// What a directory root uses that a `.vdbx` database does not hold yet
-/// (ADR 0016 section 1), so `fylo pack` refuses it.
+/// (ADR 0016 section 1), so `byckr pack` refuses it.
 pub(crate) struct PackBlockers;
 
 impl PackBlockers {

@@ -9,7 +9,7 @@ use std::process::{Command, Output};
 
 use serde_json::Value;
 
-const BINARY: &str = env!("CARGO_BIN_EXE_fylo-rust");
+const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
 const SECURITY: &str = "/usr/bin/security";
 const CANARY: &str = "NUMBAT-CANARY";
 
@@ -99,7 +99,7 @@ fn security(arguments: &[&str]) {
 fn stdout(output: &Output) -> String {
     assert!(
         output.status.success(),
-        "fylo failed: {}",
+        "byckr failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
     String::from_utf8(output.stdout.clone())
@@ -109,7 +109,7 @@ fn stdout(output: &Output) -> String {
 }
 
 fn failure(output: &Output) -> String {
-    assert!(!output.status.success(), "fylo unexpectedly succeeded");
+    assert!(!output.status.success(), "byckr unexpectedly succeeded");
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 

@@ -1,4 +1,4 @@
-//! Schema registry administration for the write engine: `fylo schema push`
+//! Schema registry administration for the write engine: `byckr schema push`
 //! and `pull`, the one-time import of a `fylo.schema` folder, and
 //! `fylo.schema.autoPush` (ADR 0017 section 3).
 
@@ -17,7 +17,7 @@ use crate::{EngineError, EngineErrorCode, WriteEngine};
 
 impl WriteEngine {
     /// The actor a push records when its caller names none.
-    const PUSH_ACTOR: &'static str = "fylo schema push";
+    const PUSH_ACTOR: &'static str = "byckr schema push";
     const AUTO_PUSH_ACTOR: &'static str = "fylo.schema autoPush";
 
     /// `collection`'s head version in the root's schema registry, or `None`
@@ -36,7 +36,7 @@ impl WriteEngine {
         self.schema.as_deref().map(SchemaTools::schema_dir)
     }
 
-    /// `fylo schema push`: commit each version of the `fylo.schema` folder
+    /// `byckr schema push`: commit each version of the `fylo.schema` folder
     /// (`schema_dir`, else the configured one) that `collection`'s registry
     /// lacks, in manifest order, after migrating the collection's documents
     /// to the new head and validating them there.
@@ -203,7 +203,7 @@ impl WriteEngine {
         self.decode_fields_as_written(collection, fields).map(Some)
     }
 
-    /// `fylo schema pull`: write `collection`'s registry to `out` in the
+    /// `byckr schema pull`: write `collection`'s registry to `out` in the
     /// `fylo.schema` folder layout.
     ///
     /// # Errors
@@ -296,7 +296,7 @@ impl WriteEngine {
             match schema.current_version(collection) {
                 Ok(Some(folder)) if folder != label => warnings.push(format!(
                     "the fylo.schema folder's current version of {collection} is {folder}, \
-                     but the schema registry's head is {label}; run fylo schema push or pull"
+                     but the schema registry's head is {label}; run byckr schema push or pull"
                 )),
                 Ok(_) => {}
                 Err(error) => warnings.push(error),

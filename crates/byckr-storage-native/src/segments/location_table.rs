@@ -36,7 +36,7 @@ impl LocationTable {
     /// identity that could write it ends the replay instead of failing the
     /// load: the table is the collection as it stood before that record,
     /// which readers read. Writers never get there, since recovery refuses
-    /// the record with `ESIGNATURE`, and `fylo verify` reports it.
+    /// the record with `ESIGNATURE`, and `byckr verify` reports it.
     pub(crate) fn load(
         medium: &dyn SegmentMedium,
         reach: TableReach,
@@ -71,8 +71,8 @@ impl LocationTable {
         Ok(table)
     }
 
-    /// The table as far as the records can be read, for `fylo verify` and
-    /// `fylo salvage`. It is [`Self::load`], except that for a medium
+    /// The table as far as the records can be read, for `byckr verify` and
+    /// `byckr salvage`. It is [`Self::load`], except that for a medium
     /// without a location log a record after the snapshot that cannot be
     /// read ends the replay there instead of failing it, as a salvage
     /// steps past what it cannot read; [`Self::damage`] then says where.

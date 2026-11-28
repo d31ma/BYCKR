@@ -54,7 +54,7 @@ impl LogScan {
     /// against its frame's length and checksum but not loaded, with the
     /// offset its frame starts at, and the length the frames reach. It
     /// stops at the first frame that does not check, as a scan does, but
-    /// needs neither a codec's dictionaries nor a key: `fylo verify` reads
+    /// needs neither a codec's dictionaries nor a key: `byckr verify` reads
     /// the codec header of each this way.
     ///
     /// # Errors

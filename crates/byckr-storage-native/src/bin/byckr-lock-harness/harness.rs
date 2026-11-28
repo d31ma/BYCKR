@@ -30,13 +30,13 @@ pub(crate) fn main() -> ExitCode {
         Some("verify") => verify(&args[1..]),
         _ => {
             eprintln!(
-                "usage: fylo-lock-harness qualify --dir DIR [--procs N] [--threads N] \
+                "usage: byckr-lock-harness qualify --dir DIR [--procs N] [--threads N] \
                  [--seconds N] [--writers N] [--sync] [--label NAME] [--json FILE]\n       \
-                 fylo-lock-harness prepare --file FILE\n       \
-                 fylo-lock-harness share --file FILE --machines M --machine I \
+                 byckr-lock-harness prepare --file FILE\n       \
+                 byckr-lock-harness share --file FILE --machines M --machine I \
                  [--start-at UNIX_SECONDS] [--procs N] [--threads N] [--seconds N] \
                  [--writers N] [--sync] [--json FILE]\n       \
-                 fylo-lock-harness verify --file FILE [--writers N] RESULT.json..."
+                 byckr-lock-harness verify --file FILE [--writers N] RESULT.json..."
             );
             return ExitCode::from(2);
         }
@@ -45,7 +45,7 @@ pub(crate) fn main() -> ExitCode {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(error) => {
-            eprintln!("fylo-lock-harness: {error}");
+            eprintln!("byckr-lock-harness: {error}");
             ExitCode::FAILURE
         }
     }
@@ -271,7 +271,7 @@ fn qualify(options: &Options) -> io::Result<bool> {
         passed: true,
     };
     println!(
-        "fylo-lock-harness on {} ({} {})",
+        "byckr-lock-harness on {} ({} {})",
         path.display(),
         std::env::consts::OS,
         std::env::consts::ARCH

@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://fylo.del.ma/api/storage/v2/format.schema.json",
     "title": "FYLO app folder format marker (DRAFT, ADR 0033, not yet built)",
-    "description": "Describes <drive>/<app>/.fylo/format.json. Written once when FYLO creates the app folder. A folder without it is not a FYLO app folder (ENOTFYLOROOT).",
+    "description": "Describes <drive>/<app>/.fylo/format.json. Written once when BYCKR creates the app folder. A folder without it is not a BYCKR app folder (ENOTBYCKRROOT).",
     "type": "object",
     "additionalProperties": false,
     "required": [

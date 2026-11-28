@@ -19,7 +19,7 @@
 //!
 //! A [`Root`] holds the root's exclusive lease from [`Root::open`] until
 //! [`Root::close`] or drop, so one process owns the root, exactly as one
-//! `fylo exec --loop` session does. It is `Send` and `Sync`: each call opens
+//! `byckr exec --loop` session does. It is `Send` and `Sync`: each call opens
 //! the engine it needs under that lease, so calls may come from any thread.
 //! Every write is durable before its call returns.
 //!
@@ -38,22 +38,24 @@ pub mod store;
 
 use std::path::{Path, PathBuf};
 
-use collection_recovery::CollectionRecovery;
 use byckr_engine::{ReadOnlyEngine, WriteEngine};
 use byckr_storage_native::{
     CollectionKind, DatabaseIdentity, FilesystemProfile, NativeQueue, NativeRoot, NativeWriteRoot,
     RootLease, RootOpenOptions,
 };
+use collection_recovery::CollectionRecovery;
 
-pub use collection::{Collection, Document, Query};
-pub use database_creation::DatabaseCreation;
-pub use error::Error;
 pub use byckr_engine::{CollectionInspection, EngineConfig};
 pub use byckr_identity::{
     AndroidKeystore, AndroidKeystoreHost, Identity, IdentityError, IdentityId, KeyReference,
 };
 pub use byckr_storage_native::{AccessTrust, DatabaseKey, Durability};
-pub use byckr_storage_native::{QueueAckResult, QueueDelivery, QueueNackResult, QueuePublishResult};
+pub use byckr_storage_native::{
+    QueueAckResult, QueueDelivery, QueueNackResult, QueuePublishResult,
+};
+pub use collection::{Collection, Document, Query};
+pub use database_creation::DatabaseCreation;
+pub use error::Error;
 pub use page::Page;
 pub use queue::{ClaimOptions, PublishOptions, Queue};
 pub use store::Store;
@@ -243,7 +245,7 @@ impl Root {
     }
 
     /// Finish what a stopped writer left: the repository materialization,
-    /// then every collection's interrupted commit, as `fylo exec` does
+    /// then every collection's interrupted commit, as `byckr exec` does
     /// before its first request.
     fn recover(&self) -> Result<(), Error> {
         let writer = self.writer()?;
@@ -342,7 +344,7 @@ impl Root {
         }
         Err(Error::new(
             "ELAYOUTUNSUPPORTED",
-            "the fylo crate opens a root's main worktree only in this release",
+            "the byckr crate opens a root's main worktree only in this release",
         ))
     }
 }

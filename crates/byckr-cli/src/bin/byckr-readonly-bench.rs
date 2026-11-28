@@ -63,7 +63,7 @@ fn run(arguments: &[String]) -> Result<String, String> {
     })?;
 
     serde_json::to_string_pretty(&json!({
-        "format": "fylo.read-only-benchmark.engine.v1",
+        "format": "byckr.read-only-benchmark.engine.v1",
         "engine": "rust-read-only-preview",
         "unit": "nanoseconds",
         "parameters": {

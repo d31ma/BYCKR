@@ -329,7 +329,7 @@ fn decode_hex(value: &str) -> Result<Vec<u8>, String> {
         .collect()
 }
 
-/// `fylo schema push` without the CLI's configuration, so the crash matrix
+/// `byckr schema push` without the CLI's configuration, so the crash matrix
 /// can interrupt a schema registry commit.
 fn push_schema(writer: &NativeWriteRoot, arguments: &[String]) -> Result<Value, String> {
     WriteEngine::from_writer(writer.clone())

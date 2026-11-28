@@ -2,7 +2,7 @@ use byckr_identity::PublicIdentity;
 
 use crate::AccessRule;
 
-/// A grant `fylo access grant` asks for (ADR 0021): add `rule`, naming the
+/// A grant `byckr access grant` asks for (ADR 0021): add `rule`, naming the
 /// policy identity `rule.identity`, and give that identity `keys` (added to
 /// the keys it already has).
 #[derive(Clone, Debug)]

@@ -76,11 +76,11 @@ const CUSTOM_ENTROPY = '--cfg getrandom_backend="custom"'
 const ENGINE_PROFILE = { CARGO_PROFILE_RELEASE_OPT_LEVEL: 'z' }
 
 const WASM_ARTIFACTS = [
-    ['fylo_browser_index.wasm', 'fylo-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
+    ['byckr_browser_index.wasm', 'fylo-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
     [
-        'fylo_wasm.wasm',
+        'byckr_wasm.wasm',
         'fylo-browser.wasm',
-        'crates/fylo-wasm/Cargo.toml',
+        'crates/byckr-wasm/Cargo.toml',
         CUSTOM_ENTROPY,
         ENGINE_PROFILE,
         true

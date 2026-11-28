@@ -1,8 +1,8 @@
 use byckr_identity::{Identity, IdentityError, KeyReference};
 use serde_json::json;
 
-/// `fylo identity create --store <reference> [--json]` and
-/// `fylo identity show <reference> [--json]` (ADR 0021): make an application
+/// `byckr identity create --store <reference> [--json]` and
+/// `byckr identity show <reference> [--json]` (ADR 0021): make an application
 /// identity's P-256 key in a key store, or print the identifier of one that
 /// exists. The identifier, `fid1:p256:...`, is what a database policy
 /// grants. `create` never replaces a key.
@@ -12,9 +12,9 @@ type Operation = fn(&KeyReference) -> Result<Identity, IdentityError>;
 
 impl IdentityCommand {
     const JSON_FLAG: &'static str = "--json";
-    const USAGE: &'static str = "Usage:\n  fylo identity create --store <reference> [--json]\n  fylo identity show <reference> [--json]\n\nReferences: file:<path>, keychain:<label> (macOS), enclave:<label> (macOS Secure Enclave), cng:<name> (Windows), tpm:<name> (Windows TPM 2.0), creds:<name> (Linux services), webcrypto:<name> (browser)";
+    const USAGE: &'static str = "Usage:\n  byckr identity create --store <reference> [--json]\n  byckr identity show <reference> [--json]\n\nReferences: file:<path>, keychain:<label> (macOS), enclave:<label> (macOS Secure Enclave), cng:<name> (Windows), tpm:<name> (Windows TPM 2.0), creds:<name> (Linux services), webcrypto:<name> (browser)";
 
-    /// Run `fylo identity` with the arguments after `identity`.
+    /// Run `byckr identity` with the arguments after `identity`.
     ///
     /// # Errors
     /// The usage text for unknown arguments, or the identity error as

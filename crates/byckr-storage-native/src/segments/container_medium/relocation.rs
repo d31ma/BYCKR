@@ -1,5 +1,5 @@
 //! Moving what a collection keeps beside its segments nearer the front of a
-//! `.vdbx` file, for `fylo compact --shrink` (ADR 0016 section 6,
+//! `.vdbx` file, for `byckr compact --shrink` (ADR 0016 section 6,
 //! "Shrinking"; `docs/vdbx-segment-backend.md`, "Compaction and shrinking").
 //!
 //! Extents are taken lowest first, so a copy lands in the first free extent

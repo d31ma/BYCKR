@@ -178,7 +178,7 @@ impl ContainerSealedHeader {
 }
 
 /// One entry of a sealed file's block index: where a block's stored bytes
-/// are and their CRC-32C, which `fylo verify` checks without the key. A
+/// are and their CRC-32C, which `byckr verify` checks without the key. A
 /// block of zeros is a hole and stores nothing.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct ContainerSealedBlock {

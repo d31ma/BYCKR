@@ -13,7 +13,7 @@ const binary = path.resolve(
     '..',
     'target',
     'debug',
-    process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+    process.platform === 'win32' ? 'byckr.exe' : 'byckr'
 )
 const staging = await mkdtemp(path.join(os.tmpdir(), 'fylo-explorer-seed-'))
 const db = new Fylo(root, { binary, exclusiveRoot: true })

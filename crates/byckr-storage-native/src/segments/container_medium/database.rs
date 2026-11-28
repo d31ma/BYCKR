@@ -66,7 +66,7 @@ impl ContainerMedium {
     /// The identity of `collection` in the file at `path`, whose key salt
     /// is `salt`: the path, the collection's id, a digest of its descriptor,
     /// which names when it was created, and for an encrypted file its salt,
-    /// so what this process cached of a file `fylo rekey` replaced is never
+    /// so what this process cached of a file `byckr rekey` replaced is never
     /// taken for the new file's.
     pub(crate) fn identity_of(
         path: &Path,

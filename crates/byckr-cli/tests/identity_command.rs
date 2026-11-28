@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 
 use serde_json::Value;
 
-const BINARY: &str = env!("CARGO_BIN_EXE_fylo-rust");
+const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
 
 struct Fixture(PathBuf);
 
@@ -40,7 +40,7 @@ impl Drop for Fixture {
 fn stdout(output: &Output) -> String {
     assert!(
         output.status.success(),
-        "fylo identity failed: {}",
+        "byckr identity failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
     String::from_utf8(output.stdout.clone())
@@ -52,7 +52,7 @@ fn stdout(output: &Output) -> String {
 fn failure(output: &Output) -> String {
     assert!(
         !output.status.success(),
-        "fylo identity unexpectedly succeeded"
+        "byckr identity unexpectedly succeeded"
     );
     String::from_utf8(output.stderr.clone()).unwrap()
 }

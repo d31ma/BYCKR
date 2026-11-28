@@ -2,7 +2,7 @@ use std::path::Path;
 
 use serde::Serialize;
 
-/// What `fylo access report` and `fylo verify` say of a catalog-key
+/// What `byckr access report` and `byckr verify` say of a catalog-key
 /// rotation a revocation left pending (ADR 0021 section 7): until it is
 /// settled, directory blocks under the old catalog key stay readable by the
 /// identity the revocation removed.
@@ -41,13 +41,13 @@ impl CatalogRotationNotice {
         );
         format!(
             "{pending}: directory blocks under the old catalog key stay readable by the \
-             revoked identity until an admin runs fylo access settle"
+             revoked identity until an admin runs byckr access settle"
         )
     }
 
-    /// `fylo access settle <path>`.
+    /// `byckr access settle <path>`.
     #[must_use]
     pub fn command(path: &Path) -> String {
-        format!("fylo access settle {}", path.display())
+        format!("byckr access settle {}", path.display())
     }
 }

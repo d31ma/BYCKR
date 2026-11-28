@@ -2,7 +2,7 @@
 //! ADR 0033 section 5 adds that the root sits directly below a mount point
 //! (`ENOTVOLUMEROOT`); that rule ships switched off until slice L1-5
 //! (`VolumeRootRule::ENFORCED`), so a root in the OS temp folder is refused
-//! with `ESYSTEMDISK`. These tests start `fylo` with the opt-out cleared,
+//! with `ESYSTEMDISK`. These tests start `byckr` with the opt-out cleared,
 //! because the repository's `.cargo/config.toml` (and CI, and the nightly
 //! run) turn it on for every test process.
 
@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 struct Place(PathBuf);
 
 impl Place {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const ALLOW: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
     const APP_ID: &'static str = "YCKR_APP_ID";
     const SYSTEM_DISK: &'static str = "ESYSTEMDISK";
@@ -66,7 +66,7 @@ impl Place {
         path
     }
 
-    /// `fylo` with the opt-out and app mode cleared from its environment.
+    /// `byckr` with the opt-out and app mode cleared from its environment.
     fn command(&self, arguments: &[&str]) -> Command {
         let mut command = Command::new(Self::BINARY);
         command
@@ -257,8 +257,9 @@ fn the_flag_admits_the_root_and_warns_on_stderr() {
     assert_eq!(Place::lock(&frames[0])["systemDisk"], Value::Null);
     assert_eq!(frames[1]["ok"], true, "{}", frames[1]);
     assert!(
-        stderr
-            .contains("BYCKR warning: system-disk check disabled by --allow-system-disk (ADR 0032)"),
+        stderr.contains(
+            "BYCKR warning: system-disk check disabled by --allow-system-disk (ADR 0032)"
+        ),
         "{stderr}"
     );
     assert_eq!(stderr.matches(Place::WARNING).count(), 1, "{stderr}");

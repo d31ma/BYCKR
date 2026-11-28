@@ -231,7 +231,7 @@ impl ContainerMedium {
     fn needs_rebuild() -> NativeStorageError {
         NativeStorageError::new(
             NativeStorageErrorCode::CorruptIndex,
-            "the collection's prefix index snapshot is missing or damaged; run fylo rebuild",
+            "the collection's prefix index snapshot is missing or damaged; run byckr rebuild",
         )
     }
 

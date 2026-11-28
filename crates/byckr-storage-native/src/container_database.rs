@@ -186,7 +186,7 @@ impl ContainerDatabase {
         Self::settle_created(path)
     }
 
-    /// Create the new file of a protected `fylo rekey` at `path`, which must
+    /// Create the new file of a protected `byckr rekey` at `path`, which must
     /// not exist, from `plan` (ADR 0021 section 7), and make its name
     /// durable.
     pub(crate) fn create_rekeyed(
@@ -233,7 +233,7 @@ impl ContainerDatabase {
             TableCache::shared().forget_identity(&identity);
             ContainerMedium::forget_index(&identity);
         }
-        // A file `fylo rekey` replaced is never written again.
+        // A file `byckr rekey` replaced is never written again.
         if open.is_writable() && !open.is_retired() && open.allocator().has_unsaved_changes() {
             // A failure leaves the previous map, which the next writer
             // settles.

@@ -65,7 +65,7 @@ pub(crate) trait SegmentMedium: Debug + Send + Sync {
     /// Mark segment `number` finished: no record is appended to it again,
     /// and `live_bytes` of its records are what the location table still
     /// refers to. A medium with an extent map records both there, where
-    /// shrinking, `fylo inspect` and `fylo verify` read them; a directory of
+    /// shrinking, `byckr inspect` and `byckr verify` read them; a directory of
     /// segment files has nowhere to keep them.
     fn seal_segment(&self, number: u64, live_bytes: u64) -> Result<(), NativeStorageError>;
 

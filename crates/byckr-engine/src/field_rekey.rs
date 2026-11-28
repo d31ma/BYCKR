@@ -2,7 +2,7 @@ use byckr_storage_native::{DocumentRekey, FieldKeys};
 
 use crate::encryption::EncryptionReader;
 
-/// The engine's part of a protected `fylo rekey` (ADR 0021 section 7):
+/// The engine's part of a protected `byckr rekey` (ADR 0021 section 7):
 /// each `$encrypted` value read with the field keys of the database being
 /// rekeyed (and `yckr.encryption.key`'s, when the engine has it) and
 /// written again under the new file's field key.

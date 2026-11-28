@@ -2,7 +2,7 @@
 // in the browser that runs it.
 //
 // The browser module is built with `RootConfig::default()` and takes no
-// configuration (crates/fylo-wasm/src/boundary.rs), so it has no way to hold
+// configuration (crates/byckr-wasm/src/boundary.rs), so it has no way to hold
 // `yckr.encryption.key` or `fylo.cipher.salt`. Field encryption is declared by
 // a schema's `$encrypted` list, natively, with keys. Whatever the browser is
 // handed, an encrypted field must fail closed: no plaintext, no ciphertext
@@ -631,7 +631,7 @@ function readBudgets() {
 
 /** The functions the module imports from `fylo_host`, as boundary.rs declares them. */
 function hostTable() {
-    const source = readFileSync('crates/fylo-wasm/src/boundary.rs', 'utf8')
+    const source = readFileSync('crates/byckr-wasm/src/boundary.rs', 'utf8')
     const block = source.match(
         /#\[link\(wasm_import_module = "fylo_host"\)\]\s*unsafe extern "C" \{([\s\S]*?)\n\}/
     )

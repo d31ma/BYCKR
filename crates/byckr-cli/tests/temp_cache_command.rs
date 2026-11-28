@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 struct Place(PathBuf);
 
 impl Place {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
 
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);

@@ -2,7 +2,7 @@
 //! (ADR 0016 section 7).
 //!
 //! ```text
-//! fylo-lock-harness qualify --dir DIR [--procs 8] [--threads 2]
+//! byckr-lock-harness qualify --dir DIR [--procs 8] [--threads 2]
 //!     [--seconds 10] [--writers 4] [--sync] [--label NAME] [--json FILE]
 //! ```
 //!
@@ -23,10 +23,10 @@
 //! `--sync` flushes the data before each release, for runs across machines:
 //!
 //! ```text
-//! fylo-lock-harness prepare --file SHARED                 # once
-//! fylo-lock-harness share --file SHARED --machines 2 --machine I \
+//! byckr-lock-harness prepare --file SHARED                 # once
+//! byckr-lock-harness share --file SHARED --machines 2 --machine I \
 //!     --start-at UNIX_SECONDS --sync --json I.json         # on each machine
-//! fylo-lock-harness verify --file SHARED 0.json 1.json
+//! byckr-lock-harness verify --file SHARED 0.json 1.json
 //! ```
 //!
 //! Before the load run, a short control run with the locks switched off must

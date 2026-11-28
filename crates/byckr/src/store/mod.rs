@@ -7,9 +7,9 @@ mod scroll;
 mod store;
 mod transaction;
 
+pub use byckr_query::{StorePage as Page, StoreScrollPage as ScrollPage};
 pub use collections::Collections;
 pub use direction::Direction;
-pub use byckr_query::{StorePage as Page, StoreScrollPage as ScrollPage};
 pub use query::Query;
 pub use scroll::Scroll;
 pub use store::Store;

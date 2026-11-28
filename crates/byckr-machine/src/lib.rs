@@ -177,7 +177,7 @@ struct MachineError {
 impl MachineError {
     fn new(code: &str, message: impl Into<String>) -> Self {
         Self {
-            name: "FyloMachineError",
+            name: "ByckrMachineError",
             message: message.into(),
             code: code.to_owned(),
             details: None,
@@ -1353,7 +1353,7 @@ impl Session {
             "ENOIDENTITY",
             "the .vdbx database does not exist, and a new one is protected: name its admin \
              identity (fylo.identity, YCKR_IDENTITY or --identity), or create it with \
-             fylo create --unprotected",
+             byckr create --unprotected",
         )
     }
 
@@ -3065,7 +3065,7 @@ impl Session {
         }))
     }
 
-    /// `fylo schema mode`: report a collection's validation mode, and with
+    /// `byckr schema mode`: report a collection's validation mode, and with
     /// `mode`, record that one in its descriptor first (ADR 0017 section 2).
     fn schema_mode(&self, request: &Value) -> Result<Value, MachineError> {
         let collection = require_string(request, "collection")?;
@@ -3097,7 +3097,7 @@ impl Session {
         }))
     }
 
-    /// `fylo schema check`: the documents of a collection its head schema
+    /// `byckr schema check`: the documents of a collection its head schema
     /// rejects, at most `limit` of them (default 100).
     fn schema_check(&self, request: &Value) -> Result<Value, MachineError> {
         let collection = require_string(request, "collection")?;
@@ -3201,7 +3201,7 @@ impl Session {
         }))
     }
 
-    /// `fylo schema push`: commit the versions of the request's or the
+    /// `byckr schema push`: commit the versions of the request's or the
     /// session's `fylo.schema` folder that the collection's schema registry
     /// lacks, after a dry run over its documents (ADR 0017 section 3).
     fn schema_push(&self, request: &Value) -> Result<Value, MachineError> {
@@ -3212,7 +3212,7 @@ impl Session {
             .map_err(|error| engine_error(&error))
     }
 
-    /// `fylo schema pull`: write the collection's schema registry to `out`
+    /// `byckr schema pull`: write the collection's schema registry to `out`
     /// in the `fylo.schema` folder layout.
     fn schema_pull(&self, request: &Value) -> Result<Value, MachineError> {
         let collection = require_string(request, "collection")?;

@@ -56,7 +56,7 @@ pub enum ContainerError {
     /// The file may only be read (a reader's open, or a read-only-compatible
     /// feature this build lacks).
     ReadOnly,
-    /// The file is a sealed pack (`fylo pack --sealed`), which is never
+    /// The file is a sealed pack (`byckr pack --sealed`), which is never
     /// written.
     Sealed,
     /// Other writers kept the file past the busy timeout (`EBUSY`).
@@ -84,7 +84,7 @@ impl std::fmt::Display for ContainerError {
             Self::DirectoryFull => formatter.write_str("container collection directory is full"),
             Self::ReadOnly => formatter.write_str("container may only be read"),
             Self::Sealed => formatter.write_str(
-                "the .vdbx database is sealed (fylo pack --sealed) and may only be read; \
+                "the .vdbx database is sealed (byckr pack --sealed) and may only be read; \
                  unpack it, or pack it again without --sealed, to write to it",
             ),
             Self::Busy => formatter.write_str("container is busy with other writers"),
@@ -170,7 +170,7 @@ pub struct ContainerCollection {
     pub checkpoint: Option<ContainerCheckpointSlot>,
 }
 
-/// What `fylo inspect` reports about a container. It reads only the
+/// What `byckr inspect` reports about a container. It reads only the
 /// superblock, map and directory, never a record.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -666,7 +666,7 @@ impl ContainerFile {
         self.is_encrypted() && (self.image.is_none() || self.is_protected())
     }
 
-    /// Whether the file is a sealed pack (`fylo pack --sealed`).
+    /// Whether the file is a sealed pack (`byckr pack --sealed`).
     #[must_use]
     pub fn is_sealed(&self) -> bool {
         self.image.is_some()
@@ -788,7 +788,7 @@ impl ContainerFile {
         &self.superblock
     }
 
-    /// Whether `path` still names this file, as far as `fylo rekey` can
+    /// Whether `path` still names this file, as far as `byckr rekey` can
     /// have changed it: a rekey replaces the file with another whose key
     /// salt differs, since at least one of the two is encrypted under a salt
     /// drawn for it alone. A path that names nothing, or no container, does
@@ -1579,7 +1579,7 @@ impl ContainerFile {
         Ok(punched)
     }
 
-    /// Describe the container for `fylo inspect`.
+    /// Describe the container for `byckr inspect`.
     ///
     /// # Errors
     ///

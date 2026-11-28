@@ -9,17 +9,17 @@ use crate::{
     NativeStorageError, RootOpenOptions,
 };
 
-/// `fylo pack <db.vdbx> --out <copy.vdbx> --sealed` of a protected
+/// `byckr pack <db.vdbx> --out <copy.vdbx> --sealed` of a protected
 /// database (ADR 0021 section 7), run by an admin.
 ///
-/// The copy is built as the new file of a protected `fylo rekey` is, with
+/// The copy is built as the new file of a protected `byckr rekey` is, with
 /// every key and the policy chain as they are and no new policy version:
 /// the same database id, catalog key and collection key epochs, every
 /// record signed again by the admin. It is then written as a sealed file
 /// whose blocks are not encrypted again: its units stay sealed under the
 /// catalog and collection keys, so each identity reads only what it was
 /// granted, as in the source. The sealed file is checked against the
-/// source with the oracle and as `fylo verify` checks it with the admin's
+/// source with the oracle and as `byckr verify` checks it with the admin's
 /// identity, flushed, and only then named; a pack that stops leaves no
 /// output.
 impl NativeWriteRoot {
@@ -27,7 +27,7 @@ impl NativeWriteRoot {
         &self,
         out: &Path,
     ) -> Result<DatabasePackReport, NativeStorageError> {
-        let database = self.require_database("fylo pack --sealed")?;
+        let database = self.require_database("byckr pack --sealed")?;
         let access = Self::admin_access(&database)?;
         let names = self.pack_names()?;
         let out = &Self::pack_output(out);

@@ -5,8 +5,8 @@ use serde_json::{Map, Value};
 
 use crate::access_command::AccessCommand;
 
-/// The grants `fylo pack --protect --grants <file.json>` adds to the new
-/// database, each as `fylo access grant` would:
+/// The grants `byckr pack --protect --grants <file.json>` adds to the new
+/// database, each as `byckr access grant` would:
 ///
 /// ```json
 /// {"grants": [

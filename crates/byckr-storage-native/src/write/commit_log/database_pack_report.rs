@@ -1,14 +1,14 @@
-/// What `fylo pack` or `fylo unpack` carried over (ADR 0016 section 11).
+/// What `byckr pack` or `byckr unpack` carried over (ADR 0016 section 11).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct DatabasePackReport {
     /// Every collection copied, in the order it was copied.
     pub collections: Vec<PackedCollection>,
-    /// The blocks of a sealed pack (`fylo pack --sealed`); `None` for any
+    /// The blocks of a sealed pack (`byckr pack --sealed`); `None` for any
     /// other pack, and for an unpack.
     pub sealed: Option<crate::ContainerSealedReport>,
 }
 
-/// One collection `fylo pack` or `fylo unpack` copied.
+/// One collection `byckr pack` or `byckr unpack` copied.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct PackedCollection {
     /// The collection's name.

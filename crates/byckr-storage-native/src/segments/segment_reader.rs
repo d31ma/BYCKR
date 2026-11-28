@@ -81,7 +81,7 @@ impl SegmentReader {
             ),
             LogFormatError::MissingDictionary => Self::corrupt(&format!(
                 "{what} names a compression dictionary that is missing or damaged \
-                 (EVDBX_CORRUPT); `fylo verify` reports which"
+                 (EVDBX_CORRUPT); `byckr verify` reports which"
             )),
             LogFormatError::Denied => Self::denied(what),
             LogFormatError::BadSignature => NativeStorageError::new(

@@ -9,7 +9,7 @@ import { Fylo } from '../clients/node/fylo.mjs'
 import { SoakProcesses } from './rust-soak/processes.mjs'
 
 const options = parseArguments(process.argv.slice(2))
-const workspace = await mkdtemp(join(tmpdir(), 'fylo-rust-soak-'))
+const workspace = await mkdtemp(join(tmpdir(), 'byckr-soak-'))
 const root = join(workspace, 'root')
 const collection = 'records'
 const primaryId = '4VRNF52JPK1'
@@ -20,10 +20,10 @@ const sourceBinary = resolve(
         join(
             process.env.CARGO_TARGET_DIR ?? 'target',
             'release',
-            platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+            platform() === 'win32' ? 'byckr.exe' : 'byckr'
         )
 )
-const binary = join(workspace, platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+const binary = join(workspace, platform() === 'win32' ? 'byckr.exe' : 'byckr')
 const configuration = join(workspace, 'application.json')
 const startedAt = new Date()
 const preparationStarted = performance.now()
@@ -215,9 +215,9 @@ async function buildBinary() {
             '--target-dir',
             resolve(process.env.CARGO_TARGET_DIR ?? 'target'),
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ],
         { timeoutMs: options.buildTimeoutMs, label: 'Rust build' }
     )

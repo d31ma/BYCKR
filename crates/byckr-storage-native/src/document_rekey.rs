@@ -1,7 +1,7 @@
 use crate::FieldKeys;
 
 /// Writes a document's `$encrypted` values again under a collection's new
-/// field key, for a protected `fylo rekey` (ADR 0021 section 7). Storage
+/// field key, for a protected `byckr rekey` (ADR 0021 section 7). Storage
 /// does not know which fields a schema encrypts; the engine does, so it
 /// supplies this.
 pub trait DocumentRekey {

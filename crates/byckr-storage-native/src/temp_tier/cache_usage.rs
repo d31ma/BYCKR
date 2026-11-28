@@ -8,7 +8,7 @@ use super::cache_listing::CacheListing;
 use super::cache_sweep::CacheSweep;
 use super::private_folder::PrivateFolder;
 
-/// What a temp cache folder holds now, for `fylo cache status`.
+/// What a temp cache folder holds now, for `byckr cache status`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CacheUsage {
     /// The cache folder.

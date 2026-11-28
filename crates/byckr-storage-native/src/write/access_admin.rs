@@ -1,4 +1,4 @@
-//! `fylo access grant`, `revoke` and `settle` (ADR 0021): an admin of a
+//! `byckr access grant`, `revoke` and `settle` (ADR 0021): an admin of a
 //! protected `.vdbx` database writes the next policy version and the
 //! keyring it calls for, or finishes a pending catalog-key rotation.
 
@@ -65,7 +65,7 @@ impl NativeWriteRoot {
             .ok_or_else(|| {
                 NativeStorageError::new(
                     NativeStorageErrorCode::Unsupported,
-                    "access rules belong to a protected .vdbx database (fylo create --admin)",
+                    "access rules belong to a protected .vdbx database (byckr create --admin)",
                 )
             })
     }

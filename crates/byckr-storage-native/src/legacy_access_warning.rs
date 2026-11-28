@@ -9,10 +9,10 @@ use std::sync::Once;
 pub(crate) struct LegacyAccessWarning;
 
 impl LegacyAccessWarning {
-    const MESSAGE: &'static str = "fylo: warning: this root holds records with POSTIX access \
+    const MESSAGE: &'static str = "byckr: warning: this root holds records with POSTIX access \
         descriptors (uid, gid, mode), which BYCKR no longer enforces; list them with \
-        `fylo access report <root>` and move the root into a protected database with \
-        `fylo pack --protect` (docs/migrating-to-protected-databases.md)";
+        `byckr access report <root>` and move the root into a protected database with \
+        `byckr pack --protect` (docs/migrating-to-protected-databases.md)";
 
     /// Print the warning if `attributes` hold an access descriptor and no
     /// read of this process has printed it yet.

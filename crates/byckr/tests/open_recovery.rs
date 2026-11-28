@@ -1,5 +1,5 @@
 //! Opening a root after a crash finishes the interrupted commit before the
-//! first read, as the machine protocol does when `fylo exec` starts.
+//! first read, as the machine protocol does when `byckr exec` starts.
 //!
 //! The crash runs in a child copy of this test binary with
 //! `YCKR_RUST_FAILPOINT` set, so `abort` really loses the process.

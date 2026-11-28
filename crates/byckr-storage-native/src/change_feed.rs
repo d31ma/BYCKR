@@ -46,7 +46,7 @@ impl ChangeFeed {
             NativeStorageErrorCode::LayoutUnsupported,
             format!(
                 "the change feed reads collections in the segments layout or in a .vdbx \
-                 database; run `fylo layout {} --to segments` first",
+                 database; run `byckr layout {} --to segments` first",
                 collection.name()
             ),
         ))

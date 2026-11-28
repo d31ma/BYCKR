@@ -1,4 +1,4 @@
-/// What `fylo verify` found in a segment collection.
+/// What `byckr verify` found in a segment collection.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct SegmentVerification {
     /// Segment files checked.

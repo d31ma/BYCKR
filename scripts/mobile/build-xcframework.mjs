@@ -1,6 +1,6 @@
 // Build FYLO's iOS package (ADR 0026): fylo-ffi as a static library for the
 // device and the simulator with the `mobile` profile, Fylo.xcframework with
-// the CFylo module (crates/fylo-ffi/include), its release zip and SwiftPM
+// the CFylo module (crates/byckr-ffi/include), its release zip and SwiftPM
 // checksum, inside a copy of the FyloKit Swift package (<target>/fylo-ios/FyloKit).
 //
 //   bun scripts/mobile/build-xcframework.mjs           # the xcframework and zip
@@ -23,9 +23,9 @@ import { MobileTargets } from './mobile-targets.mjs'
 
 class XcframeworkBuild {
     static PACKAGE = fileURLToPath(new URL('../../bindings/mobile/ios/FyloKit/', import.meta.url))
-    static HEADERS = fileURLToPath(new URL('../../crates/fylo-ffi/include/', import.meta.url))
+    static HEADERS = fileURLToPath(new URL('../../crates/byckr-ffi/include/', import.meta.url))
     static TARGETS = [MobileTargets.IOS_DEVICE, MobileTargets.IOS_SIMULATOR]
-    static LIBRARY = 'libfylo_ffi.a'
+    static LIBRARY = 'libbyckr_ffi.a'
     static PROFILE = 'mobile'
     static FRAMEWORK = 'Fylo.xcframework'
 
@@ -67,7 +67,7 @@ class XcframeworkBuild {
                 '--target',
                 target,
                 '-p',
-                'fylo-ffi'
+                'byckr-ffi'
             ],
             MobileTargets.environment(target, process.env)
         )

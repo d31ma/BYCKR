@@ -1,5 +1,7 @@
 use byckr_format::{CanonicalMetadata, Document, DocumentLimits, TtidTimestamps};
-use byckr_query::{StoreNarrowing, StorePage, StorePosition, StoreQuery, StoreRow, StoreScrollPage};
+use byckr_query::{
+    StoreNarrowing, StorePage, StorePosition, StoreQuery, StoreRow, StoreScrollPage,
+};
 use byckr_storage_native::{NativeCollection, NativeStorageErrorCode, StoredBytes};
 use serde_json::{Map, Value};
 

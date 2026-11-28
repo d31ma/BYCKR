@@ -72,11 +72,11 @@ impl AppFolder {
     ) -> Result<(), NativeStorageError> {
         if recorded.is_none() && Self::holds_foreign_entries(layout.app_folder())? {
             return Err(NativeStorageError::new(
-                NativeStorageErrorCode::NotFyloRoot,
+                NativeStorageErrorCode::NotByckrRoot,
                 format!(
                     "{} is not a BYCKR app folder: it is not empty and has no .fylo/format.json. \
                      BYCKR does not write into a folder it did not make; use a new or empty \
-                     folder. An old-layout root is copied with `fylo upgrade-root`.",
+                     folder. An old-layout root is copied with `byckr upgrade-root`.",
                     layout.app_folder().display()
                 ),
             ));

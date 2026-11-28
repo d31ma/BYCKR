@@ -1,7 +1,7 @@
-//! `fylo pack` and `fylo unpack` (ADR 0016 section 11): a directory root,
+//! `byckr pack` and `byckr unpack` (ADR 0016 section 11): a directory root,
 //! in the file or the segment layout, into a `.vdbx` database and back to
 //! a directory root in the file layout, checked by ADR 0015's oracle; and
-//! `fylo pack --sealed`, into a read-only database recompressed in blocks,
+//! `byckr pack --sealed`, into a read-only database recompressed in blocks,
 //! from a directory root or a live database.
 
 use std::collections::BTreeMap;
@@ -398,7 +398,7 @@ fn a_segment_root_unpacks_to_what_export_writes() {
 }
 
 /// Require that `out`'s one collection has a dictionary and that its
-/// records name it: with it damaged in a copy at `damaged`, `fylo verify`
+/// records name it: with it damaged in a copy at `damaged`, `byckr verify`
 /// says so and none of them can be read.
 fn require_packed_dictionary(out: &Path, report: &ContainerReport, damaged: &Path) {
     let items = &report.collections[0];
@@ -559,8 +559,8 @@ fn a_stopped_packs_staging_file_is_removed_by_the_next_pack() {
     );
 }
 
-/// The plain and the sealed pack of `source` beside it, as `fylo pack`
-/// and `fylo pack --sealed` write them, with the sealed one's report.
+/// The plain and the sealed pack of `source` beside it, as `byckr pack`
+/// and `byckr pack --sealed` write them, with the sealed one's report.
 fn pack_both(
     writer: &NativeWriteRoot,
     scratch: &Scratch,

@@ -6,7 +6,7 @@ use crate::AccessAction;
 /// `resources` (`database`, `collection:*` or `collection:<name>`).
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct AccessRule {
-    /// The rule's name, which `fylo access revoke` takes.
+    /// The rule's name, which `byckr access revoke` takes.
     pub id: String,
     /// The policy identity the rule grants to.
     pub identity: String,

@@ -5,7 +5,7 @@ use std::process::{Command, Output};
 use byckr_storage_native::ContainerFile;
 use serde_json::Value;
 
-const BINARY: &str = env!("CARGO_BIN_EXE_fylo-rust");
+const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
 
 struct Fixture(PathBuf);
 
@@ -44,7 +44,7 @@ impl Fixture {
 }
 
 impl Fixture {
-    /// Run `fylo rekey` on `app.vdbx` opened with `old`, the key
+    /// Run `byckr rekey` on `app.vdbx` opened with `old`, the key
     /// `keyed.json` names, with `new` as the secret `${YCKR_CLI_TEST_NEW_KEY}`
     /// names, in the environment.
     fn rekey(&self, old: &str, new: &str, arguments: &[&str]) -> Output {

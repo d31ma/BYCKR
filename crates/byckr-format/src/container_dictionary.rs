@@ -7,7 +7,7 @@ use crate::{ContainerFormatError, Crc32c};
 ///
 /// The header names the dictionary's id, so a collection's dictionaries are
 /// found from the map's `dictionary` extents alone, and it carries a CRC-32C
-/// of the stored bytes, so `fylo verify` checks them without the key. The
+/// of the stored bytes, so `byckr verify` checks them without the key. The
 /// checkpoint slot names only the current dictionary; older ones stay
 /// readable for as long as a record names them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

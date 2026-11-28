@@ -1,6 +1,6 @@
-//! The first write of a `fylo` process takes its first collection lock,
+//! The first write of a `byckr` process takes its first collection lock,
 //! which records the process's start time. On Windows that time came from
-//! WMI through PowerShell, 1 to 10 seconds, so a host that stops `fylo` one
+//! WMI through PowerShell, 1 to 10 seconds, so a host that stops `byckr` one
 //! second after its last request could cut that first write off. The time
 //! now comes from the process handle.
 #![cfg(windows)]
@@ -22,7 +22,7 @@ struct LoopProcess {
 }
 
 impl LoopProcess {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
 
     fn start(name: &str) -> Self {
         let root =

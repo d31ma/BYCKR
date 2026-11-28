@@ -87,7 +87,9 @@ pub(crate) use segment_schemas::SegmentSchemas;
 pub use segment_verification::SegmentVerification;
 
 /// A file's modification time in whole Unix milliseconds.
-pub(crate) fn modified_ms(metadata: &byckr_vfs::Metadata) -> Result<u64, crate::NativeStorageError> {
+pub(crate) fn modified_ms(
+    metadata: &byckr_vfs::Metadata,
+) -> Result<u64, crate::NativeStorageError> {
     record_image::RecordImage::modified_ms_of(metadata)
 }
 pub(crate) use namespace_view::NamespaceView;

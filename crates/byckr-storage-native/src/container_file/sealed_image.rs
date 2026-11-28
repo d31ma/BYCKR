@@ -55,7 +55,7 @@ impl std::fmt::Debug for SealedImage {
     }
 }
 
-/// What `fylo inspect` reports about a sealed file's blocks.
+/// What `byckr inspect` reports about a sealed file's blocks.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContainerSealedReport {
@@ -266,7 +266,7 @@ impl SealedImage {
         Ok(Some(stored))
     }
 
-    /// Check every block, for `fylo verify`: its stored bytes against the
+    /// Check every block, for `byckr verify`: its stored bytes against the
     /// index's CRC-32C, which needs no key, and, unless the file is locked,
     /// that it opens and decompresses to its share of the image. Returns
     /// the damaged blocks with what is wrong with each.
@@ -291,7 +291,7 @@ impl SealedImage {
         Ok(damaged)
     }
 
-    /// The blocks, for `fylo inspect`.
+    /// The blocks, for `byckr inspect`.
     pub(super) fn report(&self) -> ContainerSealedReport {
         let stored: Vec<&ContainerSealedBlock> = self
             .blocks

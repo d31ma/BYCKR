@@ -304,7 +304,7 @@ impl EncryptionReader {
     /// The keys `collection`'s values are read with, in order: in a
     /// protected database each epoch's field key, newest first, then
     /// `yckr.encryption.key`'s when it is configured, for values written
-    /// before the database moved to per-collection field keys (`fylo rekey`
+    /// before the database moved to per-collection field keys (`byckr rekey`
     /// rewrites them).
     fn decoding_keys(&self, collection: &str) -> Result<Vec<SecretKey>, String> {
         let protected = self.registry.field_keys(collection)?;
@@ -329,7 +329,7 @@ impl EncryptionReader {
 
     /// `body`, a stored document of `collection`, with its `$encrypted`
     /// values read with the keys they were written with and written again
-    /// with `target`'s newest field key, for a protected `fylo rekey`
+    /// with `target`'s newest field key, for a protected `byckr rekey`
     /// (ADR 0021 section 7). The list is the one of the version the
     /// document was written at, as reads use. A document holding no
     /// ciphertext comes back unchanged, and the rewritten one must read

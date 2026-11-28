@@ -12,9 +12,9 @@ use byckr_storage_native::{
 use crate::grants_file::GrantsFile;
 use serde_json::{Value, json};
 
-/// `fylo pack <root> --out <db.vdbx>`, `fylo unpack <db.vdbx> --out
-/// <directory>` and `fylo create <db.vdbx>` (ADR 0016 section 11), and
-/// `fylo rekey <db.vdbx>` (ADR 0016 section 9).
+/// `byckr pack <root> --out <db.vdbx>`, `byckr unpack <db.vdbx> --out
+/// <directory>` and `byckr create <db.vdbx>` (ADR 0016 section 11), and
+/// `byckr rekey <db.vdbx>` (ADR 0016 section 9).
 ///
 /// `create --admin <reference>` makes a protected database (ADR 0021): its
 /// keys are wrapped for application identities under a signed policy, and

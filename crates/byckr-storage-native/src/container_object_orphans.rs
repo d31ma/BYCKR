@@ -6,8 +6,8 @@ use crate::{ContainerFile, ContainerObject, ContainerObjectError};
 
 /// Object extents of one collection that no live record names (ADR 0034
 /// section 5): left by a crash after a checkpoint recorded them while the
-/// object's write was still running. `fylo verify` reports them and
-/// `fylo compact` returns them to the free list.
+/// object's write was still running. `byckr verify` reports them and
+/// `byckr compact` returns them to the free list.
 ///
 /// Find and reclaim them under the collection's write lock, so no object
 /// write is between taking its extents and committing its record.

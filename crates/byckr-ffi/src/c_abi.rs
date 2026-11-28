@@ -9,11 +9,11 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
+use crate::byckr_bytes::ByckrBytes;
+use crate::byckr_status::ByckrStatus;
 use crate::call_failure::CallFailure;
 use crate::call_outcome::CallOutcome;
 use crate::database_key_argument::DatabaseKeyArgument;
-use crate::byckr_bytes::FyloBytes;
-use crate::byckr_status::FyloStatus;
 use crate::identity_calls::IdentityCalls;
 use crate::root_calls::RootCalls;
 use crate::root_table::RootTable;
@@ -22,7 +22,7 @@ use crate::root_table::RootTable;
 pub struct CAbi;
 
 impl CAbi {
-    /// The ABI this library implements; `byckr.h`'s `YCKR_ABI_VERSION`.
+    /// The ABI this library implements; `byckr.h`'s `BYCKR_ABI_VERSION`.
     pub const ABI_VERSION: u32 = 1;
 
     /// Report the ABI this library implements.
@@ -49,8 +49,8 @@ impl CAbi {
         key: *const u8,
         key_len: usize,
         out_root: *mut u64,
-        out_error: *mut FyloBytes,
-    ) -> FyloStatus {
+        out_error: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let opened = Self::guarded(|| {
             // SAFETY: the caller's contract above.
             let path = unsafe { Self::text(path, path_len) }?;
@@ -70,7 +70,7 @@ impl CAbi {
     ///
     /// `out_error` is writable, or null.
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn byckr_close(root: u64, out_error: *mut FyloBytes) -> FyloStatus {
+    pub unsafe extern "C" fn byckr_close(root: u64, out_error: *mut ByckrBytes) -> ByckrStatus {
         let outcome = Self::root_call(root, || Ok(RootCalls::close(root)));
         // SAFETY: the caller's contract above.
         unsafe { Self::deliver(outcome, out_error) }
@@ -86,8 +86,8 @@ impl CAbi {
         root: u64,
         name: *const u8,
         name_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let name = unsafe { Self::text(name, name_len) }?;
@@ -109,8 +109,8 @@ impl CAbi {
         collection_len: usize,
         document: *const u8,
         document_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let collection = unsafe { Self::text(collection, collection_len) }?;
@@ -134,8 +134,8 @@ impl CAbi {
         collection_len: usize,
         id: *const u8,
         id_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let collection = unsafe { Self::text(collection, collection_len) }?;
@@ -159,8 +159,8 @@ impl CAbi {
         collection_len: usize,
         id: *const u8,
         id_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let collection = unsafe { Self::text(collection, collection_len) }?;
@@ -185,8 +185,8 @@ impl CAbi {
         collection_len: usize,
         query: *const u8,
         query_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let collection = unsafe { Self::text(collection, collection_len) }?;
@@ -212,8 +212,8 @@ impl CAbi {
         collection_len: usize,
         query: *const u8,
         query_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::root_call(root, || {
             // SAFETY: the caller's contract above.
             let collection = unsafe { Self::text(collection, collection_len) }?;
@@ -235,8 +235,8 @@ impl CAbi {
     pub unsafe extern "C" fn byckr_identity_create(
         reference: *const u8,
         reference_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::guarded_outcome(|| {
             // SAFETY: the caller's contract above.
             let reference = unsafe { Self::text(reference, reference_len) }?;
@@ -255,8 +255,8 @@ impl CAbi {
     pub unsafe extern "C" fn byckr_identity_show(
         reference: *const u8,
         reference_len: usize,
-        out: *mut FyloBytes,
-    ) -> FyloStatus {
+        out: *mut ByckrBytes,
+    ) -> ByckrStatus {
         let outcome = Self::guarded_outcome(|| {
             // SAFETY: the caller's contract above.
             let reference = unsafe { Self::text(reference, reference_len) }?;
@@ -276,12 +276,12 @@ impl CAbi {
         clippy::needless_pass_by_value,
         reason = "C hands the buffer back by value, and this call frees it"
     )]
-    pub unsafe extern "C" fn byckr_bytes_free(bytes: FyloBytes) {
+    pub unsafe extern "C" fn byckr_bytes_free(bytes: ByckrBytes) {
         if bytes.ptr.is_null() {
             return;
         }
         let slice = std::ptr::slice_from_raw_parts_mut(bytes.ptr, bytes.len);
-        // SAFETY: `FyloBytes::from_vec` made `ptr` from a boxed slice of
+        // SAFETY: `ByckrBytes::from_vec` made `ptr` from a boxed slice of
         // exactly `len` bytes, and the caller frees it once.
         drop(unsafe { Box::from_raw(slice) });
     }
@@ -358,7 +358,7 @@ impl CAbi {
     /// # Safety
     ///
     /// `out` is writable, or null.
-    unsafe fn deliver(outcome: CallOutcome, out: *mut FyloBytes) -> FyloStatus {
+    unsafe fn deliver(outcome: CallOutcome, out: *mut ByckrBytes) -> ByckrStatus {
         let status = outcome.status();
         // SAFETY: the contract of this function.
         unsafe { Self::hand_out(outcome, out) };
@@ -371,12 +371,12 @@ impl CAbi {
     /// # Safety
     ///
     /// `out` is writable, or null.
-    unsafe fn hand_out(outcome: CallOutcome, out: *mut FyloBytes) {
+    unsafe fn hand_out(outcome: CallOutcome, out: *mut ByckrBytes) {
         if out.is_null() {
             return;
         }
         // SAFETY: `out` is not null and writable (the contract above).
-        unsafe { Self::write(out, FyloBytes::from_vec(outcome.into_bytes())) };
+        unsafe { Self::write(out, ByckrBytes::from_vec(outcome.into_bytes())) };
     }
 
     /// # Safety
@@ -385,15 +385,15 @@ impl CAbi {
     unsafe fn deliver_root(
         opened: Result<Result<u64, CallFailure>, ()>,
         out_root: *mut u64,
-        out_error: *mut FyloBytes,
-    ) -> FyloStatus {
+        out_error: *mut ByckrBytes,
+    ) -> ByckrStatus {
         match opened {
             Ok(Ok(handle)) => {
                 // SAFETY: the contract of this function.
                 unsafe { Self::write(out_root, handle) };
                 // SAFETY: the contract of this function.
-                unsafe { Self::write(out_error, FyloBytes::empty()) };
-                FyloStatus::Ok
+                unsafe { Self::write(out_error, ByckrBytes::empty()) };
+                ByckrStatus::Ok
             }
             // SAFETY: the contract of this function.
             Ok(Err(failure)) => unsafe { Self::deliver(CallOutcome::failed(failure), out_error) },

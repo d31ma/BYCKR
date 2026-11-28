@@ -9,7 +9,7 @@ use byckr_storage_native::{CacheUsage, TempCache};
 use serde_json::json;
 use serde_json::{Map, Value};
 
-/// `fylo cache status` and `fylo cache clear` (ADR 0030 section 4.5): the
+/// `byckr cache status` and `byckr cache clear` (ADR 0030 section 4.5): the
 /// current OS user's temp cache folder, below `--temp-cache-dir`,
 /// `yckr.tempCache.dir` or the OS temp folder.
 ///
@@ -24,10 +24,10 @@ impl CacheCommand {
     const STATUS: &'static str = "status";
     const CLEAR: &'static str = "clear";
     const USAGE: &'static str =
-        "usage: fylo cache <status|clear> [--temp-cache-dir <path>] [--config <path>] [--json]";
+        "usage: byckr cache <status|clear> [--temp-cache-dir <path>] [--config <path>] [--json]";
     #[cfg(target_family = "wasm")]
     const NATIVE_ONLY: &'static str =
-        "fylo cache is not available in a WebAssembly build: the temp cache tier is native only";
+        "byckr cache is not available in a WebAssembly build: the temp cache tier is native only";
 
     /// Run `action` on the cache folder `config` names, as text or, with
     /// `json`, as one JSON object.

@@ -246,7 +246,7 @@ fn an_encrypted_database_round_trips_with_its_key_and_hides_its_documents() {
         assert!(plain.contains(text), "{text} is not in the plain file");
     }
 
-    // `fylo verify` needs no key, and `fylo inspect` says what it can.
+    // `byckr verify` needs no key, and `byckr inspect` says what it can.
     let reader = ContainerFile::open_reader(&database.path()).unwrap();
     let verified = reader.verify().unwrap();
     assert!(verified.ok && verified.problems.is_empty(), "{verified:?}");
@@ -490,7 +490,7 @@ fn a_frame_moved_into_another_collection_is_refused() {
     assert!(error.to_string().contains("EVDBX_CORRUPT"), "{error}");
     // The record it was copied from still reads where it belongs.
     assert_eq!(read(&database.root(), "west", number), fixed("first"));
-    // `fylo verify` checks frames by their checksum without the key, so a
+    // `byckr verify` checks frames by their checksum without the key, so a
     // whole frame moved in place passes it: only the key finds it.
     let verified = ContainerFile::open_reader(&database.path())
         .unwrap()

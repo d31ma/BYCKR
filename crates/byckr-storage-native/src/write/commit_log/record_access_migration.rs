@@ -1,7 +1,7 @@
 use super::document_image::DocumentImage;
 use crate::{NativeStorageError, NativeStorageErrorCode};
 
-/// What `fylo pack --protect` does with the POSTIX access descriptor
+/// What `byckr pack --protect` does with the POSTIX access descriptor
 /// (`user.fylo.access`) a record of the source carries (ADR 0021, decision
 /// P5-8). A protected database enforces access per application identity,
 /// never per record, so a descriptor is either dropped or kept as plain
@@ -101,7 +101,7 @@ impl RecordAccessMigration {
                  (uid, gid, mode), which a protected database does not enforce: pass \
                  --drop-record-access to drop such descriptors, or \
                  --keep-record-access-as-metadata to keep each as the metadata field \
-                 legacyAccess (fylo access report lists them)"
+                 legacyAccess (byckr access report lists them)"
             ),
         )
     }

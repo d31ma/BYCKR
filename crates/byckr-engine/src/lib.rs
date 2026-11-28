@@ -24,8 +24,6 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use encryption::{EncryptionReader, is_encrypted_field, reject_undeclared_ciphertext};
-pub use field_rekey::FieldRekey;
 use byckr_format::{
     CanonicalMetadata, Document, DocumentLimits, FormatError, FormatErrorCode, TtidTimestamps,
 };
@@ -40,6 +38,8 @@ use byckr_storage_native::{
     RepositoryHistory, RootConfig, RootOpenOptions, SqlMutationResult, StoredBytes, StoredRawFile,
     ValidationMode, VersionVerification,
 };
+use encryption::{EncryptionReader, is_encrypted_field, reject_undeclared_ciphertext};
+pub use field_rekey::FieldRekey;
 use hot_set::HotReader;
 pub use hot_set::{HotSet, HotSetStatistics};
 pub use indexed_inspection::IndexedInspection;
@@ -135,7 +135,7 @@ impl WriteEngine {
             .map_err(EngineError::encryption)
     }
 
-    /// What a protected `fylo rekey` of this engine's database uses to
+    /// What a protected `byckr rekey` of this engine's database uses to
     /// write `$encrypted` values again under new keys (ADR 0021 section 7).
     #[must_use]
     pub fn field_rekey(&self) -> FieldRekey {
@@ -605,7 +605,7 @@ impl WriteEngine {
             .map_err(EngineError::storage)
     }
 
-    /// `fylo schema check`: every live document of `collection` the head
+    /// `byckr schema check`: every live document of `collection` the head
     /// schema rejects, whatever the collection's validation mode, so a
     /// collection in `warn` mode can be brought into line before it becomes
     /// `strict`. At most `limit` failures are listed; `failed` counts all.
@@ -2110,7 +2110,7 @@ impl ReadOnlyEngine {
         EngineError::new(
             EngineErrorCode::NamespaceUnsettled,
             format!(
-                "collection {} has a committed transaction that no writer has settled since a crash; open the root with a writer (any write, or `fylo recover`), then read again",
+                "collection {} has a committed transaction that no writer has settled since a crash; open the root with a writer (any write, or `byckr recover`), then read again",
                 collection.name()
             ),
         )

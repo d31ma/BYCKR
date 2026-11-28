@@ -69,7 +69,7 @@ impl SegmentCompactor {
     /// everything written so far can be compacted.
     ///
     /// With `only`, the compaction moves that one segment, live or not, as
-    /// `fylo compact --shrink` does to bring the last extents of a `.vdbx`
+    /// `byckr compact --shrink` does to bring the last extents of a `.vdbx`
     /// file nearer its front: the active segment is sealed only when it is
     /// that one, and no dictionary is trained. A segment no location names
     /// is removed without a copy.

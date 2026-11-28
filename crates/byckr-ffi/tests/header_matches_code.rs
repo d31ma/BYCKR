@@ -16,12 +16,12 @@ fn c_type(rust: &str) -> String {
     let c = match rust.trim() {
         "*const u8" => "const uint8_t *",
         "*mut u64" => "uint64_t *",
-        "*mut FyloBytes" => "FyloBytes *",
+        "*mut ByckrBytes" => "ByckrBytes *",
         "usize" => "size_t",
         "u64" => "uint64_t",
         "u32" => "uint32_t",
-        "FyloBytes" => "FyloBytes",
-        "FyloStatus" => "FyloStatus",
+        "ByckrBytes" => "ByckrBytes",
+        "ByckrStatus" => "ByckrStatus",
         "" => "void",
         other => panic!("no C spelling for the Rust type {other}"),
     };
@@ -99,7 +99,7 @@ fn every_exported_function_has_the_same_c_signature_in_the_header() {
 #[test]
 fn the_header_names_the_abi_version_the_library_reports() {
     let header = crate_file("include/byckr.h");
-    let expected = format!("#define YCKR_ABI_VERSION {}", byckr_ffi::CAbi::ABI_VERSION);
+    let expected = format!("#define BYCKR_ABI_VERSION {}", byckr_ffi::CAbi::ABI_VERSION);
     assert!(header.contains(&expected), "byckr.h lacks `{expected}`");
 }
 
@@ -107,15 +107,15 @@ fn the_header_names_the_abi_version_the_library_reports() {
 fn the_header_gives_every_status_its_number() {
     let header = crate_file("include/byckr.h");
     let statuses = [
-        ("YCKR_OK", byckr_ffi::FyloStatus::Ok),
-        ("YCKR_NOT_FOUND", byckr_ffi::FyloStatus::NotFound),
-        ("YCKR_ERROR", byckr_ffi::FyloStatus::Error),
+        ("BYCKR_OK", byckr_ffi::ByckrStatus::Ok),
+        ("BYCKR_NOT_FOUND", byckr_ffi::ByckrStatus::NotFound),
+        ("BYCKR_ERROR", byckr_ffi::ByckrStatus::Error),
         (
-            "YCKR_INVALID_ARGUMENT",
-            byckr_ffi::FyloStatus::InvalidArgument,
+            "BYCKR_INVALID_ARGUMENT",
+            byckr_ffi::ByckrStatus::InvalidArgument,
         ),
-        ("YCKR_CLOSED", byckr_ffi::FyloStatus::Closed),
-        ("YCKR_PANIC", byckr_ffi::FyloStatus::Panic),
+        ("BYCKR_CLOSED", byckr_ffi::ByckrStatus::Closed),
+        ("BYCKR_PANIC", byckr_ffi::ByckrStatus::Panic),
     ];
     let declared = header.matches(" = ").count();
     assert_eq!(declared, statuses.len(), "byckr.h declares other values");

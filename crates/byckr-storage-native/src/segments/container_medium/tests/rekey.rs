@@ -1,4 +1,4 @@
-//! `fylo rekey` stopped part way, and run while another process writes the
+//! `byckr rekey` stopped part way, and run while another process writes the
 //! database (ADR 0016 section 9). The tests spawn this test binary again,
 //! running [`a_rekey_child_process`] in the role an environment variable
 //! names, so a failpoint stops one process only. Every key is generated

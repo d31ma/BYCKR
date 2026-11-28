@@ -1,6 +1,6 @@
 import CFylo
 
-/// What a FYLO call did; the numbers of `FyloStatus` in `byckr.h`.
+/// What a FYLO call did; the numbers of `ByckrStatus` in `byckr.h`.
 public enum FyloCallStatus: UInt32, Sendable {
     case ok = 0
     case notFound = 1
@@ -9,7 +9,7 @@ public enum FyloCallStatus: UInt32, Sendable {
     case closed = 4
     case panic = 5
 
-    init(_ status: FyloStatus) {
+    init(_ status: ByckrStatus) {
         self = FyloCallStatus(rawValue: status.rawValue) ?? .panic
     }
 }

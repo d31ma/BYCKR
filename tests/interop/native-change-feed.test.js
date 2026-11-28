@@ -14,7 +14,7 @@ class NativeChangeFeedSamples {
         process.env.FYLO_BINARY ??
             CargoArtifacts.path(
                 'debug',
-                process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+                process.platform === 'win32' ? 'byckr.exe' : 'byckr'
             )
     )
 

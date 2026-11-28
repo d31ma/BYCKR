@@ -117,7 +117,7 @@ fn create_collection(engine: &WriteEngine) {
 
 fn corpus_fixture(name: &str) -> Value {
     let path = format!(
-        "{}/../fylo-chex/tests/fixtures/valid/{name}",
+        "{}/../byckr-chex/tests/fixtures/valid/{name}",
         env!("CARGO_MANIFEST_DIR")
     );
     serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap()

@@ -1,7 +1,7 @@
 /// What a C call did. The JSON in its output buffer says more.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum FyloStatus {
+pub enum ByckrStatus {
     /// The call worked; the output holds its result.
     Ok = 0,
     /// `byckr_get` found no such document; the output is empty.

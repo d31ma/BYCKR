@@ -46,7 +46,7 @@ pub struct ApplicationConfig {
     /// `yckr.appId`: the app whose own data folder may hold the root
     /// (ADR 0032 section 3.2).
     pub app_id: Option<String>,
-    /// `fylo exec --namespace`: the namespace of requests that name none
+    /// `byckr exec --namespace`: the namespace of requests that name none
     /// (ADR 0033 section 3). `None` means `public`.
     pub namespace: Option<NamespaceName>,
 }
@@ -156,7 +156,7 @@ impl ApplicationConfig {
     /// environment or else from the `.env` file beside the configuration
     /// file `path` names (default `./application.json`), and at least 32
     /// UTF-8 bytes long. `option` names the setting in errors, which never
-    /// show the secret. `fylo rekey --new-key` names the new key this way.
+    /// show the secret. `byckr rekey --new-key` names the new key this way.
     ///
     /// # Errors
     /// Fails for a literal or malformed reference, a missing or invalid

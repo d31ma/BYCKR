@@ -6,8 +6,8 @@ use super::pack_blockers::PackBlockers;
 use crate::{NativeRoot, NativeStorageError};
 
 /// What a directory root or a `.vdbx` database uses today, and what moving
-/// it into a protected database with `fylo pack --protect` changes: the
-/// output of `fylo access report` (ADR 0021 phase 6). Building it reads
+/// it into a protected database with `byckr pack --protect` changes: the
+/// output of `byckr access report` (ADR 0021 phase 6). Building it reads
 /// every record and writes nothing.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,9 +25,9 @@ pub struct RootAccessReport {
     pub records_with_access: usize,
     /// Every collection, with what it holds.
     pub collections: Vec<CollectionAccessReport>,
-    /// What `fylo pack` refuses in this root until it is removed.
+    /// What `byckr pack` refuses in this root until it is removed.
     pub blockers: Vec<String>,
-    /// What `fylo pack --protect` changes, one sentence each.
+    /// What `byckr pack --protect` changes, one sentence each.
     pub changes: Vec<String>,
     /// The command that moves this root into a protected database, or
     /// `None` when it is one already.
@@ -231,7 +231,7 @@ impl RootAccessReport {
             return None;
         }
         Some(format!(
-            "fylo pack {} --out <db.vdbx> --protect --admin <key reference>{}",
+            "byckr pack {} --out <db.vdbx> --protect --admin <key reference>{}",
             root.path().display(),
             Self::record_access_flag(records_with_access)
         ))

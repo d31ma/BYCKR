@@ -1,4 +1,4 @@
-/// What `fylo salvage` recovered from a damaged segment collection.
+/// What `byckr salvage` recovered from a damaged segment collection.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct SalvageReport {
     /// Live and deleted documents written to the output tree.

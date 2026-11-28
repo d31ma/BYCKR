@@ -153,6 +153,8 @@ pub use access_policy_identity::AccessPolicyIdentity;
 pub use access_rule::AccessRule;
 pub use access_signature::AccessSignature;
 pub use access_trust::AccessTrust;
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+pub use byckr_vfs::host_now_unix_ms;
 #[cfg(not(target_family = "wasm"))]
 pub use byte_range_lock::{
     ByteLockGuard, ByteRangeLockFile, COLLECTION_COMPACTOR_START, COLLECTION_WRITER_START,
@@ -212,8 +214,6 @@ pub use file_stamp::FileStamp;
 #[cfg(not(target_family = "wasm"))]
 pub use filesystem_check::FilesystemProbe;
 pub use filesystem_profile::FilesystemProfile;
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
-pub use byckr_vfs::host_now_unix_ms;
 pub use lease::{LeaseTiming, RootLease};
 pub use log_position::LogPosition;
 pub use namespaces::NamespaceAdmin;
@@ -3497,7 +3497,7 @@ pub struct StoredRawFile {
 }
 
 /// POSTIX access descriptor an old record keeps in `user.fylo.access`,
-/// read only by `fylo access report` and `fylo pack --protect` (ADR 0021).
+/// read only by `byckr access report` and `byckr pack --protect` (ADR 0021).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct AccessDescriptor {
@@ -3821,7 +3821,7 @@ pub enum NativeStorageErrorCode {
     Namespace,
     /// A folder that is not empty and has no `.fylo/format.json` would be
     /// used as an app folder (ADR 0033 section 5.4).
-    NotFyloRoot,
+    NotByckrRoot,
     /// A namespace to create already exists (ADR 0033 section 3).
     NamespaceExists,
     /// A namespace to drop still holds collections and the drop did not
@@ -3871,7 +3871,7 @@ impl NativeStorageErrorCode {
             Self::Signature => "ESIGNATURE",
             Self::AppName => "EAPPNAME",
             Self::Namespace => "ENAMESPACE",
-            Self::NotFyloRoot => "ENOTBYCKRROOT",
+            Self::NotByckrRoot => "ENOTBYCKRROOT",
             Self::NamespaceExists => "ENAMESPACEEXISTS",
             Self::NamespaceNotEmpty => "ENAMESPACENOTEMPTY",
             Self::NamespaceUnsupported => "ENAMESPACEUNSUPPORTED",
@@ -3954,8 +3954,8 @@ fn read_byckr_attributes(
     file: &File,
     path: &Path,
 ) -> Result<BTreeMap<String, Vec<u8>>, NativeStorageError> {
-    use extended_attribute_error::ExtendedAttributeError;
     use byckr_xattr::FileExt;
+    use extended_attribute_error::ExtendedAttributeError;
 
     let mut attributes = BTreeMap::new();
     let mut aggregate_bytes = 0_usize;
@@ -4595,11 +4595,11 @@ pub struct RootConfig {
     pub durability: Durability,
     /// Push the `fylo.schema` folder's new versions into the root's schema
     /// registry when a write engine opens (ADR 0017 section 3). Off by
-    /// default, so the registry changes only on `fylo schema push`.
+    /// default, so the registry changes only on `byckr schema push`.
     pub schema_auto_push: bool,
     /// How document collections that do not exist yet store their
     /// documents. Never consulted for a collection that already exists;
-    /// `fylo layout` migrates one.
+    /// `byckr layout` migrates one.
     pub layout: CollectionLayout,
 }
 
@@ -5052,14 +5052,16 @@ mod tests {
             fs::write(self.0.join(".buckets/assets/index/keys.snapshot"), b"").unwrap();
             let path = self.0.join(".buckets/assets/docs/4V/4VRNF52JPCO.bin");
             fs::write(&path, [0, 1, 2, 3, 255]).unwrap();
-            byckr_xattr::ExtendedAttributes::set(&path, KEY_XATTR, b"/fixtures/sample.bin").unwrap();
+            byckr_xattr::ExtendedAttributes::set(&path, KEY_XATTR, b"/fixtures/sample.bin")
+                .unwrap();
             byckr_xattr::ExtendedAttributes::set(
                 &path,
                 "user.fylo.meta.source",
                 br#""rust-native-test""#,
             )
             .unwrap();
-            byckr_xattr::ExtendedAttributes::set(&path, "user.fylo.meta.reviewed", b"true").unwrap();
+            byckr_xattr::ExtendedAttributes::set(&path, "user.fylo.meta.reviewed", b"true")
+                .unwrap();
             byckr_xattr::ExtendedAttributes::set(
                 &path,
                 ACCESS_XATTR,

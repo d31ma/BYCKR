@@ -46,7 +46,7 @@ use crate::{
 /// writer in any process commits to it meanwhile.
 ///
 /// `unpack` writes a database's collections as a new directory root in the
-/// file layout: for each, the tree `fylo export` writes, its catalog
+/// file layout: for each, the tree `byckr export` writes, its catalog
 /// descriptor and its schema registry.
 impl NativeWriteRoot {
     pub(super) const PACK_STAGING_SUFFIX: &'static str = ".pack-staging";
@@ -130,8 +130,8 @@ impl NativeWriteRoot {
         match database {
             Some(_) if !sealed => {
                 return Err(Self::pack_unsupported(
-                    "fylo pack takes a directory root, and this root is already a .vdbx \
-                     database; fylo pack --sealed copies one",
+                    "byckr pack takes a directory root, and this root is already a .vdbx \
+                     database; byckr pack --sealed copies one",
                 ));
             }
             Some(database) => {
@@ -255,7 +255,7 @@ impl NativeWriteRoot {
     }
 
     /// The collections named `names`, in that order, each locked and
-    /// recovered, as `fylo export` does, with the locks to hold until the
+    /// recovered, as `byckr export` does, with the locks to hold until the
     /// pack has its name. A sealed database is never written, so it takes
     /// no lock and needs no recovery.
     pub(super) fn packed_collections(
@@ -323,7 +323,7 @@ impl NativeWriteRoot {
         self.root.assert_profile_owned()?;
         let Some(names) = self.root.database_collection_names() else {
             return Err(Self::pack_unsupported(
-                "fylo unpack takes a .vdbx database, and this root is a directory",
+                "byckr unpack takes a .vdbx database, and this root is a directory",
             ));
         };
         // A locked database lists no collections; unpacking it would write
@@ -397,7 +397,7 @@ impl NativeWriteRoot {
     pub(super) fn require_new_output(out: &Path) -> Result<(), NativeStorageError> {
         if path_exists_no_follow(out)? {
             return Err(Self::pack_unsupported(&format!(
-                "output {} already exists; fylo pack never replaces a file",
+                "output {} already exists; byckr pack never replaces a file",
                 out.display()
             )));
         }
@@ -670,7 +670,7 @@ impl NativeWriteRoot {
     pub(super) fn adopt_staging(staging: &Path, out: &Path) -> Result<(), NativeStorageError> {
         let exists = || {
             Self::pack_unsupported(&format!(
-                "output {} appeared while the pack ran; fylo pack never replaces a file",
+                "output {} appeared while the pack ran; byckr pack never replaces a file",
                 out.display()
             ))
         };
@@ -754,7 +754,7 @@ impl NativeWriteRoot {
 
     /// Write `images` and the schema `versions` of collection `source` of a
     /// database as a file layout collection of `unpacked`: its catalog
-    /// descriptor, the tree `fylo export` writes, and the registry, in a
+    /// descriptor, the tree `byckr export` writes, and the registry, in a
     /// registry commit's order. Returns the collection's directory.
     pub(super) fn write_unpacked(
         unpacked: &Self,

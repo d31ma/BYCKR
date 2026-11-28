@@ -7,10 +7,10 @@ use std::process::{Command, Output};
 
 use serde_json::Value;
 
-const BINARY: &str = env!("CARGO_BIN_EXE_fylo-rust");
+const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
 const ACCESS_XATTR: &str = "user.fylo.access";
 const LEGACY_ACCESS_WARNING: &str =
-    "fylo: warning: this root holds records with POSTIX access descriptors";
+    "byckr: warning: this root holds records with POSTIX access descriptors";
 
 struct Fixture(PathBuf);
 
@@ -320,7 +320,7 @@ fn report_needs_a_root() {
     let fixture = Fixture::new("report-usage");
     let output = fixture.run(&["access", "report"]);
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("fylo access report <root|db.vdbx>"));
+    assert!(stderr(&output).contains("byckr access report <root|db.vdbx>"));
 }
 
 impl Fixture {

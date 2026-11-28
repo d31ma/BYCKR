@@ -1,6 +1,6 @@
 //! The temp-disk read tier across processes (ADR 0030 slice S3): a long
 //! `exec --loop` session keeps answering what the root holds while other
-//! `fylo` processes change it, and a process stopped while it writes an
+//! `byckr` processes change it, and a process stopped while it writes an
 //! entry leaves nothing a later read trusts.
 
 use std::fs;
@@ -20,7 +20,7 @@ const SECOND: &str = "4VRNF52JPCP";
 struct Place(PathBuf, &'static [&'static str]);
 
 impl Place {
-    const BINARY: &'static str = env!("CARGO_BIN_EXE_fylo-rust");
+    const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const FAILPOINT: &'static str = "YCKR_RUST_TEMP_CACHE_FAILPOINT";
 
     #[cfg(unix)]

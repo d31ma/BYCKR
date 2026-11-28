@@ -47,7 +47,7 @@ if (!['native', 'efs-sidecar-v1'].includes(filesystemProfile)) {
     throw new Error('unknown filesystem profile: ' + filesystemProfile)
 }
 
-const workspace = await realpath(await mkdtemp(join(tmpdir(), 'fylo-rust-crash-')))
+const workspace = await realpath(await mkdtemp(join(tmpdir(), 'byckr-crash-')))
 const template = join(workspace, 'template')
 const collection = 'records'
 const fileCollection = 'assets'
@@ -101,7 +101,7 @@ const binary = join(
 )
 const machineBinary = join(
     options['binary-dir'] ?? CargoArtifacts.path('debug'),
-    platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+    platform() === 'win32' ? 'byckr.exe' : 'byckr'
 )
 
 class EfsMachine {
@@ -183,11 +183,11 @@ try {
             'build',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
             'byckr-write-preview',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ])
 
     if (filesystemProfile === 'efs-sidecar-v1') {

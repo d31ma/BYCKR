@@ -10,7 +10,7 @@ use byckr_storage_native::{
 use crate::Error;
 
 /// Every collection of one root, each marked with whether it has a live data
-/// directory, recovered the way `fylo exec` recovers them when it starts.
+/// directory, recovered the way `byckr exec` recovers them when it starts.
 pub(crate) struct CollectionRecovery {
     names: BTreeMap<String, bool>,
 }

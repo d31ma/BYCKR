@@ -1,4 +1,4 @@
-//! `fylo rekey` (ADR 0016 section 9): an encrypted `.vdbx` database moved
+//! `byckr rekey` (ADR 0016 section 9): an encrypted `.vdbx` database moved
 //! to a new secret, a plain one encrypted and an encrypted one decrypted,
 //! by a pack of the database into itself, keeping every collection with its
 //! documents, deleted documents, schema versions, descriptor, dictionary and

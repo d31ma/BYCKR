@@ -21,24 +21,24 @@ const nativeClients = await Promise.all(
         'clients/dart/fylo.dart'
     ].map(async (path) => [path, await readFile(path, 'utf8')])
 )
-const machineStoreFolder = 'crates/fylo-machine/src/store'
+const machineStoreFolder = 'crates/byckr-machine/src/store'
 const machineSource = (
     await Promise.all(
         [
-            'crates/fylo-machine/src/lib.rs',
+            'crates/byckr-machine/src/lib.rs',
             ...(await readdir(machineStoreFolder)).map((name) => `${machineStoreFolder}/${name}`)
         ].map((path) => readFile(path, 'utf8'))
     )
 ).join('\n')
-const querySource = await readFile('crates/fylo-query/src/lib.rs', 'utf8')
-const formatErrorSource = await readFile('crates/fylo-format/src/format_error_code.rs', 'utf8')
-const storageSource = await readFile('crates/fylo-storage-native/src/lib.rs', 'utf8')
-const storageWriteSource = await readFile('crates/fylo-storage-native/src/write.rs', 'utf8')
-const containerSource = await readFile('crates/fylo-storage-native/src/container_file.rs', 'utf8')
-const queueSource = await readFile('crates/fylo-storage-native/src/queue.rs', 'utf8')
-const engineSource = await readFile('crates/fylo-engine/src/lib.rs', 'utf8')
-const changeCursorSource = await readFile('crates/fylo-machine/src/change_cursor.rs', 'utf8')
-const identityErrorSource = await readFile('crates/fylo-identity/src/identity_error.rs', 'utf8')
+const querySource = await readFile('crates/byckr-query/src/lib.rs', 'utf8')
+const formatErrorSource = await readFile('crates/byckr-format/src/format_error_code.rs', 'utf8')
+const storageSource = await readFile('crates/byckr-storage-native/src/lib.rs', 'utf8')
+const storageWriteSource = await readFile('crates/byckr-storage-native/src/write.rs', 'utf8')
+const containerSource = await readFile('crates/byckr-storage-native/src/container_file.rs', 'utf8')
+const queueSource = await readFile('crates/byckr-storage-native/src/queue.rs', 'utf8')
+const engineSource = await readFile('crates/byckr-engine/src/lib.rs', 'utf8')
+const changeCursorSource = await readFile('crates/byckr-machine/src/change_cursor.rs', 'utf8')
+const identityErrorSource = await readFile('crates/byckr-identity/src/identity_error.rs', 'utf8')
 const wasmHostSource = await readFile('src/browser/wasm/index-scanner.js', 'utf8')
 const browserGuardSource = await readFile('src/browser/core/browser-feature-guard.js', 'utf8')
 const ciSource = await readFile('.github/workflows/ci.yml', 'utf8')

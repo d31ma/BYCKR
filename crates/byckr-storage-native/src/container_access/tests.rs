@@ -106,7 +106,7 @@ fn a_lease_left_by_a_crash_is_cleared_by_the_next_writer() {
     }
 }
 
-/// Rename a container with another key salt over `path`, as `fylo rekey`
+/// Rename a container with another key salt over `path`, as `byckr rekey`
 /// commits, and return its salt.
 fn rekeyed(path: &PathBuf) -> [u8; 32] {
     let staging = path.with_extension("staging");

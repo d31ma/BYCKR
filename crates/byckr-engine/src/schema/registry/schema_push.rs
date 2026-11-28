@@ -18,7 +18,7 @@ use crate::{EngineError, EngineErrorCode};
 pub(crate) type DryRunDocuments<'a> =
     &'a mut dyn FnMut() -> Result<(usize, Vec<(String, Map<String, Value>)>), EngineError>;
 
-/// `fylo schema push`: commit each version of a `fylo.schema` folder that the
+/// `byckr schema push`: commit each version of a `fylo.schema` folder that the
 /// registry lacks, in manifest order (ADR 0017 section 3).
 pub(crate) struct SchemaPush<'a> {
     registry: &'a SchemaRegistry,

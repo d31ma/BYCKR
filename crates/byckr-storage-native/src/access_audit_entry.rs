@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::{AccessPolicy, AccessPolicyChange};
 
-/// One policy version as `fylo access audit` lists it (ADR 0021 section 7):
+/// One policy version as `byckr access audit` lists it (ADR 0021 section 7):
 /// who signed it, what it changed and when, as the signer stated it, and
 /// the rules it added and removed against the version before.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]

@@ -34,7 +34,7 @@ fn main() -> io::Result<()> {
     );
     let cold = Instant::now();
     let listener = TcpListener::bind(("0.0.0.0", port.parse::<u16>().map_err(io::Error::other)?))?;
-    eprintln!("fylo http invocation listening on {port}");
+    eprintln!("byckr http invocation listening on {port}");
     for stream in listener.incoming() {
         let stream = stream?;
         std::thread::spawn(move || {

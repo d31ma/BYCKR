@@ -59,7 +59,7 @@ impl WriteEngine {
             return Err(EngineError::schema_unavailable(format!(
                 "collection {collection} has no schema registry, and a build without a regex \
                  compiler cannot compile a fylo.schema folder; push the schema into the \
-                 registry with a native build (fylo schema push)"
+                 registry with a native build (byckr schema push)"
             )));
         }
         Ok(())

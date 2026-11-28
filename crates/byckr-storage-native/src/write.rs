@@ -2023,7 +2023,7 @@ impl NativeWriteRoot {
                 NativeStorageErrorCode::ShardWidth,
                 format!(
                     "collection \"{collection_name}\" is sharded at width {} but this process \
-                     is configured for {configured}; run `fylo reshard {collection_name} --width \
+                     is configured for {configured}; run `byckr reshard {collection_name} --width \
                      {configured}` to move it, or drop the override",
                     collection.shard_width()
                 ),
@@ -5733,7 +5733,8 @@ mod tests {
 
     impl TestRoot {
         fn create() -> Self {
-            let root = byckr_test_support::TestFolder::path().join(unique_name("fylo-native-write"));
+            let root =
+                byckr_test_support::TestFolder::path().join(unique_name("fylo-native-write"));
             fs::create_dir_all(root.join(".collections/users/docs")).unwrap();
             fs::create_dir_all(root.join(".collections/users/.deleted")).unwrap();
             fs::create_dir_all(root.join(".collections/users/index")).unwrap();
@@ -6341,7 +6342,7 @@ mod tests {
         assert_eq!(error.code(), NativeStorageErrorCode::ShardWidth);
         assert_eq!(error.code().as_str(), "ESHARDWIDTH");
         // The message names the command that resolves it.
-        assert!(error.to_string().contains("fylo reshard audit"), "{error}");
+        assert!(error.to_string().contains("byckr reshard audit"), "{error}");
 
         // Reads are unaffected, and so is the reshard that resolves it.
         assert!(mismatched.root.collection("audit").is_ok());

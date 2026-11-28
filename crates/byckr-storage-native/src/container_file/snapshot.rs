@@ -9,7 +9,7 @@
 //!
 //! In an encrypted file the snapshot is sealed for its collection, kind and
 //! the checkpoint that wrote it, and the reference's length and hash are
-//! those of the sealed bytes, so `fylo verify` checks them without the key.
+//! those of the sealed bytes, so `byckr verify` checks them without the key.
 //!
 //! A snapshot is derived, never a source of truth: a reader that finds the
 //! run damaged, reused or of the wrong length rebuilds it by replaying the
@@ -80,7 +80,7 @@ impl ContainerFile {
         }
         // A written snapshot never changes: the next one goes into a new
         // run. Sealing says so in the map, and its live bytes are the bytes
-        // the extent holds, so `fylo inspect` counts the snapshot's size per
+        // the extent holds, so `byckr inspect` counts the snapshot's size per
         // kind. A sealed extent is one a shrink may relocate; a snapshot
         // extent cannot be moved alone, because its reference names a run,
         // so a shrink rewrites the snapshot instead.

@@ -1,4 +1,4 @@
-//! The `fylo` crate opens `.vdbx` databases, and a protected one only with
+//! The `byckr` crate opens `.vdbx` databases, and a protected one only with
 //! an application identity and a trusted anchor (ADR 0021, phase 5).
 
 use std::fs;

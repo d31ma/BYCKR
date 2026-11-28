@@ -42,7 +42,7 @@ impl ContainerFile {
         )
     }
 
-    /// Create the new file of a protected `fylo rekey` at `path`, which must
+    /// Create the new file of a protected `byckr rekey` at `path`, which must
     /// not exist: the source's database id, `plan`'s catalog key and access
     /// slot, and no collections yet.
     ///

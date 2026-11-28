@@ -137,7 +137,7 @@ impl SegmentRecovery {
             return Err(NativeStorageError::new(
                 NativeStorageErrorCode::CorruptDocument,
                 format!(
-                    "segment {number} is damaged at byte {} with committed records after it; run fylo salvage",
+                    "segment {number} is damaged at byte {} with committed records after it; run byckr salvage",
                     scan.valid_length
                 ),
             ));

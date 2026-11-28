@@ -7,13 +7,13 @@ import { fileURLToPath } from 'node:url'
 import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const workspace = await mkdtemp(join(tmpdir(), 'fylo-rust-clients-'))
+const workspace = await mkdtemp(join(tmpdir(), 'byckr-clients-'))
 const collection = 'users'
 const secretSentinel = 'FYLO_SECRET_SENTINEL_MUST_NOT_LEAK'
 
 const rustBinary = process.env.FYLO_RUST_BINARY
     ? resolve(process.env.FYLO_RUST_BINARY)
-    : CargoArtifacts.path('debug', platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+    : CargoArtifacts.path('debug', platform() === 'win32' ? 'byckr.exe' : 'byckr')
 
 try {
     if (process.env.FYLO_SKIP_RUST_BUILD !== '1') {
@@ -24,9 +24,9 @@ try {
             'build',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ])
     }
 

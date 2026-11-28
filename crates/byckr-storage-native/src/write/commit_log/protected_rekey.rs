@@ -13,7 +13,7 @@ use crate::{
     NativeStorageErrorCode, RootOpenOptions,
 };
 
-/// `fylo rekey <db.vdbx>` and `fylo rekey <db.vdbx> --collection <name>`
+/// `byckr rekey <db.vdbx>` and `byckr rekey <db.vdbx> --collection <name>`
 /// for a protected database (ADR 0021 section 7), run by an admin.
 ///
 /// Both write a new file, as the rekey of a shared-key database does, and
@@ -59,7 +59,7 @@ impl NativeWriteRoot {
             return Err(SegmentCompactor::maintenance_unsupported());
         }
         self.root.assert_profile_owned()?;
-        let database = self.require_database("fylo rekey <db.vdbx>")?;
+        let database = self.require_database("byckr rekey <db.vdbx>")?;
         let access = Self::admin_access(&database)?;
         let path = self.root.path().to_owned();
         let outcome = database.exclusively(|| {
@@ -97,7 +97,7 @@ impl NativeWriteRoot {
     ) -> Result<Arc<DatabaseAccess>, NativeStorageError> {
         if !database.is_protected() || database.is_sealed() {
             return Err(Self::pack_unsupported(
-                "this fylo rekey rewrites a protected .vdbx database that is not sealed; a \
+                "this byckr rekey rewrites a protected .vdbx database that is not sealed; a \
                  sealed one is read-only, so rekey its source and pack it again",
             ));
         }

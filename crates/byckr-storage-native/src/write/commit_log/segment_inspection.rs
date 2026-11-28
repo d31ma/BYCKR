@@ -17,7 +17,7 @@ use crate::segments::{
 use crate::{NativeCollection, NativeRoot, NativeStorageError, NativeStorageErrorCode};
 
 /// Reads a segment collection record by record, without trusting its
-/// location table: `fylo verify` and `fylo salvage` (ADR 0015 section 8).
+/// location table: `byckr verify` and `byckr salvage` (ADR 0015 section 8).
 pub(crate) struct SegmentInspection;
 
 /// Salvaged schema versions by ordinal: the sequence number of the record
