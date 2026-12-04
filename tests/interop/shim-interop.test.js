@@ -139,7 +139,7 @@ describe('client shim interop via fylo exec --loop', () => {
         expect(example).toContain('BYCKR_CIPHER_SALT=')
         expect(example).not.toContain('YCKR_SHARD_WIDTH=')
         expect(example).not.toContain('YCKR_ROOT=')
-        expect(JSON.parse(application).fylo.shard.width).toBe(1)
+        expect(JSON.parse(application).yckr.shard.width).toBe(1)
         expect(ignore.split(/\r?\n/)).toContain('.env')
     })
 
@@ -769,7 +769,7 @@ end
     })
 })
 
-const INVALID_ID_MESSAGE = 'EENGINE_STORAGE: EINVALIDDOCID: invalid FYLO document identifier'
+const INVALID_ID_MESSAGE = 'EENGINE_STORAGE: EINVALIDDOCID: invalid BYCKR document identifier'
 const COMPILED_CLIENT_TIMEOUT = 180_000
 const FAKE_HANDSHAKE =
     '{"protocolVersion":2,"ok":true,"op":"handshake","requestId":null,"durationMs":0,"result":{"machine":{"maxRequestBytes":1048576,"maxResponseBytes":8388608}}}'
