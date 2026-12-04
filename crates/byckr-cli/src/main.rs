@@ -36,6 +36,9 @@ use segment_command::{SegmentCommand, SegmentOptions};
 
 fn main() -> ExitCode {
     let mut arguments: Vec<String> = env::args().skip(1).collect();
+    if arguments.first().is_some_and(|argument| argument == "-v") {
+        arguments[0] = String::from("--version");
+    }
     // Host selectors may precede the subcommand; keep their values out of positionals.
     let mut selectors = Vec::new();
     while arguments

@@ -471,6 +471,24 @@ fn other_subcommands_refuse_unknown_options_too() {
 }
 
 #[test]
+fn the_short_version_flag_prints_the_runtime_version() {
+    let long = Command::new(Fixture::BINARY)
+        .arg("--version")
+        .env_remove("YCKR_ROOT")
+        .output()
+        .unwrap();
+    let short = Command::new(Fixture::BINARY)
+        .arg("-v")
+        .env_remove("YCKR_ROOT")
+        .output()
+        .unwrap();
+    assert!(long.status.success());
+    assert_eq!(short.status.code(), Some(0));
+    assert_eq!(short.stdout, long.stdout);
+    assert!(short.stderr.is_empty());
+}
+
+#[test]
 fn the_handshake_reports_the_invocation_capability() {
     let output = Command::new(Fixture::BINARY)
         .args(["version", "--output", "json"])
