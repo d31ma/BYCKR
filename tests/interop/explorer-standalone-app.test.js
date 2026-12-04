@@ -183,6 +183,6 @@ describe('standalone Explorer app', () => {
             expect(await exists(path.join(explorer, 'client/shared/assets', asset))).toBe(true)
         }
         expect(imports).not.toContain('Date.now()')
-        expect(imports).toContain('__FYLO_ASSET_VERSION__')
+        expect(imports).toContain('__BYCKR_ASSET_VERSION__')
     })
 })

@@ -593,15 +593,15 @@ async function siteArtifact(
     temporary,
     { environment = process.env, create = createWebArtifact } = {}
 ) {
-    const file = environment.FYLO_WEB_RELEASE_ARTIFACT
+    const file = environment.YCKR_WEB_RELEASE_ARTIFACT
     if (!file) return create(path.resolve(site.sourceDir), temporary)
-    return prebuiltArtifact(path.resolve(file), environment.FYLO_WEB_RELEASE_ARTIFACT_SHA256)
+    return prebuiltArtifact(path.resolve(file), environment.YCKR_WEB_RELEASE_ARTIFACT_SHA256)
 }
 
 async function prebuiltArtifact(file, expected) {
     if (!SHA256.test(expected ?? '')) {
         throw new Error(
-            'FYLO_WEB_RELEASE_ARTIFACT_SHA256 must hold the SHA-256 of FYLO_WEB_RELEASE_ARTIFACT'
+            'YCKR_WEB_RELEASE_ARTIFACT_SHA256 must hold the SHA-256 of YCKR_WEB_RELEASE_ARTIFACT'
         )
     }
     const checksum = createHash('sha256')
@@ -858,8 +858,8 @@ async function main() {
     if (!['deploy', 'rollback'].includes(action) || !siteName) {
         throw new Error('Usage: bun scripts/amplify-release.mjs <deploy|rollback> <site> [config]')
     }
-    const bucket = process.env.FYLO_WEB_RELEASE_BUCKET
-    if (!bucket) throw new Error('FYLO_WEB_RELEASE_BUCKET is required')
+    const bucket = process.env.YCKR_WEB_RELEASE_BUCKET
+    if (!bucket) throw new Error('YCKR_WEB_RELEASE_BUCKET is required')
     const config = JSON.parse(await readFile(configPath, 'utf8'))
     const site = resolveSite(config, siteName)
     const activeContract = activeArtifactContract(site)

@@ -96,7 +96,7 @@ async function run(page, testInfo, scenario) {
     await expect(
         page.locator('[data-status="passed"], [data-status="failed"], [data-status="unsupported"]')
     ).toBeVisible()
-    const evidence = await page.evaluate(() => globalThis.__FYLO_VDBX_EVIDENCE__)
+    const evidence = await page.evaluate(() => globalThis.__BYCKR_VDBX_EVIDENCE__)
     const path = testInfo.outputPath(`vdbx-${scenario}-evidence.json`)
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, `${JSON.stringify(evidence, null, 2)}\n`)

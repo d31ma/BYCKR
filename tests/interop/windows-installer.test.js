@@ -63,7 +63,7 @@ describe('Windows installer integrity', () => {
                         env: {
                             ...process.env,
                             LOCALAPPDATA: temp,
-                            FYLO_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
+                            YCKR_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
                         },
                         stdout: 'pipe',
                         stderr: 'pipe'

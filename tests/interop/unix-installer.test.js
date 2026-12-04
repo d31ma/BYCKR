@@ -30,8 +30,8 @@ async function run(input) {
     return Bun.spawn(['/bin/sh', installer], {
         env: {
             ...process.env,
-            FYLO_RELEASE_BASE: `file://${input.release}`,
-            FYLO_INSTALL_DIR: input.destination
+            YCKR_RELEASE_BASE: `file://${input.release}`,
+            YCKR_INSTALL_DIR: input.destination
         },
         stdout: 'pipe',
         stderr: 'pipe'

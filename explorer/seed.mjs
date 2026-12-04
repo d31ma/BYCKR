@@ -135,7 +135,7 @@ const CODE = {
     rb: 'def greet(name)\n  "hi #{name}"\nend\nputs greet("fylo")\n',
     java: 'public class App {\n  public static void main(String[] a) { System.out.println("fylo"); }\n}\n',
     c: '#include <stdio.h>\nint main(){ printf("fylo\\n"); return 0; }\n',
-    h: '#ifndef FYLO_H\n#define FYLO_H\nint answer(void);\n#endif\n'
+    h: '#ifndef BYCKR_H\n#define BYCKR_H\nint answer(void);\n#endif\n'
 }
 
 /** @type {{ name: string, data: Uint8Array | string }[]} */

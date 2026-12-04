@@ -88,7 +88,7 @@ try {
         )
         await writeFile(
             join(root, '.env'),
-            'YCKR_LANGUAGE_TEST_KEY=interop-secret-at-least-thirty-two-bytes\nFYLO_LANGUAGE_TEST_SALT=interop-cipher-salt\n'
+            'YCKR_LANGUAGE_TEST_KEY=interop-secret-at-least-thirty-two-bytes\nYCKR_LANGUAGE_TEST_SALT=interop-cipher-salt\n'
         )
         await writeFile(defaultConfiguration, JSON.stringify({ fylo: {} }))
         await writeFile(

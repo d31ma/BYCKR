@@ -138,6 +138,6 @@ try {
     evidence.reason = error instanceof Error ? `${error.message}` : String(error)
 }
 
-globalThis.__FYLO_ENGINE_EVIDENCE__ = evidence
+globalThis.__BYCKR_ENGINE_EVIDENCE__ = evidence
 status.dataset.status = evidence.status
 status.textContent = evidence.status

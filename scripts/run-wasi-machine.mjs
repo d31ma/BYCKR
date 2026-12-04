@@ -25,7 +25,7 @@ if (root) preopens[root] = root
 // WASI has an environment even though a browser does not, so a supervisor can
 // pass the same variables it would give the native binary.
 const env = Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => name.startsWith('FYLO_'))
+    Object.entries(process.env).filter(([name]) => name.startsWith('YCKR_'))
 )
 
 const wasi = new WASI({
