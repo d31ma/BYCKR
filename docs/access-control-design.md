@@ -92,7 +92,7 @@ Code: `crates/byckr-engine/src/encryption.rs`,
 `crates/byckr-storage-native/src/write/commit_log/database_rekey.rs`.
 
 **One shared secret opens everything.** Anyone who has
-`YCKR_ENCRYPTION_KEY` can read and write every collection. Encryption today
+`BYCKR_ENCRYPTION_KEY` can read and write every collection. Encryption today
 protects data at rest from people who do not have the key. It cannot tell one
 application from another.
 

@@ -135,8 +135,8 @@ describe('client shim interop via fylo exec --loop', () => {
             readFile(path.join(repoRoot, 'application.example.json'), 'utf8'),
             readFile(path.join(repoRoot, '.gitignore'), 'utf8')
         ])
-        expect(example).toContain('YCKR_ENCRYPTION_KEY=')
-        expect(example).toContain('YCKR_CIPHER_SALT=')
+        expect(example).toContain('BYCKR_ENCRYPTION_KEY=')
+        expect(example).toContain('BYCKR_CIPHER_SALT=')
         expect(example).not.toContain('YCKR_SHARD_WIDTH=')
         expect(example).not.toContain('YCKR_ROOT=')
         expect(JSON.parse(application).fylo.shard.width).toBe(1)

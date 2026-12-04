@@ -27,8 +27,8 @@ describe('website guided homepage', () => {
             yckr: {
                 root: './data',
                 shard: { width: 1 },
-                encryption: { key: '${YCKR_ENCRYPTION_KEY}' },
-                cipher: { salt: '${YCKR_CIPHER_SALT}' }
+                encryption: { key: '${BYCKR_ENCRYPTION_KEY}' },
+                cipher: { salt: '${BYCKR_CIPHER_SALT}' }
             }
         })
         expect(homepage).toContain('Encryption is optional.')

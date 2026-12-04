@@ -383,8 +383,8 @@ explicitly selected missing file, invalid setting, or missing secret reference
 fails initialization.
 
 Keep `.env` beside that configuration file and use it only for secrets. Reference
-them explicitly with `"encryption": { "key": "${YCKR_ENCRYPTION_KEY}" }` and
-`"cipher": { "salt": "${YCKR_CIPHER_SALT}" }`. Configure both references together
+them explicitly with `"encryption": { "key": "${BYCKR_ENCRYPTION_KEY}" }` and
+`"cipher": { "salt": "${BYCKR_CIPHER_SALT}" }`. Configure both references together
 or omit both; literal credentials in JSON are rejected.
 Inherited environment secrets take precedence over the adjacent `.env`; all
 unreferenced variables are ignored. Loading configuration never mutates the

@@ -156,7 +156,7 @@ describe('website child-scoped BYCKR configuration', () => {
         expect(operations).toContain('administrator-controlled bootstrap input')
         expect(operations).toMatch(/Never\s+derive them from a request/)
         expect(sample).not.toContain('./config/fylo.env')
-        expect(operations).toContain('"key": "$&#123;YCKR_ENCRYPTION_KEY&#125;"')
+        expect(operations).toContain('"key": "$&#123;BYCKR_ENCRYPTION_KEY&#125;"')
         expect(operations).toContain('Unreferenced variables are ignored')
         expect(clients).toContain('former <code>env</code> file/map option is replaced')
 

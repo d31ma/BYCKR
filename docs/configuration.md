@@ -12,8 +12,8 @@ file beside that JSON file.
         "schema": "./schemas",
         "strict": true,
         "shard": { "width": 1 },
-        "encryption": { "key": "${YCKR_ENCRYPTION_KEY}" },
-        "cipher": { "salt": "${YCKR_CIPHER_SALT}" }
+        "encryption": { "key": "${BYCKR_ENCRYPTION_KEY}" },
+        "cipher": { "salt": "${BYCKR_CIPHER_SALT}" }
     }
 }
 ```
@@ -96,7 +96,7 @@ database and off by default. `yckr.encryption.file` asks for it:
 {
     "yckr": {
         "root": "./app.vdbx",
-        "encryption": { "key": "${YCKR_ENCRYPTION_KEY}", "file": true }
+        "encryption": { "key": "${BYCKR_ENCRYPTION_KEY}", "file": true }
     }
 }
 ```
@@ -117,7 +117,7 @@ A different key fails with `EKEY` too. `byckr verify app.vdbx` checks the
 file without the key, and `byckr inspect app.vdbx` reports `encrypted` and
 `locked`. Losing the key loses the documents: there is no recovery.
 
-`byckr rekey app.vdbx --new-key '${YCKR_NEW_ENCRYPTION_KEY}'` rewrites an
+`byckr rekey app.vdbx --new-key '${BYCKR_NEW_ENCRYPTION_KEY}'` rewrites an
 encrypted database under another key. `--new-key` names the new secret the
 way `yckr.encryption.key` names the current one, from the environment or a
 `.env` file beside the configuration, and a literal key is refused; the
@@ -150,8 +150,8 @@ the JSON file.
 
 ```dotenv
 # .env beside application.json; real values must not be committed.
-YCKR_ENCRYPTION_KEY=replace-with-a-secret-of-at-least-32-characters
-YCKR_CIPHER_SALT=replace-with-a-secret-salt
+BYCKR_ENCRYPTION_KEY=replace-with-a-secret-of-at-least-32-characters
+BYCKR_CIPHER_SALT=replace-with-a-secret-salt
 ```
 
 Use an exact, whole-value `${NAME}` string to reference a secret. BYCKR resolves

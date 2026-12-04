@@ -98,8 +98,8 @@
         "schema": "./schemas",
         "strict": true,
         "shard": &#123; "width": 2 &#125;,
-        "encryption": &#123; "key": "$&#123;YCKR_ENCRYPTION_KEY&#125;" &#125;,
-        "cipher": &#123; "salt": "$&#123;YCKR_CIPHER_SALT&#125;" &#125;
+        "encryption": &#123; "key": "$&#123;BYCKR_ENCRYPTION_KEY&#125;" &#125;,
+        "cipher": &#123; "salt": "$&#123;BYCKR_CIPHER_SALT&#125;" &#125;
     &#125;
 &#125;</code></pre>
         <p>
@@ -109,8 +109,8 @@
             references, or omit both. Literal credentials in JSON are rejected.
         </p>
         <pre class="code-block"><code># .env beside application.json
-YCKR_ENCRYPTION_KEY=replace-with-a-secret-of-at-least-32-characters
-YCKR_CIPHER_SALT=replace-with-a-secret-salt</code></pre>
+BYCKR_ENCRYPTION_KEY=replace-with-a-secret-of-at-least-32-characters
+BYCKR_CIPHER_SALT=replace-with-a-secret-salt</code></pre>
         <p>
             Exact whole-value <code>$&#123;NAME&#125;</code> references resolve from the inherited environment
             first, then the adjacent <code>.env</code>. Unreferenced variables are ignored. No
