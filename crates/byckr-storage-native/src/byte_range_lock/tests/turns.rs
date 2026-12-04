@@ -10,9 +10,9 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const ROLE: &str = "YCKR_BYTE_LOCK_CHILD_ROLE";
-const DATABASE: &str = "YCKR_BYTE_LOCK_CHILD_DATABASE";
-const NAME: &str = "YCKR_BYTE_LOCK_CHILD_NAME";
+const ROLE: &str = "BYCKR_BYTE_LOCK_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_BYTE_LOCK_CHILD_DATABASE";
+const NAME: &str = "BYCKR_BYTE_LOCK_CHILD_NAME";
 const CHILD_TEST: &str = "byte_range_lock::tests::turns::a_child_process";
 const WAIT: Duration = Duration::from_mins(1);
 const WAITER_FIRST: &str = "waiter first";

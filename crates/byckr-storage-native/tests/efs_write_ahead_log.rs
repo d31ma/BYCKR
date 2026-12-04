@@ -18,7 +18,7 @@ use serde_json::{Map, Value, json};
 
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
-const CHILD_ROOT: &str = "YCKR_TEST_EFS_CRASH_ROOT";
+const CHILD_ROOT: &str = "BYCKR_TEST_EFS_CRASH_ROOT";
 
 struct Fixture {
     parent: PathBuf,

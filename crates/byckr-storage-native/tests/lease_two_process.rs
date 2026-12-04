@@ -3,8 +3,8 @@
 //! paused owner, an owner on "another machine" (a test machine id), and an
 //! owner whose kernel lock was lost as a router reboot loses it.
 //!
-//! The roots live in the test folder (`YCKR_TEST_ROOT`, else TMPDIR). `YCKR_LEASE_TEST_DIR` puts them in another
-//! folder, and `YCKR_LEASE_TEST_PROFILE=efs` takes them with the EFS profile,
+//! The roots live in the test folder (`BYCKR_TEST_ROOT`, else TMPDIR). `BYCKR_LEASE_TEST_DIR` puts them in another
+//! folder, and `BYCKR_LEASE_TEST_PROFILE=efs` takes them with the EFS profile,
 //! which is how a root on an NFS mount is opened before the layout release.
 
 use std::fs;
@@ -18,13 +18,13 @@ use byckr_storage_native::{
     NativeStorageErrorCode, NativeWriteRoot, PutDocumentOptions, RootLease, RootOpenOptions,
 };
 
-const CHILD: &str = "YCKR_LEASE_TEST_CHILD";
-const ROOT: &str = "YCKR_LEASE_TEST_ROOT";
-const TEST_DIR: &str = "YCKR_LEASE_TEST_DIR";
-const TEST_PROFILE: &str = "YCKR_LEASE_TEST_PROFILE";
+const CHILD: &str = "BYCKR_LEASE_TEST_CHILD";
+const ROOT: &str = "BYCKR_LEASE_TEST_ROOT";
+const TEST_DIR: &str = "BYCKR_LEASE_TEST_DIR";
+const TEST_PROFILE: &str = "BYCKR_LEASE_TEST_PROFILE";
 const MACHINE: &str = "YCKR_TEST_LEASE_MACHINE";
-const NAMESPACE: &str = "YCKR_LEASE_TEST_NAMESPACE";
-const GO_WAIT: &str = "YCKR_LEASE_TEST_GO_WAIT_SECONDS";
+const NAMESPACE: &str = "BYCKR_LEASE_TEST_NAMESPACE";
+const GO_WAIT: &str = "BYCKR_LEASE_TEST_GO_WAIT_SECONDS";
 const ITEMS: &str = "items";
 const HEARTBEAT_SECONDS: &str = "0.05";
 // On Windows a taker reads the owner's start time through PowerShell, which
@@ -199,7 +199,7 @@ fn wait_for_content(path: &Path) -> String {
     }
 }
 
-/// How long a holding child waits for `go`: `YCKR_LEASE_TEST_GO_WAIT_SECONDS`,
+/// How long a holding child waits for `go`: `BYCKR_LEASE_TEST_GO_WAIT_SECONDS`,
 /// else [`READY_WAIT`].
 fn go_wait() -> Duration {
     std::env::var(GO_WAIT)
@@ -244,8 +244,8 @@ fn timed<T>(action: impl FnOnce() -> T) -> (T, Duration) {
 /// one document and writes the outcome to `result`. `lose-kernel-lock`
 /// first gives up its kernel lock, as a router reboot does. `crash` only
 /// takes the root: a failpoint set by the parent aborts it on the way.
-/// A child that takes namespace `YCKR_LEASE_TEST_NAMESPACE` of the app
-/// folder `YCKR_LEASE_TEST_ROOT` (mode `take-namespace`), or drops it (mode
+/// A child that takes namespace `BYCKR_LEASE_TEST_NAMESPACE` of the app
+/// folder `BYCKR_LEASE_TEST_ROOT` (mode `take-namespace`), or drops it (mode
 /// `drop-namespace`), and writes the outcome to `result-<namespace>`.
 fn namespace_child(mode: &str, app: &Path) {
     let namespace = NamespaceName::parse(&std::env::var(NAMESPACE).unwrap()).unwrap();
@@ -455,9 +455,9 @@ impl RemoteMachine {
 
     fn from_environment() -> Self {
         Self {
-            host: std::env::var("YCKR_LEASE_REMOTE_HOST").expect("set YCKR_LEASE_REMOTE_HOST"),
-            local_prefix: PathBuf::from(std::env::var("YCKR_LEASE_LOCAL_PREFIX").unwrap()),
-            remote_prefix: PathBuf::from(std::env::var("YCKR_LEASE_REMOTE_PREFIX").unwrap()),
+            host: std::env::var("BYCKR_LEASE_REMOTE_HOST").expect("set BYCKR_LEASE_REMOTE_HOST"),
+            local_prefix: PathBuf::from(std::env::var("BYCKR_LEASE_LOCAL_PREFIX").unwrap()),
+            remote_prefix: PathBuf::from(std::env::var("BYCKR_LEASE_REMOTE_PREFIX").unwrap()),
         }
     }
 
@@ -522,9 +522,9 @@ impl RemoteMachine {
     }
 }
 
-/// Run with `YCKR_LEASE_REMOTE_HOST`, `YCKR_LEASE_LOCAL_PREFIX`,
-/// `YCKR_LEASE_REMOTE_PREFIX`, `YCKR_LEASE_TEST_DIR` (under the local
-/// prefix) and `YCKR_LEASE_TEST_PROFILE=efs`, `--ignored --nocapture`.
+/// Run with `BYCKR_LEASE_REMOTE_HOST`, `BYCKR_LEASE_LOCAL_PREFIX`,
+/// `BYCKR_LEASE_REMOTE_PREFIX`, `BYCKR_LEASE_TEST_DIR` (under the local
+/// prefix) and `BYCKR_LEASE_TEST_PROFILE=efs`, `--ignored --nocapture`.
 #[test]
 #[ignore = "needs a second machine that shares a folder; see the doc comment"]
 fn a_root_shared_with_another_machine_has_one_owner_at_a_time() {

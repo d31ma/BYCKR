@@ -91,7 +91,7 @@ async function runScenario(label, binary, root) {
     ])
 
     const request = async (checkpoint, body, options = {}) => {
-        if (process.env.YCKR_PARITY_DEBUG === '1') {
+        if (process.env.BYCKR_PARITY_DEBUG === '1') {
             console.error(`[${label}] ${checkpoint}`)
         }
         operations.add(body.op)
@@ -652,7 +652,7 @@ class Machine {
         // The immutable legacy release predates application.json; only that
         // comparison baseline still receives its historical configuration API.
         else {
-            environment.YCKR_SCHEMA = schemaRoot
+            environment.FYLO_SCHEMA = schemaRoot
             environment.PATH = `${releasedHelpers}${delimiter}${process.env.PATH}`
         }
         this.child = Bun.spawn(args, {

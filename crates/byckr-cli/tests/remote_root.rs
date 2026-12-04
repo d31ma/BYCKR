@@ -13,7 +13,7 @@ struct Place(PathBuf);
 
 impl Place {
     const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
-    const NETWORK_ROOTS: &'static str = "YCKR_TEST_NETWORK_ROOTS";
+    const NETWORK_ROOTS: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
 
     fn under(base: &Path) -> Self {
@@ -94,7 +94,7 @@ impl Place {
         json!({"op":"createCollection","collection":"records"})
     }
 
-    /// The folders named in `YCKR_TEST_NETWORK_ROOTS`, each on a network
+    /// The folders named in `BYCKR_TEST_NETWORK_ROOTS`, each on a network
     /// filesystem.
     fn network_bases() -> Vec<PathBuf> {
         let Some(list) = std::env::var_os(Self::NETWORK_ROOTS) else {
@@ -159,11 +159,11 @@ fn a_local_invocation_root_reports_its_filesystem() {
 }
 
 /// Run against real network mounts:
-/// `YCKR_TEST_NETWORK_ROOTS=/mnt/nfs:/mnt/smb cargo nextest run -p fylo-cli
+/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs:/mnt/smb cargo nextest run -p fylo-cli
 /// --test remote_root --run-ignored only`. Each folder gets a throwaway
 /// subfolder, removed afterwards.
 #[test]
-#[ignore = "needs YCKR_TEST_NETWORK_ROOTS naming folders on network mounts"]
+#[ignore = "needs BYCKR_TEST_NETWORK_ROOTS naming folders on network mounts"]
 fn network_roots_are_refused_before_any_write() {
     let bases = Place::network_bases();
     assert!(

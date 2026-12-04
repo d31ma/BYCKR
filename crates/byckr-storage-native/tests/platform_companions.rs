@@ -19,7 +19,7 @@ use byckr_storage_native::{
 use serde_json::{Value, json};
 
 const ITEMS: &str = "items";
-const CHILD: &str = "YCKR_COMPANION_CHILD";
+const CHILD: &str = "BYCKR_COMPANION_CHILD";
 
 /// The start of a real `AppleDouble` file: its magic, version and filler.
 const APPLE_DOUBLE: &[u8] =
@@ -422,8 +422,8 @@ fn run_crash_child(root: &Path, efs: bool, operation: &str, failpoint: &str) {
     let status = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "crash_child", "--nocapture", "--test-threads=1"])
         .env(CHILD, operation)
-        .env("YCKR_COMPANION_ROOT", root)
-        .env("YCKR_COMPANION_EFS", if efs { "1" } else { "0" })
+        .env("BYCKR_COMPANION_ROOT", root)
+        .env("BYCKR_COMPANION_EFS", if efs { "1" } else { "0" })
         .env("YCKR_RUST_FAILPOINT", failpoint)
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .status()
@@ -451,8 +451,8 @@ fn crash_child() {
     let Ok(operation) = std::env::var(CHILD) else {
         return;
     };
-    let root = PathBuf::from(std::env::var("YCKR_COMPANION_ROOT").unwrap());
-    let efs = std::env::var("YCKR_COMPANION_EFS").unwrap() == "1";
+    let root = PathBuf::from(std::env::var("BYCKR_COMPANION_ROOT").unwrap());
+    let efs = std::env::var("BYCKR_COMPANION_EFS").unwrap() == "1";
     let (writer, _lease) = profiled_writer(&root, efs);
     match operation.as_str() {
         "patch" => writer

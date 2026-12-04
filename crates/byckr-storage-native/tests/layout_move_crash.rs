@@ -10,8 +10,8 @@ use std::process::Command;
 use byckr_storage_native::{CollectionKind, CollectionLayout, NativeRoot, NativeWriteRoot};
 use serde_json::{Value, json};
 
-const CHILD: &str = "YCKR_LAYOUT_CRASH_CHILD";
-const ROOT: &str = "YCKR_LAYOUT_CRASH_ROOT";
+const CHILD: &str = "BYCKR_LAYOUT_CRASH_CHILD";
+const ROOT: &str = "BYCKR_LAYOUT_CRASH_ROOT";
 const ITEMS: &str = "items";
 const FAILPOINTS: [&str; 3] = [
     "after-layout-staging",

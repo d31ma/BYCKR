@@ -1565,8 +1565,8 @@ describe('prebuilt web artifacts', () => {
         const { file, checksum } = await prebuilt('site zip')
         const result = await siteArtifact({ sourceDir: 'unused' }, '/tmp/release', {
             environment: {
-                YCKR_WEB_RELEASE_ARTIFACT: file,
-                YCKR_WEB_RELEASE_ARTIFACT_SHA256: checksum
+                BYCKR_WEB_RELEASE_ARTIFACT: file,
+                BYCKR_WEB_RELEASE_ARTIFACT_SHA256: checksum
             },
             create: async () => {
                 throw new Error('must not build')
@@ -1580,8 +1580,8 @@ describe('prebuilt web artifacts', () => {
         await expect(
             siteArtifact({ sourceDir: 'unused' }, '/tmp/release', {
                 environment: {
-                    YCKR_WEB_RELEASE_ARTIFACT: file,
-                    YCKR_WEB_RELEASE_ARTIFACT_SHA256: '0'.repeat(64)
+                    BYCKR_WEB_RELEASE_ARTIFACT: file,
+                    BYCKR_WEB_RELEASE_ARTIFACT_SHA256: '0'.repeat(64)
                 }
             })
         ).rejects.toThrow('expected 0000')
@@ -1591,8 +1591,8 @@ describe('prebuilt web artifacts', () => {
         const { file } = await prebuilt('site zip')
         await expect(
             siteArtifact({ sourceDir: 'unused' }, '/tmp/release', {
-                environment: { YCKR_WEB_RELEASE_ARTIFACT: file }
+                environment: { BYCKR_WEB_RELEASE_ARTIFACT: file }
             })
-        ).rejects.toThrow('YCKR_WEB_RELEASE_ARTIFACT_SHA256 must hold')
+        ).rejects.toThrow('BYCKR_WEB_RELEASE_ARTIFACT_SHA256 must hold')
     })
 })

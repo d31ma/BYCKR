@@ -194,7 +194,7 @@ class MobileTestRun {
             ...MobileTargets.environment(this.plan.target, process.env),
             [`CARGO_TARGET_${name}_RUNNER`]: `${MobileTestRun.SCRIPTS}${this.plan.runner}`,
             ANDROID_SERIAL: device.serial ?? '',
-            YCKR_IOS_SIMULATOR: device.udid ?? ''
+            BYCKR_IOS_SIMULATOR: device.udid ?? ''
         }
     }
 

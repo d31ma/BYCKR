@@ -117,7 +117,7 @@ filesystem the lease found. `kernelEnforced` is never `true` when `remote` is
   `src/root_filesystem.rs`).
 - `crates/byckr-cli/tests/remote_root.rs` checks the handshake on a local root,
   and, opt-in, refuses real network mounts named in
-  `YCKR_TEST_NETWORK_ROOTS`: a loop with and without `--exclusive-root`, an
+  `BYCKR_TEST_NETWORK_ROOTS`: a loop with and without `--exclusive-root`, an
   invocation, a one-shot request, an existing root, a new and a copied
   `.vdbx`, each with nothing written, and admits the EFS profile. On
   2026-11-12 it passed on an NFSv3 mount (unfsd, `locallocks`) and an NFSv4

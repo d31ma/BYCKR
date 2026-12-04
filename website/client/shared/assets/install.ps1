@@ -9,13 +9,13 @@ $ErrorActionPreference = 'Stop'
 
 $repo = 'd31ma/BYCKR'
 $legacyRepo = 'd31ma/Fylo'
-$baseUrl = if ($env:YCKR_INSTALL_BASE_URL) { $env:YCKR_INSTALL_BASE_URL } else { $env:FYLO_INSTALL_BASE_URL }
+$baseUrl = if ($env:BYCKR_INSTALL_BASE_URL) { $env:BYCKR_INSTALL_BASE_URL } else { $env:FYLO_INSTALL_BASE_URL }
 $base = if ($baseUrl) {
     $baseUrl.TrimEnd('/')
 } else {
     "https://github.com/$repo/releases/latest/download"
 }
-$verifyProvenance = if ($env:YCKR_VERIFY_PROVENANCE) { $env:YCKR_VERIFY_PROVENANCE } else { $env:FYLO_VERIFY_PROVENANCE }
+$verifyProvenance = if ($env:BYCKR_VERIFY_PROVENANCE) { $env:BYCKR_VERIFY_PROVENANCE } else { $env:FYLO_VERIFY_PROVENANCE }
 
 $dest = Join-Path $env:LOCALAPPDATA 'Fylo'
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -51,7 +51,7 @@ try {
 
     if ($verifyProvenance -eq '1') {
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            throw 'YCKR_VERIFY_PROVENANCE=1 (or FYLO_VERIFY_PROVENANCE=1) requires GitHub CLI (gh). Aborting.'
+            throw 'BYCKR_VERIFY_PROVENANCE=1 (or FYLO_VERIFY_PROVENANCE=1) requires GitHub CLI (gh). Aborting.'
         }
         Write-Host 'Verifying signed GitHub artifact provenance...'
         & gh attestation verify $download --repo $attestationRepo

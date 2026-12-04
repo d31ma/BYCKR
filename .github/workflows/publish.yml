@@ -83,8 +83,8 @@ jobs:
             - name: Build exact native Rust release executable
               shell: pwsh
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   New-Item -ItemType Directory -Force dist-bin | Out-Null
                   bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe
@@ -92,11 +92,11 @@ jobs:
             - name: Verify compiled Windows executable behavior
               shell: pwsh
               env:
-                  YCKR_REQUIRE_WINDOWS_NATIVE: '1'
-                  YCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
-                  YCKR_REQUIRE_NATIVE_RELEASE: '1'
-                  YCKR_BINARY: dist-bin/fylo-windows-x64.exe
-                  YCKR_EXPECT_TARGET: windows-x64
+                  BYCKR_REQUIRE_WINDOWS_NATIVE: '1'
+                  BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_EXPECT_TARGET: windows-x64
               run: |
                   bun test tests/interop/windows-native-binary.test.js --timeout 120000 --parallel=1
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -105,8 +105,8 @@ jobs:
             - name: Verify exact Rust CLI and model-checked soak behavior
               shell: pwsh
               env:
-                  YCKR_RUST_BINARY: dist-bin/fylo-windows-x64.exe
-                  YCKR_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -185,23 +185,23 @@ jobs:
             - name: Build exact native Rust release executable
               env:
                   ASSET: ${{ matrix.asset }}
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   mkdir -p dist-bin
                   bun ./scripts/build-executable.mjs --outfile "dist-bin/$ASSET"
 
             - name: Verify exact native root lease and identity
               env:
-                  YCKR_REQUIRE_NATIVE_RELEASE: '1'
-                  YCKR_BINARY: dist-bin/${{ matrix.asset }}
-                  YCKR_EXPECT_TARGET: ${{ matrix.target }}
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
 
             - name: Verify exact Rust CLI and published clients
               env:
-                  YCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  YCKR_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -311,21 +311,21 @@ jobs:
 
             - name: Build exact native Rust release executable
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun ./scripts/build-executable.mjs --outfile dist-bin/${{ matrix.asset }}
 
             - name: Verify exact native root lease and identity
               env:
-                  YCKR_REQUIRE_NATIVE_RELEASE: '1'
-                  YCKR_BINARY: dist-bin/${{ matrix.asset }}
-                  YCKR_EXPECT_TARGET: ${{ matrix.target }}
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
 
             - name: Verify exact Rust CLI and published clients
               env:
-                  YCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  YCKR_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -464,15 +464,15 @@ jobs:
 
             - name: Build exact Rust release executable
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun run build:exe
 
             - name: Run compiled binary interop tests
               env:
-                  YCKR_SKIP_BINARY_BUILD: '1'
-                  YCKR_EXPECT_BUILD_KIND: release
-                  YCKR_EXPECT_COMMIT: ${{ github.sha }}
+                  BYCKR_SKIP_BINARY_BUILD: '1'
+                  BYCKR_EXPECT_BUILD_KIND: release
+                  BYCKR_EXPECT_COMMIT: ${{ github.sha }}
               run: bun run test:interop
 
     mobile-android:
@@ -487,8 +487,8 @@ jobs:
             ANDROID_PLATFORM: android-35
             ANDROID_BUILD_TOOLS: 35.0.0
             ANDROID_SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
-            YCKR_ANDROID_AVD: fylo-ci
-            YCKR_GRADLE: ${{ github.workspace }}/bindings/mobile/android/gradlew
+            BYCKR_ANDROID_AVD: fylo-ci
+            BYCKR_GRADLE: ${{ github.workspace }}/bindings/mobile/android/gradlew
 
         steps:
             - name: Checkout
@@ -527,7 +527,7 @@ jobs:
 
             - name: Build the Android library
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
               run: bun run build:android
 
             - name: Check the phone library size budget
@@ -543,7 +543,7 @@ jobs:
             - name: Create the x86_64 test emulator
               run: >-
                   echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd
-                  --name "$YCKR_ANDROID_AVD" --package "$ANDROID_SYSTEM_IMAGE" --device pixel_6
+                  --name "$BYCKR_ANDROID_AVD" --package "$ANDROID_SYSTEM_IMAGE" --device pixel_6
 
             - name: Instrumented tests on the x86_64 emulator
               run: bun scripts/mobile/build-aar.mjs --test
@@ -568,7 +568,7 @@ jobs:
         env:
             XCODE_VERSION: '26.6'
             IOS_SIMULATOR_RUNTIME: '26.5'
-            YCKR_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-17
+            BYCKR_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-17
             NEXTEST_VERSION: 0.9.146
 
         steps:
@@ -602,7 +602,7 @@ jobs:
 
             - name: Build the xcframework and run XCTest on the simulator
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
               run: bun run build:ios --test
 
             - name: Engine tests on the simulator
@@ -753,14 +753,14 @@ jobs:
 
             - name: Build local-first web bundle
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun run build:web:wasm
 
             - name: Build WASI engine
               env:
-                  YCKR_BUILD_COMMIT: ${{ github.sha }}
-                  YCKR_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   set -euo pipefail
                   # run-rust.mjs pins the toolchain but does not add targets, and

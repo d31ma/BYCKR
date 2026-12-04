@@ -17,7 +17,7 @@ use byckr_storage_native::{
 use serde_json::{Map, Value, json};
 
 const ITEMS: &str = "items";
-const CHILD: &str = "YCKR_SCHEMA_COUNTS_CHILD";
+const CHILD: &str = "BYCKR_SCHEMA_COUNTS_CHILD";
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
@@ -327,9 +327,9 @@ fn run_crash_child(fixture: &Fixture, operation: &str, failpoint: &str) {
     let status = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "crash_child", "--nocapture", "--test-threads=1"])
         .env(CHILD, operation)
-        .env("YCKR_SCHEMA_COUNTS_ROOT", &fixture.root)
+        .env("BYCKR_SCHEMA_COUNTS_ROOT", &fixture.root)
         .env(
-            "YCKR_SCHEMA_COUNTS_EFS",
+            "BYCKR_SCHEMA_COUNTS_EFS",
             if fixture.efs { "1" } else { "0" },
         )
         .env("YCKR_RUST_FAILPOINT", failpoint)
@@ -345,8 +345,8 @@ fn crash_child() {
     let Ok(operation) = std::env::var(CHILD) else {
         return;
     };
-    let root = PathBuf::from(std::env::var("YCKR_SCHEMA_COUNTS_ROOT").unwrap());
-    let efs = std::env::var("YCKR_SCHEMA_COUNTS_EFS").unwrap() == "1";
+    let root = PathBuf::from(std::env::var("BYCKR_SCHEMA_COUNTS_ROOT").unwrap());
+    let efs = std::env::var("BYCKR_SCHEMA_COUNTS_EFS").unwrap() == "1";
     let fixture = Fixture::at(&root, efs);
     let writer = fixture.writer();
     match operation.as_str() {

@@ -87,7 +87,7 @@ or pass `--ungated` to publish a commit whose gates have not run; exactly one
 is required. `--contains` records an earlier commit whose changes the build
 includes (it must be an ancestor of the commit).
 
-It writes one folder per commit, under `$YCKR_DEV_BUILDS_ROOT` (default
+It writes one folder per commit, under `$BYCKR_DEV_BUILDS_ROOT` (default
 `~/Developer/AnvilTargets/fylo-builds`):
 
 ```text
@@ -159,11 +159,11 @@ scripts/ci/test-image.sh run --owner <name> -- cargo nextest run --workspace --a
 - `run` attaches the image when it is not attached
   (`/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle`, at
   `~/Developer/FyloTestImage`; it is made once, 8 GiB maximum). It gives the
-  command its own folder `<mount>/roots/<owner>-<pid>` as `YCKR_TEST_ROOT`
+  command its own folder `<mount>/roots/<owner>-<pid>` as `BYCKR_TEST_ROOT`
   and removes the folder when the command ends.
 - Rust tests take their folder from `byckr_test_support::TestFolder::path()`,
   bun tests from `testFolder()` in `tests/helpers/root.js`. Without
-  `YCKR_TEST_ROOT` (GitHub CI, the VMs, a laptop) both use the OS temp
+  `BYCKR_TEST_ROOT` (GitHub CI, the VMs, a laptop) both use the OS temp
   folder. `TMPDIR` never changes. Files that are not roots, such as the
   container lease markers and the temp tier, stay in the OS temp folder.
 - There is no fallback. When the image cannot be used, the helper prints
@@ -194,7 +194,7 @@ In a shell already inside the container, `ulimit -c 0` and
 
 ### Test disks
 
-BYCKR's tests open their roots under `YCKR_TEST_ROOT` when it is set
+BYCKR's tests open their roots under `BYCKR_TEST_ROOT` when it is set
 ([ADR 0033](docs/adr/0033-primary-layout-on-a-data-drive.md) section 12): a
 job folder on a test disk that is not the boot disk, so the drive rule is
 tested for real. Each system has its own disk, and a disk image is never

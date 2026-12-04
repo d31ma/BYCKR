@@ -13,7 +13,7 @@ use byckr::{OpenOptions, Query, Root};
 use byckr_storage_native::NativeWriteRoot;
 use serde_json::json;
 
-const CHILD_ROOT: &str = "YCKR_OPEN_RECOVERY_ROOT";
+const CHILD_ROOT: &str = "BYCKR_OPEN_RECOVERY_ROOT";
 const CHILD_TEST: &str = "open_recovery_child";
 const FINISHED: &str = "BYCKR-OPEN-RECOVERY-CHILD-FINISHED";
 

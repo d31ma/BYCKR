@@ -2080,11 +2080,11 @@ mod tests {
         assert_eq!(identity["runtimeVersion"], byckr_machine::RUNTIME_VERSION);
         assert_eq!(
             identity["commit"],
-            option_env!("YCKR_BUILD_COMMIT").unwrap_or("unknown")
+            option_env!("BYCKR_BUILD_COMMIT").unwrap_or("unknown")
         );
         assert_eq!(
             identity["buildKind"],
-            option_env!("YCKR_BUILD_KIND").unwrap_or("development-compiled")
+            option_env!("BYCKR_BUILD_KIND").unwrap_or("development-compiled")
         );
         assert_eq!(identity["protocolVersion"], 2);
         assert_eq!(identity["capabilities"]["handshake"], true);

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 
 class SoakRun {
     static script() {
-        return process.env.YCKR_TEST_SOAK_RUNNER ?? 'scripts/run-rust-soak.mjs'
+        return process.env.BYCKR_TEST_SOAK_RUNNER ?? 'scripts/run-rust-soak.mjs'
     }
 
     static async start(mode, arguments_ = []) {
@@ -48,8 +48,8 @@ class SoakRun {
             {
                 env: {
                     ...process.env,
-                    YCKR_SKIP_RUST_BUILD: '1',
-                    YCKR_RUST_BINARY: run.binary,
+                    BYCKR_SKIP_RUST_BUILD: '1',
+                    BYCKR_RUST_BINARY: run.binary,
                     TEST_SOAK_MODE: mode,
                     TEST_SOAK_EVENTS: run.eventsPath,
                     PATH: `${run.directory}:${process.env.PATH}`

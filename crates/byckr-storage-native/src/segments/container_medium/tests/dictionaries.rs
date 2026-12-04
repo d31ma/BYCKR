@@ -22,8 +22,8 @@ use crate::{
 };
 
 const DICTIONARY: ContainerExtentKind = ContainerExtentKind::Dictionary;
-const ROLE: &str = "YCKR_VDBX_DICTIONARY_CHILD_ROLE";
-const ROOT: &str = "YCKR_VDBX_DICTIONARY_CHILD_ROOT";
+const ROLE: &str = "BYCKR_VDBX_DICTIONARY_CHILD_ROLE";
+const ROOT: &str = "BYCKR_VDBX_DICTIONARY_CHILD_ROOT";
 const CHILD_TEST: &str =
     "segments::container_medium::tests::dictionaries::a_dictionary_child_process";
 

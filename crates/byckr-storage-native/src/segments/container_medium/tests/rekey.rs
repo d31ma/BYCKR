@@ -17,11 +17,11 @@ use crate::{
     PutDocumentOptions, RootOpenOptions,
 };
 
-const ROLE: &str = "YCKR_VDBX_REKEY_CHILD_ROLE";
-const DATABASE: &str = "YCKR_VDBX_REKEY_CHILD_DATABASE";
-const OLD_KEY: &str = "YCKR_VDBX_REKEY_CHILD_OLD_KEY";
-const NEW_KEY: &str = "YCKR_VDBX_REKEY_CHILD_NEW_KEY";
-const EXCLUSIVE: &str = "YCKR_VDBX_REKEY_CHILD_EXCLUSIVE";
+const ROLE: &str = "BYCKR_VDBX_REKEY_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_VDBX_REKEY_CHILD_DATABASE";
+const OLD_KEY: &str = "BYCKR_VDBX_REKEY_CHILD_OLD_KEY";
+const NEW_KEY: &str = "BYCKR_VDBX_REKEY_CHILD_NEW_KEY";
+const EXCLUSIVE: &str = "BYCKR_VDBX_REKEY_CHILD_EXCLUSIVE";
 const CHILD_TEST: &str = "segments::container_medium::tests::rekey::a_rekey_child_process";
 const WAIT: Duration = Duration::from_mins(1);
 /// Text in every document, which must never appear in an encrypted file.

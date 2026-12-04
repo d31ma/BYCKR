@@ -101,7 +101,7 @@ fn median_millis(mut times: Vec<Duration>) -> f64 {
 }
 
 #[test]
-#[ignore = "measurement: run on the disk to measure, with YCKR_TEST_ROOT on it"]
+#[ignore = "measurement: run on the disk to measure, with BYCKR_TEST_ROOT on it"]
 fn one_put_with_metadata_costs_this_much_in_each_storage() {
     let attributes = MeasuredRoot::new(FilesystemProfile::Native).put_times();
     let sidecars = MeasuredRoot::new(FilesystemProfile::EfsSidecarV1).put_times();

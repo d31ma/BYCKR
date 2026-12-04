@@ -17,7 +17,7 @@
 # no partitions) formats it NTFS. It never touches the boot or system disk, and
 # never formats a disk that already has partitions.
 #
-# Run: runs one job with YCKR_TEST_ROOT=<letter>:\roots\<owner>-<host>-<pid>,
+# Run: runs one job with BYCKR_TEST_ROOT=<letter>:\roots\<owner>-<host>-<pid>,
 # after a write probe, a 1 GiB free check and a sweep of job folders older than
 # 24 hours whose process is gone. The folder is removed on every exit path.
 #
@@ -163,8 +163,8 @@ class FyloTestDisk {
 
   static [void] Publish([string]$letter) {
     $drive = [FyloTestDisk]::Drive($letter)
-    Write-Output "YCKR_TEST_DISK=$drive"
-    if ($env:GITHUB_ENV) { Add-Content -LiteralPath $env:GITHUB_ENV -Value "YCKR_TEST_DISK=$drive" }
+    Write-Output "BYCKR_TEST_DISK=$drive"
+    if ($env:GITHUB_ENV) { Add-Content -LiteralPath $env:GITHUB_ENV -Value "BYCKR_TEST_DISK=$drive" }
   }
 
   static [void] RequireWritable([string]$letter) {
@@ -232,8 +232,8 @@ class FyloTestDisk {
     [FyloTestDisk]::Sweep($roots)
     $job = Join-Path $roots "$([FyloTestDisk]::CleanOwner($owner))-$([FyloTestDisk]::HostName())-$([FyloTestDisk]::ProcessId())"
     New-Item -ItemType Directory -Force -Path $job | Out-Null
-    [FyloTestDisk]::Say("YCKR_TEST_ROOT=$job")
-    $env:YCKR_TEST_ROOT = $job
+    [FyloTestDisk]::Say("BYCKR_TEST_ROOT=$job")
+    $env:BYCKR_TEST_ROOT = $job
     try {
       $global:LASTEXITCODE = 0
       & $script @arguments | Out-Host
@@ -267,7 +267,7 @@ class FyloTestDisk {
 
 function Get-FyloOwner([string]$given) {
   if ($given) { return $given }
-  if ($env:YCKR_TEST_OWNER) { return $env:YCKR_TEST_OWNER }
+  if ($env:BYCKR_TEST_OWNER) { return $env:BYCKR_TEST_OWNER }
   return 'job'
 }
 

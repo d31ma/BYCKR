@@ -174,18 +174,18 @@ input: never accept them from requests, uploads, or tenant-controlled data.
 
 ## Migration from environment configuration
 
-Remove the `YCKR_` prefix, lowercase each word, and turn each underscore into a
+Remove the `FYLO_` prefix, lowercase each word, and turn each underscore into a
 nested key:
 
 | Old environment setting | New JSON location         | JSON type               |
 | ----------------------- | ------------------------- | ----------------------- |
-| `YCKR_ROOT`             | `yckr.root`               | string path             |
-| `YCKR_SCHEMA`           | `yckr.schema`             | string path             |
-| `YCKR_STRICT`           | `yckr.strict`             | boolean                 |
-| `YCKR_SHARD_WIDTH`      | `yckr.shard.width`        | integer, 1-4            |
-| `YCKR_CHEX_BINARY`      | removed; CHEX is built in | —                       |
-| `YCKR_ENCRYPTION_KEY`   | `yckr.encryption.key`     | string secret reference |
-| `YCKR_CIPHER_SALT`      | `yckr.cipher.salt`        | string secret reference |
+| `FYLO_ROOT`             | `yckr.root`               | string path             |
+| `FYLO_SCHEMA`           | `yckr.schema`             | string path             |
+| `FYLO_STRICT`           | `yckr.strict`             | boolean                 |
+| `FYLO_SHARD_WIDTH`      | `yckr.shard.width`        | integer, 1-4            |
+| `FYLO_CHEX_BINARY`      | removed; CHEX is built in | —                       |
+| `FYLO_ENCRYPTION_KEY`   | `yckr.encryption.key`     | string secret reference |
+| `FYLO_CIPHER_SALT`      | `yckr.cipher.salt`        | string secret reference |
 
 `yckr.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
 `path` is the folder, and `autoPush` (default `false`) pushes the folder's new
@@ -201,7 +201,7 @@ paths. Separate components such as an application and its embedded dependency
 can select separate JSON files and adjacent secret files without changing global
 environment state. See [native SDK examples](../clients/README.md).
 
-Installer, build, and release-tool variables such as `YCKR_VERIFY_PROVENANCE`
+Installer, build, and release-tool variables such as `BYCKR_VERIFY_PROVENANCE`
 are not engine configuration and are unchanged by this migration.
 
 ## Application identities

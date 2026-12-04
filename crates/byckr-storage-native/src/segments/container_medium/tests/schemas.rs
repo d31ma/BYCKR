@@ -15,8 +15,8 @@ use crate::write::SegmentSchemas;
 use crate::{CollectionKind, ContainerFile, NativeRoot, NativeStorageErrorCode, NativeWriteRoot};
 
 const SCHEMAS: ContainerExtentKind = ContainerExtentKind::Schemas;
-const ROLE: &str = "YCKR_VDBX_SCHEMA_CHILD_ROLE";
-const DATABASE: &str = "YCKR_VDBX_SCHEMA_CHILD_DATABASE";
+const ROLE: &str = "BYCKR_VDBX_SCHEMA_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_VDBX_SCHEMA_CHILD_DATABASE";
 const CHILD_TEST: &str = "segments::container_medium::tests::schemas::a_schema_child_process";
 
 /// A `.vdbx` database root holding the document collections `items` and

@@ -5,7 +5,7 @@ use std::sync::{Arc, Barrier};
 use std::thread;
 use std::time::{Duration, Instant};
 
-const CHILD_DATABASE: &str = "YCKR_VDBX_LEASE_CHILD_DATABASE";
+const CHILD_DATABASE: &str = "BYCKR_VDBX_LEASE_CHILD_DATABASE";
 const CHILD_TEST: &str = "container_lease::tests::a_child_process";
 
 struct Database(PathBuf);

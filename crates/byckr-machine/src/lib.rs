@@ -78,22 +78,22 @@ pub const QUERY_CURSOR_TTL_MS: u64 = 15 * 60 * 1000;
 pub const MAX_QUERY_SNAPSHOT_BYTES: usize = 1024 * 1024 * 1024;
 const MAX_MACHINE_FILE_BYTES: u64 = 512 * 1024 * 1024;
 
-/// The BYCKR version this build reports: `YCKR_BUILD_VERSION` when the
+/// The BYCKR version this build reports: `BYCKR_BUILD_VERSION` when the
 /// build script set it (a development build is `<last release>-develop.<short
 /// commit>`), otherwise the `VERSION` file.
-pub const RUNTIME_VERSION: &str = match option_env!("YCKR_BUILD_VERSION") {
+pub const RUNTIME_VERSION: &str = match option_env!("BYCKR_BUILD_VERSION") {
     Some(version) => version,
     None => include_str!("../../../VERSION").trim_ascii(),
 };
-const BUILD_COMMIT: &str = match option_env!("YCKR_BUILD_COMMIT") {
+const BUILD_COMMIT: &str = match option_env!("BYCKR_BUILD_COMMIT") {
     Some(commit) => commit,
     None => "unknown",
 };
-const BUILD_KIND: &str = match option_env!("YCKR_BUILD_KIND") {
+const BUILD_KIND: &str = match option_env!("BYCKR_BUILD_KIND") {
     Some(kind) => kind,
     None => "development-compiled",
 };
-const BUILD_TARGET: Option<&str> = option_env!("YCKR_BUILD_TARGET");
+const BUILD_TARGET: Option<&str> = option_env!("BYCKR_BUILD_TARGET");
 /// The CHEX release whose validator `fylo-chex` vendors.
 const CHEX_VERSION: &str = "26.32.02";
 const DOCUMENT_BUCKET_OPERATIONS: &[&str] = &[

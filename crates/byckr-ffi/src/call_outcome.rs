@@ -26,7 +26,7 @@ impl CallOutcome {
     }
 
     /// A request BYCKR could not read is the caller's mistake
-    /// (`YCKR_INVALID_ARGUMENT`); anything else is BYCKR's answer.
+    /// (`BYCKR_INVALID_ARGUMENT`); anything else is BYCKR's answer.
     pub(crate) fn failed(failure: CallFailure) -> CallOutcome {
         if failure.is_bad_request() {
             return CallOutcome::Invalid(failure);

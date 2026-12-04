@@ -17,7 +17,7 @@ impl StrandedRawFile {
     const NAME: &'static str = "assets";
     const COMMITTED: [&'static str; 2] = ["4VRNF52J041", "4VRNF52J042"];
     const STRANDED: &'static str = "4VRNF52J043";
-    const CHILD: &'static str = "YCKR_STRANDED_RAW_FILE_CHILD";
+    const CHILD: &'static str = "BYCKR_STRANDED_RAW_FILE_CHILD";
 
     fn create() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);

@@ -43,12 +43,12 @@ impl Fixture {
     fn run_keyed(&self, secret: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"yckr":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"yckr":{"encryption":{"key":"${BYCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         let mut all = arguments.to_vec();
         all.extend(["--config", "keyed.json"]);
-        self.run_with(&all, &[("YCKR_CLI_TEST_DATABASE_KEY", secret)])
+        self.run_with(&all, &[("BYCKR_CLI_TEST_DATABASE_KEY", secret)])
     }
 
     /// A directory root `root` with the collection `users` and the

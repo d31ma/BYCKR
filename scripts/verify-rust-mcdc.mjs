@@ -74,7 +74,7 @@ const result = Bun.spawn(
     ],
     {
         cwd: root,
-        env: { ...process.env, YCKR_MCDC_REPORT_DIR: proofDirectory },
+        env: { ...process.env, BYCKR_MCDC_REPORT_DIR: proofDirectory },
         stdout: 'pipe',
         stderr: 'pipe'
     }

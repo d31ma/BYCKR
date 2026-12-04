@@ -323,7 +323,7 @@ fn encryption_file_opts_into_encrypted_databases_with_the_key_alone() {
     std::fs::write(
         fixture.0.join(".env"),
         format!(
-            "YCKR_UNIT_DATABASE_KEY={}\n",
+            "BYCKR_UNIT_DATABASE_KEY={}\n",
             "generated-unit-key-".repeat(2)
         ),
     )
@@ -334,21 +334,21 @@ fn encryption_file_opts_into_encrypted_databases_with_the_key_alone() {
     assert!(plain.creation_key().is_none());
 
     let config = fixture
-        .load(r#"{"yckr":{"encryption":{"key":"${YCKR_UNIT_DATABASE_KEY}","file":true}}}"#)
+        .load(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":true}}}"#)
         .unwrap();
     assert!(config.encrypt_databases);
     assert!(config.creation_key().is_some());
     // A database key alone encrypts files, and no field.
     assert!(config.credentials.is_none());
-    let unset =
-        fixture.load(r#"{"yckr":{"encryption":{"key":"${YCKR_UNIT_DATABASE_KEY}","file":false}}}"#);
+    let unset = fixture
+        .load(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":false}}}"#);
     assert!(unset.is_err(), "a key without file still needs its salt");
 }
 
 #[test]
 fn encryption_file_errors_are_stable() {
     let fixture = Fixture::new();
-    std::fs::write(fixture.0.join(".env"), "YCKR_UNIT_SHORT_KEY=short\n").unwrap();
+    std::fs::write(fixture.0.join(".env"), "BYCKR_UNIT_SHORT_KEY=short\n").unwrap();
     assert_eq!(
         fixture.error(r#"{"yckr":{"encryption":{"file":"yes"}}}"#),
         "yckr.encryption.file must be a boolean"
@@ -359,7 +359,7 @@ fn encryption_file_errors_are_stable() {
     );
     assert!(
         fixture
-            .error(r#"{"yckr":{"encryption":{"key":"${YCKR_UNIT_SHORT_KEY}","file":true}}}"#)
+            .error(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_SHORT_KEY}","file":true}}}"#)
             .contains("32")
     );
     assert_eq!(
@@ -376,7 +376,7 @@ fn a_new_database_key_is_named_by_a_secret_reference_as_the_configured_one_is() 
     std::fs::write(
         fixture.0.join(".env"),
         format!(
-            "YCKR_UNIT_NEXT_KEY={}\nYCKR_UNIT_SHORT_NEXT_KEY=short\n",
+            "BYCKR_UNIT_NEXT_KEY={}\nBYCKR_UNIT_SHORT_NEXT_KEY=short\n",
             "generated-next-key-".repeat(2)
         ),
     )
@@ -384,7 +384,7 @@ fn a_new_database_key_is_named_by_a_secret_reference_as_the_configured_one_is() 
     let resolve = |reference: &str| {
         ApplicationConfig::database_key_reference(Some(&config), reference, "--new-key")
     };
-    assert!(resolve("${YCKR_UNIT_NEXT_KEY}").is_ok());
+    assert!(resolve("${BYCKR_UNIT_NEXT_KEY}").is_ok());
     // A literal is refused without echoing it, as yckr.encryption.key is.
     let literal = "generated-literal-secret-of-forty-bytes!";
     let error = resolve(literal).unwrap_err();
@@ -394,14 +394,14 @@ fn a_new_database_key_is_named_by_a_secret_reference_as_the_configured_one_is() 
     );
     assert!(!error.contains(literal));
     assert_eq!(
-        resolve("${YCKR_UNIT_SHORT_NEXT_KEY}").unwrap_err(),
+        resolve("${BYCKR_UNIT_SHORT_NEXT_KEY}").unwrap_err(),
         "--new-key must name a secret of at least 32 UTF-8 bytes"
     );
     assert_eq!(
-        resolve("${YCKR_UNIT_ABSENT_NEXT_KEY}").unwrap_err(),
-        "missing referenced secret YCKR_UNIT_ABSENT_NEXT_KEY"
+        resolve("${BYCKR_UNIT_ABSENT_NEXT_KEY}").unwrap_err(),
+        "missing referenced secret BYCKR_UNIT_ABSENT_NEXT_KEY"
     );
-    assert!(resolve("prefix-${YCKR_UNIT_NEXT_KEY}").is_err());
+    assert!(resolve("prefix-${BYCKR_UNIT_NEXT_KEY}").is_err());
 }
 
 #[test]

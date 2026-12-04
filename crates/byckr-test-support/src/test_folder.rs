@@ -1,19 +1,19 @@
 use std::path::PathBuf;
 
-/// The folder BYCKR's tests create their roots in: `YCKR_TEST_ROOT` when it
+/// The folder BYCKR's tests create their roots in: `BYCKR_TEST_ROOT` when it
 /// is set (the macOS test image on HANGAR, made by
 /// `scripts/ci/test-image.sh run`), else the OS temporary folder.
 pub struct TestFolder;
 
 impl TestFolder {
     /// The environment variable that names the folder.
-    pub const VARIABLE: &'static str = "YCKR_TEST_ROOT";
+    pub const VARIABLE: &'static str = "BYCKR_TEST_ROOT";
 
     /// The folder to create test roots in.
     ///
     /// # Panics
     ///
-    /// Panics when `YCKR_TEST_ROOT` names something that is not a folder, so
+    /// Panics when `BYCKR_TEST_ROOT` names something that is not a folder, so
     /// a test never falls back to the OS temporary folder by mistake.
     #[must_use]
     pub fn path() -> PathBuf {

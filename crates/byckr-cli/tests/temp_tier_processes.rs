@@ -257,7 +257,7 @@ struct DataDiskRoot {
 }
 
 impl DataDiskRoot {
-    const LIST: &'static str = "YCKR_TEST_DATA_DISK_ROOTS";
+    const LIST: &'static str = "BYCKR_TEST_DATA_DISK_ROOTS";
 
     fn below(parent: &Path) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -417,7 +417,7 @@ struct NetworkRoot(PathBuf);
 
 #[cfg(unix)]
 impl NetworkRoot {
-    const LIST: &'static str = "YCKR_TEST_NETWORK_ROOTS";
+    const LIST: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
 
     fn below(parent: &Path) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -500,12 +500,12 @@ fn assert_auto_reads_through_the_tier(parent: &Path) {
 }
 
 /// Run against real network mounts:
-/// `YCKR_TEST_NETWORK_ROOTS=/mnt/nfs cargo nextest run -p fylo-cli --test
+/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs cargo nextest run -p fylo-cli --test
 /// temp_tier_processes --run-ignored only`. Each folder gets a throwaway
 /// subfolder, removed afterwards.
 #[cfg(unix)]
 #[test]
-#[ignore = "needs YCKR_TEST_NETWORK_ROOTS naming folders on network mounts"]
+#[ignore = "needs BYCKR_TEST_NETWORK_ROOTS naming folders on network mounts"]
 fn auto_reads_an_efs_root_on_a_network_mount_through_the_tier() {
     let roots = std::env::var_os(NetworkRoot::LIST).unwrap_or_default();
     for parent in std::env::split_paths(&roots).filter(|path| !path.as_os_str().is_empty()) {

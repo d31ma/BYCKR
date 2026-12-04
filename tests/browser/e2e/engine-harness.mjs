@@ -36,7 +36,7 @@ let nativeBuilt = false
 
 /** The release `byckr`, built once per test process (a no-op when current). */
 export function nativeBinary() {
-    if (!nativeBuilt && process.env.YCKR_E2E_SKIP_NATIVE_BUILD !== '1') {
+    if (!nativeBuilt && process.env.BYCKR_E2E_SKIP_NATIVE_BUILD !== '1') {
         execFileSync(
             'cargo',
             ['build', '--quiet', '--release', '--locked', '-p', 'byckr-cli', '--bin', 'byckr'],

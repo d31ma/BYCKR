@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const engineOnly = process.argv.includes('--engine-only')
 const withWasm = process.argv.includes('--wasm') || engineOnly
 const bunVersion = (
-    process.env.YCKR_BUN_VERSION ??
+    process.env.BYCKR_BUN_VERSION ??
     (await readFile(new URL('../.bun-version', import.meta.url), 'utf8'))
 ).trim()
 
@@ -172,7 +172,7 @@ async function buildWasm(manifest, rustflags, profile) {
 
 async function requireWasmOpt() {
     const version = (
-        process.env.YCKR_BINARYEN_VERSION ??
+        process.env.BYCKR_BINARYEN_VERSION ??
         (await readFile(new URL('../.binaryen-version', import.meta.url), 'utf8'))
     ).trim()
     const installed = await capture('wasm-opt', ['--version']).catch(() => '')

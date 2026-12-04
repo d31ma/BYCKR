@@ -120,7 +120,7 @@ timings are not comparable to the optimized benchmark below.
 The artifact is ignored at `benchmarks/tin-poc/results-soak-local-20260926.json`.
 Reproduction uses `scripts/run-rust-soak.mjs --profile smoke --duration-hours 0.034
 --restart-every 25 --checkpoint-every 25 --output <report.json>`, with
-`YCKR_RUST_BINARY` pointing to the verified binary and `YCKR_SKIP_RUST_BUILD=1`.
+`BYCKR_RUST_BINARY` pointing to the verified binary and `BYCKR_SKIP_RUST_BUILD=1`.
 This bounded smoke pass is not the 72-hour release profile or a large dataset
 workload, and orderly restarts are separate from the crash matrix above.
 
@@ -399,7 +399,7 @@ This harness copy differs from `benchmarks/tin-poc` in three ways:
 
 - document ids start at `4VRNF520000`
 - it is capped at 79,000 documents
-- it adds `YCKR_BENCH_KEEP_ROOT` and a `cold` mode
+- it adds `BYCKR_BENCH_KEEP_ROOT` and a `cold` mode
 
 An earlier attempt on 2026-10-10 was discarded. Its quiet-machine check matched
 only build tools, so it missed the probe that skewed it.
@@ -639,7 +639,7 @@ develop's file layout with the segment layout on the same fixtures, with
 full identifier and body oracles passing in every run.
 
 **Mac, local APFS.** Apple M4, macOS 27.2, release opt-level 3, with the
-2026-10-11 harness (`end-to-end.rs` gains only a `YCKR_BENCH_LAYOUT`
+2026-10-11 harness (`end-to-end.rs` gains only a `BYCKR_BENCH_LAYOUT`
 switch). The 5k columns are the median of three interleaved runs, and the
 25k columns are one run each. Load was 3 to 5. The file layout on the new
 build matched develop to within noise.

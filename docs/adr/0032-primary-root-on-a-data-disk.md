@@ -467,7 +467,7 @@ New tests:
   before any path is built; `com.example.app`, `com.example-app_2` and a
   255-byte id are accepted.
 - Network roots are never admitted: an NFS (or, opt-in, any
-  `YCKR_TEST_NETWORK_ROOTS`) root with the opt-out on is `EREMOTEROOT`; an
+  `BYCKR_TEST_NETWORK_ROOTS`) root with the opt-out on is `EREMOTEROOT`; an
   app-mode root whose app folder is on a network share is `EREMOTEROOT`. The
   unit form runs everywhere with fake filesystem descriptions; the real form
   runs where ADR 0029's network tests run.
@@ -496,7 +496,7 @@ New tests:
 - CLI (`crates/byckr-cli/tests/system_disk.rs`): a temp root is refused in
   every mode with nothing written; the flag, the environment variable and the
   config key each admit it; the handshake fields; app mode on the host OS.
-  Opt-in, like ADR 0029: roots named in `YCKR_TEST_DATA_DISK_ROOTS` must be
+  Opt-in, like ADR 0029: roots named in `BYCKR_TEST_DATA_DISK_ROOTS` must be
   admitted with `placement:"dataDisk"`. On this Mac: Mesail's sparse image
   (`~/Developer/AtlasFylo/mesail`, the network-backed image case) and a
   folder on HANGAR. On Linux in Colima: the VM's data disk. On Windows: a

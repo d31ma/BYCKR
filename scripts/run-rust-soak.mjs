@@ -16,7 +16,7 @@ const primaryId = '4VRNF52JPK1'
 const secondaryId = '4VRNF52JPK2'
 const deletedId = '4VRNF52JPK3'
 const sourceBinary = resolve(
-    process.env.YCKR_RUST_BINARY ??
+    process.env.BYCKR_RUST_BINARY ??
         join(
             process.env.CARGO_TARGET_DIR ?? 'target',
             'release',
@@ -198,10 +198,10 @@ function check(value, message) {
 }
 
 async function buildBinary() {
-    if (process.env.YCKR_SKIP_RUST_BUILD === '1') return
-    if (process.env.YCKR_RUST_BINARY) {
+    if (process.env.BYCKR_SKIP_RUST_BUILD === '1') return
+    if (process.env.BYCKR_RUST_BINARY) {
         throw new Error(
-            'YCKR_RUST_BINARY requires YCKR_SKIP_RUST_BUILD=1 to qualify that exact binary'
+            'BYCKR_RUST_BINARY requires BYCKR_SKIP_RUST_BUILD=1 to qualify that exact binary'
         )
     }
     await processes.command(

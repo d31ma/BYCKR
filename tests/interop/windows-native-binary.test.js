@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-const mustRunNatively = process.env.YCKR_REQUIRE_WINDOWS_NATIVE === '1'
+const mustRunNatively = process.env.BYCKR_REQUIRE_WINDOWS_NATIVE === '1'
 const nativeWindows = process.platform === 'win32' && process.arch === 'x64'
-const binary = path.resolve(process.env.YCKR_WINDOWS_BINARY ?? path.join('dist-bin', 'fylo.exe'))
+const binary = path.resolve(process.env.BYCKR_WINDOWS_BINARY ?? path.join('dist-bin', 'fylo.exe'))
 const roots = []
 
 if (mustRunNatively && !nativeWindows) {
@@ -40,13 +40,13 @@ describe('native Windows x64 executable', () => {
 
     windowsTest('reports the native release identity through the handshake', async () => {
         const identity = await invoke({ op: 'handshake' })
-        const configuredCommit = process.env.YCKR_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? ''
+        const configuredCommit = process.env.BYCKR_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? ''
         const releaseBuild = /^[0-9a-f]{40}$/i.test(configuredCommit)
         const expectedBuildKind =
-            process.env.YCKR_EXPECT_BUILD_KIND ??
+            process.env.BYCKR_EXPECT_BUILD_KIND ??
             (releaseBuild ? 'release' : 'development-compiled')
         const expectedCommit =
-            process.env.YCKR_EXPECT_COMMIT ?? (releaseBuild ? configuredCommit : 'unknown')
+            process.env.BYCKR_EXPECT_COMMIT ?? (releaseBuild ? configuredCommit : 'unknown')
 
         expect(identity.buildTarget).toBe('windows-x64')
         expect(identity.buildKind).toBe(expectedBuildKind)

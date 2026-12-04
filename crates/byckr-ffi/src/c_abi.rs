@@ -122,7 +122,7 @@ impl CAbi {
         unsafe { Self::deliver(outcome, out) }
     }
 
-    /// Read one document: `{"<id>": {...}}`, or `YCKR_NOT_FOUND`.
+    /// Read one document: `{"<id>": {...}}`, or `BYCKR_NOT_FOUND`.
     ///
     /// # Safety
     ///

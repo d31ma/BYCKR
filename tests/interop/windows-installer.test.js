@@ -21,7 +21,7 @@ describe('Windows installer integrity', () => {
         expect(script).not.toContain('best-effort')
         expect(script).not.toMatch(/catch\s*\{/)
         expect(script).toContain('Checksum metadata does not contain')
-        expect(script).toContain('YCKR_VERIFY_PROVENANCE')
+        expect(script).toContain('BYCKR_VERIFY_PROVENANCE')
         expect(script).toContain('FYLO_VERIFY_PROVENANCE')
         expect(script).toContain('gh attestation verify $download --repo $attestationRepo')
         expect(script).toContain('Test-Path -LiteralPath $exe -PathType Leaf')
@@ -63,7 +63,7 @@ describe('Windows installer integrity', () => {
                         env: {
                             ...process.env,
                             LOCALAPPDATA: temp,
-                            YCKR_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
+                            BYCKR_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
                         },
                         stdout: 'pipe',
                         stderr: 'pipe'

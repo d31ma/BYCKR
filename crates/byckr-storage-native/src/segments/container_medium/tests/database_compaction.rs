@@ -25,8 +25,8 @@ use crate::{
     NativeRoot, NativeStorageError, NativeStorageErrorCode, NativeWriteRoot, PutDocumentOptions,
 };
 
-const ROLE: &str = "YCKR_VDBX_COMPACTION_CHILD_ROLE";
-const DATABASE: &str = "YCKR_VDBX_COMPACTION_CHILD_DATABASE";
+const ROLE: &str = "BYCKR_VDBX_COMPACTION_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_VDBX_COMPACTION_CHILD_DATABASE";
 const CHILD_TEST: &str =
     "segments::container_medium::tests::database_compaction::a_compaction_child_process";
 const WAIT: Duration = Duration::from_mins(2);

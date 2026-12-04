@@ -198,7 +198,7 @@ then passed. All 15 CLI configuration tests passed in the workspace run.
 
 The full browser suite first exposed two FSA interop tests that hardcoded
 `target/debug` despite ANNEX artifact routing. They now use `CargoArtifacts`
-while preserving `YCKR_BINARY` overrides. After building the current debug
+while preserving `BYCKR_BINARY` overrides. After building the current debug
 executable, all 126 browser tests / 391 assertions passed. These results close
 the previous verification-pending handoff; they do not certify future edits.
 

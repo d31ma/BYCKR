@@ -31,11 +31,11 @@
     `byckr-browser.wasm`, `byckr-index.wasm`, `byckr-clients.tar.gz`, and the
     explorer, site, SBOM, AAR and XCFramework archives). Each development
     build folder holds `byckr` and `byckr.sha256` beside `fylo` and
-    `fylo.sha256`; the publisher reads `YCKR_DEV_BUILDS_ROOT` and
-    `YCKR_PUBLISH_CLONE` before the `FYLO_*` names. The installers install
+    `fylo.sha256`; the publisher reads `BYCKR_DEV_BUILDS_ROOT` and
+    `BYCKR_PUBLISH_CLONE` before the `FYLO_*` names. The installers install
     `byckr` with `fylo` beside it, fall back to the `fylo-*` asset of an
-    older release, and read `YCKR_RELEASE_BASE`, `YCKR_INSTALL_DIR`,
-    `YCKR_INSTALL_BASE_URL` and `YCKR_VERIFY_PROVENANCE` before the `FYLO_*`
+    older release, and read `BYCKR_RELEASE_BASE`, `BYCKR_INSTALL_DIR`,
+    `BYCKR_INSTALL_BASE_URL` and `BYCKR_VERIFY_PROVENANCE` before the `FYLO_*`
     names. Each client has a `byckr` file (`clients/<language>/byckr.*`) whose
     `Byckr` starts the `byckr` program; the `fylo` files and `Fylo` still work.
     The `fylo` names go away in a later release.
@@ -188,7 +188,7 @@
   commit>`, for example `26.45.07-develop.1a2b3c4`, instead of the older
   `VERSION` file of `develop`. Release builds, and builds of a release
   branch whose `VERSION` is newer than every tag, still report `VERSION`.
-  `scripts/build-executable.mjs` sets this as `YCKR_BUILD_VERSION`; a plain
+  `scripts/build-executable.mjs` sets this as `BYCKR_BUILD_VERSION`; a plain
   `cargo build` reports `VERSION`.
 
 - **A root on a network filesystem is refused (ADR 0029).** A root that

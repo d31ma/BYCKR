@@ -668,7 +668,7 @@ now:
   `/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle` (8 GiB maximum)
   at `~/Developer/FyloTestImage`, under the lock named in rule 2.
   `run -- <command>` gives each job the folder
-  `<mount>/roots/<owner>-<pid>` as `YCKR_TEST_ROOT` and removes it at the
+  `<mount>/roots/<owner>-<pid>` as `BYCKR_TEST_ROOT` and removes it at the
   end. Rust tests read it through `byckr_test_support::TestFolder::path()`,
   bun tests through `testFolder()` in `tests/helpers/root.js`; both use the
   OS temp folder when it is unset (GitHub CI, the VMs).

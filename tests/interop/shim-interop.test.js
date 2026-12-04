@@ -7,8 +7,8 @@ import { testFolder } from '../helpers/root.js'
 
 const roots = []
 const repoRoot = process.cwd()
-const binaryPath = process.env.YCKR_BINARY
-    ? path.resolve(process.env.YCKR_BINARY)
+const binaryPath = process.env.BYCKR_BINARY
+    ? path.resolve(process.env.BYCKR_BINARY)
     : path.join(repoRoot, 'dist-bin', process.platform === 'win32' ? 'fylo.exe' : 'fylo')
 const shimRoot = path.join(repoRoot, 'clients')
 
@@ -64,7 +64,7 @@ async function requireCommand(command) {
 
 beforeAll(async () => {
     await mkdir(path.dirname(binaryPath), { recursive: true })
-    if (process.env.YCKR_SKIP_BINARY_BUILD === '1') return
+    if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
     const build = await run(['bun', 'run', 'build:exe'], { timeout: 120_000 })
     expectSuccess('bun run build:exe', build)
 })
@@ -321,12 +321,12 @@ with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     db.queue_publish('python.decorated.fail', {'job': 4})
     @db.queue_consumer('python.decorated.fail', 'decorated-worker', max_attempts=1)
     def consume_failure(delivery):
-        raise RuntimeError('YCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
+        raise RuntimeError('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
     failure_summary = consume_failure()
     failure_letters = db.queue_dead_letters('python.decorated.fail', 'decorated-worker')
     assert failure_summary['deadLettered'] == 1, failure_summary
     assert failure_letters[0]['reason'] == 'queue handler failed', failure_letters
-    assert 'YCKR_SENTINEL_SECRET_MUST_NOT_PERSIST' not in json.dumps(failure_letters), failure_letters
+    assert 'BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST' not in json.dumps(failure_letters), failure_letters
     db.create_collection('users')
     doc_id = db.put_data('users', {'name': 'Ada', 'score': 90})
     doc = db.get_latest('users', doc_id)
@@ -389,7 +389,7 @@ try {
   if (handled[0] !== 2 || consumed.acknowledged !== 1) throw new Error('queue decorator did not ack')
   await db.queue.publish('node.decorated.fail', { job: 3 })
   const fail = db.queue.consumer('node.decorated.fail', 'decorated-worker', { maxAttempts: 1 })(
-    async () => { throw new Error('YCKR_SENTINEL_SECRET_MUST_NOT_PERSIST') }
+    async () => { throw new Error('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST') }
   )
   const failed = await fail()
   if (failed.deadLettered !== 1) throw new Error('queue decorator did not dead-letter')
@@ -397,7 +397,7 @@ try {
   if (failureLetters[0]?.reason !== 'queue handler failed') {
     throw new Error('queue decorator did not use the generic failure reason')
   }
-  if (JSON.stringify(failureLetters).includes('YCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')) {
+  if (JSON.stringify(failureLetters).includes('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')) {
     throw new Error('queue decorator persisted handler exception text')
   }
   await db.createCollection('users')
@@ -595,16 +595,16 @@ console.log(JSON.stringify({ ok: true }))
             JSON.stringify({
                 yckr: {
                     schema,
-                    encryption: { key: '$' + '{YCKR_INTEROP_SECRET}' },
-                    cipher: { salt: '$' + '{YCKR_INTEROP_SALT}' }
+                    encryption: { key: '$' + '{BYCKR_INTEROP_SECRET}' },
+                    cipher: { salt: '$' + '{BYCKR_INTEROP_SALT}' }
                 }
             })
         )
         await writeFile(
             path.join(root, '.env'),
             [
-                'YCKR_INTEROP_SECRET=interop-local-secret-at-least-thirty-two-bytes',
-                'YCKR_INTEROP_SALT=local-file-salt',
+                'BYCKR_INTEROP_SECRET=interop-local-secret-at-least-thirty-two-bytes',
+                'BYCKR_INTEROP_SALT=local-file-salt',
                 ''
             ].join('\n')
         )
@@ -636,7 +636,7 @@ try {
         // A referenced deployment secret overrides the adjacent .env value.
         await writeFile(
             path.join(root, '.env'),
-            ['YCKR_INTEROP_SECRET=wrong-secret', 'YCKR_INTEROP_SALT=wrong-salt', ''].join('\n')
+            ['BYCKR_INTEROP_SECRET=wrong-secret', 'BYCKR_INTEROP_SALT=wrong-salt', ''].join('\n')
         )
         const reopen = `
 import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
@@ -651,8 +651,8 @@ try {
 `
         const reopened = await run(['node', '--input-type=module', '-e', reopen], {
             env: {
-                YCKR_INTEROP_SECRET: 'interop-local-secret-at-least-thirty-two-bytes',
-                YCKR_INTEROP_SALT: 'local-file-salt'
+                BYCKR_INTEROP_SECRET: 'interop-local-secret-at-least-thirty-two-bytes',
+                BYCKR_INTEROP_SALT: 'local-file-salt'
             }
         })
         expectSuccess('Node injected secret precedence', reopened)
@@ -898,7 +898,7 @@ async def handle(delivery):
 
 async def fail(delivery):
     await asyncio.sleep(0)
-    raise RuntimeError('YCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
+    raise RuntimeError('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
 
 with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     db.queue_publish('async.jobs', {'job': 1})

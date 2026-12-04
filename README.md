@@ -68,7 +68,7 @@ nothing else to install:
 curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/install.sh | sh
 ```
 
-Set `YCKR_VERIFY_PROVENANCE=1` before running the installer to require signed
+Set `BYCKR_VERIFY_PROVENANCE=1` before running the installer to require signed
 GitHub artifact provenance in addition to the release checksum. This opt-in
 requires an authenticated GitHub CLI and fails closed before installation; see
 the [release provenance runbook](docs/operations/release-provenance.md).
@@ -1615,7 +1615,7 @@ text.
 | `EUNKNOWN`                                                             | An engine failure without a more specific classification                                                         | Treat conservatively; inspect `error.message` diagnostically              |
 
 Storage-level failures may carry additional stable codes (for example
-`YCKR_COLLECTION_NOT_FOUND`); those retain their meaning across releases under
+`FYLO_COLLECTION_NOT_FOUND`); those retain their meaning across releases under
 the same additive policy.
 
 #### Document model: no arrays of objects

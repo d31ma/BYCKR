@@ -498,12 +498,12 @@ fn creating_over_an_existing_path_fails() {
     assert!(!NativeRoot::open(directory).unwrap().is_database());
 }
 
-const CHILD_ROLE: &str = "YCKR_VDBX_ROOT_CHILD_ROLE";
-const CHILD_DATABASE: &str = "YCKR_VDBX_ROOT_CHILD_DATABASE";
-const CHILD_COLLECTION: &str = "YCKR_VDBX_ROOT_CHILD_COLLECTION";
-const CHILD_FIRST: &str = "YCKR_VDBX_ROOT_CHILD_FIRST";
+const CHILD_ROLE: &str = "BYCKR_VDBX_ROOT_CHILD_ROLE";
+const CHILD_DATABASE: &str = "BYCKR_VDBX_ROOT_CHILD_DATABASE";
+const CHILD_COLLECTION: &str = "BYCKR_VDBX_ROOT_CHILD_COLLECTION";
+const CHILD_FIRST: &str = "BYCKR_VDBX_ROOT_CHILD_FIRST";
 const CHILD_TEST: &str = "a_child_process";
-const OLDER_TEST_EXE: &str = "YCKR_VDBX_OLDER_TEST_EXE";
+const OLDER_TEST_EXE: &str = "BYCKR_VDBX_OLDER_TEST_EXE";
 /// Documents each writer process puts, of about 48 KiB each once
 /// compressed, so the extents of a database fill and every writer takes
 /// several.
@@ -840,7 +840,7 @@ fn writer_processes_share_a_database_under_byte_range_locks() {
 /// A writer process of an older BYCKR, which waits for lock bytes without
 /// taking turns (ADR 0016 section 7), shares the database with newer
 /// writers of the same collection and of another: every document arrives,
-/// and nothing is lost or damaged. `YCKR_VDBX_OLDER_TEST_EXE` names this
+/// and nothing is lost or damaged. `BYCKR_VDBX_OLDER_TEST_EXE` names this
 /// test binary built from the older BYCKR; without it the test is skipped.
 #[test]
 fn an_older_writer_process_shares_a_database_with_newer_ones() {

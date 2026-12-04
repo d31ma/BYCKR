@@ -34,8 +34,20 @@ import { fileURLToPath } from 'node:url'
 export class PublishDevBuild {
     /** @type {Platform[]} */
     static PLATFORMS = [
-        { name: 'macos-arm64', file: 'fylo', alias: 'byckr', vm: '', triple: 'aarch64-apple-darwin' },
-        { name: 'linux-arm64', file: 'fylo', alias: 'byckr', vm: 'colima', triple: 'aarch64-unknown-linux-gnu' },
+        {
+            name: 'macos-arm64',
+            file: 'fylo',
+            alias: 'byckr',
+            vm: '',
+            triple: 'aarch64-apple-darwin'
+        },
+        {
+            name: 'linux-arm64',
+            file: 'fylo',
+            alias: 'byckr',
+            vm: 'colima',
+            triple: 'aarch64-unknown-linux-gnu'
+        },
         {
             name: 'windows-arm64',
             file: 'fylo.exe',
@@ -124,11 +136,11 @@ export class PublishDevBuild {
         const anvil = path.join(PublishDevBuild.HOME, 'Developer', 'AnvilTargets')
         return {
             root: PublishDevBuild.#environment(
-                ['YCKR_DEV_BUILDS_ROOT', 'FYLO_DEV_BUILDS_ROOT'],
+                ['BYCKR_DEV_BUILDS_ROOT', 'FYLO_DEV_BUILDS_ROOT'],
                 path.join(anvil, 'fylo-builds')
             ),
             clone: PublishDevBuild.#environment(
-                ['YCKR_PUBLISH_CLONE', 'FYLO_PUBLISH_CLONE'],
+                ['BYCKR_PUBLISH_CLONE', 'FYLO_PUBLISH_CLONE'],
                 path.join(anvil, 'git', 'FYLO')
             ),
             worktree: path.join(anvil, 'work', 'FYLO', 'publish-build'),
@@ -433,8 +445,8 @@ export class PublishDevBuild {
                 env: {
                     ...process.env,
                     CARGO_TARGET_DIR: settings.target,
-                    YCKR_BUILD_COMMIT: options.commit,
-                    YCKR_BUILD_KIND: PublishDevBuild.BUILD_KIND
+                    BYCKR_BUILD_COMMIT: options.commit,
+                    BYCKR_BUILD_KIND: PublishDevBuild.BUILD_KIND
                 }
             }
         )

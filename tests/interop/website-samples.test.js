@@ -57,8 +57,8 @@ describe('website language samples match the shipped clients', () => {
 
 class BucketSampleRunner {
     static repositoryRoot = path.resolve(import.meta.dir, '../..')
-    static binary = process.env.YCKR_BINARY
-        ? path.resolve(process.env.YCKR_BINARY)
+    static binary = process.env.BYCKR_BINARY
+        ? path.resolve(process.env.BYCKR_BINARY)
         : path.join(BucketSampleRunner.repositoryRoot, 'dist-bin', 'fylo')
     static workspaces = []
     static fileContent = 'hello bucket'
@@ -83,7 +83,7 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
 `
 
     static async buildBinary() {
-        if (process.env.YCKR_SKIP_BINARY_BUILD === '1') return
+        if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
         const build = Bun.spawn(['bun', 'run', 'build:exe'], {
             cwd: BucketSampleRunner.repositoryRoot,
             stdout: 'pipe',

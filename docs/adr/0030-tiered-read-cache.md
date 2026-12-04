@@ -581,7 +581,7 @@ Per slice, in short:
 - crash tests (kill during an entry write), wipe tests, budget tests;
 - permission tests per OS (owner, mode, links, Windows DACL);
 - opt-in network tests on NFS mounts with the EFS profile
-  (`YCKR_TEST_NETWORK_ROOTS`, as ADR 0029);
+  (`BYCKR_TEST_NETWORK_ROOTS`, as ADR 0029);
 - a benchmark gate on NFS here, and a real Lambda + EFS gate in PaaS before
   `auto` becomes the default.
 
@@ -753,7 +753,7 @@ A real Lambda + EFS run is still needed before this ADR is Accepted.
 **Tests.** The machine tests of S3 now also run on an EFS-profile root (16
 more); the CLI tests add an EFS process test, an `exec --invocation` test,
 and an opt-in test on real network mounts
-(`YCKR_TEST_NETWORK_ROOTS`, `--run-ignored only`) where the default `auto`
+(`BYCKR_TEST_NETWORK_ROOTS`, `--run-ignored only`) where the default `auto`
 turns the tier on; it passed on both mounts above. Unit tests cover the
 binding check and entry format v2.
 

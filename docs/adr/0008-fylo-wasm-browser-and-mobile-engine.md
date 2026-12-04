@@ -143,7 +143,7 @@ backend.
   answered write in order, and a timed soak with reopens and kills checks the
   copy against a model, on both the OPFS and the IndexedDB backend, in
   Chromium, Firefox and WebKit (`tests/browser/e2e/vdbx-indexeddb.spec.mjs`).
-  The soak runs 45 seconds by default (`YCKR_BROWSER_SOAK_SECONDS`), not the
+  The soak runs 45 seconds by default (`BYCKR_BROWSER_SOAK_SECONDS`), not the
   native engine's duration gates.
 - Pending before replacing the JavaScript engine for folder roots: the same
   failpoint matrix and duration gates as the native engine.

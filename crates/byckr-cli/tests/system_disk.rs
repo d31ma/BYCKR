@@ -25,8 +25,8 @@ impl Place {
     const SYSTEM_DISK: &'static str = "ESYSTEMDISK";
     const NOT_VOLUME_ROOT: &'static str = "ENOTVOLUMEROOT";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
-    const NETWORK_ROOTS: &'static str = "YCKR_TEST_NETWORK_ROOTS";
-    const DATA_DISK_ROOTS: &'static str = "YCKR_TEST_DATA_DISK_ROOTS";
+    const NETWORK_ROOTS: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
+    const DATA_DISK_ROOTS: &'static str = "BYCKR_TEST_DATA_DISK_ROOTS";
     const APP: &'static str = "com.fylo.systemdisktest";
     const WARNING: &'static str = "BYCKR warning: system-disk check disabled by";
 
@@ -415,7 +415,7 @@ fn app_mode_admits_a_root_in_the_app_folder_only() {
 }
 
 /// Opt-in, like ADR 0029's network tests: every folder in
-/// `YCKR_TEST_NETWORK_ROOTS` is on a network share. Neither the opt-out
+/// `BYCKR_TEST_NETWORK_ROOTS` is on a network share. Neither the opt-out
 /// nor app mode admits a root there.
 #[test]
 fn network_roots_are_never_admitted_by_the_opt_out_or_app_mode() {
@@ -447,7 +447,7 @@ fn network_roots_are_never_admitted_by_the_opt_out_or_app_mode() {
     }
 }
 
-/// Opt-in: every folder in `YCKR_TEST_DATA_DISK_ROOTS` is the mount point
+/// Opt-in: every folder in `BYCKR_TEST_DATA_DISK_ROOTS` is the mount point
 /// of a local disk that is not the system disk (on this Mac: the BYCKR test
 /// image on HANGAR). A root directly below it is admitted as a data disk,
 /// and the handshake names the mount point. While the mount-point rule is
@@ -490,7 +490,7 @@ fn data_disk_roots_are_admitted_and_report_their_volume() {
 
 /// The mount-point rule once `VolumeRootRule::ENFORCED` is on (slice L1-5
 /// turns it on and runs this test): a root in the OS temp folder, and a
-/// root one folder below a mount point in `YCKR_TEST_DATA_DISK_ROOTS`, are
+/// root one folder below a mount point in `BYCKR_TEST_DATA_DISK_ROOTS`, are
 /// refused with `ENOTVOLUMEROOT`, which names the nearest mount point.
 #[test]
 #[ignore = "the mount-point rule is off until slice L1-5 (VolumeRootRule::ENFORCED)"]

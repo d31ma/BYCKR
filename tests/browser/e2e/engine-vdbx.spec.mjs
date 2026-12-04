@@ -19,7 +19,7 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync } from 'node:zlib'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.YCKR_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
 const FIXTURES = 'target/browser-fixtures/engine-vdbx'
 
 // A collection trains its zstd dictionary at its first checkpoint once its
@@ -793,7 +793,7 @@ test('the change feed reads a working copy as native does, and follows browser w
 })
 
 const SECRET = 'f4-e2e-secret-for-an-encrypted-vdbx-0123456789'
-const SECRET_ENV = { YCKR_E2E_DATABASE_KEY: SECRET, YCKR_E2E_CIPHER_SALT: 'f4-e2e-cipher-salt' }
+const SECRET_ENV = { BYCKR_E2E_DATABASE_KEY: SECRET, BYCKR_E2E_CIPHER_SALT: 'f4-e2e-cipher-salt' }
 
 /** A configuration naming the shared secret, as native `yckr.encryption.key`. */
 function keyConfig(paths) {
@@ -802,8 +802,8 @@ function keyConfig(paths) {
         config,
         JSON.stringify({
             fylo: {
-                encryption: { key: '${YCKR_E2E_DATABASE_KEY}' },
-                cipher: { salt: '${YCKR_E2E_CIPHER_SALT}' }
+                encryption: { key: '${BYCKR_E2E_DATABASE_KEY}' },
+                cipher: { salt: '${BYCKR_E2E_CIPHER_SALT}' }
             }
         })
     )

@@ -21,9 +21,9 @@ use crate::{
     NativeWriteRoot, PutDocumentOptions,
 };
 
-const ROLE: &str = "YCKR_VDBX_STRANDED_CHILD_ROLE";
-const DATABASE: &str = "YCKR_VDBX_STRANDED_CHILD_DATABASE";
-const EXCLUSIVE: &str = "YCKR_VDBX_STRANDED_CHILD_EXCLUSIVE";
+const ROLE: &str = "BYCKR_VDBX_STRANDED_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_VDBX_STRANDED_CHILD_DATABASE";
+const EXCLUSIVE: &str = "BYCKR_VDBX_STRANDED_CHILD_EXCLUSIVE";
 const CHILD_TEST: &str =
     "segments::container_medium::tests::stranded_writes::a_stranded_write_child_process";
 const WAIT: Duration = Duration::from_mins(1);

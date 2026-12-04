@@ -46,7 +46,7 @@ impl Fixture {
             .args(arguments)
             .env("YCKR_ROOT", self.0.join(Fixture::IGNORED_ROOT))
             .env("YCKR_SHARD_WIDTH", "invalid")
-            .env("YCKR_CONFIG_TEST_SECRET", Fixture::INJECTED_SECRET)
+            .env("BYCKR_CONFIG_TEST_SECRET", Fixture::INJECTED_SECRET)
             .output()
             .unwrap()
     }
@@ -167,11 +167,11 @@ fn secret_references_are_explicit_fail_closed_and_do_not_leak() {
     let fixture = Fixture::new();
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${YCKR_CONFIG_TEST_SECRET}"}}"#,
+        r#"{"yckr":{"root":"${BYCKR_CONFIG_TEST_SECRET}"}}"#,
     );
     fixture.write(
         Fixture::SECRETS_FILE,
-        "YCKR_CONFIG_TEST_SECRET=file-secret\nYCKR_ROOT=not-settings\n",
+        "BYCKR_CONFIG_TEST_SECRET=file-secret\nYCKR_ROOT=not-settings\n",
     );
     assert!(
         fixture
@@ -187,7 +187,7 @@ fn secret_references_are_explicit_fail_closed_and_do_not_leak() {
     assert!(!fixture.0.join(Fixture::FILE_SECRET).exists());
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${YCKR_MISSING_CONFIG_TEST_SECRET}"}}"#,
+        r#"{"yckr":{"root":"${BYCKR_MISSING_CONFIG_TEST_SECRET}"}}"#,
     );
     let output = fixture.run(&[
         Fixture::EXECUTE,
@@ -203,11 +203,11 @@ fn adjacent_dotenv_is_not_a_global_environment_loader() {
     let fixture = Fixture::new();
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${YCKR_CONFIG_FILE_ONLY}"}}"#,
+        r#"{"yckr":{"root":"${BYCKR_CONFIG_FILE_ONLY}"}}"#,
     );
     fixture.write(
         Fixture::SECRETS_FILE,
-        "# secret reference\nexport YCKR_CONFIG_FILE_ONLY='from-file'\nYCKR_SHARD_WIDTH=invalid\n",
+        "# secret reference\nexport BYCKR_CONFIG_FILE_ONLY='from-file'\nYCKR_SHARD_WIDTH=invalid\n",
     );
     assert!(
         fixture

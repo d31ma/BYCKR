@@ -644,14 +644,14 @@ async function verifyNativeCrashScenarios() {
             // The new key is a secret reference, resolved from the
             // environment as fylo.encryption.key is.
             name: 'rekey-database',
-            env: { YCKR_CRASH_MATRIX_REKEY_KEY: 'crash-matrix-generated-key-not-a-real-secret' },
+            env: { BYCKR_CRASH_MATRIX_REKEY_KEY: 'crash-matrix-generated-key-not-a-real-secret' },
             args: (root) => [
                 'rekey',
                 '--root',
                 join(root, 'db.vdbx'),
                 '--encrypt',
                 '--new-key',
-                '${YCKR_CRASH_MATRIX_REKEY_KEY}'
+                '${BYCKR_CRASH_MATRIX_REKEY_KEY}'
             ]
         }),
         onSegments({

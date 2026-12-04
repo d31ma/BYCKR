@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 /**
- * The version a FYLO build reports (`YCKR_BUILD_VERSION`).
+ * The version a FYLO build reports (`BYCKR_BUILD_VERSION`).
  *
  * A release build reports the `VERSION` file. So does any build whose
  * `VERSION` is newer than every `v<version>` tag, as on a release branch, or

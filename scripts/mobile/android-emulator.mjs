@@ -13,7 +13,7 @@ export class AndroidEmulator {
     /** @param {NodeJS.ProcessEnv} environment */
     constructor(environment) {
         this.sdk = environment.ANDROID_HOME ?? join(homedir(), 'Library', 'Android', 'sdk')
-        this.avd = environment.YCKR_ANDROID_AVD ?? AndroidEmulator.DEFAULT_AVD
+        this.avd = environment.BYCKR_ANDROID_AVD ?? AndroidEmulator.DEFAULT_AVD
         this.serial = `emulator-${AndroidEmulator.PORT}`
         this.process = null
     }

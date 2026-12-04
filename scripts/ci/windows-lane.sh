@@ -8,7 +8,7 @@
 #     scripts/ci/windows-lane.sh [--owner <name>] -- <script.ps1> [<argument>...]
 #
 # The test disk is one reusable sparse raw image on the HANGAR SSD
-# (YCKR_WINDOWS_TEST_DISK, default below), made by Platform. Only testvm
+# (BYCKR_WINDOWS_TEST_DISK, default below), made by Platform. Only testvm
 # attaches it, as the VM's second NVMe disk with serial TEST-DISK for this
 # boot (TESTVM_TEST_DISK), so the vm-windows lock makes it one boot at a time.
 # The Mac never attaches it. Windows formats it NTFS on first use only, when
@@ -16,14 +16,14 @@
 #
 # The script runs in a copy of this worktree's files (tracked and untracked,
 # not ignored) through scripts/ci/test-disk.ps1 -Action Run, so
-# YCKR_TEST_ROOT is a job folder on T: that is removed afterwards. Cargo's
+# BYCKR_TEST_ROOT is a job folder on T: that is removed afterwards. Cargo's
 # output stays on C:. The lane boots the VM in testvm's ci profile and stops
 # it at the end, so the next boot is without the test disk.
 
 set -o pipefail
 
 fylo_win_test_disk() {
-  echo "${YCKR_WINDOWS_TEST_DISK:-/Volumes/HANGAR/fylo-test/windows-vm.raw}"
+  echo "${BYCKR_WINDOWS_TEST_DISK:-/Volumes/HANGAR/fylo-test/windows-vm.raw}"
 }
 
 fylo_win_letter() {
@@ -177,7 +177,7 @@ fylo_win_usage() {
 }
 
 fylo_win_main() {
-  local owner="${YCKR_TEST_OWNER:-${MAC_HEAVY_OWNER:-windows-lane}}"
+  local owner="${BYCKR_TEST_OWNER:-${MAC_HEAVY_OWNER:-windows-lane}}"
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --owner) owner="$2"; shift 2 ;;

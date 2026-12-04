@@ -10,7 +10,7 @@ use byckr_storage_native::{
 };
 use serde_json::{Map, Value, json};
 
-const CHILD: &str = "YCKR_TXN2_CHILD";
+const CHILD: &str = "BYCKR_TXN2_CHILD";
 const NAMES: [&str; 3] = ["alpha", "beta", "gamma"];
 
 struct Fixture(PathBuf);
@@ -375,7 +375,7 @@ fn crash_child() {
     commit(&writer, &batches);
 }
 
-const POINTER_CHILD: &str = "YCKR_TXN2_POINTER";
+const POINTER_CHILD: &str = "BYCKR_TXN2_POINTER";
 
 fn pointer_batches(number: usize) -> Vec<CollectionWrites> {
     let pointer = DocumentWrite::Put {

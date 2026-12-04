@@ -18,9 +18,9 @@ use crate::{
     NativeStorageErrorCode, NativeWriteRoot, PutDocumentOptions, RootOpenOptions,
 };
 
-const ROLE: &str = "YCKR_VDBX_ENCRYPTION_CHILD_ROLE";
-const DATABASE: &str = "YCKR_VDBX_ENCRYPTION_CHILD_DATABASE";
-const KEY: &str = "YCKR_VDBX_ENCRYPTION_CHILD_KEY";
+const ROLE: &str = "BYCKR_VDBX_ENCRYPTION_CHILD_ROLE";
+const DATABASE: &str = "BYCKR_VDBX_ENCRYPTION_CHILD_DATABASE";
+const KEY: &str = "BYCKR_VDBX_ENCRYPTION_CHILD_KEY";
 const CHILD_TEST: &str =
     "segments::container_medium::tests::encryption::an_encryption_child_process";
 /// Text in every document, which must never appear in an encrypted file.

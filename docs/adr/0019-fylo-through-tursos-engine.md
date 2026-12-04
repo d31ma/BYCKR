@@ -89,7 +89,7 @@ through one long-lived `byckr exec --loop` subprocess (TACHYON ADR 0032).
   | Python | a `.pth` import hook | Hack |
 
 - `byckr link` finds the BYCKR builds through `--artifacts`,
-  `$YCKR_LINK_ARTIFACTS`, or `../lib/fylo-link` beside the `byckr`
+  `$BYCKR_LINK_ARTIFACTS`, or `../lib/fylo-link` beside the `byckr`
   executable; `fylo-link.json` there names the Turso version and platform.
   It places a symlink where it can: `turso.<triple>.node` beside the JS SDK's
   `index.js`, and `libturso_sync_sdk_kit.<ext>` in a Go project's directory,

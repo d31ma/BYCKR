@@ -11,9 +11,9 @@ set -eu
 REPO="d31ma/BYCKR"
 LEGACY_REPO="d31ma/Fylo"
 BASE="https://github.com/${REPO}/releases/latest/download"
-BASE="${YCKR_RELEASE_BASE:-${FYLO_RELEASE_BASE:-$BASE}}"
-INSTALL_DIR="${YCKR_INSTALL_DIR:-${FYLO_INSTALL_DIR:-}}"
-VERIFY_PROVENANCE="${YCKR_VERIFY_PROVENANCE:-${FYLO_VERIFY_PROVENANCE:-0}}"
+BASE="${BYCKR_RELEASE_BASE:-${FYLO_RELEASE_BASE:-$BASE}}"
+INSTALL_DIR="${BYCKR_INSTALL_DIR:-${FYLO_INSTALL_DIR:-}}"
+VERIFY_PROVENANCE="${BYCKR_VERIFY_PROVENANCE:-${FYLO_VERIFY_PROVENANCE:-0}}"
 
 os=$(uname -s)
 arch=$(uname -m)
@@ -90,7 +90,7 @@ fi
 
 if [ "$VERIFY_PROVENANCE" = "1" ]; then
     if ! command -v gh >/dev/null 2>&1; then
-        echo "YCKR_VERIFY_PROVENANCE=1 requires GitHub CLI (gh). Aborting." >&2
+        echo "BYCKR_VERIFY_PROVENANCE=1 requires GitHub CLI (gh). Aborting." >&2
         exit 1
     fi
     echo "Verifying signed GitHub artifact provenance..."

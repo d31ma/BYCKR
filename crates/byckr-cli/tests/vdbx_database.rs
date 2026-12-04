@@ -30,14 +30,14 @@ impl Fixture {
     fn run_keyed(&self, secret: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"yckr":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"yckr":{"encryption":{"key":"${BYCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         Command::new(BINARY)
             .current_dir(&self.0)
             .args(arguments)
             .args(["--config", "keyed.json"])
-            .env("YCKR_CLI_TEST_DATABASE_KEY", secret)
+            .env("BYCKR_CLI_TEST_DATABASE_KEY", secret)
             .output()
             .unwrap()
     }
@@ -45,12 +45,12 @@ impl Fixture {
 
 impl Fixture {
     /// Run `byckr rekey` on `app.vdbx` opened with `old`, the key
-    /// `keyed.json` names, with `new` as the secret `${YCKR_CLI_TEST_NEW_KEY}`
+    /// `keyed.json` names, with `new` as the secret `${BYCKR_CLI_TEST_NEW_KEY}`
     /// names, in the environment.
     fn rekey(&self, old: &str, new: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"yckr":{"encryption":{"key":"${YCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"yckr":{"encryption":{"key":"${BYCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         Command::new(BINARY)
@@ -58,8 +58,8 @@ impl Fixture {
             .args(["rekey", "app.vdbx"])
             .args(arguments)
             .args(["--config", "keyed.json"])
-            .env("YCKR_CLI_TEST_DATABASE_KEY", old)
-            .env("YCKR_CLI_TEST_NEW_KEY", new)
+            .env("BYCKR_CLI_TEST_DATABASE_KEY", old)
+            .env("BYCKR_CLI_TEST_NEW_KEY", new)
             .output()
             .unwrap()
     }
@@ -591,7 +591,7 @@ fn rekey_moves_an_encrypted_database_to_the_secret_new_key_names() {
     let pack = fixture.run_keyed(&old, &["pack", "data", "--out", "app.vdbx", "--encrypt"]);
     assert!(pack.status.success(), "{pack:?}");
     let bytes = fs::read(fixture.0.join("app.vdbx")).unwrap();
-    let new_key = ["--new-key", "${YCKR_CLI_TEST_NEW_KEY}"];
+    let new_key = ["--new-key", "${BYCKR_CLI_TEST_NEW_KEY}"];
 
     // The new key is a secret reference, never a literal, and the old key
     // must open the database: a wrong one changes nothing.
@@ -603,11 +603,16 @@ fn rekey_moves_an_encrypted_database_to_the_secret_new_key_names() {
     let wrong = fixture.rekey(&generated_secret("wrong"), &new, &new_key);
     assert!(!wrong.status.success(), "{wrong:?}");
     assert!(String::from_utf8_lossy(&wrong.stderr).contains("EKEY"));
-    let keyless = fixture.run(&["rekey", "app.vdbx", "--new-key", "${YCKR_CLI_TEST_NEW_KEY}"]);
+    let keyless = fixture.run(&[
+        "rekey",
+        "app.vdbx",
+        "--new-key",
+        "${BYCKR_CLI_TEST_NEW_KEY}",
+    ]);
     assert!(!keyless.status.success(), "{keyless:?}");
     for usage in [
         &[][..],
-        &["--encrypt", "--new-key", "${YCKR_CLI_TEST_NEW_KEY}"][..],
+        &["--encrypt", "--new-key", "${BYCKR_CLI_TEST_NEW_KEY}"][..],
     ] {
         let refused = fixture.rekey(&old, &new, usage);
         assert!(!refused.status.success(), "{refused:?}");
@@ -661,7 +666,7 @@ fn rekey_moves_an_encrypted_database_to_the_secret_new_key_names() {
     let encrypt = fixture.rekey(
         &new,
         &old,
-        &["--encrypt", "--new-key", "${YCKR_CLI_TEST_NEW_KEY}"],
+        &["--encrypt", "--new-key", "${BYCKR_CLI_TEST_NEW_KEY}"],
     );
     assert!(encrypt.status.success(), "{encrypt:?}");
     let got = get(&old);

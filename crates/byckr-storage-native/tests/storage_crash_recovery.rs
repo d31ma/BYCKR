@@ -235,8 +235,8 @@ mod snapshots {
     use std::process::Command;
     use std::time::{Duration, Instant};
 
-    const CHILD: &str = "YCKR_CRASH_RECOVERY_CHILD";
-    const LOG: &str = "YCKR_CRASH_RECOVERY_LOG";
+    const CHILD: &str = "BYCKR_CRASH_RECOVERY_CHILD";
+    const LOG: &str = "BYCKR_CRASH_RECOVERY_LOG";
     const SNAPSHOTS: usize = 6;
     const LOAD_WAIT: Duration = Duration::from_mins(1);
 
