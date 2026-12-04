@@ -81,7 +81,7 @@ New-Item -ItemType Directory -Force $source | Out-Null
 tar -xf (Join-Path $lane 'src.tar') -C $source
 if ($LASTEXITCODE -ne 0) { throw 'could not unpack the worktree' }
 Set-Location $source
-$env:CARGO_TARGET_DIR = Join-Path $env:USERPROFILE 'tachyon-ci\fylo-lane-target'
+$env:CARGO_TARGET_DIR = Join-Path $env:USERPROFILE 'tachyon-ci\byckr-lane-target'
 $disk = Join-Path $source 'scripts\ci\test-disk.ps1'
 & $disk -Action Online -Letter T
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
