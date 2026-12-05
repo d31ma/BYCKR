@@ -29,7 +29,7 @@ export class AffectedCrates {
         '.clippy.toml',
         'deny.toml'
     ]
-    static FULL_PREFIXES = ['.cargo/', '.config/', 'crates/fylo-test-support/']
+    static FULL_PREFIXES = ['.cargo/', '.config/', 'crates/byckr-test-support/']
     static RUST_SUFFIX = '.rs'
     static RUST_FILES = ['VERSION']
     static RUST_PREFIXES = ['tests/fixtures/', 'vendor/', 'fuzz/']

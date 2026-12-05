@@ -2,7 +2,7 @@
 
 - Status: **Accepted**
 - Date: **2026-07-26**
-- Owners: **FYLO maintainers**
+- Owners: **BYCKR maintainers**
 - Amends: [ADR 0004](0004-unsafe-and-dependency-policy.md)
 
 ## Context
@@ -53,7 +53,7 @@ browser integration tests exercise the compiled module.
 - `docs/security/unsafe-inventory.md` matches the source;
 - the host verifies ABI version 1;
 - malformed and oversized snapshots and queries fail closed;
-- the safe `fylo-query` crate remains `unsafe_code = "forbid"`.
+- the safe `byckr-query` crate remains `unsafe_code = "forbid"`.
 
 ## Related decisions
 

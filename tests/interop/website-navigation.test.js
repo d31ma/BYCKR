@@ -19,10 +19,10 @@ describe('website primary navigation', () => {
             expect(anchor).not.toContain('w-hide-mobile')
             expect(anchor).not.toMatch(/\bhidden(?:\s|=|>)/)
         }
-        expect(markup).toContain('aria-label="FYLO home"')
+        expect(markup).toContain('aria-label="BYCKR home"')
         expect(markup).toContain('src="/shared/assets/fylo-mark.svg"')
         expect(markup).toContain('aria-label="Switch color theme"')
-        expect(markup).toContain('aria-label="FYLO on GitHub"')
+        expect(markup).toContain('aria-label="BYCKR on GitHub"')
         expect(markup).not.toContain('href="/explorer"')
     })
 

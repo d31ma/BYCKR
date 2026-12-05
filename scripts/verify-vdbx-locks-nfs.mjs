@@ -36,8 +36,8 @@ const toolchain = (await readFile('rust-toolchain.toml', 'utf8')).match(
 const BASE = 'amazonlinux:2023'
 const NAME = 'fylo-vdbx-locks'
 const network = NAME
-const harness = '/target/release/fylo-lock-harness'
-const local = '/opt/fylo/fylo-lock-harness'
+const harness = '/target/release/byckr-lock-harness'
+const local = '/opt/fylo/byckr-lock-harness'
 const seconds = String(Number(options.seconds))
 const cache = options['cache-dir']
     ? { target: join(options['cache-dir'], 'target'), cargo: join(options['cache-dir'], 'cargo') }
@@ -69,7 +69,7 @@ try {
             'sh',
             '-c',
             'cp -a /src /work && cd /work && ' +
-                'cargo build --locked --release -p fylo-storage-native --bin fylo-lock-harness'
+                'cargo build --locked --release -p byckr-storage-native --bin byckr-lock-harness'
         ])
     )
     await step('Start NFS 4.1 server', startNfsServer)

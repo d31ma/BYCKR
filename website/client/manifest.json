@@ -1,0 +1,114 @@
+{
+    "name": "BYCKR",
+    "short_name": "BYCKR",
+    "description": "BYCKR is a document store that ships as a single self-contained binary with language shims for Python, Ruby, Node, Go, C#, Java, PHP, and Dart, plus a local-only browser client. One canonical JSON file per document, zero-payload prefix indexes, git-like version control, and SQL — no server, no network protocol.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "icons": [
+        {
+            "src": "/shared/assets/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ],
+    "tac": {
+        "origin": "https://fylo.del.ma",
+        "names": {
+            "words": ["postgrest"]
+        },
+        "application": {
+            "id": "ma.del.fylo.website",
+            "version": "26.45.7"
+        },
+        "scripts": ["/shared/scripts/imports.js"],
+        "styles": ["/shared/assets/duvay/duvay.min.css", "/shared/assets/site.css"],
+        "styleSources": {
+            "/shared/assets/duvay/duvay.min.css": {
+                "kind": "vendor",
+                "package": "@d31ma/duvay-css",
+                "version": "26.35.01-1",
+                "license": "MIT",
+                "sha256": "dd0b9a6841313bc3b4bf30da476dc1aa88821a58220d662b679f83873b92c768"
+            },
+            "/shared/assets/site.css": {
+                "kind": "foundation"
+            }
+        },
+        "cache": [
+            {
+                "path": "/*",
+                "policy": "network-first"
+            }
+        ],
+        "metadata": {
+            "defaults": {
+                "siteName": "BYCKR",
+                "description": "BYCKR is a document store that ships as a single self-contained binary with language shims for Python, Ruby, Node, Go, C#, Java, PHP, and Dart, plus a local-only browser client. One canonical JSON file per document, zero-payload prefix indexes, git-like version control, and SQL — no server, no network protocol.",
+                "image": "/shared/assets/favicon.svg"
+            },
+            "routes": {
+                "/": {
+                    "title": "BYCKR — Query the files you already own."
+                },
+                "/docs": {
+                    "title": "Docs — BYCKR"
+                },
+                "/docs/browser": {
+                    "title": "Browser & Explorer — BYCKR"
+                },
+                "/docs/buckets": {
+                    "title": "Buckets & raw files — BYCKR"
+                },
+                "/docs/cli": {
+                    "title": "CLI reference — BYCKR"
+                },
+                "/docs/clients": {
+                    "title": "Language clients — BYCKR"
+                },
+                "/docs/concepts": {
+                    "title": "Concepts — BYCKR"
+                },
+                "/docs/documents": {
+                    "title": "Documents & metadata — BYCKR"
+                },
+                "/docs/errors": {
+                    "title": "Error codes — BYCKR"
+                },
+                "/docs/limitations": {
+                    "title": "Limitations — BYCKR"
+                },
+                "/docs/operations": {
+                    "title": "Native configuration — BYCKR"
+                },
+                "/docs/protocol": {
+                    "title": "Machine protocol — BYCKR"
+                },
+                "/docs/querying": {
+                    "title": "Querying & SQL — BYCKR"
+                },
+                "/docs/queue": {
+                    "title": "Serverless queue — BYCKR"
+                },
+                "/docs/recovery": {
+                    "title": "Recovery & rebuild — BYCKR"
+                },
+                "/docs/replication": {
+                    "title": "Backup & sync — BYCKR"
+                },
+                "/docs/schemas": {
+                    "title": "Schemas & migrations — BYCKR"
+                },
+                "/docs/security": {
+                    "title": "Encryption & access — BYCKR"
+                },
+                "/docs/versioning": {
+                    "title": "Version control — BYCKR"
+                },
+                "/download": {
+                    "title": "Download — BYCKR"
+                }
+            }
+        }
+    }
+}

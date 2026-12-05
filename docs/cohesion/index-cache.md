@@ -42,7 +42,7 @@ lifetimes. Preserve all pre-existing tests and unrelated worktree changes.
 
 ## Recommended verification
 
-- `bun scripts/run-rust.mjs cargo test -p fylo-storage-native index_cache`
+- `bun scripts/run-rust.mjs cargo test -p byckr-storage-native index_cache`
 - Full native workspace tests, including engine index-reuse concurrency tests.
 - Strict workspace Clippy and the coordinator's focused cohesion AST audit.
 

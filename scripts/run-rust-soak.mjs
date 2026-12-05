@@ -9,21 +9,21 @@ import { Fylo } from '../clients/node/fylo.mjs'
 import { SoakProcesses } from './rust-soak/processes.mjs'
 
 const options = parseArguments(process.argv.slice(2))
-const workspace = await mkdtemp(join(tmpdir(), 'fylo-rust-soak-'))
+const workspace = await mkdtemp(join(tmpdir(), 'byckr-soak-'))
 const root = join(workspace, 'root')
 const collection = 'records'
 const primaryId = '4VRNF52JPK1'
 const secondaryId = '4VRNF52JPK2'
 const deletedId = '4VRNF52JPK3'
 const sourceBinary = resolve(
-    process.env.FYLO_RUST_BINARY ??
+    process.env.BYCKR_RUST_BINARY ??
         join(
             process.env.CARGO_TARGET_DIR ?? 'target',
             'release',
-            platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+            platform() === 'win32' ? 'byckr.exe' : 'byckr'
         )
 )
-const binary = join(workspace, platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+const binary = join(workspace, platform() === 'win32' ? 'byckr.exe' : 'byckr')
 const configuration = join(workspace, 'application.json')
 const startedAt = new Date()
 const preparationStarted = performance.now()
@@ -56,7 +56,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 try {
     await buildBinary()
     await snapshotBinary()
-    await writeFile(configuration, '{"fylo":{}}\n')
+    await writeFile(configuration, '{"yckr":{}}\n')
     await seedRoot()
     initialBytes = await directoryBytes(root)
     client = await openClient()
@@ -198,10 +198,10 @@ function check(value, message) {
 }
 
 async function buildBinary() {
-    if (process.env.FYLO_SKIP_RUST_BUILD === '1') return
-    if (process.env.FYLO_RUST_BINARY) {
+    if (process.env.BYCKR_SKIP_RUST_BUILD === '1') return
+    if (process.env.BYCKR_RUST_BINARY) {
         throw new Error(
-            'FYLO_RUST_BINARY requires FYLO_SKIP_RUST_BUILD=1 to qualify that exact binary'
+            'BYCKR_RUST_BINARY requires BYCKR_SKIP_RUST_BUILD=1 to qualify that exact binary'
         )
     }
     await processes.command(
@@ -215,9 +215,9 @@ async function buildBinary() {
             '--target-dir',
             resolve(process.env.CARGO_TARGET_DIR ?? 'target'),
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ],
         { timeoutMs: options.buildTimeoutMs, label: 'Rust build' }
     )

@@ -23,7 +23,7 @@ test('runs the Wasm kernel over a real OPFS index and survives restart', async (
     await expect(
         page.locator('[data-status="passed"], [data-status="failed"], [data-status="unsupported"]')
     ).toBeVisible()
-    const evidence = await page.evaluate(() => globalThis.__FYLO_WASM_EVIDENCE__)
+    const evidence = await page.evaluate(() => globalThis.__BYCKR_WASM_EVIDENCE__)
     await recordEvidence(testInfo, 'wasm-opfs-evidence.json', evidence)
     expect(evidence.supported, evidence.reason).toBe(true)
     expect(evidence.status, evidence.reason).toBe('passed')
@@ -56,7 +56,7 @@ test('falls back with an observable reason when Wasm fetch fails', async ({ page
     await expect(
         page.locator('[data-status="passed"], [data-status="failed"], [data-status="unsupported"]')
     ).toBeVisible()
-    const evidence = await page.evaluate(() => globalThis.__FYLO_WASM_EVIDENCE__)
+    const evidence = await page.evaluate(() => globalThis.__BYCKR_WASM_EVIDENCE__)
     await recordEvidence(testInfo, 'wasm-fallback-evidence.json', evidence)
     expect(evidence.supported, evidence.reason).toBe(true)
     expect(evidence.status, evidence.reason).toBe('passed')

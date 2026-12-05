@@ -5,8 +5,8 @@
     "decisions": [
         {
             "id": "engine.stable_generation_observation",
-            "package": "fylo-engine",
-            "source": "crates/fylo-engine/src/lib.rs",
+            "package": "byckr-engine",
+            "source": "crates/byckr-engine/src/lib.rs",
             "sourceMarker": "fn stable_generation_observed(",
             "test": "mcdc_tests::mcdc_engine_stable_generation_observation",
             "safety": "A read may return only when the post-read generation is stable and unchanged.",
@@ -14,8 +14,8 @@
         },
         {
             "id": "machine.private_ipv4_rejection",
-            "package": "fylo-machine",
-            "source": "crates/fylo-machine/src/lib.rs",
+            "package": "byckr-machine",
+            "source": "crates/byckr-machine/src/lib.rs",
             "sourceMarker": "fn private_ipv4_conditions(",
             "test": "tests::mcdc_machine_private_ipv4_rejection",
             "safety": "Remote imports must reject every supported private or special-use IPv4 class.",
@@ -31,8 +31,8 @@
         },
         {
             "id": "queue.in_flight_delivery_integrity",
-            "package": "fylo-storage-native",
-            "source": "crates/fylo-storage-native/src/queue.rs",
+            "package": "byckr-storage-native",
+            "source": "crates/byckr-storage-native/src/queue.rs",
             "sourceMarker": "fn in_flight_delivery_valid_conditions(",
             "test": "queue::tests::mcdc_queue_in_flight_delivery_integrity",
             "safety": "Corrupt receipts and invalid delivery-attempt bounds must never be accepted as live leases.",
@@ -45,8 +45,8 @@
         },
         {
             "id": "queue.stored_message_rejection",
-            "package": "fylo-storage-native",
-            "source": "crates/fylo-storage-native/src/queue.rs",
+            "package": "byckr-storage-native",
+            "source": "crates/byckr-storage-native/src/queue.rs",
             "sourceMarker": "fn stored_message_invalid_conditions(",
             "test": "queue::tests::mcdc_queue_stored_message_rejection",
             "safety": "Queue hydration must reject corrupt format, identity, topic, or publication ordering independently.",
@@ -59,8 +59,8 @@
         },
         {
             "id": "storage.transaction_manifest_rejection",
-            "package": "fylo-storage-native",
-            "source": "crates/fylo-storage-native/src/write.rs",
+            "package": "byckr-storage-native",
+            "source": "crates/byckr-storage-native/src/write.rs",
             "sourceMarker": "fn invalid_conditions(&self, collection: &str, identifier: &str) -> [bool; 6]",
             "test": "write::tests::mcdc_storage_transaction_manifest_rejection",
             "safety": "Recovery must reject a transaction manifest when any schema or identity invariant is violated.",

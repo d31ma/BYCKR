@@ -3,7 +3,7 @@
 #
 # FYLO's macOS test image (ADR 0033 section 12): one sparse APFS disk image on
 # the HANGAR SSD, attached once at a fixed mount point and kept attached
-# between jobs. Tests create their roots under FYLO_TEST_ROOT, which `run`
+# between jobs. Tests create their roots under BYCKR_TEST_ROOT, which `run`
 # sets to <mount>/roots/<owner>-<pid> for one job and removes afterwards.
 #
 #   scripts/ci/test-image.sh run [--owner <name>] -- <command> [<argument>...]
@@ -16,7 +16,7 @@
 set -o pipefail
 
 fylo_image_file() {
-  echo "${FYLO_TEST_IMAGE:-/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle}"
+  echo "${BYCKR_TEST_IMAGE:-/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle}"
 }
 
 fylo_image_allowed_folder() {
@@ -28,15 +28,15 @@ fylo_image_volume() {
 }
 
 fylo_image_mount_point() {
-  echo "${FYLO_TEST_IMAGE_MOUNT:-$HOME/Developer/FyloTestImage}"
+  echo "${BYCKR_TEST_IMAGE_MOUNT:-$HOME/Developer/FyloTestImage}"
 }
 
 fylo_image_size_gib() {
-  echo "${FYLO_TEST_IMAGE_SIZE_GIB:-8}"
+  echo "${BYCKR_TEST_IMAGE_SIZE_GIB:-8}"
 }
 
 fylo_image_lock() {
-  echo "${FYLO_TEST_IMAGE_LOCK:-$HOME/Library/Caches/mac-locks/fylo-test-image}"
+  echo "${BYCKR_TEST_IMAGE_LOCK:-$HOME/Library/Caches/mac-locks/fylo-test-image}"
 }
 
 fylo_image_check_seconds() {
@@ -368,9 +368,9 @@ fylo_image_run_job() {
   local folder="$1" status
   shift
   mkdir -p "$folder" || { fylo_image_fail "cannot create $folder"; return 1; }
-  fylo_image_say "FYLO_TEST_ROOT=$folder"
+  fylo_image_say "BYCKR_TEST_ROOT=$folder"
   trap 'fylo_image_remove_job "$folder"; exit 130' INT TERM
-  FYLO_TEST_ROOT="$folder" "$@"
+  BYCKR_TEST_ROOT="$folder" "$@"
   status=$?
   trap - INT TERM
   fylo_image_remove_job "$folder"
@@ -378,7 +378,7 @@ fylo_image_run_job() {
 }
 
 fylo_image_default_owner() {
-  echo "${FYLO_TEST_OWNER:-${MAC_HEAVY_OWNER:-job}}"
+  echo "${BYCKR_TEST_OWNER:-${MAC_HEAVY_OWNER:-job}}"
 }
 
 fylo_image_command_run() {

@@ -54,7 +54,7 @@ try {
     evidence.status = 'failed'
     evidence.reason = `${evidence.step}: ${error?.message ?? error}`
 }
-globalThis.__FYLO_VDBX_EVIDENCE__ = evidence
+globalThis.__BYCKR_VDBX_EVIDENCE__ = evidence
 output.dataset.status = evidence.status
 output.textContent = evidence.status
 

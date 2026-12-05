@@ -1,4 +1,4 @@
-# Access control by application identity ("security groups" for FYLO)
+# Access control by application identity ("security groups" for BYCKR)
 
 - Status: **Design study, for the user's decision.** Nothing is implemented.
 - Date: 2026-11-07
@@ -11,7 +11,7 @@
 - Standing rules this design keeps: no server or listener of any kind,
   synchronous writes, documents as the source of truth with rebuildable
   zero-payload indexes, filesystem-first, Turso's SDKs as the language clients
-  through `fylo link`.
+  through `byckr link`.
 
 ## 1. Summary
 
@@ -33,11 +33,11 @@ granted writer signed.
 The rules are not a check inside the library that a process could skip.
 Each rule is backed by a key the process either holds or does not hold.
 
-**Why not a policy check alone:** FYLO runs inside the application's process,
-or as a CLI, with no server in between. Any check written in FYLO's code can be
+**Why not a policy check alone:** BYCKR runs inside the application's process,
+or as a CLI, with no server in between. Any check written in BYCKR's code can be
 bypassed by a process that reads the database files directly or links its own
 copy of the library. AWS security groups work because an enforcement point
-outside the instance sees every packet. FYLO has only two enforcement points
+outside the instance sees every packet. BYCKR has only two enforcement points
 outside the calling process: the operating system (file permissions, secret
 stores, mandatory access control) and cryptography. The design uses both.
 
@@ -47,17 +47,17 @@ removed. Its replacement works per application and per collection, not per end
 user and per record. Per-end-user rules move into the application, which is
 where Yon already authenticates its users.
 
-## 2. What FYLO does today
+## 2. What BYCKR does today
 
 ### 2.1 Where "POSIX" (POSTIX) lives
 
 | Layer | What it is | Code |
 | --- | --- | --- |
-| Record descriptor | `AccessDescriptor { version, uid, gid, mode }`, stored in the `user.fylo.access` xattr (file layout) or inline in the record (segments and `.vdbx`, ADR 0015 section 10) | `crates/fylo-storage-native/src/lib.rs` (`AccessDescriptor`, `ACCESS_XATTR`) |
-| OS projection | On a file-layout record, `apply_access` writes the xattr, then `chown` and `chmod`. Unix only; Windows has no projection | `crates/fylo-storage-native/src/write.rs` (`apply_access`) |
-| Caller identity | `AccessContext { uid, groups }` (engine) and `WriteActor { uid, groups }` (storage). The doc comments call it a "trusted actor identity supplied by a client or application boundary" | `crates/fylo-engine/src/lib.rs`, `crates/fylo-storage-native/src/write.rs` |
-| Evaluation | Owner bits for the owner UID, otherwise group bits for a member, otherwise other bits. A record with **no descriptor is open to everyone**. Queries and SQL drop unreadable rows; direct operations fail with `EACCES` | `read_access_conditions` in `crates/fylo-engine/src/lib.rs` |
-| Root files | The root's profile manifest must be `0600` and owned by the root owner, or the root refuses to open | `crates/fylo-storage-native/src/profile_manifest.rs` |
+| Record descriptor | `AccessDescriptor { version, uid, gid, mode }`, stored in the `user.fylo.access` xattr (file layout) or inline in the record (segments and `.vdbx`, ADR 0015 section 10) | `crates/byckr-storage-native/src/lib.rs` (`AccessDescriptor`, `ACCESS_XATTR`) |
+| OS projection | On a file-layout record, `apply_access` writes the xattr, then `chown` and `chmod`. Unix only; Windows has no projection | `crates/byckr-storage-native/src/write.rs` (`apply_access`) |
+| Caller identity | `AccessContext { uid, groups }` (engine) and `WriteActor { uid, groups }` (storage). The doc comments call it a "trusted actor identity supplied by a client or application boundary" | `crates/byckr-engine/src/lib.rs`, `crates/byckr-storage-native/src/write.rs` |
+| Evaluation | Owner bits for the owner UID, otherwise group bits for a member, otherwise other bits. A record with **no descriptor is open to everyone**. Queries and SQL drop unreadable rows; direct operations fail with `EACCES` | `read_access_conditions` in `crates/byckr-engine/src/lib.rs` |
+| Root files | The root's profile manifest must be `0600` and owned by the root owner, or the root refuses to open | `crates/byckr-storage-native/src/profile_manifest.rs` |
 | Docs | README "POSTIX access control", `clients/README.md` "POSIX access context", ADR 0015 section 10, ADR 0016 "Costs" | |
 
 ### 2.2 What is actually enforced
@@ -67,8 +67,8 @@ where Yon already authenticates its users.
   open a record its mode denies. The root's own files are `0600`.
 - **By the engine only:** everything else. On segment collections (ADR 0015)
   and in `.vdbx` files (ADR 0016), records share files, so the descriptor is
-  enforced only by FYLO's code. ADR 0015 says so: "stores the descriptor and is
-  enforced by FYLO, but no `chown` or `chmod` happens". Any process that can
+  enforced only by BYCKR's code. ADR 0015 says so: "stores the descriptor and is
+  enforced by BYCKR, but no `chown` or `chmod` happens". Any process that can
   read the segment or `.vdbx` file reads every record.
 - **The identity is a claim, not a proof.** The UID comes from the caller: a
   `--uid` flag, or the `access` object of a machine frame. README: "The UID is
@@ -83,16 +83,16 @@ where Yon already authenticates its users.
 
 | Feature | Key | Cipher | Scope |
 | --- | --- | --- | --- |
-| `$encrypted` fields (schema) | PBKDF2-HMAC-SHA256, 100,000 rounds, from `fylo.encryption.key` and `fylo.cipher.salt`; also an HMAC key for blind indexes (`idx1.` tokens, equality only) | AES-256-GCM, random 96-bit nonce, `v2.` prefix | Named fields of a collection |
-| Encrypted `.vdbx` (ADR 0016 section 9) | HKDF-SHA256 from `fylo.encryption.key` and a 32-byte salt in the superblock; key-check value gives `EKEY` | AES-256-GCM per frame, random nonce, associated data binds collection id, LSN and entry index | Records, directory, dictionaries, snapshot and index extents. Off by default |
-| `fylo rekey` | New secret named by reference | Rewrites the file (a `pack`) | Whole database |
+| `$encrypted` fields (schema) | PBKDF2-HMAC-SHA256, 100,000 rounds, from `yckr.encryption.key` and `yckr.cipher.salt`; also an HMAC key for blind indexes (`idx1.` tokens, equality only) | AES-256-GCM, random 96-bit nonce, `v2.` prefix | Named fields of a collection |
+| Encrypted `.vdbx` (ADR 0016 section 9) | HKDF-SHA256 from `yckr.encryption.key` and a 32-byte salt in the superblock; key-check value gives `EKEY` | AES-256-GCM per frame, random nonce, associated data binds collection id, LSN and entry index | Records, directory, dictionaries, snapshot and index extents. Off by default |
+| `byckr rekey` | New secret named by reference | Rewrites the file (a `pack`) | Whole database |
 
-Code: `crates/fylo-engine/src/encryption.rs`,
-`crates/fylo-storage-native/src/database_key.rs`,
-`crates/fylo-storage-native/src/write/commit_log/database_rekey.rs`.
+Code: `crates/byckr-engine/src/encryption.rs`,
+`crates/byckr-storage-native/src/database_key.rs`,
+`crates/byckr-storage-native/src/write/commit_log/database_rekey.rs`.
 
 **One shared secret opens everything.** Anyone who has
-`FYLO_ENCRYPTION_KEY` can read and write every collection. Encryption today
+`BYCKR_ENCRYPTION_KEY` can read and write every collection. Encryption today
 protects data at rest from people who do not have the key. It cannot tell one
 application from another.
 
@@ -100,10 +100,10 @@ application from another.
 
 | Entry point | Caller identity today |
 | --- | --- |
-| `fylo` crate (ADR 0019 layer 1, used by Yon) | **None.** `Collection::put` passes `WriteAccess::default()`; `patch` and `delete` pass `None` as the actor. A record with a descriptor reads as "other". |
-| `fylo link` in Turso's SDKs (JS, Go, Python, Java, .NET) | **None.** The open hook opens the root with the crate. |
-| `fylo exec --loop` (NDJSON v1) | Optional per-request `access: { uid, groups, gid, mode }`, a trusted claim from the parent process (`actor()` in `crates/fylo-machine/src/lib.rs`) |
-| CLI | `--uid` and `--groups` flags (`access_context` in `crates/fylo-cli/src/main.rs`) |
+| `byckr` crate (ADR 0019 layer 1, used by Yon) | **None.** `Collection::put` passes `WriteAccess::default()`; `patch` and `delete` pass `None` as the actor. A record with a descriptor reads as "other". |
+| `byckr link` in Turso's SDKs (JS, Go, Python, Java, .NET) | **None.** The open hook opens the root with the crate. |
+| `byckr exec --loop` (NDJSON v1) | Optional per-request `access: { uid, groups, gid, mode }`, a trusted claim from the parent process (`actor()` in `crates/byckr-machine/src/lib.rs`) |
+| CLI | `--uid` and `--groups` flags (`access_context` in `crates/byckr-cli/src/main.rs`) |
 | Browser, Wasm, OPFS, Explorer, WebView mobile | **None.** The browser's origin is the only boundary: OPFS is private to the origin. |
 | TACHYON Yon | Uses the crate in-process (TACHYON ADR 0032), so none |
 
@@ -127,9 +127,9 @@ application from another.
 The library runs as the caller. So for every rule the question is which party
 outside the caller enforces it.
 
-| Mechanism | Who enforces it | Per application? | Holds against a same-user process that skips FYLO? |
+| Mechanism | Who enforces it | Per application? | Holds against a same-user process that skips BYCKR? |
 | --- | --- | --- | --- |
-| A check in FYLO's code | The caller itself | Yes, but as a claim | **No.** It reads the files directly |
+| A check in BYCKR's code | The caller itself | Yes, but as a claim | **No.** It reads the files directly |
 | File owner and mode (today) | The kernel | No, per OS user | Yes against other users; **no** against the same user |
 | Encryption with keys the caller does not have | Mathematics | Yes | **Yes for reads,** as long as the key is out of its reach |
 | Signatures on writes | Mathematics, checked by every reader | Yes | Forged writes are **detected and refused**; deletion and rollback of the file are **not** prevented |
@@ -167,9 +167,9 @@ How strong it is depends on where each platform keeps the private key.
 
 ### 4.4 D. A privileged helper on anonymous pipes
 
-The files belong to a dedicated OS user (`fylo`) with mode `0600`. An
+The files belong to a dedicated OS user (`byckr`) with mode `0600`. An
 application spawns a setuid or setgid `fylo-guard` binary on anonymous pipes,
-as `fylo exec --loop` works today. Anonymous pipes are allowed by ADR 0019's
+as `byckr exec --loop` works today. Anonymous pipes are allowed by ADR 0019's
 rule 1, so this needs no listener. The helper checks its parent's code
 identity (macOS: the parent's code signature through its audit token; Linux:
 `/proc/<ppid>/exe` and its hash) and then applies the policy.
@@ -193,7 +193,7 @@ It is noted here as a possible server-hardening tier, not for version 1.
 An AppArmor or SELinux profile, or an AppContainer ACL, can let only one
 executable open the database file, and the kernel enforces it. It is the
 right complement to C on a server, but each host's administrator must
-install it, and it differs on every OS. FYLO would document it and ship
+install it, and it differs on every OS. BYCKR would document it and ship
 sample profiles; it is not part of the engine. Phase 8 added them:
 [`docs/hardening/`](hardening/README.md) has an AppArmor profile, an
 SELinux module and an AppContainer manifest, as samples.
@@ -202,7 +202,7 @@ SELinux module and an AppContainer manifest, as samples.
 
 ### 5.1 Concepts
 
-| AWS | FYLO |
+| AWS | BYCKR |
 | --- | --- |
 | Security group | The database's **policy** |
 | Source security group or principal ARN | An **identity**: a P-256 key pair; its identifier is `fid1:p256:<base32 of SHA-256 of the public key>` |
@@ -263,10 +263,10 @@ by an identity that holds `admin`:
 - **Conditions:** `notAfter` and `notBefore` are checked against the clock of
   whoever opens the database. That is advisory, because clocks can be changed.
   `expect` names the code-signing identity the identity's key is meant to live
-  in. FYLO checks it in-process and logs a mismatch, but the real check is
+  in. BYCKR checks it in-process and logs a mismatch, but the real check is
   the OS secret store refusing other applications the key (section 6).
   Conditions that only code can check are marked advisory in the
-  documentation and in `fylo access list`.
+  documentation and in `byckr access list`.
 
 ### 5.3 Keys
 
@@ -285,7 +285,7 @@ identity private key (in the OS secret store, never in the database)
 - At open, the process unwraps only the keys its identity was granted, once.
   Every later frame uses the cached AES key, exactly as an encrypted `.vdbx`
   does today.
-- `fylo.encryption.key` (one shared secret) is retired for protected
+- `yckr.encryption.key` (one shared secret) is retired for protected
   databases. A plain `.vdbx` and a plain directory root still open without
   keys (see question Q2).
 
@@ -312,7 +312,7 @@ key. Writes therefore carry signatures:
 4. **Readers check** that each commit's signer held `write` on that
    collection under the policy version the commit names. If not, the reader
    ignores the commit and every commit after it, opens the database read-only
-   at the last valid commit, and reports `ESIGNATURE` and `fylo verify`
+   at the last valid commit, and reports `ESIGNATURE` and `byckr verify`
    names the offending range.
 5. **Compaction and pack re-sign.** The compactor is a writer (or an admin)
    and signs the frames it rewrites. A record's original signer is kept in
@@ -324,33 +324,33 @@ its last valid commit. It cannot be prevented, only detected (section 6).
 
 ### 5.5 The trust anchor, the first admin, and changes
 
-- **Creation:** `fylo create app.vdbx --admin keychain:com.delma.fylo-admin`.
+- **Creation:** `byckr create app.vdbx --admin keychain:com.delma.fylo-admin`.
   This writes policy version 1 with that identity as `admin` on `database`,
   wraps the catalog key for it, and stores the admin's identifier in the
   signed superblock as the **trust anchor**.
 - **Pinning:** an application names the expected anchor in its configuration
-  (`fylo.trustAnchor: "fid1:p256:Z8QE..."`). Without pinning, a process that
+  (`yckr.trustAnchor: "fid1:p256:Z8QE..."`). Without pinning, a process that
   can write the file could replace the whole database with one it made
   itself, with its own anchor. A pinned anchor makes the application refuse
   it with `EPOLICY`. An unpinned first open trusts on first use and warns,
   which is question Q7.
-- **Granting:** `fylo access grant --identity yon --key fid1:p256:7QKX...
+- **Granting:** `byckr access grant --identity yon --key fid1:p256:7QKX...
   --actions write --collection orders`, run with an admin identity. It writes
   a new policy version and a wrap of the collection key for the new key.
-- **Revoking:** `fylo access revoke --rule reports`. It writes a new policy
+- **Revoking:** `byckr access revoke --rule reports`. It writes a new policy
   version and **starts a new key epoch** for every collection the rule
   covered: new frames use the new key, and the revoked identity gets no wrap
   for it. Data written before the revocation stays readable to anyone who
   kept the old key. This is forward-only, as with AWS KMS key rotation.
-  `fylo rekey --collection orders` rewrites the old frames under the new
+  `byckr rekey --collection orders` rewrites the old frames under the new
   epoch to finish the revocation (a per-collection form of today's
-  `fylo rekey` pack).
+  `byckr rekey` pack).
 - **Rotating an identity's key:** add the new key to the identity, which
   wraps the keys for it, then remove the old key, which revokes it.
 - **Recovery:** create a second `admin` key that is kept offline (a key file
   on removable media, or a hardware key) as break-glass. Losing every admin
   key freezes the policy, but granted identities keep their access. Losing
-  every key loses the data, as a lost `fylo.encryption.key` does today.
+  every key loses the data, as a lost `yckr.encryption.key` does today.
 
 ### 5.6 Audit log
 
@@ -360,12 +360,12 @@ commits. It records:
 - policy versions: who signed them and what changed;
 - every open: identity, process path, OS user, code-signing identity where
   known, and the actions granted;
-- operations that FYLO's own code refused, such as a write attempt without a
+- operations that BYCKR's own code refused, such as a write attempt without a
   grant;
 - `ESIGNATURE` findings.
 
-`fylo access audit app.vdbx` prints it. **It records only processes that run
-FYLO's code honestly.** A process that reads the file without FYLO leaves no
+`byckr access audit app.vdbx` prints it. **It records only processes that run
+BYCKR's code honestly.** A process that reads the file without BYCKR leaves no
 trace in it: it gets ciphertext, and it cannot write an entry. An
 application's own audit of its end users stays in the application.
 
@@ -385,10 +385,10 @@ One identity per open database, per process. The identity is named by a
 
 | Entry point | How it names the identity |
 | --- | --- |
-| `fylo` crate (Yon) | `OpenOptions::identity(Identity::from_reference("keychain:com.delma.yon")?)` and `OpenOptions::trust_anchor("fid1:...")` |
-| `fylo link` (Turso SDKs) | Turso's `Database::open` takes only a path, so the hook reads `fylo.identity` and `fylo.trustAnchor` from the `application.json` beside the database, or `FYLO_IDENTITY` and `FYLO_TRUST_ANCHOR` from the environment. A URI parameter (`?fylo_identity=`) is possible only if the pinned `turso_core` parses URIs on that path; to be checked |
-| `fylo exec --loop` | `--identity <ref>` at spawn. The handshake reports the identity and its grants. The per-request `access` field is removed (machine protocol v2) |
-| CLI | `--identity <ref>`, `FYLO_IDENTITY`, or `fylo.identity` in `application.json` |
+| `byckr` crate (Yon) | `OpenOptions::identity(Identity::from_reference("keychain:com.delma.yon")?)` and `OpenOptions::trust_anchor("fid1:...")` |
+| `byckr link` (Turso SDKs) | Turso's `Database::open` takes only a path, so the hook reads `yckr.identity` and `yckr.trustAnchor` from the `application.json` beside the database, or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR` from the environment. A URI parameter (`?byckr_identity=`) is possible only if the pinned `turso_core` parses URIs on that path; to be checked |
+| `byckr exec --loop` | `--identity <ref>` at spawn. The handshake reports the identity and its grants. The per-request `access` field is removed (machine protocol v2) |
+| CLI | `--identity <ref>`, `YCKR_IDENTITY`, or `yckr.identity` in `application.json` |
 | Browser and Wasm | `webcrypto:<name>`. In the browser the origin is the real boundary: OPFS is already private to the origin, and the identity matters when a `.vdbx` file moves between origins or apps |
 | Explorer | Opens a protected database with an identity the user imports or picks; otherwise shows it as locked (ADR 0016's locked mode) |
 
@@ -418,14 +418,14 @@ impl Root {
 ```
 
 ```bash
-fylo identity create --store keychain:com.delma.yon
-fylo identity show keychain:com.delma.yon
-fylo create app.vdbx --admin keychain:com.delma.fylo-admin
-fylo access grant app.vdbx --identity yon --key fid1:p256:7QKX... --actions write --collection orders
-fylo access revoke app.vdbx --rule reports
-fylo access list app.vdbx
-fylo access audit app.vdbx
-fylo rekey app.vdbx --collection orders
+byckr identity create --store keychain:com.delma.yon
+byckr identity show keychain:com.delma.yon
+byckr create app.vdbx --admin keychain:com.delma.fylo-admin
+byckr access grant app.vdbx --identity yon --key fid1:p256:7QKX... --actions write --collection orders
+byckr access revoke app.vdbx --rule reports
+byckr access list app.vdbx
+byckr access audit app.vdbx
+byckr rekey app.vdbx --collection orders
 ```
 
 Error codes added to `api/errors/v1.json`: `ENOIDENTITY`, `EPOLICY`
@@ -445,7 +445,7 @@ meaning, now for an action without a grant. `EKEY` keeps its meaning.
 | **Same-user malware, Linux desktop** | **Not stopped** | Not stopped | It can read a `file:` key, or `ptrace` the app when `kernel.yama.ptrace_scope` is 0. A Linux service with `creds:` under its own OS user is protected, with a dedicated user and an AppArmor or SELinux profile (option E) |
 | **Same-user malware, Windows unpackaged app** | **Not stopped** | Not stopped | DPAPI and CNG keys are per user, and a same-user process can open the app's memory. A packaged (MSIX) app with an AppContainer ACL is protected |
 | Root, Administrator, a kernel exploit | **Not stopped** | Not stopped | Root can read process memory and debug any key store's client |
-| A stolen identity key | Stopped after revocation, for **new** data | Stopped after revocation | Old data stays readable to the thief until `fylo rekey --collection`. Hardware keys (Secure Enclave, TPM) cannot be copied, only used while on the host |
+| A stolen identity key | Stopped after revocation, for **new** data | Stopped after revocation | Old data stays readable to the thief until `byckr rekey --collection`. Hardware keys (Secure Enclave, TPM) cannot be copied, only used while on the host |
 | Deleting the file, rolling it back to an older signed copy, filling the disk | **Not stopped** | **Not stopped** | Rollback is undetectable without state outside the file. The application can pin the last LSN it saw, as an option. OS permissions and backups remain the defence |
 | Traffic analysis | Partly | Not applicable | Sizes, counts and timing remain visible |
 
@@ -459,25 +459,25 @@ against root.
 ## 7. Existing data, recovery and indexes
 
 - **POSTIX descriptors do not map** onto per-application rules. The new
-  `fylo access report <root>` lists the collections whose records carry
+  `byckr access report <root>` lists the collections whose records carry
   descriptors, with each UID, GID and mode it found. Packing into a protected
   `.vdbx` drops the descriptors and needs `--drop-record-access`, as
   `--allow-engine-only-access` works today. `--keep-record-access-as-metadata`
   instead copies each descriptor into `user.fylo.meta.legacyAccess`, for an
   application that wants to keep enforcing it itself.
-- **Migration path:** `fylo pack <root> --out app.vdbx --protect --admin <ref>
-  --policy policy.json`, then `fylo verify`. ADR 0019's next release already
+- **Migration path:** `byckr pack <root> --out app.vdbx --protect --admin <ref>
+  --policy policy.json`, then `byckr verify`. ADR 0019's next release already
   breaks compatibility (its rule 3), so the old fields, `.as()`, `--uid`,
   `--groups` and the machine `access` field go in the same release.
 - **Prerequisites in ADR 0016 version 1:** buckets (raw files), the queue
   (ADR 0009) and document version control are not in `.vdbx` version 1, and
-  the `fylo` crate and `fylo link` do not open `.vdbx` yet (ADR 0019). A
+  the `byckr` crate and `byckr link` do not open `.vdbx` yet (ADR 0019). A
   protected database therefore covers document collections only, until
   those land. The crate opening `.vdbx` is phase 2's first step.
-- **Recovery:** replaying the commit tail, `fylo salvage` and index rebuilds
+- **Recovery:** replaying the commit tail, `byckr salvage` and index rebuilds
   need the collection key, so only an identity with `write` or `admin` can
   run them. A reader that finds a database needing recovery opens it
-  read-only at the last signed checkpoint. `fylo verify` without keys still
+  read-only at the last signed checkpoint. `byckr verify` without keys still
   checks CRCs, as today. With an admin key it also checks every signature.
 - **Rebuildable indexes stay rebuildable.** The index and location extents
   are sealed under the collection key and rebuilt from the records by any
@@ -491,7 +491,7 @@ against root.
 - **The hot set** (ADR 0014) holds plaintext in the process's memory. That is
   inside the trust boundary, because the process holds the key anyway.
 - **`$encrypted` fields** keep working, with their key derived from the
-  collection key instead of `fylo.encryption.key`. They become optional
+  collection key instead of `yckr.encryption.key`. They become optional
   defence in depth, and a later version could grant fields to a narrower set
   of identities.
 
@@ -518,25 +518,25 @@ records per commit, as it does already.
 1. **Decisions and ADR.** The user answers section 10, then a new ADR
    ("ADR 0021: Application identities and signed policies") is drafted.
 2. **Identities and key stores.** The `Identity` type, key references `file:`,
-   `keychain:`, `cng:`, `creds:` and `webcrypto:`, `fylo identity create` and
+   `keychain:`, `cng:`, `creds:` and `webcrypto:`, `byckr identity create` and
    `show`. Blackbox tests for each store, and for refusing a key file
    readable by others.
 3. **Protected `.vdbx` reads.** The crate opens `.vdbx` (the ADR 0019
    follow-up). Then the policy, keyring and catalog extents, HPKE key
    wrapping, the locked open, and the `read`, `write` and `admin` grants
-   enforced by the keys. `fylo create --admin`, `fylo access grant`, `list`
+   enforced by the keys. `byckr create --admin`, `byckr access grant`, `list`
    and `revoke`, with key epochs.
 4. **Signed writes.** Session certificates, signed commits and checkpoints,
    reader verification with an LSN cache, `ESIGNATURE` and read-only
-   fallback, compaction re-signing, `fylo verify` with signatures.
-5. **Entry points.** `OpenOptions::identity` (Yon), `fylo link`'s
+   fallback, compaction re-signing, `byckr verify` with signatures.
+5. **Entry points.** `OpenOptions::identity` (Yon), `byckr link`'s
    configuration path, machine protocol v2, CLI flags, the browser's
    WebCrypto identity and Explorer's locked view.
-6. **Migration and removal.** `fylo access report`, `fylo pack --protect`,
+6. **Migration and removal.** `byckr access report`, `byckr pack --protect`,
    the removal of POSTIX (descriptors, `apply_access`, `.as()`, `--uid`,
    `--groups`, the machine `access` field), and documentation.
-7. **Revocation and audit.** `fylo rekey --collection`, the audit extent and
-   `fylo access audit`.
+7. **Revocation and audit.** `byckr rekey --collection`, the audit extent and
+   `byckr access audit`.
 8. **Hardening (optional).** Secure Enclave and TPM keys, sample AppArmor,
    SELinux and AppContainer profiles, and an optional LSN pin against
    rollback.
@@ -546,7 +546,7 @@ records per commit, as it does already.
 - **Q1. Per application only?** This design answers "which application may
   read and write" and drops per-record, per-end-user POSTIX. Yon and other
   applications keep end-user rules themselves. Is that what you want, or must
-  FYLO keep a per-record rule as well?
+  BYCKR keep a per-record rule as well?
 - **Q2. Protected by default?** Should a new `.vdbx` be protected (encrypted,
   with a policy) unless created with `--unprotected`? That reverses ADR 0016's
   "encryption is opt-in and off by default". Should directory roots stay
@@ -560,14 +560,14 @@ records per commit, as it does already.
 - **Q5. Admin implies read and write.** Or do you want separation of duties,
   where an admin signs a grant and the next writer to open the database
   completes it by wrapping the key?
-- **Q6. Revocation is forward-only** until `fylo rekey --collection` rewrites
+- **Q6. Revocation is forward-only** until `byckr rekey --collection` rewrites
   old data. Should revocation always rewrite at once, slowly on large
   collections, or stay forward-only by default?
 - **Q7. Trust anchor.** Must every application pin the database's admin
   anchor in its configuration, or is trust on first use with a warning
   acceptable?
 - **Q8. Hardware keys** (Secure Enclave, TPM) in version 1, or later?
-- **Q9. `fylo link`.** Is naming the identity through `application.json` or an
+- **Q9. `byckr link`.** Is naming the identity through `application.json` or an
   environment variable acceptable for the Turso SDKs, since their open call
   carries only a path?
 - **Q10. The browser.** Is "the origin is the boundary, plus an optional
@@ -582,15 +582,15 @@ records per commit, as it does already.
   parts of ADR 0016's costs.
 - **Amended:** ADR 0016 section 9 (encryption: per-identity key wrapping,
   policy and keyring extents, signed commits and checkpoints, possibly on by
-  default); ADR 0019 (`OpenOptions::identity`, and `fylo link`'s
+  default); ADR 0019 (`OpenOptions::identity`, and `byckr link`'s
   configuration); ADR 0013 (signed commit records).
 - **New:** ADR 0021, the identities and policy; `api/access/v1`
   (`policy.schema.json`, identity and key-reference formats).
 - **Changed:** `api/machine` v2 (no per-request `access`; `--identity` and the
   handshake grants); `api/errors/v1.json` (`ENOIDENTITY`, `EPOLICY`,
   `ESIGNATURE`); `api/storage/v1` (the `.vdbx` extents);
-  `docs/configuration.md` (`fylo.identity`, `fylo.trustAnchor`, and
-  `fylo.encryption.key` retired for protected databases); README "POSTIX
+  `docs/configuration.md` (`yckr.identity`, `yckr.trustAnchor`, and
+  `yckr.encryption.key` retired for protected databases); README "POSTIX
   access control" and `clients/README.md` "POSIX access context", both
   replaced; `CONTEXT.md` (identity, policy, grant, trust anchor, key epoch).
 - **Code removed:** `AccessDescriptor`, `ACCESS_XATTR`, `apply_access`,

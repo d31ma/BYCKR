@@ -4,8 +4,8 @@ Fylo has two independently deployed web surfaces:
 
 | Surface                     | Build output                      | Production target                                              |
 | --------------------------- | --------------------------------- | -------------------------------------------------------------- |
-| Marketing and documentation | `website/dist/web`                | Amplify app `FYLO`, branch `production`, `https://fylo.del.ma` |
-| Browser loader and engine   | `dist-web` plus `clients/browser` | GitHub Pages, `https://d31ma.github.io/FYLO`                   |
+| Marketing and documentation | `website/dist/web`                | Amplify app `BYCKR`, branch `production`, `https://fylo.del.ma` |
+| Browser loader and engine   | `dist-web` plus `clients/browser` | GitHub Pages, `https://d31ma.github.io/BYCKR`                   |
 
 The GitHub release also publishes the Explorer build as
 `fylo-explorer-<CalVer>.zip`. The archive is created from the contents of
@@ -23,17 +23,26 @@ the configured media type and content or binary marker, so an SPA fallback or st
 directory triggers automatic rollback instead of being promoted as current.
 
 Web builds are reproducible only with the repository-pinned toolchains: Bun is read from
-`.bun-version` (and mirrored by each `packageManager` field), Rust and the Wasm target are read from
-`rust-toolchain.toml`, and the Rust-native TACHYON `ty` binary is pinned to v26.33.01 with a
-repository-anchored SHA-256 digest in `scripts/install-vendor-bins.sh` and its PowerShell peer.
-`build-browser.mjs` rejects a different Bun version, installs the exact Rust toolchain through
-rustup, and builds the locked Cargo dependency graph. The marketing/docs site uses the verified
-`ty` asset. Its bundle step then applies the fail-closed, v26.33.01-specific
-`scripts/patch-tachyon-runtime.mjs` ownership guard to generated nested-island expressions and
-injects the shared browser entry once per HTML route. The patch refuses an unfamiliar runtime;
-remove it when the pinned compiler contains the upstream fix. Explorer remains on its
-commit-pinned compatibility compiler because its dynamic structural templates and component
-pub/sub are outside the 26.33.01 Rust compiler contract.
+`.bun-version` (and mirrored by each `packageManager` field), and Rust and the Wasm target are read
+from `rust-toolchain.toml`. `build-browser.mjs` rejects a different Bun version, installs the exact
+Rust toolchain through rustup, and builds the locked Cargo dependency graph.
+
+The marketing/docs site is built with the Rust-native TACHYON `ty` v26.46.02, pinned by version
+and SHA-256 in `scripts/install-vendor-bins.sh` (and its PowerShell peer) and in
+`scripts/tachyon-pin.mjs`. `scripts/run-site.mjs` uses `TAC_BIN` when it is set (for example a
+TACHYON `develop` build); otherwise it runs the `ty` on `PATH` and refuses it unless its SHA-256
+is the pinned one for the platform. Install the pinned `ty` with `bun run vendor:install`
+(`BYCKR_VENDOR_BIN_DIR` picks the folder). A test checks that the two pin files list the same
+digests.
+
+The site's configuration is `website/client/manifest.json` (TACHYON ADR 0052). Its bundle step
+fingerprints `/shared/assets/` URLs. Then `scripts/patch-tachyon-runtime.mjs` checks that the
+service worker is the verified, network-first worker (the `tac.cache` rule in the manifest),
+rewrites the worker's file hashes for the final bytes, and rewrites any `.br` or `.gz` copy whose
+file changed. It refuses an unfamiliar worker. The site's Content Security Policy allows TACHYON's
+two inline runtime scripts (view-transition error handling and speculation rules) by their SHA-256
+hashes. A TACHYON change to either script changes its hash; the release tests then fail until the
+policy is updated. Explorer stays on its commit-pinned JavaScript compatibility compiler.
 
 ## One-time AWS setup
 
@@ -49,7 +58,7 @@ default encryption. Grant the release operator only these capabilities:
   `StringLike` `s3:prefix` condition limited to `fylo/web-releases/*`
 - Object-level `s3:GetObject`, `s3:PutObject`, and `s3:DeleteObject` on
   `arn:aws:s3:::your-private-release-bucket/fylo/web-releases/*`
-- `amplify:CreateDeployment`, `amplify:StartDeployment`, and `amplify:GetJob` on the FYLO app's
+- `amplify:CreateDeployment`, `amplify:StartDeployment`, and `amplify:GetJob` on the BYCKR app's
   branches, and `amplify:GetApp` to read the header policy. The operator never needs
   `amplify:UpdateApp`: the headers are app configuration that PaaS owns.
 
@@ -95,7 +104,7 @@ repository-pinned web compiler with
 CLI before starting and confirm it is using the intended account and region.
 
 ```sh
-export FYLO_WEB_RELEASE_BUCKET=your-private-release-bucket
+export BYCKR_WEB_RELEASE_BUCKET=your-private-release-bucket
 ```
 
 The non-secret app ID, branch, source directory, origin, header-policy path, and health probes live
@@ -148,10 +157,10 @@ of the file, sends it in the compact JSON form Amplify stores, and fails its pla
 disagree. Change the policy in this repository first, then in that stack. To read the live value:
 
 ```sh
-FYLO_AMPLIFY_APP_ID=$(bun -e \
-  'const c = await Bun.file("ops/web-release.json").json(); console.log(c.sites.fylo.appId)')
+BYCKR_AMPLIFY_APP_ID=$(bun -e \
+  'const c = await Bun.file("ops/web-release.json").json(); console.log(c.sites.yckr.appId)')
 aws amplify get-app \
-  --app-id "$FYLO_AMPLIFY_APP_ID" \
+  --app-id "$BYCKR_AMPLIFY_APP_ID" \
   --query 'app.customHeaders' \
   --output text
 ```
@@ -227,7 +236,7 @@ begun is reported as a distinct incident and must be reconciled before another r
 For an independent health check:
 
 ```sh
-bun scripts/web-smoke.mjs fylo
+bun scripts/web-smoke.mjs byckr
 ```
 
 ## Automatic deployment from a release
@@ -248,7 +257,7 @@ kestrel and is reachable only on the tailnet and the CITADEL LAN; production is 
    which waits up to 20 minutes for a `success` status with exactly that description, stops at
    once on `failure` or `error`, and fails closed at the timeout. It then assumes
    `fylo-site-deploy-production` and runs `bun scripts/amplify-release.mjs deploy fylo` with
-   `FYLO_WEB_RELEASE_ARTIFACT` and `FYLO_WEB_RELEASE_ARTIFACT_SHA256` set, so the same zip is
+   `BYCKR_WEB_RELEASE_ARTIFACT` and `BYCKR_WEB_RELEASE_ARTIFACT_SHA256` set, so the same zip is
    archived, deployed and probed, with the usual compensated rollback.
 
 A merge that is not a release deploys nothing. The environment accepts only `main`, and PaaS

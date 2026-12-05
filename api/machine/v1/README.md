@@ -1,6 +1,6 @@
-# FYLO Machine Protocol v1
+# BYCKR Machine Protocol v1
 
-FYLO's machine interface is a local, bounded NDJSON protocol. One UTF-8 JSON
+BYCKR's machine interface is a local, bounded NDJSON protocol. One UTF-8 JSON
 request and one UTF-8 JSON response occupy one LF-delimited frame.
 
 The canonical artifacts are:
@@ -46,15 +46,47 @@ host can treat as "already done".
 
 Every request may carry the optional string field `namespace`: the
 namespace (like a Postgres schema) the request works in. A request without it
-uses the session's default: `fylo exec --namespace <ns>`, else `public`. The
+uses the session's default: `byckr exec --namespace <ns>`, else `public`. The
 handshake reports the default as `storage.namespace`.
 
 A name is 2-64 bytes of lowercase `a-z`, digits and `-`, starting and ending
-with a letter or digit; Windows device names and FYLO's reserved words are
+with a letter or digit; Windows device names and BYCKR's reserved words are
 refused. A bad name fails the frame with `ENAMESPACE` (not retryable) before
 the operation runs; a value that is not a string fails with `EBADREQUEST`.
 Until the layout release the engine stores every collection in the root's
-existing layout, so the field is checked but does not yet select a folder.
+existing layout, so a second namespace would share the default namespace's
+data. So any namespace other than `public`, in the field or as the session
+default, fails the frame with `ENAMESPACEUNSUPPORTED` (not retryable) before
+the operation runs, with the message "namespaces are not yet supported in this
+build; namespace separation arrives with the BYCKR layout release (L1-5)".
+
+### Creating, listing and dropping namespaces
+
+Until the layout release these three operations are refused with
+`ENAMESPACEUNSUPPORTED` too, so nobody believes a namespace exists. The text
+below describes them as they work once namespaces are switched on.
+
+These three operations work on the app folder the request's `root` names (or
+the session's root), in the layout of ADR 0033: `<drive>/<app>/<namespace>`.
+They never open the app folder as a folder root of the older layout.
+
+- `createNamespace` (`namespace` required): makes the app folder when it is
+  new (it must sit directly below a mount point; its folder name is the app
+  name), then `<app>/<namespace>` with its `.fylo` folder and marker, under
+  the short lock `<app>/.fylo/namespaces.lock`. Result:
+  `{"namespace", "path"}`. An existing namespace fails with
+  `ENAMESPACEEXISTS` (not retryable).
+- `listNamespaces`: result `{"namespaces": [...]}`, sorted by name.
+- `dropNamespace` (`namespace` required, optional `cascade`): takes the
+  namespace's lease, so it fails with `EROOTLOCKED` while another process
+  owns the namespace; without `cascade: true` a namespace that holds
+  collections fails with `ENAMESPACENOTEMPTY` (not retryable). It moves the
+  folder into `<app>/.fylo/trash`, gives the lease back, then deletes it. A
+  missing namespace fails with `ENATIVE_NOT_FOUND`. Result:
+  `{"namespace", "dropped": true}`.
+
+The CLI form is `byckr namespace create|drop|list [<name>] --root
+<drive>/<app> [--cascade]`.
 
 ## Compatibility
 
@@ -122,17 +154,17 @@ EFS profile is admitted there as before.
 
 A local root on the system disk is refused the same way, with `ESYSTEMDISK`
 (not retryable), unless the opt-out (`--allow-system-disk`,
-`FYLO_ALLOW_SYSTEM_DISK=1`, `fylo.allowSystemDisk`) or app mode (`--app-id`,
-`FYLO_APP_ID`, `fylo.appId`) admits it
+`YCKR_ALLOW_SYSTEM_DISK=1`, `yckr.allowSystemDisk`) or app mode (`--app-id`,
+`YCKR_APP_ID`, `yckr.appId`) admits it
 ([ADR 0032](../../../docs/adr/0032-primary-root-on-a-data-disk.md)). The
 refusal is always an error frame on stdout: the first frame with
 `--exclusive-root`, otherwise the first request that opens the root; a
 handshake alone opens no root and answers `ok`. `rootLock` reports
 `systemDisk` (`true`, `false`, or `null` when it was not looked up: no
-default root, a remote root, the opt-out, app mode, or FYLO could not tell)
+default root, a remote root, the opt-out, app mode, or BYCKR could not tell)
 and `placement`, why the root is admitted (`dataDisk`, `systemDiskAllowed`,
 `appOwned`), or `null` when it would be refused. An invalid
-`FYLO_ALLOW_SYSTEM_DISK` value or app id stops the CLI at start with a
+`YCKR_ALLOW_SYSTEM_DISK` value or app id stops the CLI at start with a
 message on stderr and exit code 1.
 
 A root whose parent folder is not a mount point is refused the same way,
@@ -141,7 +173,7 @@ with `ENOTVOLUMEROOT` (not retryable), before its disk is read
 section 5). The message names the nearest mount point above the root. The
 opt-out waives it; app mode admits the app's own folder. `storage.volume`
 reports the mount point of the default root's parent folder, or `null`
-without a default root or when FYLO cannot tell.
+without a default root or when BYCKR cannot tell.
 
 Frame limits, schema/encryption configuration, operation names and stable errors
 retain their existing contracts. EFS queue operations currently fail closed at
@@ -182,7 +214,7 @@ Existing streaming APIs retain their behavior. Native behavior tests and remote
 qualification remain pending. See
 [ADR 0011](../../../docs/adr/0011-serverless-invocation-contract.md).
 
-The `fylo` binary exposes this runtime as `fylo exec --invocation --request
+The `byckr` binary exposes this runtime as `byckr exec --invocation --request
 <json|@path|-> --deadline-ms <n> --cleanup-reserve-ms <n>`, with optional
 `--max-request-bytes <n>` and `--max-response-bytes <n>` frame limits: one
 request per process, the same answer frame and exit codes as `exec --request`,
@@ -222,7 +254,7 @@ the mode before it uses it. On a native build it is:
 It is `false` in the browser (WebAssembly) engine. A binary without the key
 predates the mode.
 
-`fylo exec` refuses an option it does not read, and a value option with no
+`byckr exec` refuses an option it does not read, and a value option with no
 value, as a configuration error: a message on stderr, exit code 1 and no
 frame. Releases up to 26.45.07 ignored such options, so an old binary given
 `--invocation` ran the request as a plain `exec --request`.
@@ -272,7 +304,7 @@ folder root.
 `--temp-cache <off|auto|on>` (default `auto`), `--temp-cache-bytes <n>`
 (default 256 MiB, never more than half the free space) and
 `--temp-cache-dir <path>` set it for every `exec` mode, as do
-`fylo.tempCache.mode`, `.bytes` and `.dir` in `application.json`. A request
+`yckr.tempCache.mode`, `.bytes` and `.dir` in `application.json`. A request
 never changes them. The cache folder is `fylo-cache-v1` in the base folder
 (`fylo-cache-v1-<uid>` on Linux and Android). It is private to the OS user:
 mode `0700` (Windows: a protected DACL for the current user only). A folder
@@ -292,15 +324,15 @@ The counters count this process's reads: `hits` answered from the tier,
 stamp, `rejected` entries refused and deleted, `writes` of new entries, and
 `errors` of failed cache reads and writes.
 
-`fylo cache status [--json]` prints the folder, its entries and bytes, its
-partial files and the last sweep; `fylo cache clear` deletes the folder.
+`byckr cache status [--json]` prints the folder, its entries and bytes, its
+partial files and the last sweep; `byckr cache clear` deletes the folder.
 
 ## Application identity (`identity`)
 
 Access control is per application identity on protected `.vdbx` databases
 (ADR 0021). The session opens databases as the identity its configuration
-names (`fylo.identity` or `FYLO_IDENTITY`, pinned with `fylo.trustAnchor` or
-`FYLO_TRUST_ANCHOR`, or `--identity` and `--trust-anchor`); a request never
+names (`yckr.identity` or `YCKR_IDENTITY`, pinned with `yckr.trustAnchor` or
+`YCKR_TRUST_ANCHOR`, or `--identity` and `--trust-anchor`); a request never
 names one.
 
 Every handshake reports top-level `identity`: `null` when no identity is
@@ -315,7 +347,7 @@ configured, otherwise an object with
   collection the identity may use mapped to `read`, `write` or `admin`, and
   `catalogRotationPendingSince`: `null`, or the policy version of a
   revocation whose catalog-key rotation stopped before it finished, which
-  an admin settles with `fylo access settle` or its next write. When
+  an admin settles with `byckr access settle` or its next write. When
   the database refuses the identity, `database` holds only `error`, with the
   stable `code` (`EACCES`, `EPOLICY`, `ESIGNATURE`) and a `message`.
 

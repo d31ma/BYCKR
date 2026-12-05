@@ -2,11 +2,11 @@
 
 - Status: **Accepted; S3 scope superseded by ADR 0007**
 - Date: **2026-07-26**
-- Owners: **FYLO maintainers**
+- Owners: **BYCKR maintainers**
 
 ## Context
 
-FYLO directly queries and mutates filesystem-backed documents and files. Its
+BYCKR directly queries and mutates filesystem-backed documents and files. Its
 critical paths include:
 
 - canonical file and metadata encoding;
@@ -29,7 +29,7 @@ native binary cannot replace browser permission and storage APIs.
 
 ## Decision
 
-Build the next FYLO engine generation in Rust with two deliverables:
+Build the next BYCKR engine generation in Rust with two deliverables:
 
 1. a full native Rust engine and CLI for authoritative local-filesystem
    operation;
@@ -47,13 +47,13 @@ Use one Cargo workspace and one lockfile. Begin with these intended crate
 responsibilities, adding a crate only when its first working vertical slice is
 implemented:
 
-- `fylo-format`;
-- `fylo-query`;
-- `fylo-engine`;
-- `fylo-storage-native`;
-- `fylo-machine`;
-- `fylo-cli`;
-- `fylo-wasm`;
+- `byckr-format`;
+- `byckr-query`;
+- `byckr-engine`;
+- `byckr-storage-native`;
+- `byckr-machine`;
+- `byckr-cli`;
+- `byckr-wasm`;
 - `fylo-testkit` as a non-published test package.
 
 Rust crates are internal implementation boundaries. This ADR does not promise a
@@ -64,7 +64,7 @@ stable Rust library API or crates.io publication.
 - Portable crates do not depend on filesystem, process, network, or UI APIs.
 - Native and browser adapters depend inward on portable contracts.
 - The CLI is a composition root and is not imported by library crates.
-- `fylo-wasm` never depends on `fylo-storage-native`.
+- `byckr-wasm` never depends on `byckr-storage-native`.
 - Language clients communicate through the versioned machine protocol and do
   not reimplement engine semantics.
 - Cyclic crate dependencies are prohibited.
@@ -100,7 +100,7 @@ risk without improving the authoritative native storage boundary.
 ### Ship one Wasm binary for every operating system
 
 Rejected because Wasm does not supply the native filesystem, locking,
-permissions, process, code-signing, or S3 runtime guarantees FYLO requires.
+permissions, process, code-signing, or S3 runtime guarantees BYCKR requires.
 
 ### Keep the engine entirely in JavaScript
 

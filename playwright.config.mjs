@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
-process.env.FYLO_ALLOW_SYSTEM_DISK ??= '1'
+process.env.YCKR_ALLOW_SYSTEM_DISK ??= '1'
 
-const ISOLATED_PORT = process.env.FYLO_E2E_PORT ?? '4173'
-const PLAIN_PORT = process.env.FYLO_E2E_PLAIN_PORT ?? '4174'
+const ISOLATED_PORT = process.env.BYCKR_E2E_PORT ?? '4173'
+const PLAIN_PORT = process.env.BYCKR_E2E_PLAIN_PORT ?? '4174'
 
 export default defineConfig({
     testDir: './tests/browser/e2e',

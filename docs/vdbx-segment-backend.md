@@ -77,7 +77,7 @@ section 5 says.
 
 Without a location log, a record after the snapshot that cannot be read
 stops the table: readers get `ENATIVE_DOCUMENT`, as they do for any damaged
-record they reach. `fylo verify` and `fylo salvage` instead build the table
+record they reach. `byckr verify` and `byckr salvage` instead build the table
 as far as the records allow (`LocationTable::load_salvaging`): the replay
 stops at the damaged frame and marks the table degraded there. Verify
 reports where the locations stop; both then name the documents a damaged
@@ -131,7 +131,7 @@ table still refers to in it: the full one when the segment code rolls to
 the next (the seal is in the map checkpoint that taking the next extent
 runs, or that a refresh reads again first), and a compaction's copy when
 it is adopted, with a checkpoint of its own. Shrinking moves only
-sealed extents, and `fylo inspect` counts them; the live bytes are those at
+sealed extents, and `byckr inspect` counts them; the live bytes are those at
 sealing and are not updated as later writes supersede documents.
 
 The cost is a map write per rotation, and one per other change: a
@@ -233,9 +233,9 @@ the map, and a checkpoint only when a stopped writer left something.
 
 ## Compaction and shrinking
 
-`fylo compact db.vdbx [--shrink]` (`NativeWriteRoot::compact_database`)
+`byckr compact db.vdbx [--shrink]` (`NativeWriteRoot::compact_database`)
 compacts every collection of the database, one after another, as ADR 0015
-section 7 compacts a collection directory's segments; `fylo compact
+section 7 compacts a collection directory's segments; `byckr compact
 <collection> --root db.vdbx` and the machine's `compactCollection` compact
 one.
 
@@ -295,10 +295,10 @@ that record, and the shrink's copies are sealed for their new checkpoint.
 A handle opened without the key is refused with `EKEY` before anything is
 locked or written.
 
-**Salvage.** `fylo salvage db.vdbx --out <root>`
+**Salvage.** `byckr salvage db.vdbx --out <root>`
 (`NativeWriteRoot::salvage_database`) writes every readable document and
 schema version of every collection as a new directory root in the file
-layout, as `fylo unpack` does, and changes nothing in the database. It
+layout, as `byckr unpack` does, and changes nothing in the database. It
 steps over a damaged record by its sync marker and a segment extent whose
 header no longer reads by that header, reporting each as a damaged range
 and the documents they held as lost; a collection's registry keeps the
@@ -315,7 +315,7 @@ Both are behind the frame encode/decode the medium owns, so the directory medium
 keeps today's frames byte for byte.
 
 **Codecs (landed).** `SegmentMedium::frame_bodies` says how a medium's frames
-store a record's body: as is for a directory (`fylo_format::PlainBody`), and
+store a record's body: as is for a directory (`byckr_format::PlainBody`), and
 for a container as `segments/container_frames.rs` does it. Every frame the
 segment code writes or reads goes through it: appends, segment openings,
 compaction copies, scans, replays, salvage and point reads. A container frame
@@ -323,7 +323,7 @@ is the directory frame (sync marker, length, CRC-32C) around a stored body: the
 header byte (codec in the low four bits, `0x10` a dictionary id follows,
 `0x20` sealed), the 4-byte dictionary id when one was used, then the record
 body compressed on its own. The length and CRC cover the stored bytes, so
-`fylo verify` and salvage find damage without decompressing.
+`byckr verify` and salvage find damage without decompressing.
 
 - Native writers write zstd level 3, the browser LZ4, and a body that would
   not shrink is stored as is (codec 0). Every build but WASI reads all three;
@@ -347,7 +347,7 @@ body compressed on its own. The length and CRC cover the stored bytes, so
   checkpoint use it: zstd natively, LZ4 with the same bytes as its prefix in
   the browser. A collection whose records cannot train one is not retried
   until the writer reopens.
-- `fylo pack` trains each collection's dictionary the same way, on the
+- `byckr pack` trains each collection's dictionary the same way, on the
   first 1 MiB of its documents in identifier order, but before it writes
   them, so the packed records use it from the start rather than wait for a
   compaction.
@@ -371,23 +371,23 @@ body compressed on its own. The length and CRC cover the stored bytes, so
   end, none is.
 - A crash between writing a dictionary and the slot naming it leaves one no
   record names. It is harmless: the next dictionary takes a higher id,
-  `fylo verify` warns of it (`dictionaryUnused`), and the next compaction
+  `byckr verify` warns of it (`dictionaryUnused`), and the next compaction
   releases it.
-- `fylo verify` checks every `dictionary` extent's bytes against its header,
+- `byckr verify` checks every `dictionary` extent's bytes against its header,
   the dictionary each slot names, and that every frame's dictionary id
   resolves (`dictionaryDamaged`, `dictionaryMismatch`, `dictionaryMissing`),
-  all without the key. `fylo inspect` reports each collection's current
+  all without the key. `byckr inspect` reports each collection's current
   dictionary and how many it holds.
 
 **Codec feature bits (landed).** A writer's first claim of a collection sets
 the superblock's `INCOMPAT_CODEC_ZSTD` (natively) or `INCOMPAT_CODEC_LZ4`
 (the browser) through a map checkpoint under the allocation byte, the way
-schema versions set theirs, and `fylo inspect` lists them under `codecs`.
+schema versions set theirs, and `byckr inspect` lists them under `codecs`.
 
 **Sealed records (landed).** ADR 0016 section 9. Encryption is opt-in per
-database and off by default: `fylo create db.vdbx --encrypt`, `fylo pack
---encrypt`, or `fylo.encryption.file: true` in `application.json` creates an
-encrypted file, keyed by `fylo.encryption.key` (see
+database and off by default: `byckr create db.vdbx --encrypt`, `byckr pack
+--encrypt`, or `yckr.encryption.file: true` in `application.json` creates an
+encrypted file, keyed by `yckr.encryption.key` (see
 [configuration](configuration.md#encrypted-databases)). Every other database
 is plain, and its frames are as above.
 
@@ -405,7 +405,7 @@ is plain, and its frames are as above.
   before it, across incremental replays, and a point read checks the LSN its
   location names, so a valid older frame copied over a newer one is refused
   rather than served.
-- The CRC-32C covers the stored, sealed bytes, so `fylo verify` and salvage
+- The CRC-32C covers the stored, sealed bytes, so `byckr verify` and salvage
   check frames without the key. Only the key tells a frame moved whole from
   its place.
 - `segments/container_frames.rs` seals and opens frames with the cipher the
@@ -414,13 +414,13 @@ is plain, and its frames are as above.
 - Opened without the key, a database is **locked**: it lists no
   collections, and a read of one and every write fail with `EKEY`,
   leaving the file untouched. A wrong key fails with `EKEY` when the root
-  opens. `fylo inspect` reports `encrypted` and `locked`, and lists the
+  opens. `byckr inspect` reports `encrypted` and `locked`, and lists the
   collections only with the key.
 - The generation slots and the superblock stay in the clear (ADR 0016
   section 9), so a copy of the whole file put back in place of a newer one
   is not detected.
 - The key is rotated, and a plain database encrypted or an encrypted one
-  decrypted, by rewriting the file with `fylo rekey`; see "Rekeying".
+  decrypted, by rewriting the file with `byckr rekey`; see "Rekeying".
 
 ## Order of work
 
@@ -434,7 +434,7 @@ is plain, and its frames are as above.
    then run the segment test suite against both media.
 4. **Frames**: codec byte, dictionaries, sealing.
 5. **Root integration**: a root path ending in `.vdbx` opens a container;
-   `fylo pack` and `fylo unpack` convert between a directory root and a
+   `byckr pack` and `byckr unpack` convert between a directory root and a
    file ("Packing and unpacking").
 
 ## Root integration
@@ -507,40 +507,40 @@ collection directory's container (`with_segment_container`) does the same.
   past its slot's position.
 - An index run that cannot be read is folded into none: the checkpoint slot
   then names no index, and readers report `ENATIVE_INDEX` until
-  `fylo rebuild` writes one from the documents.
+  `byckr rebuild` writes one from the documents.
 
 **Refused with `ELAYOUTUNSUPPORTED`** (a new error code; ADR 0015's
 implementation notes used `ENATIVE_UNSUPPORTED` for the directory layout):
 creating a file (bucket) collection, creating a collection with the file
 layout, an explicitly versioned collection and every version control
-operation that writes or needs the repository (`fylo status` reports
+operation that writes or needs the repository (`byckr status` reports
 version control as off), moving a collection between layouts or resharding
 it, and a root lease on a database path, so the embedded queue, which
-holds one, and `fylo exec --exclusive-root` refuse a database. The
+holds one, and `byckr exec --exclusive-root` refuse a database. The
 `EfsSidecarV1` profile and a separate worktree root have no `.vdbx` form.
 
 **The machine protocol and the CLI** admit a database root without a root
 lease: the database is owned through its own file (ADR 0016 section 7), so
 a session checks it by opening it, and creates it when it is missing, as it
 creates a missing directory root. Every document operation, SQL included,
-then runs as it does on a directory root, and `fylo <command> --root
+then runs as it does on a directory root, and `byckr <command> --root
 app.vdbx` works the same way.
 
 **Not yet** (they fail with `ENATIVE_UNSUPPORTED` or are left for later):
 setting a collection's validation mode (a rewrite of its block's static
 part), the root's own write options (exclusive mode and timeouts are the
-process defaults), and sealing a database in place (`fylo pack --sealed`
+process defaults), and sealing a database in place (`byckr pack --sealed`
 needs `--out`). Compaction, shrinking and salvage are in "Compaction and
 shrinking"; sealed files are in "Sealed packs".
 
 ## Packing and unpacking
 
 ADR 0016 section 11, as `NativeWriteRoot::pack_database` and
-`unpack_database` and the CLI's `fylo pack` and `fylo unpack`. Like
-`fylo export`, they take an output path and so are not machine protocol
+`unpack_database` and the CLI's `byckr pack` and `byckr unpack`. Like
+`byckr export`, they take an output path and so are not machine protocol
 operations.
 
-**`fylo pack <root> --out db.vdbx`** copies every document collection of
+**`byckr pack <root> --out db.vdbx`** copies every document collection of
 a directory root, in the file or the segment layout, into a new database.
 
 - It refuses with `ELAYOUTUNSUPPORTED`, naming the feature, a root that
@@ -550,7 +550,7 @@ a directory root, in the file or the segment layout, into a new database.
   `ENATIVE_UNSUPPORTED`, and a database root without `--sealed`: a plain
   pack takes a directory.
 - It takes every collection's lock, in name order, and recovers each, as
-  `fylo export` does, and holds them all until the database has its name,
+  `byckr export` does, and holds them all until the database has its name,
   so nothing writes the source meanwhile. A collection created during a
   pack is not in it.
 - It builds the database in a staging file beside `--out`,
@@ -570,7 +570,7 @@ a directory root, in the file or the segment layout, into a new database.
   same live and deleted identifiers as the source, the same bytes,
   attributes, mode and modification time for every document, and the same
   schema registry. Records naming another owner need
-  `--allow-engine-only-access`, as `fylo layout` does.
+  `--allow-engine-only-access`, as `byckr layout` does.
 - The commit: the staging file is closed, flushed, and passes the
   `after-pack-staging` failpoint; then it is linked to `--out` (a link
   fails on an existing name, so a file that appeared meanwhile is never
@@ -580,10 +580,10 @@ a directory root, in the file or the segment layout, into a new database.
   pack to the same name removes. A failure the process survives removes it
   at once.
 
-**`fylo unpack db.vdbx --out <root>`** writes a new directory root in the
+**`byckr unpack db.vdbx --out <root>`** writes a new directory root in the
 file layout into an absent or empty `--out`. For each collection, under its
 lock: the catalog descriptor (the source's shard width and validation
-mode), the tree `fylo export` writes (`docs/`, `.deleted/`, `index/`, with
+mode), the tree `byckr export` writes (`docs/`, `.deleted/`, `index/`, with
 each document's attributes, mode, owner and modification time), and, for a
 collection with schema versions, the registry files, the fenced generation
 state and the descriptor's head, in a registry commit's order. The written
@@ -591,11 +591,11 @@ files are checked against the documents with the same oracle. An unpack that
 fails removes what it wrote; one that stops leaves a partial root, which a
 second unpack refuses until it is removed.
 
-**`fylo pack <root|db.vdbx> --out sealed.vdbx --sealed [--encrypt]`**
+**`byckr pack <root|db.vdbx> --out sealed.vdbx --sealed [--encrypt]`**
 writes a sealed file: a read-only image of the database, for distribution
 or backup (ADR 0016 sections 8 and 11). See "Sealed packs".
 
-**Not carried:** the record of the one-time `fylo.schema` import, which a
+**Not carried:** the record of the one-time `yckr.schema` import, which a
 database has no place for ("Schema versions"); the earlier widths of an
 unfinished reshard, since every document is read wherever it is and
 written at the collection's current width; and record ownership, which a
@@ -609,7 +609,7 @@ ADR 0016 sections 8 and 11, as `NativeWriteRoot::pack_sealed_database`,
 
 - **Source.** A directory root, packed as above, or a live `.vdbx`
   database, so a sealed pack is also a consistent backup: each collection
-  is locked and recovered as `fylo export` does, and its documents and
+  is locked and recovered as `byckr export` does, and its documents and
   schema versions are read through the engine. Either way the records go
   to a plain staging file, `.<name>.pack-staging`, stored uncompressed and
   with no dictionary trained, so the blocks compress them whole.
@@ -629,7 +629,7 @@ ADR 0016 sections 8 and 11, as `NativeWriteRoot::pack_sealed_database`,
   so a point read opens the one block that holds its record. The image's
   first 8 KiB, the superblocks, are read from the file itself.
 - **Encryption.** Under `--encrypt`, or when the source database is
-  encrypted (its key, `fylo.encryption.key`, then also seals the output),
+  encrypted (its key, `yckr.encryption.key`, then also seals the output),
   each block is sealed with AES-256-GCM, its number the associated data
   (`ContainerSealContext::Block`), so a block moved to another place does
   not open. The records inside are plain: the blocks carry the seal.
@@ -645,9 +645,9 @@ ADR 0016 sections 8 and 11, as `NativeWriteRoot::pack_sealed_database`,
 - **Writing.** Every write is refused before any lease is taken, with
   `EROFS` (`ENATIVE_UNSUPPORTED` through the machine protocol): an open for
   writing, a document or SQL write, creating or dropping a collection,
-  compaction, shrinking and rebuild. `fylo unpack`, or a pack without
+  compaction, shrinking and rebuild. `byckr unpack`, or a pack without
   `--sealed`, gives a database that takes writes.
-- **Verify.** `fylo verify` checks every block's CRC-32C without the key and,
+- **Verify.** `byckr verify` checks every block's CRC-32C without the key and,
   with it, that each opens and decompresses to its 64 KiB; a bad block is
   `sealedBlockDamaged` at the extent it falls in, and the rest of the check
   then stops. A read of a damaged block fails with `EVDBX_CORRUPT`.
@@ -658,21 +658,21 @@ ADR 0016 sections 8 and 11, as `NativeWriteRoot::pack_sealed_database`,
 ## Rekeying
 
 ADR 0016 section 9, as `NativeWriteRoot::rekey_database`
-(`write/commit_log/database_rekey.rs`) and `fylo rekey`.
+(`write/commit_log/database_rekey.rs`) and `byckr rekey`.
 
-- **Command.** `fylo rekey db.vdbx --new-key '${NAME}'` rotates the key of an
+- **Command.** `byckr rekey db.vdbx --new-key '${NAME}'` rotates the key of an
   encrypted database; `--new-key '${NAME}' --encrypt` encrypts a plain one,
   and `--decrypt` writes an encrypted one plain. `--new-key` takes a secret
-  reference as `fylo.encryption.key` does, resolved from the environment and
+  reference as `yckr.encryption.key` does, resolved from the environment and
   then from a `.env` file beside the configuration (`--config`, or
   `application.json` in the working directory); a literal key is refused without
   being echoed, and the secret must be at least 32 bytes. The old key is
-  `fylo.encryption.key`. A rotation of a plain database, a decryption of a
+  `yckr.encryption.key`. A rotation of a plain database, a decryption of a
   plain one and an encryption of an encrypted one are refused with
   `ENATIVE_UNSUPPORTED`; a directory root is refused too.
 - **Old key first.** The database is opened with the old key, so a wrong or
   missing one fails with `EKEY` before anything is locked or written.
-- **Hold.** The database is held exclusively throughout, as `fylo compact
+- **Hold.** The database is held exclusively throughout, as `byckr compact
   --shrink` holds it: the lease byte held exclusive under OS locks, or this
   process the one writer under the lease. Writers in other processes are
   waited out for the busy timeout (`EROOTLOCKED` after it) and kept out
@@ -703,13 +703,13 @@ ADR 0016 section 9, as `NativeWriteRoot::rekey_database`
   process the old open is retired at the commit; a process that had the old
   file open keeps reading it whole, and its first write finds the other
   salt when it upgrades to writer and fails with `EROOTLEASELOST`
-  ("replaced (fylo rekey)"), so nothing writes the old file after the
+  ("replaced (byckr rekey)"), so nothing writes the old file after the
   commit. Opening
   the database again reads the new file. The table and index cache
   identities carry the salt, so nothing cached for the old file is served
   for the new one.
 - **Sealed.** A sealed database is never written, so it takes no hold: it is
-  resealed, as `fylo pack --sealed` writes one, under the new key, and the
+  resealed, as `byckr pack --sealed` writes one, under the new key, and the
   sealed file renamed over the old the same way. Two reseals of one sealed
   file at once are not guarded, as two sealed packs to one `--out` are not.
 - **Not covered.** A Windows volume without POSIX rename semantics (FAT,
@@ -752,7 +752,7 @@ the same way.
 - A collection's descriptor is its directory block's static part, which is
   not rewritten, so it names no head (`schemaHead`): the records alone are
   the head, and recovery has no descriptor to bring up to them.
-- **Not yet:** the record of the one-time import of a `fylo.schema` folder
+- **Not yet:** the record of the one-time import of a `yckr.schema` folder
   has no place in the file, so reading or writing it is refused with
   `ENATIVE_UNSUPPORTED`.
 - Compaction copies the schema records into the segment it writes, as it

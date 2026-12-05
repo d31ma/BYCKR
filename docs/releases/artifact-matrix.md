@@ -1,10 +1,10 @@
 # Artifact Matrix
 
-FYLO ships one engine as three artifacts. They share the source, the on-disk
+BYCKR ships one engine as three artifacts. They share the source, the on-disk
 format, and the NDJSON machine protocol; they differ only where a platform
 cannot supply something.
 
-| | `fylo` | `fylo.wasm` | `fylo-browser.wasm` |
+| | `byckr` | `fylo.wasm` | `fylo-browser.wasm` |
 | --- | --- | --- | --- |
 | Target | native triples | `wasm32-wasip1` | `wasm32-unknown-unknown` |
 | Storage | `std::fs` | `std::fs` over WASI preopens | host `HostVfs` table |
@@ -12,18 +12,18 @@ cannot supply something.
 | Release build (develop, 2026-10-10) | ~7.97 MiB (macOS arm64) | ~2.04 MiB | ~2.23 MiB, ~735 KiB gzip with the CHEX validator and `.vdbx` databases with their record codecs and dictionaries, built at `opt-level = "z"` (2026-10-29; 2.38 MiB / 800 KiB budget) |
 | Verified by | crash matrix, soak, interchange | native/WASI interchange | `browser:wasm:e2e` (Chromium, Firefox, WebKit on macOS), `.vdbx` kill matrix and soak on OPFS and IndexedDB, host-table corpus |
 
-`fylo` and `fylo.wasm` are **interchangeable**. A shim spawns one or the other,
+`byckr` and `fylo.wasm` are **interchangeable**. A shim spawns one or the other,
 writes NDJSON to stdin, reads NDJSON from stdout, and cannot tell which it got.
 `bun run rust:interchange` drives 25 frames through both — CRUD, query, SQL,
 buckets, version control, and five deliberate failures — and fails on any
 difference outside the declared list below.
 
-## The phone library (`fylo-ffi`)
+## The phone library (`byckr-ffi`)
 
 Phones cannot start a process, so ADR 0026 adds a fourth way to ship the
-native engine: `crates/fylo-ffi`, a C ABI over the `fylo` crate (`fylo.h`),
+native engine: `crates/byckr-ffi`, a C ABI over the `byckr` crate (`byckr.h`),
 built with the `mobile` profile (`panic = "unwind"`, so a C entry returns
-`FYLO_PANIC` instead of aborting the app).
+`BYCKR_PANIC` instead of aborting the app).
 
 | | Android | iOS |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The release job pins the NDK, platform, build tools, JDK and Gradle;
 `sdkmanager` installs the current `emulator` and `platform-tools`, which it
 cannot pin.
 
-The iOS tests run only in the release job. The Mac that builds FYLO boots no
+The iOS tests run only in the release job. The Mac that builds BYCKR boots no
 iOS simulator (2026-11-12: a new device's first boot started about 270
 processes and overloaded it), so a failure that shows only on iOS appears
 first when a release pull request runs. The iOS run leaves out the tests that
@@ -45,7 +45,7 @@ start another process, which an iOS app cannot do; the list is
 
 ## The browser host table
 
-`fylo-browser.wasm` imports seventeen functions from one module, `fylo_host`,
+`fylo-browser.wasm` imports seventeen functions from one module, `byckr_host`,
 and nothing else — no binding-generator glue. Twelve are ordinary filesystem
 operations, two read and write the host-owned attribute manifest, and the other
 three are entropy, the wall clock, and a diagnostic channel, because
@@ -60,7 +60,7 @@ inside a dedicated Worker.
 
 ## Where a record's attributes live
 
-FYLO hangs a record's logical `key`, checksum stamp, access descriptor, and
+BYCKR hangs a record's logical `key`, checksum stamp, access descriptor, and
 developer metadata off the file itself. Only unix has somewhere to put them.
 
 | Target | Location |
@@ -176,17 +176,17 @@ once its lease runs out (6 seconds).
 
 ## What differs, and why
 
-| Capability | `fylo` | `fylo.wasm` | `fylo-browser.wasm` | Cause |
+| Capability | `byckr` | `fylo.wasm` | `fylo-browser.wasm` | Cause |
 | --- | --- | --- | --- | --- |
 | Kernel-enforced single writer (`exclusiveRoot`) | yes | **no** | **no** | WASI preview 1 has no advisory locking. The lease still records its owner, so a supervisor can see who holds the root, but nothing refuses a second writer. |
 | POSIX uid/gid/mode (`machineAccess`) | macOS, Linux only | **no** | **no** | Needs `chown`/`chmod`. Already absent on Windows, so the capability set already expressed this. |
-| Schema validation (`schemaValidate`, `schemaCheck`, `strict` and `warn` writes) | yes, compiled from each version's CHEX source | yes, from the schema registry's stored DFAs; otherwise refuses | yes, from the schema registry's stored DFAs; otherwise refuses | A regex compiler would push the browser engine past its size budget, so the Wasm builds link only `regex-automata`'s DFA search (ADR 0017 section 4). They validate with the DFAs `fylo schema push` stored in each version's `compiled` field, loaded through the validating `from_bytes`, and give the native binary's results and messages. They fail closed: a head version that is not portable (a Unicode `\b`), whose `compiled` bytes are missing or refused, or a collection with no registry whose schema is in a `fylo.schema` folder or whose descriptor records `strict` or `warn`, refuses `strict` and `warn` writes with `ESCHEMAUNAVAILABLE`; `off` writes as before. Schemas are compiled, so pushed, natively. No build has an upgrader runtime: migrations are JSON steps (ADR 0018). |
+| Schema validation (`schemaValidate`, `schemaCheck`, `strict` and `warn` writes) | yes, compiled from each version's CHEX source | yes, from the schema registry's stored DFAs; otherwise refuses | yes, from the schema registry's stored DFAs; otherwise refuses | A regex compiler would push the browser engine past its size budget, so the Wasm builds link only `regex-automata`'s DFA search (ADR 0017 section 4). They validate with the DFAs `byckr schema push` stored in each version's `compiled` field, loaded through the validating `from_bytes`, and give the native binary's results and messages. They fail closed: a head version that is not portable (a Unicode `\b`), whose `compiled` bytes are missing or refused, or a collection with no registry whose schema is in a `yckr.schema` folder or whose descriptor records `strict` or `warn`, refuses `strict` and `warn` writes with `ESCHEMAUNAVAILABLE`; `off` writes as before. Schemas are compiled, so pushed, natively. No build has an upgrader runtime: migrations are JSON steps (ADR 0018). |
 | URL ingestion (`putData` with `file.url`, `importBulkData` with a URL) | yes | **no** | **no** | No TLS stack in the module. A browser already has a network stack carrying the origin's CORS, cookies, and policy; bundling one would add megabytes *and* route around those protections. The host fetches and supplies the bytes. |
 | Extended attributes | native xattrs (unix), alternate data stream (Windows) | `.fylo-attrs` sidecar | host-owned manifest through `read_attrs` / `write_attrs` | No xattrs under WASI or in a browser. Same JSON-and-base64 manifest, different location. |
 | Inode identity check on open | yes | **no** | **no** | Catches a symlink or rename swapped in between the path check and the read. WASI scopes the guest to preopened directories it cannot escape; a browser host has no inodes. |
 | Directory `fsync` | yes | best effort | best effort | Tolerated when the platform reports `Unsupported`. The preceding rename is still atomic. |
 | Process identity in lock records | real pid | `0` | `0` | No pids on WebAssembly. `lock_owner_alive` already treats an unverifiable owner as stale. |
-| Environment configuration | `FYLO_*` variables | `FYLO_*` variables, if the runtime passes them | **none** | A browser has no environment. Every knob is also a `RootConfig` value, and `serve_configured` takes it directly. |
+| Environment configuration | `YCKR_*` variables | `YCKR_*` variables, if the runtime passes them | **none** | A browser has no environment. Every knob is also a `RootConfig` value, and `serve_configured` takes it directly. |
 
 A supervisor should read these from the handshake rather than from this table:
 `exclusiveRoot`, `machineAccess`, `documentBuckets.putInputs`, and
@@ -205,7 +205,7 @@ Choose the native binary when you need any of:
   only thing that makes that safe, and WebAssembly has no equivalent;
 - **POSIX ownership and permissions** on documents;
 - **field encryption**, which only the native binary includes;
-- **schema authoring**: `fylo schema push` compiles CHEX, which needs the
+- **schema authoring**: `byckr schema push` compiles CHEX, which needs the
   regex compiler only the native binary links, and only the native binary
   validates a schema that is not portable;
 - **ingestion straight from a URL** rather than from bytes the caller supplies.

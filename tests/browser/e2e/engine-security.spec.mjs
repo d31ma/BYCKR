@@ -2,8 +2,8 @@
 // in the browser that runs it.
 //
 // The browser module is built with `RootConfig::default()` and takes no
-// configuration (crates/fylo-wasm/src/boundary.rs), so it has no way to hold
-// `fylo.encryption.key` or `fylo.cipher.salt`. Field encryption is declared by
+// configuration (crates/byckr-wasm/src/boundary.rs), so it has no way to hold
+// `yckr.encryption.key` or `fylo.cipher.salt`. Field encryption is declared by
 // a schema's `$encrypted` list, natively, with keys. Whatever the browser is
 // handed, an encrypted field must fail closed: no plaintext, no ciphertext
 // passed off as data, and no plaintext written where ciphertext belongs.
@@ -26,7 +26,7 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.FYLO_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
 const FIXTURE_ROOT = 'target/browser-fixtures/engine-security'
 /** This worker's fixture directory, so parallel workers never share a file. */
 let FIXTURES = FIXTURE_ROOT
@@ -88,8 +88,8 @@ function writeConfig(path, extra) {
         JSON.stringify({
             fylo: {
                 ...extra,
-                encryption: { key: '${FYLO_E2E_KEY}' },
-                cipher: { salt: '${FYLO_E2E_SALT}' }
+                encryption: { key: '${BYCKR_E2E_KEY}' },
+                cipher: { salt: '${BYCKR_E2E_SALT}' }
             }
         })
     )
@@ -104,7 +104,7 @@ function keyedExec(config, root, requests) {
             input: `${requests.map((request) => JSON.stringify({ root, ...request })).join('\n')}\n`,
             encoding: 'utf8',
             maxBuffer: 64 * 1024 * 1024,
-            env: { ...process.env, FYLO_E2E_KEY: KEY, FYLO_E2E_SALT: SALT }
+            env: { ...process.env, BYCKR_E2E_KEY: KEY, BYCKR_E2E_SALT: SALT }
         }
     )
     if (outcome.error) throw outcome.error
@@ -343,7 +343,7 @@ test.describe('encrypted .vdbx databases', () => {
             ['--config', registryFixture.keys, 'pack', plain, '--out', forged, '--encrypt'],
             {
                 encoding: 'utf8',
-                env: { ...process.env, FYLO_E2E_KEY: KEY, FYLO_E2E_SALT: SALT }
+                env: { ...process.env, BYCKR_E2E_KEY: KEY, BYCKR_E2E_SALT: SALT }
             }
         )
         expect(sealed.status, sealed.stderr).toBe(0)
@@ -631,7 +631,7 @@ function readBudgets() {
 
 /** The functions the module imports from `fylo_host`, as boundary.rs declares them. */
 function hostTable() {
-    const source = readFileSync('crates/fylo-wasm/src/boundary.rs', 'utf8')
+    const source = readFileSync('crates/byckr-wasm/src/boundary.rs', 'utf8')
     const block = source.match(
         /#\[link\(wasm_import_module = "fylo_host"\)\]\s*unsafe extern "C" \{([\s\S]*?)\n\}/
     )

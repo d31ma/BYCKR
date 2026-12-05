@@ -1,4 +1,4 @@
-# FYLO Storage Contract v2 (DRAFT)
+# BYCKR Storage Contract v2 (DRAFT)
 
 **Draft. Not built, not released.** This contract describes the on-disk layout
 of [ADR 0033](../../../docs/adr/0033-primary-layout-on-a-data-drive.md) and the
@@ -62,7 +62,7 @@ the visible tree, and no name of an app, namespace or collection starts with
 
 App, namespace and collection names: lowercase `a-z`, digits `0-9` and `-`;
 2 to 64 bytes; first and last character a letter or a digit; Windows device
-names (`con`, `prn`, `aux`, `nul`, `com1`-`com9`, `lpt1`-`lpt9`) and FYLO's
+names (`con`, `prn`, `aux`, `nul`, `com1`-`com9`, `lpt1`-`lpt9`) and BYCKR's
 reserved words refused. The schemas carry the character rule as a pattern;
 the device names and reserved words are checked by the engine.
 
@@ -95,7 +95,7 @@ The byte layout of the chunk frame header is fixed by slice L1-9a.
 ## Compatibility
 
 - v1 roots (a folder with a `.collections/` folder) open **read-only** in the
-  layout release; writes fail with `ELEGACYLAYOUT`. `fylo upgrade-root` copies
+  layout release; writes fail with `ELEGACYLAYOUT`. `byckr upgrade-root` copies
   a v1 root into a v2 namespace.
 - Older binaries fail on a v2 app folder or namespace folder, because
   `.collections` is a plain file there.

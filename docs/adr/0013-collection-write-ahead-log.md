@@ -3,7 +3,10 @@
 - Status: **Accepted** (approved by Samuel, 2026-10-28)
 - Date: **2026-10-28**
 - To be amended by [ADR 0035](0035-fylos-own-sdk-in-the-store-shape.md) (accepted, not yet built): a client's one-collection transaction (`storeTransaction`, `transactionBegin`/`Commit`) commits as one log record.
-- Owners: **FYLO maintainers**
+- Amended by the namespace log for transactions over several collections
+  (Amendment 3, one commit over several collections, BYCKR-TXN2, accepted
+  2026-11-21).
+- Owners: **BYCKR maintainers**
 - Amends: the collection transaction journal described in `README.md`
   ("`.fylo-transactions`") for ordinary record mutations. The journal stays for
   the operations listed under "Out of scope".
@@ -18,7 +21,7 @@ marker, publishes a `stable` generation and removes the transaction directory.
 Each of those steps is made durable on its own, and the collection lock adds
 two more flushes.
 
-The 2026-10-28 syscall trace (report "FYLO on ATLAS: tests, speed and the
+The 2026-10-28 syscall trace (report "BYCKR on ATLAS: tests, speed and the
 latency gap") counted, per operation:
 
 | Operation | File calls | fsync | rename |
@@ -30,7 +33,7 @@ latency gap") counted, per operation:
 Flushing was 53 to 90% of write time in the APFS image on ATLAS, where one
 flush costs 0.86 ms. On the Mac's internal SSD a flush is cheaper, and the
 cost moves elsewhere. The 2026-10-28 rerun on develop fe2f1b7 (internal APFS,
-load 4 to 9, logs in `/Volumes/FORGE/Logs/FYLO/fylo-wal/bench-before-mac`)
+load 4 to 9, logs in `/Volumes/FORGE/Logs/BYCKR/fylo-wal/bench-before-mac`)
 measured a durable put at 6.0 to 6.6 ms p50 on a 5,000-document root, patch
 at 8.4 to 8.8 ms and delete at 7.7 to 8.0 ms. One traced put (7.1 ms) breaks
 down as:
@@ -58,7 +61,7 @@ the files are brought up to date afterwards without their own barriers,
 because a crash at any later point can be repaired by replaying the log.
 
 `sync_handle` sets today's durability floor. On Apple platforms it is
-`fsync`, not `F_FULLFSYNC`, so FYLO survives process death and kernel panics
+`fsync`, not `F_FULLFSYNC`, so BYCKR survives process death and kernel panics
 there but not power loss. Elsewhere it is `File::sync_all` (`fsync` on Linux,
 `FlushFileBuffers` on Windows), which does survive power loss on a disk that
 honours flushes.
@@ -88,7 +91,8 @@ commit, checkout, restore and merge, and the queue. Each of these first takes
 the collection lock and checkpoints the log, so the two mechanisms never
 overlap on one collection. The `EfsSidecarV1` profile also stays on the
 journal: its close-to-open, sidecar-pair and owner checks need their own
-review, and moving it is a later ADR.
+review, and moving it is a later ADR. (Amendment 2 puts sidecar-store
+document collections on the log.)
 
 ### 2. Files
 
@@ -107,9 +111,9 @@ exists only between "new segment durable" and "old segment removed".
 
 ### 3. Record format
 
-Defined and versioned in `fylo-format` (`LogSegment`, `LogRecord`), so the
+Defined and versioned in `byckr-format` (`LogSegment`, `LogRecord`), so the
 browser kernel and offline tooling share one parser. All integers are little
-endian. The checksum is CRC-32C, implemented in `fylo-format` with a
+endian. The checksum is CRC-32C, implemented in `byckr-format` with a
 known-answer test, so no dependency is added.
 
 Segment header, 32 bytes:
@@ -147,7 +151,7 @@ lists steps in apply order. Each step is a full post-image, never a delta, so
 replaying it twice gives the same result:
 
 - `write`: collection-relative path, blob index and length, SHA-256 of the
-  blob, file mode, owner and group when set, and the complete FYLO metadata
+  blob, file mode, owner and group when set, and the complete BYCKR metadata
   attribute set.
 - `move`: from and to paths (soft delete and restore), with the post-image
   attributes of the target.
@@ -226,10 +230,10 @@ on the collection lock as they do today. A process that holds the root's
 exclusive lease (`exec --loop --exclusive-root`) is where concurrent writers
 meet one queue.
 
-Clarified 2026-11-12: two `fylo exec` processes never write one root at the
-same time. Every `fylo exec` session, with or without `--exclusive-root`,
+Clarified 2026-11-12: two `byckr exec` processes never write one root at the
+same time. Every `byckr exec` session, with or without `--exclusive-root`,
 holds the root's kernel lease from its first request until it exits (ADR
-0003; "Root owner" in `README.md`). A second `fylo exec` on the same root gets
+0003; "Root owner" in `README.md`). A second `byckr exec` on the same root gets
 `EROOTLOCKED` for every request until the first exits; it does not wait for
 the collection lock.
 
@@ -239,7 +243,7 @@ the collection lock.
 - **Append or flush fails** (step 3), for example ENOSPC or EDQUOT: the
   segment is truncated back to its length before the append, the error is
   returned, and the log is closed for writes in this process until the
-  collection is reopened. FYLO never retries a failed flush on the same
+  collection is reopened. BYCKR never retries a failed flush on the same
   handle, because the kernel may already have dropped the dirty pages.
 - **Apply fails** (step 5): the record is durable but not acknowledged. The
   writer restores each touched file from its in-memory pre-image, rewrites the
@@ -336,9 +340,9 @@ after a checkpoint. While a collection has records since its last checkpoint,
 cannot see. A clean close checkpoints, so a root closed by the new binary
 opens in the old one. The released-rollback gate
 (`verify-rust-released-rollback.mjs`) gets a case for this, and the operations
-runbook says to close or run `fylo recover` before a downgrade.
+runbook says to close or run `byckr recover` before a downgrade.
 
-The browser and Wasm builds use the same code through `fylo-vfs`. Where the
+The browser and Wasm builds use the same code through `byckr-vfs`. Where the
 host has no flush, the log is exactly as durable as today's files are there.
 
 ## Implementation notes (2026-10-28)
@@ -396,7 +400,7 @@ source of truth, and the durability promise above.
   and the collection failed every read and write with `ENATIVE_FILE_SIZE`.
   Compaction reads the log with the snapshot's 256 MiB limit, so recovery and
   the next write fold such a log. A clean close is
-  `NativeWriteRoot::close_logs()`, which the write CLI and `fylo exec` (single
+  `NativeWriteRoot::close_logs()`, which the write CLI and `byckr exec` (single
   request and `--loop`) call on exit.
 - **Locks.** There is no `--exclusive-root` shortcut: a process started
   without that flag never checks the lease, so the file lock stays. A native
@@ -411,7 +415,7 @@ source of truth, and the durability promise above.
   cannot also fail the apply that leads there. The crash matrix gains raw-file
   `set-access`, `delete` and `restore` scenarios, which keep the journal's
   access and move failpoints covered.
-- **Setting.** The setting is `fylo.durability` in `application.json`:
+- **Setting.** The setting is `yckr.durability` in `application.json`:
   `"process"` (the default) or `"power-loss"`.
 
 ## Consequences
@@ -451,7 +455,7 @@ Costs:
 
 ## Verification
 
-- `fylo-format` unit and fuzz targets for the segment and record parser:
+- `byckr-format` unit and fuzz targets for the segment and record parser:
   truncation at every byte, bit flips, oversized lengths, LSN gaps and
   unknown kinds all stop the scan without panicking.
 - New failpoints, declared in `FAILPOINTS` so the crash matrix must reach
@@ -476,9 +480,9 @@ Costs:
 
 ## Operations
 
-- `fylo recover --collection <name>` replays and checkpoints.
-- `fylo inspect` reports the log's LSN range, segment size and checkpoint age.
-- Before a downgrade, close every writer or run `fylo recover` on each
+- `byckr recover --collection <name>` replays and checkpoints.
+- `byckr inspect` reports the log's LSN range, segment size and checkpoint age.
+- Before a downgrade, close every writer or run `byckr recover` on each
   collection.
 
 ## Amendment 1 (2026-11-21): the Windows start time comes from the process handle
@@ -493,16 +497,16 @@ On Windows, `process_identity` asked WMI for a process's start time by
 starting PowerShell (`Get-CimInstance Win32_Process`). On the ARM64 Windows
 test VM one call took 1.0 to 3.3 s, 10 s right after boot, and 47.7 s for a
 process that no longer exists. Section 4 computes the writer's own identity
-once per process, so every `fylo` process paid it on its first lock, which
+once per process, so every `byckr` process paid it on its first lock, which
 comes with its first write: the first `putData` took 1.6 to 5.0 s on
-26.45.07 while later ones took 6 to 60 ms. A host that stops `fylo` one
+26.45.07 while later ones took 6 to 60 ms. A host that stops `byckr` one
 second after its last request (TACHYON) could cut that write off. Checking
 another process's lock record paid it again, uncached.
 
 Decision: read the start time with `OpenProcess`
 (`PROCESS_QUERY_LIMITED_INFORMATION` and `PROCESS_SYNCHRONIZE`) and
 `GetProcessTimes`, in one function (`ProcessStartTime::creation` in
-`crates/fylo-storage-native/src/process_start_time.rs`, Windows only). Windows
+`crates/byckr-storage-native/src/process_start_time.rs`, Windows only). Windows
 still opens a process that has exited while another process holds a handle
 to it, for example the host that killed it, and WMI lists it no longer. So the
 function first asks `WaitForSingleObject` with a zero timeout: a process that
@@ -512,6 +516,340 @@ keeps whole microseconds, so the .NET ticks are
 equalled WMI's value for 12 of 12 processes, including the System process
 and `lsass.exe`, so lock records written by older versions still match. A
 process that does not exist reads as gone, as before. When Windows refuses to
-open a process (for example, access denied), FYLO still asks WMI, so a live
+open a process (for example, access denied), BYCKR still asks WMI, so a live
 owner is never read as gone. The two unsafe calls are listed in
 `docs/security/unsafe-inventory.md` (ADR 0004).
+
+## Amendment 2 (2026-11-21): one engine, two metadata stores
+
+Accepted 2026-11-21 (BYCKR Build Coordinator). BYCKR-PERF1.
+
+**Context.** ADR 0033 decided that the write-ahead log is BYCKR's one engine,
+and that a record's metadata is stored where the file-system probe (L1-4)
+records it: in extended attributes, or in a `<payload>.fylo-attrs` sidecar
+file (ADR 0010's format). Section 1 above still kept the
+`EfsSidecarV1` profile, today's sidecar store, on the undo journal. A network
+share has no usable extended attributes (on macOS NFS a `setxattr` writes an
+AppleDouble `._` file that other machines do not see), so a share gets
+sidecars, and Mesail's production root on ATLAS is such a share. Measured on
+ANVIL's NFS mount, one sidecar-store put on the journal made 1,053 file
+calls (180 opens, 27 flushes, 11 renames, 11 removals); a put on the log
+makes about 110 calls with one flush. A send of 25 documents took 25 such
+puts, because a batch needs the log.
+
+**Decision.** Section 1's scope covers both metadata stores. On Unix the
+native engine commits sidecar-store document collections through the log;
+the sidecar is written by the log's apply step, and recovery redoes it from
+the log exactly as it redoes document files.
+
+- The plan writes a record's sidecar as a step of its own in the same log
+  record: a created record gets a `create` step for its sidecar; a rewritten
+  payload gets a sidecar rewrite with the new binding; a metadata change
+  rewrites only the sidecar (the payload too only when its ownership
+  changes); a move moves both files.
+- The plan builds the sidecar bytes from the bytes it writes: the binding is
+  the SHA-256 of the planned payload, so no step reads a file back.
+  Metadata is never read from or written to extended attributes in the
+  sidecar store; pre-images of payload and sidecar are plain files.
+- A create refuses an orphan sidecar at the target, and a move refuses a
+  sidecar at the destination or a missing one at the source, with the
+  journal's `CorruptMetadata` errors.
+- A new payload and every sidecar get mode `0600`, as the journal gives them.
+- `commit_document_writes` (a batch in one record) works in both stores.
+- Raw-file collections stay on the journal in both stores (section 1's
+  implementation note), and so does every operation section 1 lists as out
+  of scope.
+- Windows: the sidecar store does not run there today. Binding a payload
+  and checking file owners need POSIX calls, so every sidecar-store write on
+  Windows is refused with `ENATIVE_UNSUPPORTED`, on the log or on the
+  journal. Until that changes, only Unix sidecar roots use the log; when the
+  store runs on Windows it uses the log too.
+- Transactions: the storage engine's one-collection batch
+  (`commit_document_writes`, the commit of a `storeTransaction`) works on a
+  sidecar root and commits as one log record, as on an xattr root. A sidecar
+  root therefore no longer needs to refuse a one-collection transaction with
+  `ETXNLAYOUT`; the machine layer's check (BYCKR-SDK-3) changes from "native
+  profile only" to "a profile whose documents use the log" (native, and the
+  sidecar store on Unix). A transaction over a raw-file collection, or on
+  Windows with the sidecar store, is still refused.
+
+Recovery, checkpoints, group commit and the durability promise are those of
+sections 4 to 9: the log record is flushed before any file changes, apply is
+redo-only, and a checkpoint flushes every file the steps name, sidecars
+included. A crash between a document's rename and its sidecar's leaves a
+record the log replays. The journal's sidecar failpoints
+(`after-record-payload-rename`, `after-record-sidecar-rename`) stay on the
+journal paths that still use them.
+
+**Fencing.** A writer reads the owner record once at the start of a commit
+under the collection lock, reuses that check until a commit point, and reads
+it again right before the log append (ADR 0033: one small read per commit).
+The undo journal reads it again at its start, at its commit marker and at a
+rollback. Before this amendment a sidecar-store put read it about 55 times.
+
+**Apply.** The applier sets a file's time and mode through the handle that
+wrote it. An NFS client flushes written data before it sets times, so the
+time the server keeps is the one the step names (checked on ANVIL from the
+server side for 100 B to 3 MB files).
+
+## Amendment 3 (2026-11-21): one commit over several collections (BYCKR-TXN2)
+
+- Status: **Accepted 2026-11-21 (BYCKR Build Coordinator)**
+- Asked for by: the user ("Yes, several"), for TACHYON and Mesail: one
+  commit per user action, such as a message and its outbox entry. Mesail's
+  largest action (a chat send) writes 6 to 8 collections and about 25
+  documents in one namespace.
+- Contract: ADR 0035, Amendment "Several collections".
+
+#### Problem
+
+Every collection has its own log, and one commit is one record in one
+collection's log. A transaction over collections A and B therefore needs one
+point at which all of its writes become durable together, and a recovery
+that never applies only part of it. On a network share (Mesail's production
+data on ATLAS) each flush costs about 30 to 230 ms, so the number of flushes
+per commit decides the cost.
+
+#### Options compared
+
+| | (i) One record in a namespace log | (ii) Parts in each collection log, then one commit marker |
+| --- | --- | --- |
+| Commit point | one append and **one flush** of the namespace log | each part appended to its collection log and **flushed** (N flushes, they may run in parallel), then a marker appended and flushed (one more) |
+| Flushes per commit (N collections) | 1, plus one per collection whose log segment is new since its last checkpoint | N + 1 |
+| Where a part lives until checkpoint | the namespace record; a copy is appended to the collection log without a flush | the collection log, flushed |
+| Recovery | each collection replays its own log as today, then applies the parts of namespace records it lacks, after its last record | recovery must read the marker log first; a prepared part with no marker is skipped in every collection, so each collection's replay depends on another file |
+| Undecided parts | none: a part exists in a collection log only after the commit point | a prepared part sits in a collection log between its flush and the marker; a single-collection commit after it must not be blocked or re-ordered by it, and a checkpoint must not fold an undecided part into the files |
+| Checkpoints | unchanged, plus one mark record in the namespace log before a collection removes its log | a checkpoint must wait for, or roll back, every undecided part it covers |
+| Locks | collection locks in name order, namespace log mutex last | the same |
+| Readers during apply | every collection is `writing` from before the commit point to after its apply | the same |
+| New files | one log per namespace, created on the first multi-collection commit, removed when settled | one marker log per namespace |
+| L1-3b | lives in the namespace folder under the namespace lease; does not use L1-3b's undo journal, which costs about 10 durable writes per operation | the same |
+
+**Decision: (i).** It is the only option with one flush per action, and
+each collection's own replay stays independent of the namespace file except
+for one final step. (ii) costs N + 1 flushes (8 to 9 for Mesail's chat send,
+about 0.3 to 2 s on ATLAS) and adds undecided state to every collection log.
+Building on L1-3b's namespace journal (the undo journal for catalog
+operations) was also rejected: an undo journal needs before-images and
+flushes per step, which is what ADR 0013 replaced.
+
+#### Files
+
+```text
+<namespace root>/.fylo-transactions/.namespace/log/segment.log
+```
+
+The segment format, record frame and checksums are ADR 0013's. The segment
+opens with a checkpoint record whose manifest is
+`{"format": "fylo.log-namespace-mark.v1", "collection": null}`. Record
+kinds:
+
+- **commit**, manifest `fylo.log-namespace-commit.v1`: a list of parts. A
+  part names its collection, the generation it publishes in that collection,
+  its blob range inside the record, and the collection's own commit manifest
+  (`fylo.log-commit.v1` steps and index delta).
+- **abort** (`fylo.log-abort.v1`): a commit whose apply was rolled back.
+- **checkpoint mark** (`fylo.log-namespace-mark.v1` with a collection): that
+  collection checkpointed its own log at a generation; every part of it at
+  or below that generation is durable in its files.
+
+A transaction that writes one collection never touches the namespace log.
+
+#### Commit protocol
+
+1. Lock every collection in **collection-name order**: its in-process
+   commit queue exclusively (other writers of this process wait), then its
+   collection lock file. Recovery of a collection runs here, as today.
+2. Plan each collection's part with the same planners as a one-collection
+   batch. Check the index room and the record limit (64 MiB in all).
+3. From here on, work in **request order** (the order of each collection's
+   first write). Publish `writing` in each collection's `state.json`,
+   creating its log segment if it has none.
+4. Append the one record to the namespace log and flush it once
+   (`F_FULLFSYNC` with `durability: "power-loss"`). **Commit point.**
+5. Apply each part, in request order.
+6. Append each part to its collection's log as an ordinary commit record,
+   without a flush. A segment created in step 3 is flushed once here, so its
+   name is durable before a later commit relies on it.
+7. Publish `stable` in each collection, in request order, and release the
+   locks.
+
+A failure before step 4 writes nothing. A failed apply in step 5 undoes
+every part from its in-memory pre-image, in reverse order, and appends an
+abort record (one more flush). If the undo or the abort fails, every
+collection stays `writing` and recovery completes the committed write, as
+ADR 0013 section 6 does for one collection.
+
+#### Why the unflushed copy is safe
+
+The copy of a part enters a collection's log under that collection's lock,
+before any later commit to the collection. A later commit flushes the whole
+log file, which makes the earlier copy durable too. So after a crash, a part
+missing from a collection's log is never followed by a durable record in
+that log: applying it after the log's last record is the commit order.
+
+#### Recovery order
+
+A collection's recovery (unchanged triggers: `writing`, a log longer than
+`state.json` records, a leftover log):
+
+1. Replay the collection's own log (ADR 0013 section 7).
+2. Compute what is durable in the collection: a v1 `state.json`, the
+   generation its segment opened at, its replayed records, and the highest
+   checkpoint mark for it in the namespace log. A v2 `state.json` is never
+   trusted for this, because it is published without a flush.
+3. Apply every part of a namespace commit record (not aborted), in LSN
+   order, whose generation is above that. Append its index delta when the
+   index log is trusted; otherwise rebuild the index from documents.
+4. Checkpoint and publish `stable`, as today.
+
+**Namespace settling.** A power cut can lose the `writing` state of a
+collection whose part is only in the namespace log; nothing would then
+trigger step 1. So before the first write of a process takes any collection
+lock, the process settles the namespace once: when a namespace log exists,
+it locks every collection the log names (name order), recovers each one that
+lacks a part and checkpoints the others, then removes the log, unless a newer
+commit arrived meanwhile. A clean close (`close_logs`) does the same, so a
+closed namespace has no namespace log and opens in an older release.
+
+#### Checkpoints
+
+A collection checkpoint is unchanged except for one step: after its files
+are flushed and before its log is removed, when the namespace log names the
+collection, it appends a checkpoint mark and flushes it. Without the mark, a
+later segment of that collection lost in a power cut would let recovery
+re-apply an old part over newer writes. The namespace log itself is removed
+only by settling (above).
+
+#### Locks
+
+Collection locks are taken in name order by every transaction, and a
+one-collection writer takes one lock, so no cycle can form. The namespace
+log's mutex is held only for an append and its flush, and is always the last
+lock taken. Two transactions over disjoint collections serialize only on
+that flush; they do not group-commit with each other in this version.
+
+#### Readers during apply
+
+- There is **no read snapshot across collections.** A reader without the
+  transaction handle may see collection A's new state before collection B's.
+- Every collection of the transaction is `writing` from step 3 until its own
+  `stable` in step 7, and readers of a `writing` collection wait, as today.
+- **Order guarantee:** parts are applied and collections become `stable` in
+  the order of each collection's first write in the request, not the lock
+  order. An application that writes its pointer last (an outbox entry, a
+  head row) can rely on this: once a reader sees the pointer, every
+  collection it points into has its new state or is still `writing`, where
+  the reader waits. It never finds the pointed-to document missing.
+
+#### Fencing
+
+Every append to the namespace log (the commit record in step 4, an abort
+record, a checkpoint mark) first checks the namespace lease with a fresh
+read of its record, as each collection-log append does under L1-3b. A writer
+that lost the lease fails with `EROOTLEASELOST` before the append, so it
+never reaches the commit point, and nothing it planned is applied.
+
+#### Network roots: close-to-open reads
+
+On a network root (NFS, SMB) the client may answer a `stat` from cached
+attributes. So every decision of settling and recovery is made from a fresh
+open and read, never from cached attributes: whether the namespace log
+exists (an open of its segment, not a `stat` of its folder), its records and
+marks (read whole after an open), and each collection's `state.json` and log
+segment (read after an open, as today). This is the rule L1-3 follows for the
+lease record.
+
+An open and a read are not enough on macOS NFS: within the attribute cache
+time the client returns data up to 5 s old (1.6 s with `F_NOCACHE`), as
+BYCKR-L1-3 measured. So the namespace log, its marks and every `state.json`
+that settling and recovery read go through L1-3's fresh-read helper, the one
+the lease record uses. There is one helper; this slice adds no second copy.
+
+#### Readers after a power cut
+
+A power cut (of the writer, or of the storage server of a network root) can
+leave a part only in the namespace log, with its collection's `state.json`
+showing an older stable generation. Until a writer settles the namespace, a
+reader must not serve that older state. The rule:
+
+- A namespace log names, per collection, the highest generation of its
+  parts. A reader of a collection the log names whose `state.json` is
+  `stable` at a lower generation treats the collection as `writing`: it
+  retries as for a collection log with an unapplied record, then answers
+  `EENGINE_NAMESPACE_UNSETTLED` (below). The next writer settles the
+  namespace and the reader then sees the new state.
+- Each reader process reads the namespace log (open and read) at its first
+  read of the namespace, again whenever it sees a collection's generation go
+  backwards (only a lost write on the storage can cause that), and again
+  whenever the log's identity (segment nonce and length) differs from what it
+  cached. While a live writer holds the namespace, the collections it
+  commits are `writing` until their parts are applied and copied, so a
+  reader never needs more than this.
+- Collections the log does not name pay nothing; a collection it names pays
+  one integer comparison per read while the cached log is current.
+- **The wait is bounded.** A reader does not settle the namespace itself: it
+  may hold no lease and no write access, and a read-only tool must not write.
+  After the normal read retries it fails with `EENGINE_NAMESPACE_UNSETTLED`
+  (retryable), whose message says that a writer must open the root (any
+  write, or `byckr recover`) and that the read can then run again. A
+  collection the log does not hold back reads normally meanwhile.
+
+#### Limits (answers for Mesail and TACHYON)
+
+- **Collections per transaction:** no limit of its own. The transaction's
+  limits bound it: 1,000 writes, 8 MiB of documents, and one record of at
+  most 64 MiB. Each extra collection costs two `state.json` renames and one
+  unflushed append (plus one flush the first time after its checkpoint).
+- **Time limit of an open handle:** the same for any number of collections:
+  default 30,000 ms, at most 300,000 ms. Writes are held in memory until
+  commit; locks are taken only at commit. Other writes to a collection the
+  handle has written, in the same session, answer `ETXNBUSY`.
+- **`createCollection` inside a transaction:** not allowed (`ETXNSCOPE`).
+  It is a journal operation with its own catalog update and checkpoint, so
+  joining it to the record is not cheap. Create collections before `begin`.
+
+#### Windows
+
+- The namespace log uses the same segment code, flush and directory flush as
+  collection logs; Windows runs it in the Windows lane.
+- A segment handle is closed before its folder is removed (Windows cannot
+  remove a folder holding an open file): settling drops the namespace log's
+  handle before removing it, as `end_busy` does for collection logs.
+- A reader that loses the race with a `state.json` rename sees access
+  denied on Windows; this is already read as "the generation moved" and
+  retried.
+
+#### Failpoints and tests
+
+New failpoints: `before-namespace-log-sync`, `after-namespace-log-sync`,
+`after-namespace-apply-part`, `before-namespace-collection-append`. The crash
+matrix gains a namespace transaction scenario that reaches each of them.
+Tests in `crates/byckr-storage-native/tests/namespace_transaction.rs`: two
+and three collections, a failing write writes nothing, raw-file and repeated
+collections refused, a part lost from a collection log is recovered,
+overlapping transactions in three threads never deadlock, a crash at each
+failpoint in a child process leaves all or nothing, a checkpoint mark stops
+an old part from returning, and a reader that follows the last write never
+finds its target missing.
+
+#### Costs
+
+- A namespace log appears on the first multi-collection commit and stays
+  until settling or a clean close.
+- A clean close of a namespace with a namespace log flushes one mark per
+  collection it names before removing it.
+- Recovery reads the namespace log once per collection it recovers.
+- Measured (release build, 25 writes, 20 rounds; 2026-11-21): one
+  transaction over 7 collections costs about the same as 7 separate commits
+  (internal disk p50 14.9 ms against 12.0 ms; ANVIL NFS p50 179 ms against
+  157 ms). The gain is all or nothing and the stated order, not speed: per
+  collection there are still two `state.json` renames, and each part's
+  bytes are written twice (namespace record and collection copy).
+
+#### Possible follow-ups (BYCKR-TXN3, after the release)
+
+- Collection copies that point at the namespace record instead of
+  repeating its blobs, so a part's bytes are written once before the
+  checkpoint.
+- Fewer publication renames per collection in a transaction.

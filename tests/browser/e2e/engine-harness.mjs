@@ -3,7 +3,7 @@
 // answer is held against.
 //
 // Parity is the point. Each scenario runs once in the browser over OPFS and
-// once through `fylo-rust exec --loop` over a temporary directory, with the
+// once through `byckr exec --loop` over a temporary directory, with the
 // same caller-chosen identifiers, and the answers must match frame for frame
 // once the fields that legitimately differ (timings, the build) are removed.
 
@@ -30,16 +30,16 @@ const REPOSITORY = fileURLToPath(new URL('../../../', import.meta.url))
 const TARGET = process.env.CARGO_TARGET_DIR
     ? resolve(process.env.CARGO_TARGET_DIR)
     : join(REPOSITORY, 'target')
-const NATIVE = join(TARGET, 'release', process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+const NATIVE = join(TARGET, 'release', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 
 let nativeBuilt = false
 
-/** The release `fylo-rust`, built once per test process (a no-op when current). */
+/** The release `byckr`, built once per test process (a no-op when current). */
 export function nativeBinary() {
-    if (!nativeBuilt && process.env.FYLO_E2E_SKIP_NATIVE_BUILD !== '1') {
+    if (!nativeBuilt && process.env.BYCKR_E2E_SKIP_NATIVE_BUILD !== '1') {
         execFileSync(
             'cargo',
-            ['build', '--quiet', '--release', '--locked', '-p', 'fylo-cli', '--bin', 'fylo-rust'],
+            ['build', '--quiet', '--release', '--locked', '-p', 'byckr-cli', '--bin', 'byckr'],
             { cwd: REPOSITORY, stdio: ['ignore', 'ignore', 'inherit'] }
         )
     }

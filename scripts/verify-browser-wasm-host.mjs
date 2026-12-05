@@ -1,13 +1,13 @@
 // Drive the browser module through a real host table.
 //
-// `fylo-wasm` has no filesystem of its own, so nothing about it is exercised
+// `byckr-wasm` has no filesystem of its own, so nothing about it is exercised
 // until an embedder fills the twelve-function table. A browser cannot run in
 // `bun test`, but the boundary being tested is not browser-specific: it is
 // pointer handoff, errno mapping, the directory-listing retry, and the packed
 // response. Backing the table with `node:fs` runs exactly the code a Worker
 // will run over OPFS, against storage this script can inspect afterwards.
 //
-// Usage: node scripts/verify-browser-wasm-host.mjs [--module <path>] [--binary <native fylo-rust>]
+// Usage: node scripts/verify-browser-wasm-host.mjs [--module <path>] [--binary <native byckr>]
 //          [--output <path>]
 
 import { CargoArtifacts } from './cargo-artifacts.mjs'
@@ -51,14 +51,14 @@ import {
 } from '../src/browser/host-vfs.mjs'
 
 const modulePath = resolve(
-    option('--module') ?? CargoArtifacts.path('wasm32-unknown-unknown/release/fylo_wasm.wasm')
+    option('--module') ?? CargoArtifacts.path('wasm32-unknown-unknown/release/byckr_wasm.wasm')
 )
 const output = resolve(option('--output') ?? CargoArtifacts.path('browser/browser-wasm-host.json'))
 // The native binary pushes the schemas the module validates with: a browser
 // build has no regex compiler (ADR 0017 section 4).
 const nativeBinary = resolve(
     option('--binary') ??
-        CargoArtifacts.path('release', process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+        CargoArtifacts.path('release', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
 const root = mkdtempSync(join(tmpdir(), 'fylo-browser-'))
 

@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://d31ma.github.io/Fylo/api/query/v1/structured.schema.json",
+    "$id": "https://d31ma.github.io/BYCKR/api/query/v1/structured.schema.json",
     "title": "FYLO structured query v1",
     "type": "object",
     "properties": {

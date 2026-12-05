@@ -10,8 +10,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { testFolder } from '../helpers/root.js'
 
-const required = process.env.FYLO_REQUIRE_EFS_PROFILE === '1'
-const binary = path.resolve(process.env.FYLO_BINARY ?? 'dist-bin/fylo')
+const required = process.env.BYCKR_REQUIRE_EFS_PROFILE === '1'
+const binary = path.resolve(process.env.BYCKR_BINARY ?? 'dist-bin/fylo')
 const profile = 'efs-sidecar-v1'
 const id = '4VRNF52JPCO'
 const rawId = '4VRNF52JPCP'

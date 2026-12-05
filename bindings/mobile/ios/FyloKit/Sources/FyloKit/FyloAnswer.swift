@@ -2,19 +2,19 @@ import CFylo
 import Foundation
 
 /// One answer of a C call: its status and the JSON FYLO gave back. The
-/// buffer is copied and returned to `fylo_bytes_free` at once.
+/// buffer is copied and returned to `byckr_bytes_free` at once.
 struct FyloAnswer {
     let status: FyloCallStatus
     let json: Data
 
-    init(_ status: FyloStatus, _ bytes: FyloBytes) {
+    init(_ status: ByckrStatus, _ bytes: ByckrBytes) {
         self.status = FyloCallStatus(status)
         self.json = FyloAnswer.copy(bytes)
-        fylo_bytes_free(bytes)
+        byckr_bytes_free(bytes)
     }
 
     /// Throw the error of a call that did not work; a call that worked may
-    /// answer no JSON at all, as `fylo_open` does.
+    /// answer no JSON at all, as `byckr_open` does.
     func check() throws {
         try requireOk()
     }
@@ -50,7 +50,7 @@ struct FyloAnswer {
         )
     }
 
-    private static func copy(_ bytes: FyloBytes) -> Data {
+    private static func copy(_ bytes: ByckrBytes) -> Data {
         guard let pointer = bytes.ptr else { return Data() }
         return Data(bytes: pointer, count: bytes.len)
     }

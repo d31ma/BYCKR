@@ -17,7 +17,7 @@ env:
     RUST_BACKTRACE: '1'
     # Tests open roots in the runner's temp folder, on the system disk
     # (ADR 0032).
-    FYLO_ALLOW_SYSTEM_DISK: '1'
+    YCKR_ALLOW_SYSTEM_DISK: '1'
 
 jobs:
     sanitizers:
@@ -38,21 +38,21 @@ jobs:
               run: >-
                   RUSTFLAGS="-Zsanitizer=address"
                   cargo +nightly-2026-07-20 test --locked
-                  -p fylo-format -p fylo-query -p fylo-storage-native --lib
+                  -p byckr-format -p byckr-query -p byckr-storage-native --lib
                   -Zbuild-std --target x86_64-unknown-linux-gnu
 
             - name: Run portable and native libraries under LeakSanitizer
               run: >-
                   RUSTFLAGS="-Zsanitizer=leak"
                   cargo +nightly-2026-07-20 test --locked
-                  -p fylo-format -p fylo-query -p fylo-storage-native --lib
+                  -p byckr-format -p byckr-query -p byckr-storage-native --lib
                   -Zbuild-std --target x86_64-unknown-linux-gnu
 
             - name: Run portable and native libraries under ThreadSanitizer
               run: >-
                   RUSTFLAGS="-Zsanitizer=thread"
                   cargo +nightly-2026-07-20 test --locked
-                  -p fylo-format -p fylo-query -p fylo-storage-native --lib
+                  -p byckr-format -p byckr-query -p byckr-storage-native --lib
                   -Zbuild-std --target x86_64-unknown-linux-gnu
 
     fuzz:

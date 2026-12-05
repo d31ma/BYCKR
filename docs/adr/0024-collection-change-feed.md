@@ -2,18 +2,18 @@
 
 - Status: **Accepted** (built 2026-11-11; the subscription in section 6 is designed, not built; section 7 amended 2026-11-11)
 - Date: **2026-11-11**
-- Owners: **FYLO maintainers**
+- Owners: **BYCKR maintainers**
 - Request: Mesail's F4 (CADUCEUS), part 1
-- Related: ADR 0007 (replication stays outside FYLO), ADR 0013, ADR 0015,
+- Related: ADR 0007 (replication stays outside BYCKR), ADR 0013, ADR 0015,
   ADR 0016
 
 ## Context
 
 Mesail syncs devices from a log of changes per conversation. Today its
-`messaging` service writes that log itself, because FYLO has no way to ask
+`messaging` service writes that log itself, because BYCKR has no way to ask
 "what changed in this collection since I last looked?".
 
-What FYLO had when this was written:
+What BYCKR had when this was written:
 
 - The README described an `events/<collection>.ndjson` journal. Only the
   separate JavaScript browser engine (`fylo-web.mjs`) writes it. The Rust
@@ -64,7 +64,7 @@ commit.
 
 Why coalesced, not a full history:
 
-- `fylo compact` keeps only the newest entry of each document, at its
+- `byckr compact` keeps only the newest entry of each document, at its
   original LSN. A full per-change history would need a second log that
   compaction does not touch, and a retention rule to bound it. A coalesced
   feed gives the same answer before and after compaction.
@@ -92,8 +92,8 @@ LSNs start again from 1, because then an old LSN would point into a
 different history:
 
 - a drop and re-create of the collection;
-- `fylo pack`, `fylo rekey` (which packs) and import into a new `.vdbx`;
-- a move to the segments layout (`fylo layout --to segments`);
+- `byckr pack`, `byckr rekey` (which packs) and import into a new `.vdbx`;
+- a move to the segments layout (`byckr layout --to segments`);
 - an older copy of the files put back (the cursor's LSN is then past the
   collection's next LSN).
 
@@ -106,7 +106,7 @@ catalog descriptor (`changeLineage`): the directory catalog for directory
 roots and the descriptor in the collection's directory block for `.vdbx`.
 The cursor carries it, and a cursor whose lineage differs is expired.
 
-- Older FYLO builds read a descriptor with this key: the descriptor parser
+- Older BYCKR builds read a descriptor with this key: the descriptor parser
   has no `deny_unknown_fields`.
 - A collection made before this change has no lineage until one of those
   operations runs; its cursors carry `0`, and only the LSN bound protects
@@ -121,7 +121,7 @@ The cursor carries it, and a cursor whose lineage differs is expired.
 - **Segments layout and `.vdbx`:** yes, natively, in WASI and in
   `fylo-browser.wasm` (which reads `.vdbx`).
 - **Files layout:** refused with `ELAYOUTUNSUPPORTED`, naming
-  `fylo layout <collection> --to segments`. Keeping a feed there would need
+  `byckr layout <collection> --to segments`. Keeping a feed there would need
   a new durable log beside the write-ahead log, which this decision avoids.
 - **Raw-file collections and buckets:** refused the same way.
 - **The JavaScript browser engine (`fylo-web.mjs`):** served from its own
@@ -137,12 +137,12 @@ The cursor carries it, and a cursor whose lineage differs is expired.
 The feed keeps every document's newest change for as long as the document
 (or its soft-deleted tombstone) is kept. Nothing is trimmed by age or count.
 A document removed for good, with no tombstone, would leave the feed
-without a trace of it; FYLO has no such operation today, and one would need
+without a trace of it; BYCKR has no such operation today, and one would need
 to record its removal here first.
 
 ### 6. Subscription (designed, not built)
 
-A later step can push changes instead of being polled. FYLO opens no
+A later step can push changes instead of being polled. BYCKR opens no
 listener and runs no server, so a subscription lives inside a session the
 application already runs:
 
@@ -251,7 +251,7 @@ Limits, stated and not fixed:
 
 ## Verification
 
-- `crates/fylo-machine/tests/change_feed.rs`: pages, coalescing, delete
+- `crates/byckr-machine/tests/change_feed.rs`: pages, coalescing, delete
   and restore, a commit of many documents across pages, compaction, drop and
   re-create (`ECURSOR_EXPIRED`), a cursor past the end, bad cursors and
   limits, the files layout refused, and a move to segments and back to files.

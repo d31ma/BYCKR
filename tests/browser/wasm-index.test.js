@@ -58,7 +58,7 @@ describe('browser Wasm index integration', () => {
     test('executes the versioned compiled Wasm module against the golden query fixture', async () => {
         const wasmUrl = new URL('../../dist-web/fylo-index.wasm', import.meta.url)
         if (!existsSync(wasmUrl)) {
-            if (process.env.FYLO_REQUIRE_WASM === '1') {
+            if (process.env.BYCKR_REQUIRE_WASM === '1') {
                 throw new Error('dist-web/fylo-index.wasm is required by this test run')
             }
             return

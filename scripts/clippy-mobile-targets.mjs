@@ -4,15 +4,15 @@ import { spawn } from 'node:child_process'
 import { MobileTargets } from './mobile/mobile-targets.mjs'
 
 const PACKAGES = [
-    'fylo-format',
-    'fylo-query',
-    'fylo-vfs',
-    'fylo-xattr',
-    'fylo-identity',
-    'fylo-storage-native',
-    'fylo-engine',
-    'fylo',
-    'fylo-ffi'
+    'byckr-format',
+    'byckr-query',
+    'byckr-vfs',
+    'byckr-xattr',
+    'byckr-identity',
+    'byckr-storage-native',
+    'byckr-engine',
+    'byckr',
+    'byckr-ffi'
 ]
 
 for (const target of MobileTargets.all()) {

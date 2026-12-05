@@ -3,7 +3,7 @@
 Drop-in clients that let an app use Fylo like a library — no npm, no native
 addon. There are two kinds, sharing the same method names:
 
-- **Thin shims** spawn the compiled `fylo` binary and speak the machine protocol
+- **Thin shims** spawn the compiled `byckr` binary and speak the machine protocol
   over stdin/stdout. Install one binary, drop in one file for your language.
 - **Local-only clients** embed Fylo's engine on-device (a phone or a browser
   can't spawn the binary). Reads and writes hit the device's own OPFS store —
@@ -22,7 +22,7 @@ addon. There are two kinds, sharing the same method names:
 | Java     | `java/Fylo.java` | none (JDK)      |
 | Dart     | `dart/fylo.dart` | none (SDK)      |
 
-Rust apps link the engine directly through the `fylo` crate, so there is no
+Rust apps link the engine directly through the `byckr` crate, so there is no
 Rust shim.
 
 ### Local-only clients (embed the engine on-device)
@@ -30,8 +30,8 @@ Rust shim.
 | Platform         | File                           | How                                                                                                          |
 | ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Browser (JS)     | `browser/fylo.js` loader       | OPFS store                                                                                                   |
-| Android (native) | `io.github.d31ma:fylo-android` | FYLO's native engine through JNI ([Android native engine](#android-native-engine-iogithubd31mafylo-android)) |
-| iOS (native)     | `FyloKit` Swift package        | FYLO's native engine through its C library ([iOS native engine](#ios-native-engine-fylokit))                 |
+| Android (native) | `io.github.d31ma:fylo-android` | BYCKR's native engine through JNI ([Android native engine](#android-native-engine-iogithubd31mafylo-android)) |
+| iOS (native)     | `FyloKit` Swift package        | BYCKR's native engine through its C library ([iOS native engine](#ios-native-engine-fylokit))                 |
 
 The browser client does not support raw-file buckets, schemas, or field
 encryption in this release; see [Local-only limits](#local-only-limits).
@@ -52,8 +52,8 @@ irm https://fylo.del.ma/install.ps1 | iex
 
 The installer grabs the right binary for your OS/arch from the latest
 [GitHub release](https://github.com/d31ma/Fylo/releases), verifies its checksum,
-and puts `fylo` on your PATH. Or pick a build from the
-[download page](https://fylo.del.ma/download). Then verify: `fylo --help`.
+and puts `byckr` on your PATH. Or pick a build from the
+[download page](https://fylo.del.ma/download). Then verify: `byckr --help`.
 
 ## Get the client for your language
 
@@ -65,6 +65,15 @@ machine protocol). Grab the one file for your language:
 curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/fylo-clients.tar.gz | tar -xz
 # then copy e.g. clients/python/fylo.py into your project
 ```
+
+**New names.** Each language also has a `byckr` file beside its `fylo` file:
+`node/byckr.mjs`, `python/byckr.py`, `ruby/byckr.rb`, `php/byckr.php`,
+`dart/byckr.dart`, `go/byckr.go`, `csharp/Byckr.cs`, `java/Byckr.java` and
+`browser/byckr.js`. Copy it together with the `fylo` file. `Byckr` is the same
+client and starts the `byckr` program unless you name another one; `Fylo` keeps
+working for one release. In Go, C#, Java and Dart, `Byckr` opens a `Fylo`
+(`fylo.OpenByckr`, `Byckr.Open`, `Byckr.open`); the type keeps its name until
+the clients move fully.
 
 ## The API
 
@@ -94,7 +103,7 @@ batch, bulk, deleted-document, and join helpers. Compact compiled-language
 shims intentionally expose a smaller dedicated-method set. Use the raw
 `request(op)` escape hatch for an operation that has no dedicated method in your
 language (including branching and schema administration); the authoritative
-operation list is in `fylo --help` and `api/machine/v1/operations.json`.
+operation list is in `byckr --help` and `api/machine/v1/operations.json`.
 
 Most shims unwrap and return the operation's `result`. Java returns the
 validated raw response JSON string from its dedicated methods, so callers
@@ -127,7 +136,7 @@ await db.queue.ack('jobs.resize', 'image-workers', delivery)
 
 Other languages use the naming convention in the table. Delivery is at least
 once, so handlers must be idempotent. `queueClaim` returns opaque `receipt`
-values that fence stale workers. FYLO remains one-owner-per-root: concurrent
+values that fence stale workers. BYCKR remains one-owner-per-root: concurrent
 tasks share one engine process; this is brokerless local execution, not a
 distributed cloud queue.
 
@@ -305,16 +314,16 @@ Per-record access was removed. No shim sends a `uid`, `gid`, `groups`, or
 `access` field with `EBADREQUEST`.
 
 Access is now granted per application identity on a protected `.vdbx`
-database. The shim's `fylo` process opens the database as one identity. Set the
-identity with `fylo.identity` in `application.json` or with `FYLO_IDENTITY`,
-and pin the expected signer with `fylo.trustAnchor` or `FYLO_TRUST_ANCHOR`. An
+database. The shim's `byckr` process opens the database as one identity. Set the
+identity with `yckr.identity` in `application.json` or with `YCKR_IDENTITY`,
+and pin the expected signer with `yckr.trustAnchor` or `YCKR_TRUST_ANCHOR`. An
 administrator grants each identity `read`, `write`, or `admin` with
-`fylo access grant`. To move an existing root, see
+`byckr access grant`. To move an existing root, see
 [Migrating to protected databases](../docs/migrating-to-protected-databases.md).
 
 ## How the shims work
 
-Each thin shim spawns **one** long-lived process — `fylo exec --loop --root <db>` —
+Each thin shim spawns **one** long-lived process — `byckr exec --loop --root <db>` —
 and talks to it over stdin/stdout as newline-delimited JSON: one request object
 per line, one response object per line, in order. The process keeps the engine
 (indexes, catalog) warm across every call, so you pay startup once, not per
@@ -338,7 +347,7 @@ console.log(identity.runtimeVersion, identity.commit, identity.machine)
 ```
 
 Every binary-backed shim accepts an optional `application.json` configuration
-path. Settings live under `fylo`, with nested keys such as `fylo.shard.width`.
+path. Settings live under `byckr`, with nested keys such as `yckr.shard.width`.
 The former `env` file/map option is replaced by `config`:
 
 | SDK             | Configuration                                                                  |
@@ -374,8 +383,8 @@ explicitly selected missing file, invalid setting, or missing secret reference
 fails initialization.
 
 Keep `.env` beside that configuration file and use it only for secrets. Reference
-them explicitly with `"encryption": { "key": "${FYLO_ENCRYPTION_KEY}" }` and
-`"cipher": { "salt": "${FYLO_CIPHER_SALT}" }`. Configure both references together
+them explicitly with `"encryption": { "key": "${BYCKR_ENCRYPTION_KEY}" }` and
+`"cipher": { "salt": "${BYCKR_CIPHER_SALT}" }`. Configure both references together
 or omit both; literal credentials in JSON are rejected.
 Inherited environment secrets take precedence over the adjacent `.env`; all
 unreferenced variables are ignored. Loading configuration never mutates the
@@ -388,7 +397,7 @@ tenant data. Keep secret files out of source control and owner-readable only
 reference contract.
 
 The browser client does not implicitly read these files because it does
-not spawn the native FYLO binary. Configure its storage adapter directly,
+not spawn the native BYCKR binary. Configure its storage adapter directly,
 and never publish native secrets in website JSON or bundles.
 
 `exclusiveRoot` makes a competing loop reject its startup handshake with
@@ -451,7 +460,7 @@ directly — fully offline, no backend, no network.
 For a regular website, add a version-pinned loader to the document head:
 
 ```html
-<script src="https://d31ma.github.io/FYLO/version/26.45.07/fylo.js"></script>
+<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></script>
 ```
 
 Then open the browser-local database from your application code:
@@ -466,19 +475,19 @@ const metadata = await db.users.get(id).metadata()
 const doc = await db.users.latest(id)
 ```
 
-Use `https://d31ma.github.io/FYLO/version/latest/fylo.js` when you intentionally
+Use `https://d31ma.github.io/BYCKR/version/latest/fylo.js` when you intentionally
 want the newest release. For direct ESM imports, the engine is published beside
 the loader:
 
 ```js
-import { createBrowserClient } from 'https://d31ma.github.io/FYLO/version/26.45.07/fylo-web.mjs'
+import { createBrowserClient } from 'https://d31ma.github.io/BYCKR/version/26.45.07/fylo-web.mjs'
 
 const db = createBrowserClient()
 await db.ready()
 ```
 
 The loader is executable code with the embedding origin's authority, including
-access to that origin's FYLO data. Production applications should pin the
+access to that origin's BYCKR data. Production applications should pin the
 immutable version path; use the mutable `version/latest/` alias only for a
 controlled upgrade policy. Higher-assurance deployments should download the
 loader and all adjacent module, worker, and Wasm assets from the matching
@@ -487,7 +496,7 @@ allowed script, module, worker, and asset origins with CSP. Subresource
 integrity on `fylo.js` alone cannot authenticate the modules it imports
 dynamically.
 
-Enable the worker-hosted Wasm index scanner, or mount a user-selected FYLO root:
+Enable the worker-hosted Wasm index scanner, or mount a user-selected BYCKR root:
 
 ```js
 const local = createBrowserClient({ storage: 'opfs', worker: true, wasm: true })
@@ -529,7 +538,7 @@ in this release:
 
 Such requests fail with the error code `EBROWSER_UNSUPPORTED` instead of being
 ignored. Use the native
-`fylo` binary, through any binary-backed shim, when you need them. Create each
+`byckr` binary, through any binary-backed shim, when you need them. Create each
 collection before its first write; writing to a collection that does not exist
 fails with `Collection not found`.
 
@@ -537,8 +546,8 @@ fails with `Collection not found`.
 
 ### Android native engine (`io.github.d31ma:fylo-android`)
 
-Since ADR 0026 an Android app links FYLO's **native engine**: the same Rust
-engine as the `fylo` binary, with real files, `.vdbx` databases, schemas,
+Since ADR 0026 an Android app links BYCKR's **native engine**: the same Rust
+engine as the `byckr` binary, with real files, `.vdbx` databases, schemas,
 identities and field encryption.
 (iOS gets the same engine through the Swift package `FyloKit`; see
 [iOS native engine](#ios-native-engine-fylokit).)
@@ -551,7 +560,7 @@ release asset and is published to GitHub Packages:
 dependencyResolutionManagement {
     repositories {
         maven {
-            url = uri("https://maven.pkg.github.com/d31ma/FYLO")
+            url = uri("https://maven.pkg.github.com/d31ma/BYCKR")
             credentials { username = "<github user>"; password = "<token with read:packages>" }
         }
     }
@@ -572,7 +581,7 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
 ```
 
 - Results are `org.json` objects with the machine protocol's shapes;
-  failures throw `FyloException` with FYLO's error `code`.
+  failures throw `FyloException` with BYCKR's error `code`.
 - `create.mode` is `"plain"`, `"encrypted"` (with a key) or `"protected"`
   (with an `"admin"` identity). A missing database is created only when the
   options say so.
@@ -589,7 +598,7 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
 - Leave the database out of Android's backups (`android:dataExtractionRules`),
   so the file never leaves the device without its key.
 - `.vdbx` databases are the supported layout on phones. The C ABI under the
-  AAR (`fylo.h`, `crates/fylo-ffi`) is also usable from other native code.
+  AAR (`byckr.h`, `crates/byckr-ffi`) is also usable from other native code.
 
 ### iOS native engine (`FyloKit`)
 
@@ -613,7 +622,7 @@ try db.close()
 ```
 
 - Results are dictionaries with the machine protocol's shapes; failures throw
-  `FyloError` with FYLO's error `code`. The key rules are Android's above.
+  `FyloError` with BYCKR's error `code`. The key rules are Android's above.
 - **`ios-keychain:<label>` identities** keep a P-256 key in the Data
   Protection keychain, readable after the first unlock, on this device only,
   never synchronized to iCloud: `FyloIdentity.create("ios-keychain:app.device")`,

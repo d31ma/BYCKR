@@ -7,8 +7,8 @@ import { testFolder } from '../helpers/root.js'
 
 const roots = []
 const repoRoot = process.cwd()
-const binaryPath = process.env.FYLO_BINARY
-    ? path.resolve(process.env.FYLO_BINARY)
+const binaryPath = process.env.BYCKR_BINARY
+    ? path.resolve(process.env.BYCKR_BINARY)
     : path.join(repoRoot, 'dist-bin', process.platform === 'win32' ? 'fylo.exe' : 'fylo')
 const shimRoot = path.join(repoRoot, 'clients')
 
@@ -64,7 +64,7 @@ async function requireCommand(command) {
 
 beforeAll(async () => {
     await mkdir(path.dirname(binaryPath), { recursive: true })
-    if (process.env.FYLO_SKIP_BINARY_BUILD === '1') return
+    if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
     const build = await run(['bun', 'run', 'build:exe'], { timeout: 120_000 })
     expectSuccess('bun run build:exe', build)
 })
@@ -135,11 +135,11 @@ describe('client shim interop via fylo exec --loop', () => {
             readFile(path.join(repoRoot, 'application.example.json'), 'utf8'),
             readFile(path.join(repoRoot, '.gitignore'), 'utf8')
         ])
-        expect(example).toContain('FYLO_ENCRYPTION_KEY=')
-        expect(example).toContain('FYLO_CIPHER_SALT=')
-        expect(example).not.toContain('FYLO_SHARD_WIDTH=')
-        expect(example).not.toContain('FYLO_ROOT=')
-        expect(JSON.parse(application).fylo.shard.width).toBe(1)
+        expect(example).toContain('BYCKR_ENCRYPTION_KEY=')
+        expect(example).toContain('BYCKR_CIPHER_SALT=')
+        expect(example).not.toContain('YCKR_SHARD_WIDTH=')
+        expect(example).not.toContain('YCKR_ROOT=')
+        expect(JSON.parse(application).yckr.shard.width).toBe(1)
         expect(ignore.split(/\r?\n/)).toContain('.env')
     })
 
@@ -321,12 +321,12 @@ with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     db.queue_publish('python.decorated.fail', {'job': 4})
     @db.queue_consumer('python.decorated.fail', 'decorated-worker', max_attempts=1)
     def consume_failure(delivery):
-        raise RuntimeError('FYLO_SENTINEL_SECRET_MUST_NOT_PERSIST')
+        raise RuntimeError('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
     failure_summary = consume_failure()
     failure_letters = db.queue_dead_letters('python.decorated.fail', 'decorated-worker')
     assert failure_summary['deadLettered'] == 1, failure_summary
     assert failure_letters[0]['reason'] == 'queue handler failed', failure_letters
-    assert 'FYLO_SENTINEL_SECRET_MUST_NOT_PERSIST' not in json.dumps(failure_letters), failure_letters
+    assert 'BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST' not in json.dumps(failure_letters), failure_letters
     db.create_collection('users')
     doc_id = db.put_data('users', {'name': 'Ada', 'score': 90})
     doc = db.get_latest('users', doc_id)
@@ -363,7 +363,7 @@ const db = new Fylo(${JSON.stringify(root)}, {
 })
 try {
   const identity = await db.handshake()
-  if (identity.protocolVersion !== 1) throw new Error('bad handshake protocol')
+  if (identity.protocolVersion !== 2) throw new Error('bad handshake protocol')
   if (identity.machine.maxRequestBytes !== 1024) throw new Error('bad handshake request limit')
   let bounded = false
   try {
@@ -389,7 +389,7 @@ try {
   if (handled[0] !== 2 || consumed.acknowledged !== 1) throw new Error('queue decorator did not ack')
   await db.queue.publish('node.decorated.fail', { job: 3 })
   const fail = db.queue.consumer('node.decorated.fail', 'decorated-worker', { maxAttempts: 1 })(
-    async () => { throw new Error('FYLO_SENTINEL_SECRET_MUST_NOT_PERSIST') }
+    async () => { throw new Error('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST') }
   )
   const failed = await fail()
   if (failed.deadLettered !== 1) throw new Error('queue decorator did not dead-letter')
@@ -397,7 +397,7 @@ try {
   if (failureLetters[0]?.reason !== 'queue handler failed') {
     throw new Error('queue decorator did not use the generic failure reason')
   }
-  if (JSON.stringify(failureLetters).includes('FYLO_SENTINEL_SECRET_MUST_NOT_PERSIST')) {
+  if (JSON.stringify(failureLetters).includes('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')) {
     throw new Error('queue decorator persisted handler exception text')
   }
   await db.createCollection('users')
@@ -485,7 +485,7 @@ try {
             config,
             JSON.stringify({
                 application: { name: 'host-app' },
-                fylo: { root: '/this/root/must/not/win', shard: { width: 2 } }
+                yckr: { root: '/this/root/must/not/win', shard: { width: 2 } }
             })
         )
         const script = `
@@ -515,7 +515,7 @@ if (JSON.stringify(process.env) !== inherited) throw new Error('configuration mu
 console.log(JSON.stringify({ ok: true }))
 `
         const result = await run(['node', '--input-type=module', '-e', script], {
-            env: { FYLO_SHARD_WIDTH: '4', FYLO_ROOT: '/this/env/root/must/not/win' }
+            env: { YCKR_SHARD_WIDTH: '4', YCKR_ROOT: '/this/env/root/must/not/win' }
         })
         expectSuccess('Node application configuration', result)
         expect(JSON.parse(result.stdout)).toEqual({ ok: true })
@@ -553,9 +553,9 @@ console.log(JSON.stringify({ ok: true }))
         const root = await tempRoot('fylo-node-config-invalid-')
         const cases = [
             ['missing.json', undefined],
-            ['malformed.json', '{"fylo":'],
-            ['invalid.json', JSON.stringify({ fylo: { shard: { width: '2' } } })],
-            ['unknown.json', JSON.stringify({ fylo: { shard_width: 2 } })]
+            ['malformed.json', '{"yckr":'],
+            ['invalid.json', JSON.stringify({ yckr: { shard: { width: '2' } } })],
+            ['unknown.json', JSON.stringify({ yckr: { shard_width: 2 } })]
         ]
         for (const [name, source] of cases) {
             const config = path.join(root, name)
@@ -593,18 +593,18 @@ console.log(JSON.stringify({ ok: true }))
         await writeFile(
             config,
             JSON.stringify({
-                fylo: {
+                yckr: {
                     schema,
-                    encryption: { key: '$' + '{FYLO_INTEROP_SECRET}' },
-                    cipher: { salt: '$' + '{FYLO_INTEROP_SALT}' }
+                    encryption: { key: '$' + '{BYCKR_INTEROP_SECRET}' },
+                    cipher: { salt: '$' + '{BYCKR_INTEROP_SALT}' }
                 }
             })
         )
         await writeFile(
             path.join(root, '.env'),
             [
-                'FYLO_INTEROP_SECRET=interop-local-secret-at-least-thirty-two-bytes',
-                'FYLO_INTEROP_SALT=local-file-salt',
+                'BYCKR_INTEROP_SECRET=interop-local-secret-at-least-thirty-two-bytes',
+                'BYCKR_INTEROP_SALT=local-file-salt',
                 ''
             ].join('\n')
         )
@@ -636,7 +636,7 @@ try {
         // A referenced deployment secret overrides the adjacent .env value.
         await writeFile(
             path.join(root, '.env'),
-            ['FYLO_INTEROP_SECRET=wrong-secret', 'FYLO_INTEROP_SALT=wrong-salt', ''].join('\n')
+            ['BYCKR_INTEROP_SECRET=wrong-secret', 'BYCKR_INTEROP_SALT=wrong-salt', ''].join('\n')
         )
         const reopen = `
 import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
@@ -651,8 +651,8 @@ try {
 `
         const reopened = await run(['node', '--input-type=module', '-e', reopen], {
             env: {
-                FYLO_INTEROP_SECRET: 'interop-local-secret-at-least-thirty-two-bytes',
-                FYLO_INTEROP_SALT: 'local-file-salt'
+                BYCKR_INTEROP_SECRET: 'interop-local-secret-at-least-thirty-two-bytes',
+                BYCKR_INTEROP_SALT: 'local-file-salt'
             }
         })
         expectSuccess('Node injected secret precedence', reopened)
@@ -738,7 +738,7 @@ end
         await requireCommand('ruby')
         const root = await tempRoot('fylo-ruby-config-')
         const config = path.join(root, 'application.json')
-        await writeFile(config, JSON.stringify({ fylo: { shard: { width: 2 } } }))
+        await writeFile(config, JSON.stringify({ yckr: { shard: { width: 2 } } }))
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
 require 'fylo'
@@ -762,17 +762,17 @@ ensure
 end
 `
         const result = await run(['ruby', '-e', script], {
-            env: { FYLO_SHARD_WIDTH: '4' }
+            env: { YCKR_SHARD_WIDTH: '4' }
         })
         expectSuccess('Ruby application configuration', result)
         expect(JSON.parse(result.stdout)).toEqual({ two: true, four: false })
     })
 })
 
-const INVALID_ID_MESSAGE = 'EENGINE_STORAGE: EINVALIDDOCID: invalid FYLO document identifier'
+const INVALID_ID_MESSAGE = 'EENGINE_STORAGE: EINVALIDDOCID: invalid BYCKR document identifier'
 const COMPILED_CLIENT_TIMEOUT = 180_000
 const FAKE_HANDSHAKE =
-    '{"protocolVersion":1,"ok":true,"op":"handshake","requestId":null,"durationMs":0,"result":{"machine":{"maxRequestBytes":1048576,"maxResponseBytes":8388608}}}'
+    '{"protocolVersion":2,"ok":true,"op":"handshake","requestId":null,"durationMs":0,"result":{"machine":{"maxRequestBytes":1048576,"maxResponseBytes":8388608}}}'
 
 /**
  * @param {string} directory
@@ -898,7 +898,7 @@ async def handle(delivery):
 
 async def fail(delivery):
     await asyncio.sleep(0)
-    raise RuntimeError('FYLO_SENTINEL_SECRET_MUST_NOT_PERSIST')
+    raise RuntimeError('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
 
 with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     db.queue_publish('async.jobs', {'job': 1})

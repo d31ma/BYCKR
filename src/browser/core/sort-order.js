@@ -3,7 +3,7 @@ import { BrowserPrefixIndexCodec, sha256Hex } from './prefix-index.js'
 /**
  * The `$sort` of a query: one field and a direction, served from the field's
  * sortable numeric keys, with a keyset cursor (ADR 0023 sections 5 and 6).
- * `crates/fylo-query/src/sort_order.rs` is the Rust engine's version.
+ * `crates/byckr-query/src/sort_order.rs` is the Rust engine's version.
  */
 export class BrowserSortOrder {
     static CURSOR_FORMAT = 'fys1'

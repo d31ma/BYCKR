@@ -40,7 +40,7 @@ Set-Location $Repo
 "bun $(bun --version) | $(rustc --version) | arch $env:PROCESSOR_ARCHITECTURE"
 
 Step 'build'
-$env:FYLO_BUILD_COMMIT = $Sha; $env:FYLO_BUILD_KIND = 'development-compiled'
+$env:BYCKR_BUILD_COMMIT = $Sha; $env:BYCKR_BUILD_KIND = 'development-compiled'
 Invoke-Checked bun @('./scripts/build-executable.mjs', '--outfile', "$Out\fylo.exe")
 
 Step 'report'

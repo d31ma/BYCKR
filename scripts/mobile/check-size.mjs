@@ -1,5 +1,5 @@
 // The size gate for the phone libraries (ADR 0026, section 10): the stripped
-// libfylo_ffi built with the `mobile` profile must stay within its budget in
+// libbyckr_ffi built with the `mobile` profile must stay within its budget in
 // size-budget.json. Each budget is the first measurement (2026-11-11) plus
 // 10%; raising one is a reviewed change to that file.
 //
@@ -10,7 +10,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { CargoArtifacts } from '../cargo-artifacts.mjs'
 
 class SizeGate {
-    static LIBRARY = 'libfylo_ffi.so'
+    static LIBRARY = 'libbyckr_ffi.so'
     static PROFILE = 'mobile'
 
     static run() {

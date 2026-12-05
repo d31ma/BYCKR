@@ -4,6 +4,7 @@ import { createReadStream, rmSync } from 'node:fs'
 import {
     appendFile,
     chmod,
+    copyFile,
     mkdir,
     readFile,
     readdir,
@@ -19,10 +20,10 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 /**
- * @typedef {{ name: string, file: string, vm: string, triple: string }} Platform
+ * @typedef {{ name: string, file: string, alias: string, vm: string, triple: string }} Platform
  * @typedef {{ runtimeVersion: string, commit: string, buildKind: string, buildTarget: string }} BuildIdentity
  * @typedef {{ sha256: string, rustc: string, target: string, glibc?: string, identity: BuildIdentity }} LaneReport
- * @typedef {{ file: string, sha256: string, bytes: number, rustc: string, rustTarget: string, version: string, buildTarget: string, glibc?: string }} PlatformEntry
+ * @typedef {{ file: string, alias: string, sha256: string, bytes: number, rustc: string, rustTarget: string, version: string, buildTarget: string, glibc?: string }} PlatformEntry
  * @typedef {{ mode: string, commit: string, platform: string, out: string, logs: string, gateLog: string, ungated: boolean, contains: string[] }} Options
  * @typedef {{ gateLog: string, contains: string[] }} Provenance
  * @typedef {{ root: string, clone: string, worktree: string, target: string, colimaEnvironment: string, logRoot: string }} Settings
@@ -33,11 +34,24 @@ import { fileURLToPath } from 'node:url'
 export class PublishDevBuild {
     /** @type {Platform[]} */
     static PLATFORMS = [
-        { name: 'macos-arm64', file: 'fylo', vm: '', triple: 'aarch64-apple-darwin' },
-        { name: 'linux-arm64', file: 'fylo', vm: 'colima', triple: 'aarch64-unknown-linux-gnu' },
+        {
+            name: 'macos-arm64',
+            file: 'fylo',
+            alias: 'byckr',
+            vm: '',
+            triple: 'aarch64-apple-darwin'
+        },
+        {
+            name: 'linux-arm64',
+            file: 'fylo',
+            alias: 'byckr',
+            vm: 'colima',
+            triple: 'aarch64-unknown-linux-gnu'
+        },
         {
             name: 'windows-arm64',
             file: 'fylo.exe',
+            alias: 'byckr.exe',
             vm: 'windows',
             triple: 'aarch64-pc-windows-msvc'
         }
@@ -59,6 +73,7 @@ export class PublishDevBuild {
     static LANE_SUFFIX = '.lane.json'
     static MANIFEST = 'manifest.json'
     static CHECKSUM = 'fylo.sha256'
+    static ALIAS_CHECKSUM = 'byckr.sha256'
     static MANIFEST_SCHEMA = 1
     static READ_ONLY_FILE = 0o444
     static READ_ONLY_EXECUTABLE = 0o555
@@ -121,11 +136,11 @@ export class PublishDevBuild {
         const anvil = path.join(PublishDevBuild.HOME, 'Developer', 'AnvilTargets')
         return {
             root: PublishDevBuild.#environment(
-                'FYLO_DEV_BUILDS_ROOT',
+                ['BYCKR_DEV_BUILDS_ROOT', 'FYLO_DEV_BUILDS_ROOT'],
                 path.join(anvil, 'fylo-builds')
             ),
             clone: PublishDevBuild.#environment(
-                'FYLO_PUBLISH_CLONE',
+                ['BYCKR_PUBLISH_CLONE', 'FYLO_PUBLISH_CLONE'],
                 path.join(anvil, 'git', 'FYLO')
             ),
             worktree: path.join(anvil, 'work', 'FYLO', 'publish-build'),
@@ -213,6 +228,7 @@ export class PublishDevBuild {
         const digest = await PublishDevBuild.sha256(binary)
         PublishDevBuild.#checkReport(report, digest, platform, commit)
         await PublishDevBuild.#writeChecksum(binary, digest, platform.file)
+        await PublishDevBuild.#writeAlias(binary, digest, platform.alias)
         await rm(reportFile)
         return PublishDevBuild.#entry(report, digest, platform, (await stat(binary)).size)
     }
@@ -429,8 +445,8 @@ export class PublishDevBuild {
                 env: {
                     ...process.env,
                     CARGO_TARGET_DIR: settings.target,
-                    FYLO_BUILD_COMMIT: options.commit,
-                    FYLO_BUILD_KIND: PublishDevBuild.BUILD_KIND
+                    BYCKR_BUILD_COMMIT: options.commit,
+                    BYCKR_BUILD_KIND: PublishDevBuild.BUILD_KIND
                 }
             }
         )
@@ -938,6 +954,7 @@ export class PublishDevBuild {
     static #entry(report, digest, platform, bytes) {
         return {
             file: platform.file,
+            alias: platform.alias,
             sha256: digest,
             bytes,
             rustc: report.rustc,
@@ -1047,6 +1064,24 @@ export class PublishDevBuild {
         await writeFile(checksum, `${digest}  ${file}\n`)
         await chmod(checksum, PublishDevBuild.READ_ONLY_FILE)
         await chmod(binary, PublishDevBuild.READ_ONLY_EXECUTABLE)
+    }
+
+    /**
+     * The same bytes under the BYCKR name, with their own checksum file, so a consumer can
+     * move to `byckr` while `fylo` stays published.
+     *
+     * @param {string} binary
+     * @param {string} digest
+     * @param {string} alias
+     * @returns {Promise<void>}
+     */
+    static async #writeAlias(binary, digest, alias) {
+        const copy = path.join(path.dirname(binary), alias)
+        await copyFile(binary, copy)
+        const checksum = path.join(path.dirname(binary), PublishDevBuild.ALIAS_CHECKSUM)
+        await writeFile(checksum, `${digest}  ${alias}\n`)
+        await chmod(checksum, PublishDevBuild.READ_ONLY_FILE)
+        await chmod(copy, PublishDevBuild.READ_ONLY_EXECUTABLE)
     }
 
     /**
@@ -1241,12 +1276,13 @@ export class PublishDevBuild {
     }
 
     /**
-     * @param {string} name
+     * @param {string[]} names
      * @param {string} fallback
      * @returns {string}
      */
-    static #environment(name, fallback) {
-        return process.env[name] || fallback
+    static #environment(names, fallback) {
+        const name = names.find((candidate) => process.env[candidate])
+        return name === undefined ? fallback : String(process.env[name])
     }
 
     /**

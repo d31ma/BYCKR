@@ -21,11 +21,12 @@ describe('Windows installer integrity', () => {
         expect(script).not.toContain('best-effort')
         expect(script).not.toMatch(/catch\s*\{/)
         expect(script).toContain('Checksum metadata does not contain')
+        expect(script).toContain('BYCKR_VERIFY_PROVENANCE')
         expect(script).toContain('FYLO_VERIFY_PROVENANCE')
-        expect(script).toContain('gh attestation verify $download --repo $repo')
+        expect(script).toContain('gh attestation verify $download --repo $attestationRepo')
         expect(script).toContain('Test-Path -LiteralPath $exe -PathType Leaf')
         expect(script.indexOf('Test-Path -LiteralPath $exe -PathType Leaf')).toBeLessThan(
-            script.indexOf('Installed fylo to $exe')
+            script.indexOf('Installed byckr to $exe')
         )
     })
     behaviorTest(
@@ -62,7 +63,7 @@ describe('Windows installer integrity', () => {
                         env: {
                             ...process.env,
                             LOCALAPPDATA: temp,
-                            FYLO_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
+                            BYCKR_INSTALL_BASE_URL: `http://127.0.0.1:${server.port}`
                         },
                         stdout: 'pipe',
                         stderr: 'pipe'
@@ -76,8 +77,9 @@ describe('Windows installer integrity', () => {
 
                 expect(exitCode).not.toBe(0)
                 expect(`${stdout}\n${stderr}`).toContain('Checksum mismatch')
-                expect(`${stdout}\n${stderr}`).not.toContain('Installed fylo to')
+                expect(`${stdout}\n${stderr}`).not.toContain('Installed byckr to')
                 expect(await Bun.file(path.join(temp, 'Fylo', 'fylo.exe')).exists()).toBe(false)
+                expect(await Bun.file(path.join(temp, 'Fylo', 'byckr.exe')).exists()).toBe(false)
             } finally {
                 server.stop(true)
             }

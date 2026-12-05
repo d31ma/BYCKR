@@ -14,7 +14,7 @@ import path from 'node:path'
 
 const output = SiteArtifacts.web()
 const ASSET_REF = /(?:href|src)="(\/shared\/assets\/[^"?#]+)"/g
-const ASSET_VERSION_PLACEHOLDER = '__FYLO_ASSET_VERSION__'
+const ASSET_VERSION_PLACEHOLDER = '__BYCKR_ASSET_VERSION__'
 
 /** @type {Map<string, string>} asset url -> short content hash ('' = missing) */
 const hashes = new Map()

@@ -1,1 +1,1 @@
-process.env.FYLO_ALLOW_SYSTEM_DISK ??= '1'
+process.env.YCKR_ALLOW_SYSTEM_DISK ??= '1'

@@ -1,5 +1,5 @@
 {
-    "name": "@d31ma/fylo",
+    "name": "@d31ma/byckr",
     "version": "26.45.07",
     "private": true,
     "packageManager": "bun@1.3.11",
@@ -28,8 +28,8 @@
         "rust:fmt": "bun ./scripts/run-rust.mjs cargo fmt --all --check",
         "rust:mcdc": "bun ./scripts/verify-rust-mcdc.mjs",
         "rust:coverage": "bun ./scripts/run-rust.mjs cargo llvm-cov --workspace --all-features --locked --lcov --output-path target/coverage.lcov --fail-under-lines 50 --fail-under-functions 43 --fail-under-regions 48",
-        "rust:build": "bun ./scripts/run-rust.mjs cargo build --locked -p fylo-cli --bin fylo-rust",
-        "rust:build:wasi": "bun ./scripts/run-rust.mjs cargo build --release --locked -p fylo-cli --bin fylo-rust --target wasm32-wasip1",
+        "rust:build": "bun ./scripts/run-rust.mjs cargo build --locked -p byckr-cli --bin byckr",
+        "rust:build:wasi": "bun ./scripts/run-rust.mjs cargo build --release --locked -p byckr-cli --bin byckr --target wasm32-wasip1",
         "rust:interchange": "bun ./scripts/verify-artifact-interchange.mjs",
         "rust:build:browser": "bun ./scripts/build-browser.mjs --engine-only",
         "rust:browser:host": "bun ./scripts/verify-browser-wasm-host.mjs",
@@ -67,7 +67,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/d31ma/Fylo.git"
+        "url": "git+https://github.com/d31ma/BYCKR.git"
     },
     "homepage": "https://fylo.del.ma",
     "license": "MIT",
@@ -82,6 +82,6 @@
     ],
     "author": "Chidelma",
     "bugs": {
-        "url": "https://github.com/d31ma/Fylo/issues"
+        "url": "https://github.com/d31ma/BYCKR/issues"
     }
 }

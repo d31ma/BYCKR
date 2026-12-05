@@ -52,7 +52,7 @@ command. On Windows:
 gh attestation verify .\fylo-windows-x64.exe --repo d31ma/Fylo
 ```
 
-The release SBOM is named `fylo-<CalVer>.spdx.json`; it is itself covered by
+The release SBOM is named `byckr-<CalVer>.spdx.json`; it is itself covered by
 the checksum file and signed provenance.
 
 ## Require provenance during installation
@@ -63,14 +63,14 @@ is applied to the installer process rather than only to `curl`:
 
 ```sh
 curl -fsSL https://fylo.del.ma/install.sh -o /tmp/fylo-install.sh
-FYLO_VERIFY_PROVENANCE=1 sh /tmp/fylo-install.sh
+BYCKR_VERIFY_PROVENANCE=1 sh /tmp/fylo-install.sh
 rm /tmp/fylo-install.sh
 ```
 
 On Windows:
 
 ```powershell
-$env:FYLO_VERIFY_PROVENANCE = '1'
+$env:BYCKR_VERIFY_PROVENANCE = '1'
 irm https://fylo.del.ma/install.ps1 | iex
 ```
 

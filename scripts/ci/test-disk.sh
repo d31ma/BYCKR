@@ -18,7 +18,7 @@
 # run: runs one job on a mounted test disk. It checks that <mount> is a mount
 # point other than /, writes and deletes a probe file, needs 1 GiB free,
 # removes job folders older than 24 hours whose process is gone, then runs the
-# command with FYLO_TEST_ROOT=<mount>/roots/<owner>-<host>-<pid> and removes
+# command with BYCKR_TEST_ROOT=<mount>/roots/<owner>-<host>-<pid> and removes
 # that folder on every exit path.
 #
 # On failure it prints "FYLO test disk not ready: <reason>" and exits 1. It
@@ -275,9 +275,9 @@ fylo_disk_unmount() {
 }
 
 fylo_disk_publish() {
-  echo "FYLO_TEST_DISK=$1"
+  echo "BYCKR_TEST_DISK=$1"
   [ -n "${GITHUB_ENV:-}" ] || return 0
-  echo "FYLO_TEST_DISK=$1" >> "$GITHUB_ENV"
+  echo "BYCKR_TEST_DISK=$1" >> "$GITHUB_ENV"
 }
 
 fylo_disk_attach_new() {
@@ -358,9 +358,9 @@ fylo_disk_run_job() {
   local folder="$1" status
   shift
   mkdir -p "$folder" || { fylo_disk_fail "cannot create $folder"; return 1; }
-  fylo_disk_say "FYLO_TEST_ROOT=$folder"
+  fylo_disk_say "BYCKR_TEST_ROOT=$folder"
   trap 'fylo_disk_remove_job "$folder"; exit 130' INT TERM
-  FYLO_TEST_ROOT="$folder" "$@"
+  BYCKR_TEST_ROOT="$folder" "$@"
   status=$?
   trap - INT TERM
   fylo_disk_remove_job "$folder"
@@ -417,7 +417,7 @@ fylo_disk_usage() {
 }
 
 fylo_disk_main() {
-  local command="${1:-}" folder="" mount_point="" owner="${FYLO_TEST_OWNER:-${MAC_HEAVY_OWNER:-job}}"
+  local command="${1:-}" folder="" mount_point="" owner="${BYCKR_TEST_OWNER:-${MAC_HEAVY_OWNER:-job}}"
   local size delete=no
   size="$(fylo_disk_default_size_gib)"
   [ "$#" -gt 0 ] && shift

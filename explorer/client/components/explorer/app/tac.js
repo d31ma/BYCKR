@@ -30,7 +30,7 @@ const BUILD_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/
 // Only `bundle` runs fingerprint-assets.mjs, so `serve` leaves the placeholder
 // in place. It is absence, not a bad token — and it fails the pattern anyway
 // because it leads with an underscore.
-const UNFINGERPRINTED = '__FYLO_ASSET_VERSION__'
+const UNFINGERPRINTED = '__BYCKR_ASSET_VERSION__'
 
 /** @param {unknown} value @returns {string} */
 export function validatedBuildToken(value) {
@@ -785,7 +785,7 @@ export default class {
         // A constrained same-origin URL works under strict CSP without eval or
         // Function-constructor indirection. The build token only reaches a
         // query parameter after an allowlist check.
-        const asset = engineAssetUrl(globalThis.__FYLO_BUILD)
+        const asset = engineAssetUrl(globalThis.__BYCKR_BUILD)
         this._lib ??= await import(asset)
         return this._lib
     }
@@ -1119,8 +1119,8 @@ export default class {
 
     databaseOpenOptions() {
         return {
-            workerUrl: databaseWorkerUrl(globalThis.__FYLO_BUILD),
-            moduleUrl: databaseEngineUrl(globalThis.__FYLO_BUILD)
+            workerUrl: databaseWorkerUrl(globalThis.__BYCKR_BUILD),
+            moduleUrl: databaseEngineUrl(globalThis.__BYCKR_BUILD)
         }
     }
 
@@ -3417,7 +3417,7 @@ export default class {
 
     // Merge the edited field regexes into the collection's schema.json (a flat
     // CHEX regex schema `{ field: pattern }`). Same browser-write caveat as the
-    // rest of write mode — the desktop engine reads schemas from FYLO_SCHEMA.
+    // rest of write mode — the desktop engine reads schemas from YCKR_SCHEMA.
     async saveSchema() {
         /** @type {Record<string, string>} */
         const merged = copySafeJson(this.schema)

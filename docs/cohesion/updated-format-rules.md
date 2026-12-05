@@ -2,7 +2,7 @@
 
 ## Acceptance and scope
 
-Keep the exported Rust types, constants, serde field names, encoded JSON, error messages, and validation order stable. Apply the updated rules to `crates/fylo-format/src` and its existing tests only.
+Keep the exported Rust types, constants, serde field names, encoded JSON, error messages, and validation order stable. Apply the updated rules to `crates/byckr-format/src` and its existing tests only.
 
 ## Plan and progress
 
@@ -23,8 +23,8 @@ Keep the exported Rust types, constants, serde field names, encoded JSON, error 
 ## Focused verification
 
 ```sh
-bun scripts/run-rust.mjs cargo test -p fylo-format --all-targets --locked --quiet
-bun scripts/run-rust.mjs cargo clippy -p fylo-format --all-targets --all-features --locked --quiet -- -D warnings
+bun scripts/run-rust.mjs cargo test -p byckr-format --all-targets --locked --quiet
+bun scripts/run-rust.mjs cargo clippy -p byckr-format --all-targets --all-features --locked --quiet -- -D warnings
 ```
 
 Use the machine-local ANNEX launcher and shared heavy-job queue. This slice does not certify repository-wide compliance or numerical coverage/CRAP scores.

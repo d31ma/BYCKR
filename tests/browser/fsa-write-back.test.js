@@ -9,8 +9,8 @@ import { createTestRoot } from '../helpers/root.js'
 
 const root = await createTestRoot('fylo-fsa-write-')
 const binary = path.resolve(
-    process.env.FYLO_BINARY ??
-        CargoArtifacts.path('debug', process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+    process.env.BYCKR_BINARY ??
+        CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
 
 afterAll(async () => {

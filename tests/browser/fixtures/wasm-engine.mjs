@@ -1,4 +1,4 @@
-// Drive `fylo-wasm` over real OPFS inside a dedicated Worker and publish the
+// Drive `byckr-wasm` over real OPFS inside a dedicated Worker and publish the
 // result for the Playwright spec to assert.
 
 const status = document.querySelector('output')
@@ -138,6 +138,6 @@ try {
     evidence.reason = error instanceof Error ? `${error.message}` : String(error)
 }
 
-globalThis.__FYLO_ENGINE_EVIDENCE__ = evidence
+globalThis.__BYCKR_ENGINE_EVIDENCE__ = evidence
 status.dataset.status = evidence.status
 status.textContent = evidence.status

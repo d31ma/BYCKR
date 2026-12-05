@@ -1,25 +1,25 @@
 <p align="center">
-  <strong style="font-size: 2em;">FYLO</strong><br/>
+  <strong style="font-size: 2em;">BYCKR</strong><br/>
   <em>A single-binary document store with zero-payload prefix indexes and language shims for Python, Ruby, Node, Go, C#, Java, PHP, and Dart, a Rust crate, a local-first browser client, and native iOS and Android packages.</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/d31ma/Fylo/releases/latest"><img src="https://img.shields.io/github/v/release/d31ma/Fylo?label=latest&color=blue" alt="Latest Release"></a>
-  <a href="https://github.com/d31ma/Fylo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/d31ma/Fylo/ci.yml?branch=main&label=CI" alt="CI Status"></a>
+  <a href="https://github.com/d31ma/BYCKR/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/d31ma/BYCKR/ci.yml?branch=main&label=CI" alt="CI Status"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
-  <a href="https://github.com/d31ma/Fylo/stargazers"><img src="https://img.shields.io/github/stars/d31ma/Fylo?style=flat" alt="GitHub Stars"></a>
+  <a href="https://github.com/d31ma/BYCKR/stargazers"><img src="https://img.shields.io/github/stars/d31ma/BYCKR?style=flat" alt="GitHub Stars"></a>
 </p>
 
 <p align="center">
   <strong>One canonical file per document. Key-only indexes. No monolithic caches.</strong><br/>
-  A single <code>fylo</code> binary, driven from 9 languages via thin shims.
+  A single <code>byckr</code> binary, driven from 9 languages via thin shims.
 </p>
 
 ---
 
 ## Table of Contents
 
-- [Why FYLO?](#why-fylo)
+- [Why BYCKR?](#why-fylo)
 - [Quick Start](#quick-start)
 - [Architecture](#architecture)
 - [Browser access](#browser-access)
@@ -39,15 +39,15 @@
 
 ---
 
-## Why FYLO?
+## Why BYCKR?
 
-FYLO trades complexity for clarity. Documents are plain JSON files on disk. Indexes are zero-byte key entries that accelerate queries without duplicating data. If the index ever drifts, FYLO rebuilds it from the documents — the files are always the source of truth.
+BYCKR trades complexity for clarity. Documents are plain JSON files on disk. Indexes are zero-byte key entries that accelerate queries without duplicating data. If the index ever drifts, BYCKR rebuilds it from the documents — the files are always the source of truth.
 
 | Principle                    | Implementation                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
 | **Documents are truth**      | One `.json` file per document, sharded by trailing TTID creation characters          |
 | **Indexes are accelerators** | Zero-payload prefix keys in a sorted catalog file                                    |
-| **Rebuildable, not sacred**  | `fylo.<collection>.rebuild()` reconstructs indexes from data                         |
+| **Rebuildable, not sacred**  | `byckr.<collection>.rebuild()` reconstructs indexes from data                         |
 | **Self-contained core**      | Rust storage, query, recovery, and machine protocol in one native executable         |
 | **Filesystem-only**          | One local engine; mount, snapshot, and back up the root with filesystem-native tools |
 | **Brokerless queues**        | Durable local topics, leases, retries, consumer groups, and dead letters             |
@@ -57,18 +57,18 @@ FYLO trades complexity for clarity. Documents are plain JSON files on disk. Inde
 
 ## Quick Start
 
-FYLO ships as a single self-contained `fylo` binary via
+BYCKR ships as a single self-contained `byckr` binary via
 [GitHub Releases](https://github.com/d31ma/Fylo/releases) — not npm. Install it
 onto your `PATH`. [CHEX](https://github.com/d31ma/CHEX) schema validation and
 [TTID](https://github.com/d31ma/TTID) identifiers are built in, so there is
 nothing else to install:
 
 ```bash
-# fylo (macOS / Linux)
+# byckr (macOS / Linux)
 curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/install.sh | sh
 ```
 
-Set `FYLO_VERIFY_PROVENANCE=1` before running the installer to require signed
+Set `BYCKR_VERIFY_PROVENANCE=1` before running the installer to require signed
 GitHub artifact provenance in addition to the release checksum. This opt-in
 requires an authenticated GitHub CLI and fails closed before installation; see
 the [release provenance runbook](docs/operations/release-provenance.md).
@@ -81,7 +81,7 @@ Then drive it from your language through a thin, dependency-free
 [client shim](clients/). Node example:
 
 ```ts
-import { Fylo } from './clients/node/fylo.mjs' // spawns the `fylo` binary
+import { Fylo } from './clients/node/fylo.mjs' // spawns the `byckr` binary
 
 const db = new Fylo('/mnt/fylo')
 await db.createCollection('users')
@@ -94,7 +94,7 @@ await db.close()
 ```
 
 Shims ship for Node, Python, Ruby, Go, C#, Java, PHP, and Dart (see
-[`clients/`](clients/)). Rust apps use the `fylo` crate. Browsers use a
+[`clients/`](clients/)). Rust apps use the `byckr` crate. Browsers use a
 local-only client that embeds the engine on-device (OPFS) — see
 [Browser access](#browser-access). iOS and Android apps link the native engine
 through `FyloKit` and the `fylo-android` AAR — see [`clients/`](clients/).
@@ -105,7 +105,7 @@ The marketing website and Fylo Explorer are separate Tachyon applications.
 Run either one from its own root:
 
 ```bash
-git clone https://github.com/d31ma/Fylo.git
+git clone https://github.com/d31ma/BYCKR.git
 cd Fylo/website && bun install --frozen-lockfile && bun run serve
 cd ../explorer && bun install --frozen-lockfile && bun run serve
 ```
@@ -122,11 +122,11 @@ something — the handshake capabilities report which.
 
 | Artifact            | Target                   | Storage                         | Driven by                         |
 | ------------------- | ------------------------ | ------------------------------- | --------------------------------- |
-| `fylo`              | native                   | `std::fs`                       | a spawned process                 |
+| `byckr`              | native                   | `std::fs`                       | a spawned process                 |
 | `fylo.wasm`         | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
 | `fylo-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
 
-`fylo` and `fylo.wasm` are **interchangeable**: a shim spawns either, writes
+`byckr` and `fylo.wasm` are **interchangeable**: a shim spawns either, writes
 NDJSON to stdin, reads NDJSON from stdout, and cannot tell which it got.
 WebAssembly is not a browser technology — `wasm32-wasip1` has real files and
 real stdio, so the same engine runs under any WASI runtime on a server.
@@ -170,7 +170,7 @@ the segments layout's location table (see [Change feed](#change-feed)). When
 the browser engine opens a root the native engine also writes, it adds the
 native writes to its journal before it answers `changes`.
 
-FYLO keeps the logical transaction journal outside collection trees so it is
+BYCKR keeps the logical transaction journal outside collection trees so it is
 not mistaken for a document, indexed, versioned, or copied as record payload:
 
 ```text
@@ -193,8 +193,8 @@ the transaction journal.
 
 A document collection can instead keep its documents in append-only segment
 files ([ADR 0015](docs/adr/0015-append-only-document-segments.md)): set
-`fylo.layout` to `"segments"` for new collections, or move one with
-`fylo layout <collection> --to segments`. Each segment record holds one
+`yckr.layout` to `"segments"` for new collections, or move one with
+`byckr layout <collection> --to segments`. Each segment record holds one
 document's exact JSON and all its metadata, the segment being appended to is
 the write-ahead log, and a read is one positioned read:
 
@@ -210,8 +210,8 @@ the write-ahead log, and a read is one positioned read:
   docs                     ← a plain file, so older releases refuse the collection
 ```
 
-`fylo export` writes the one-file-per-document tree back out byte for byte,
-and `fylo compact` reclaims the space old versions take.
+`byckr export` writes the one-file-per-document tree back out byte for byte,
+and `byckr compact` reclaims the space old versions take.
 
 Every transactional collection mutation publishes an odd `writing` generation
 before changing records and the next even `stable` generation after commit.
@@ -224,7 +224,7 @@ A collection's kind is recorded once in its catalog descriptor
 (`.fylo-catalog/collections/<name>.json`); names are unique across both
 namespaces, so `db.<name>` is unambiguous.
 
-When document version control is initialized, FYLO also writes hidden repository
+When document version control is initialized, BYCKR also writes hidden repository
 metadata beside `.collections`:
 
 ```text
@@ -240,7 +240,7 @@ metadata beside `.collections`:
 ```
 
 `main` uses the root `.collections` tree. Other branches use hidden working
-trees under `.fylo-vcs/branches/`, so `fylo checkout -b feature` isolates
+trees under `.fylo-vcs/branches/`, so `byckr checkout -b feature` isolates
 subsequent reads and writes without changing the base document layout. Commits
 reference content-addressed trees. Unchanged blobs and subtrees are shared by
 hash, and object hashes are verified before restore or merge. Restore and merge
@@ -263,7 +263,7 @@ age/nr/3fc1ffffffffffff/4UUB32VGUDW
 - `g3` = trigram (contains queries)
 - `w` = a normalized word of a word field (`$match`), only for fields named by
   `setWordFields`
-- `wv` = a word witness: one per `eq` key of a word field, so FYLO can tell
+- `wv` = a word witness: one per `eq` key of a word field, so BYCKR can tell
   when a release without word fields wrote to it
 
 ### Index
@@ -285,7 +285,7 @@ database.
 Add the version-pinned loader to the document head:
 
 ```html
-<script src="https://d31ma.github.io/FYLO/version/26.45.07/fylo.js"></script>
+<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></script>
 ```
 
 ```ts
@@ -305,7 +305,7 @@ not exist fails with `Collection not found`.
 (`kind: 'file'`), schemas, and field encryption. The browser loader
 (`fylo.js` / `fylo-web.mjs`) fails such requests with an error instead of
 ignoring them. Use the
-native `fylo` binary, through any binary-backed client, for those features.
+native `byckr` binary, through any binary-backed client, for those features.
 
 ### An encrypted `.vdbx` in the browser, with a key from the page
 
@@ -318,7 +318,7 @@ needs no cross-origin isolation (no COOP or COEP headers).
 import { SingleFileDatabase } from './vdbx-client.mjs'
 
 // Either the secret itself, at least 32 bytes (the same secret native
-// `fylo.encryption.key` names, so files move between native and the browser)…
+// `yckr.encryption.key` names, so files move between native and the browser)…
 const key = new TextEncoder().encode(secretFromYourServer)
 // …or a non-extractable HKDF CryptoKey, so the secret never sits in script.
 const hkdfKey = await crypto.subtle.importKey('raw', key, 'HKDF', false, ['deriveBits'])
@@ -345,12 +345,12 @@ const db = await SingleFileDatabase.open(
   or beside the file protects nothing. The folder engine (`fylo.js`) still
   refuses encryption.
 
-Use `https://d31ma.github.io/FYLO/version/latest/fylo.js` to track the newest
+Use `https://d31ma.github.io/BYCKR/version/latest/fylo.js` to track the newest
 successful release. Direct ESM consumers can import
-`https://d31ma.github.io/FYLO/version/26.45.07/fylo-web.mjs` instead.
+`https://d31ma.github.io/BYCKR/version/26.45.07/fylo-web.mjs` instead.
 
 Treat the loader as executable supply-chain input: it runs with the embedding
-origin's authority, including access to that origin's FYLO data. Production
+origin's authority, including access to that origin's BYCKR data. Production
 applications should use the immutable version URL, not the mutable
 `version/latest/` alias. For higher-assurance deployments, download the loader
 and every adjacent module, worker, and Wasm asset from the matching release,
@@ -380,7 +380,7 @@ const db = createBrowserClient({ storage: 'opfs', worker: true, wasm: true })
 await db.ready()
 ```
 
-Chromium can instead mount a user-selected FYLO root directly:
+Chromium can instead mount a user-selected BYCKR root directly:
 
 ```ts
 const handle = await showDirectoryPicker({ mode: 'readwrite' })
@@ -403,7 +403,7 @@ prototype is benchmarked on representative stores.
 
 ### Fylo Explorer
 
-The Explorer is a browser UI over a **real FYLO root on your disk** — no
+The Explorer is a browser UI over a **real BYCKR root on your disk** — no
 server, no protocol. It opens the folder through the File System Access API:
 pick the root once in the OS dialog, and later visits reopen it automatically
 (the handle persists; Chromium's "Allow on every visit" makes it zero-click).
@@ -459,7 +459,7 @@ larger operations. Explorer is a standalone Tachyon app under `explorer/`; it
 builds directly at `/` for its dedicated origin and is not part of the marketing
 website bundle. Tachyon's generated component runtime currently uses `eval` for
 bindings and event dispatch, so the deployment CSP must retain `unsafe-eval`
-until Tachyon offers a CSP-safe compiler mode. FYLO's own runtime import does
+until Tachyon offers a CSP-safe compiler mode. BYCKR's own runtime import does
 not use `eval` or `new Function`.
 
 For production deployments, serve Explorer from a dedicated origin that hosts
@@ -473,20 +473,20 @@ should not share its JavaScript execution boundary.
 
 ## Configuration
 
-Native runtime settings live in `application.json` under the `fylo` key. Each
-underscore in a former `FYLO_*` setting becomes a nested key; for example,
-`FYLO_SHARD_WIDTH` becomes `fylo.shard.width`. Environment settings are no longer
+Native runtime settings live in `application.json` under the `yckr` key. Each
+underscore in a former `YCKR_*` setting becomes a nested key; for example,
+`YCKR_SHARD_WIDTH` becomes `yckr.shard.width`. Environment settings are no longer
 implicit overrides.
 
 ```json
 {
-    "fylo": {
+    "yckr": {
         "root": "./data",
         "schema": "./schemas",
         "strict": true,
         "shard": { "width": 1 },
-        "encryption": { "key": "${FYLO_ENCRYPTION_KEY}" },
-        "cipher": { "salt": "${FYLO_CIPHER_SALT}" }
+        "encryption": { "key": "${BYCKR_ENCRYPTION_KEY}" },
+        "cipher": { "salt": "${BYCKR_CIPHER_SALT}" }
     }
 }
 ```
@@ -499,7 +499,7 @@ is a minimal starting point that does not require secrets.
 
 The CLI discovers `application.json` in its working directory, or accepts
 `--config /path/to/application.json`. Every binary-backed SDK shim can select a
-configuration file for its own FYLO child:
+configuration file for its own BYCKR child:
 
 ```js
 const db = new Fylo('/mnt/fylo', {
@@ -579,14 +579,14 @@ directly; it must be restored.
 ### Raw Files (Buckets)
 
 A **bucket** stores raw files: create a collection with kind `file`, then store
-a file by its local path or a URL. FYLO copies the bytes in; it keeps no link to
+a file by its local path or a URL. BYCKR copies the bytes in; it keeps no link to
 the source. Buckets are stored on disk under `.buckets/<name>/` (documents live
 under `.collections/<name>/`); the two share an identical internal layout.
-Databases written by older FYLO versions, where file collections lived under
+Databases written by older BYCKR versions, where file collections lived under
 `.collections/`, are migrated to `.buckets/` automatically the first time the
 engine opens them.
 
-Buckets need the native `fylo` binary. The browser loader does not support
+Buckets need the native `byckr` binary. The browser loader does not support
 them in this release and rejects `kind: 'file'` with an error.
 
 The examples use the Node shim. It has a dedicated `putFile`; every other shim
@@ -630,7 +630,7 @@ const reports = await db.assets.find({
 Keys always begin with `/`, may be at most 1024 UTF-8 bytes, and cannot contain
 backslashes, control characters, or `.` / `..` path segments. A key is logical
 metadata, not a local filesystem path; the raw bytes still use the TTID
-filename shown below. FYLO stores a key exactly as supplied and does not make
+filename shown below. BYCKR stores a key exactly as supplied and does not make
 keys unique, so two files can share one; pick unique keys in your application
 when you need them. To change a file's key, store the file again under the new
 key and delete the old record.
@@ -655,10 +655,10 @@ corruption is found, so a cron line is all a weekly audit needs:
 
 ```cron
 # Weekly integrity audit, Sunday 03:00 — mail/alert fires on non-zero exit
-0 3 * * 0  fylo verify assets --root /mnt/fylo --json || notify "fylo: corruption detected"
+0 3 * * 0  byckr verify assets --root /mnt/fylo --json || notify "byckr: corruption detected"
 ```
 
-FYLO stores the bytes unchanged at:
+BYCKR stores the bytes unchanged at:
 
 ```text
 .buckets/assets/docs/<shard>/<TTID>.<original-extension>
@@ -676,7 +676,7 @@ with the bytes across moves: `name`, `key`, `extension`, `contentType`,
 `contentLength`, `etag`, `checksumSHA256`, `createdAt`, and `lastModified`.
 These fields use the normal prefix index and can be queried with `findDocs`.
 
-Every timestamp FYLO returns is a **whole** number of epoch milliseconds.
+Every timestamp BYCKR returns is a **whole** number of epoch milliseconds.
 `createdAt` is decoded from the TTID; `lastModified` — like `updatedAt`,
 `mtime`, and `deletedAt` on documents — is the filesystem modification time,
 truncated to the millisecond.
@@ -704,7 +704,7 @@ The record must be a plain object. Names are 1-64 characters of letters, digits,
 `.`, `_`, or `-`, starting with a letter or digit. Each value must be
 JSON-serializable and at most 60 KiB after UTF-8 JSON encoding; strings, numbers,
 booleans, arrays, and objects round-trip with their types. A top-level `null`
-value is a deletion marker, not a storable metadata value. FYLO validates the
+value is a deletion marker, not a storable metadata value. BYCKR validates the
 whole mutation before writing it and rolls back a filesystem xattr batch if a
 later write fails. On file collections, metadata is indexed under `meta/`, so it
 can be queried, including numerically:
@@ -791,7 +791,7 @@ create — and an inline read that would not fit the frame is refused with
 
 ## Querying
 
-FYLO queries use prefix indexes first, then hydrate only matching documents.
+BYCKR queries use prefix indexes first, then hydrate only matching documents.
 
 ```ts
 // Exact match
@@ -817,7 +817,7 @@ const privileged = await db.users.find({
 
 ### Word search and sorted pages
 
-Name the fields you search by word, once per collection. FYLO rebuilds the
+Name the fields you search by word, once per collection. BYCKR rebuilds the
 collection's index and keeps a key for every word of those fields from then on
 ([ADR 0023](docs/adr/0023-word-index-and-sorted-queries.md)):
 
@@ -826,7 +826,7 @@ await db.messages.words(['body', 'subject']) // machine op: setWordFields
 ```
 
 ```bash
-fylo index words messages body subject
+byckr index words messages body subject
 ```
 
 `$match` takes words. A document matches when each word you give is the start
@@ -903,12 +903,12 @@ const plan = await db.executeSQL("EXPLAIN SELECT * FROM posts WHERE title = 'Hel
 The CLI accepts the same syntax:
 
 ```bash
-fylo sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /mnt/fylo
+byckr sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /mnt/fylo
 ```
 
 ### Access control: application identities
 
-FYLO grants access per **application identity**, on **protected `.vdbx`
+BYCKR grants access per **application identity**, on **protected `.vdbx`
 databases**, and denies by default
 ([ADR 0021](docs/adr/0021-application-identities-and-signed-policies.md)).
 An identity is a P-256 key pair one application holds. A protected database
@@ -918,27 +918,27 @@ reads the file, on every platform and in the browser.
 
 ```bash
 # One key per application; the database's admin gets its own.
-fylo identity create --store file:admin.pem
-fylo identity create --store keychain:myapp-web
-fylo identity show keychain:myapp-web --json   # id (fid1:...) and publicKey (fpk1:...)
+byckr identity create --store file:admin.pem
+byckr identity create --store keychain:myapp-web
+byckr identity show keychain:myapp-web --json   # id (fid1:...) and publicKey (fpk1:...)
 
 # A new database is protected unless created with --unprotected.
-fylo create app.vdbx --admin file:admin.pem
+byckr create app.vdbx --admin file:admin.pem
 
 # The admin grants read, write (includes read) or admin on a collection,
 # every collection, or the database.
-fylo access grant app.vdbx --grantee web --key fpk1:p256:... \
+byckr access grant app.vdbx --grantee web --key fpk1:p256:... \
     --actions read --collection users \
     --identity file:admin.pem --trust-anchor fid1:...
-fylo access revoke app.vdbx --rule web-collection:users \
+byckr access revoke app.vdbx --rule web-collection:users \
     --identity file:admin.pem --trust-anchor fid1:...
-fylo access list app.vdbx --identity keychain:myapp-web --trust-anchor fid1:...
-fylo access settle app.vdbx --identity file:admin.pem --trust-anchor fid1:...
+byckr access list app.vdbx --identity keychain:myapp-web --trust-anchor fid1:...
+byckr access settle app.vdbx --identity file:admin.pem --trust-anchor fid1:...
 ```
 
 - **Opening.** A process opens a protected database as one identity:
-  `fylo.identity` and `fylo.trustAnchor` in `application.json`,
-  `FYLO_IDENTITY` and `FYLO_TRUST_ANCHOR`, or `--identity` and
+  `yckr.identity` and `yckr.trustAnchor` in `application.json`,
+  `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR`, or `--identity` and
   `--trust-anchor`. The trust anchor is the `fid1:` identifier of the admin
   that created the database; an open without one fails with `EPOLICY`
   unless the caller opts in to `--trust-on-first-use`, which warns.
@@ -952,12 +952,12 @@ fylo access settle app.vdbx --identity file:admin.pem --trust-anchor fid1:...
   for the collections the rule covered; records written before stay readable
   to an identity that kept the old key until a rekey rewrites them. It also
   rotates the catalog key, which seals collection names and the policy. If
-  a revocation stops part way, `fylo access report` and `fylo verify` say
-  a catalog rotation is pending, and `fylo access settle app.vdbx` (as an
-  admin) finishes it; an admin's next write also does. `fylo access audit`
+  a revocation stops part way, `byckr access report` and `byckr verify` say
+  a catalog rotation is pending, and `byckr access settle app.vdbx` (as an
+  admin) finishes it; an admin's next write also does. `byckr access audit`
   lists every signed policy change, settles included.
-- **Every entry point** takes the identity: the CLI, `fylo exec --loop`
-  (its handshake reports the identity and its grants), the `fylo` crate
+- **Every entry point** takes the identity: the CLI, `byckr exec --loop`
+  (its handshake reports the identity and its grants), the `byckr` crate
   (`OpenOptions::with_identity`), SQL over `.vdbx`, and the browser (`identity: { name, workerUrl, trustAnchor }`
   with a `webcrypto:` key).
 - **Directory roots** stay an unprotected layout for development and
@@ -968,8 +968,8 @@ End-user rules (which person may see which record) stay in your
 application. Per-record POSTIX access (`uid`, `gid`, `mode`, `.as()`,
 `--uid`, `--groups` and the machine `access` field) was removed in this
 release. Roots that carry such descriptors still open, with the descriptors
-ignored and a one-time warning; `fylo access report <root>` lists them and
-`fylo pack --protect` moves the root into a protected database. See
+ignored and a one-time warning; `byckr access report <root>` lists them and
+`byckr pack --protect` moves the root into a protected database. See
 [Migrating to protected databases](docs/migrating-to-protected-databases.md).
 
 ### Query Strategy
@@ -1001,10 +1001,10 @@ write-ahead log, rather than loading the whole index.
 
 ## Schema Versioning
 
-Schemas live under `fylo.schema` in a per-collection layout:
+Schemas live under `yckr.schema` in a per-collection layout:
 
 ```text
-<fylo.schema>/
+<yckr.schema>/
   <collection>/
     manifest.json          ← { current, versions: [{v, sha256?, addedAt?}] }
     history/
@@ -1076,7 +1076,7 @@ string steps treat `null` as missing; a missing or `null` placeholder or
 `lower` on a number) fails the migration. A step with an unknown parameter or
 two operation keys is rejected.
 
-FYLO never runs JavaScript from a schema folder. A version step that has only
+BYCKR never runs JavaScript from a schema folder. A version step that has only
 an old `upgraders/v1-to-v2.js` file fails `schemaMaterialize` with an error
 pointing at ADR 0018; rewrite it as steps. A change the steps cannot express is
 an application update in two versions: add a version whose schema accepts both
@@ -1097,7 +1097,7 @@ Behavior:
   written at and migrated in memory by the JSON steps of each later version;
   its stored bytes do not change until something writes it. Queries and SQL
   `UPDATE` and `DELETE` match the migrated document, so a query on a renamed
-  field gives the same answer before and after `fylo schema migrate`. While a
+  field gives the same answer before and after `byckr schema migrate`. While a
   collection has documents below the head, a query that uses a field a
   migration writes or renames reads every document instead of the index;
   queries on other fields keep it
@@ -1107,7 +1107,7 @@ Behavior:
 - A document missing `_v` is read, materialized and counted as the oldest
   version; one whose `_v` the schema does not list fails the read with
   `ESCHEMA`
-- `fylo schema inspect <collection>` (`schemaInspect`) reports the
+- `byckr schema inspect <collection>` (`schemaInspect`) reports the
   collection's validation mode, its head, how many live documents are stored
   at each version (`versions[].documents`, plus `unversioned` and
   `unknownVersions`) and `converged`: whether every document is at the head.
@@ -1116,21 +1116,21 @@ Behavior:
   `<root>/.fylo-schemas/<collection>/counts.json` (one file per branch
   worktree), stamped with the collection's generation, and recounts by scan
   whenever a crash, a recovery or another process leaves it stale. A
-  collection whose versions come only from the `fylo.schema` folder is counted
+  collection whose versions come only from the `yckr.schema` folder is counted
   by scan when asked
-- `schemaMaterialize` (`fylo schema materialize`) migrates one given document
+- `schemaMaterialize` (`byckr schema materialize`) migrates one given document
   to the head shape in memory
-- `fylo schema migrate <collection>` (`schemaMigrate`) rewrites every document
+- `byckr schema migrate <collection>` (`schemaMigrate`) rewrites every document
   below the head version at the head, validating and encrypting each as a
   write would, and is safe to run again. Documents without `_v` are skipped
   and counted, because outside strict mode they may already be in the head
   shape; `--include-unversioned` migrates them as the oldest version
 - A document is decrypted with the `$encrypted` list of the version in its
   `_v`, so a later version may rename or drop an encrypted field
-- Any collection directory under `fylo.schema` that contains a `manifest.json` is auto-created on `new Fylo(...)`; await `fylo.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
-- FYLO documents cannot hold arrays of objects — declare each nested object as its own collection. A write of a document with `items: [{ name: '...' }]` fails with `EARRAYOFOBJECTS`, even if its CHEX schema describes the array. Arrays of scalars and nested objects (as fields) are fine.
+- Any collection directory under `yckr.schema` that contains a `manifest.json` is auto-created on `new Fylo(...)`; await `fylo.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
+- BYCKR documents cannot hold arrays of objects — declare each nested object as its own collection. A write of a document with `items: [{ name: '...' }]` fails with `EARRAYOFOBJECTS`, even if its CHEX schema describes the array. Arrays of scalars and nested objects (as fields) are fine.
 
-### Schema registry: `fylo schema push` and `pull`
+### Schema registry: `byckr schema push` and `pull`
 
 The folder is where schemas are written and kept in source control. A
 directory root also keeps its own copy, the **schema registry** (ADR 0017
@@ -1142,11 +1142,11 @@ and by what it was committed. The collection's catalog descriptor records the
 head version.
 
 ```bash
-fylo schema push article --schema-dir ./schemas --root /mnt/fylo   # commit new versions
-fylo schema pull article --out ./schemas-copy --root /mnt/fylo     # write the folder layout back out
+byckr schema push article --schema-dir ./schemas --root /mnt/fylo   # commit new versions
+byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the folder layout back out
 ```
 
-- `fylo schema push` (`schemaPush`) commits, in manifest order, each version of
+- `byckr schema push` (`schemaPush`) commits, in manifest order, each version of
   the folder that the registry does not have yet. Before committing it
   migrates the collection's documents (all of them up to 10,000, an evenly
   spaced sample above that) to the new head and validates them there; if any
@@ -1158,11 +1158,11 @@ fylo schema pull article --out ./schemas-copy --root /mnt/fylo     # write the f
   (`EARRAYOFOBJECTS`). A version with a pattern that has no DFA form (a
   Unicode `\b`) is committed with a warning that builds without a regex
   compiler cannot validate it.
-- `fylo schema pull` (`schemaPull`) writes the registry out as a
-  `fylo.schema` folder: manifest, history and migrations.
+- `byckr schema pull` (`schemaPull`) writes the registry out as a
+  `yckr.schema` folder: manifest, history and migrations.
 - Once a collection has a registry, validation, `_v` stamping, `$encrypted`
   lists, `schemaMaterialize`, `schemaMigrate`, `schemaInspect` and
-  `schemaDoctor` read it, whether or not `fylo.schema` is configured, and edits
+  `schemaDoctor` read it, whether or not `yckr.schema` is configured, and edits
   to the folder take effect at the next push. A collection without one keeps
   reading the folder, as before.
 - The WebAssembly builds (`fylo.wasm`, `fylo-browser.wasm`) have no regex
@@ -1170,7 +1170,7 @@ fylo schema pull article --out ./schemas-copy --root /mnt/fylo     # write the f
   the registry, which gives the same results and messages as the native
   binary. Where they cannot validate (a head version that is not portable, a
   record whose compiled validator is missing or refused, or a collection with
-  no registry whose schema is in a `fylo.schema` folder or whose descriptor
+  no registry whose schema is in a `yckr.schema` folder or whose descriptor
   records `strict` or `warn`) they refuse `strict` and `warn` writes with
   `ESCHEMAUNAVAILABLE` rather than store an unvalidated document; `off` writes
   as before. Push schemas with a native build.
@@ -1179,7 +1179,7 @@ fylo schema pull article --out ./schemas-copy --root /mnt/fylo     # write the f
   which keeps the "edit the file, the next write uses it" workflow for
   development. It is off by default; `"schema": "./schemas"` is the same as
   `{ "path": "./schemas" }`.
-- The first time a write opens a root with a `fylo.schema` folder, every
+- The first time a write opens a root with a `yckr.schema` folder, every
   existing collection the folder versions is imported into the registry once,
   without a dry run, and `<root>/.fylo-schemas/import.json` records it, so
   upgrading does not silently drop validation. Collections created later wait
@@ -1196,7 +1196,7 @@ fylo schema pull article --out ./schemas-copy --root /mnt/fylo     # write the f
 
 Fields declared in `$encrypted` arrays are stored with AES-GCM. Equality queries use HMAC blind indexes — lookups work without decrypting, but an attacker with index access can count repetitions.
 
-Field encryption needs the native `fylo` binary. The browser loader and the
+Field encryption needs the native `byckr` binary. The browser loader and the
 mobile clients do not support schemas or field encryption in this release and
 fail such requests with an error.
 
@@ -1221,8 +1221,8 @@ unencrypted — check the stored document if a field is not being encrypted.
 
 Requirements:
 
-- The secret referenced by `fylo.encryption.key` must contain at least 32 UTF-8 bytes
-- `fylo.encryption.key` and `fylo.cipher.salt` must be configured together as secret references; literal credentials in JSON are rejected
+- The secret referenced by `yckr.encryption.key` must contain at least 32 UTF-8 bytes
+- `yckr.encryption.key` and `yckr.cipher.salt` must be configured together as secret references; literal credentials in JSON are rejected
 - Process-global: one key for all collections
 
 Decryption is schema-driven and does not depend on write history: a read-only
@@ -1233,7 +1233,7 @@ without writing first.
 Reads fail closed. If a field the schema declares `$encrypted` cannot be
 decrypted — missing key, wrong key, a value that fails authentication, or a
 value stored before the field was encrypted — the operation fails with
-`EDECRYPTFAILED` naming the collection and field. FYLO never returns a stored
+`EDECRYPTFAILED` naming the collection and field. BYCKR never returns a stored
 value to a caller as if it were plaintext when it cannot verify it. Adding a
 field to `$encrypted` therefore requires rewriting the documents that already
 hold a plaintext value for it.
@@ -1242,9 +1242,9 @@ hold a plaintext value for it.
 
 ## Remote Access
 
-There is none, by design. FYLO is an embedded library, like SQLite: it opens
+There is none, by design. BYCKR is an embedded library, like SQLite: it opens
 the database files directly in your app's process and speaks no network
-protocol. The CLI and language shims drive the `fylo` binary against a local
+protocol. The CLI and language shims drive the `byckr` binary against a local
 root, and the browser/mobile clients embed the engine over an on-device OPFS
 store (see [Browser access](#browser-access)).
 
@@ -1264,37 +1264,37 @@ into a `findDocs` query.
 
 ```bash
 # Query
-fylo "SELECT * FROM posts WHERE published = true"
-fylo sql "SELECT * FROM posts" --page-size 25
+byckr "SELECT * FROM posts WHERE published = true"
+byckr sql "SELECT * FROM posts" --page-size 25
 
 # Admin
-fylo inspect posts --root /mnt/fylo --json
-fylo rebuild posts --root /mnt/fylo
-fylo reshard posts --width 2 --root /mnt/fylo --json  # move to a wider shard layout
-fylo verify assets --root /mnt/fylo --json  # integrity audit; exits 1 on corruption
-fylo get posts 4UUB32VGUDW --root /mnt/fylo --json
-fylo deleted posts --root /mnt/fylo --json
-fylo restore posts 4UUB32VGUDW --root /mnt/fylo --json
+byckr inspect posts --root /mnt/fylo --json
+byckr rebuild posts --root /mnt/fylo
+byckr reshard posts --width 2 --root /mnt/fylo --json  # move to a wider shard layout
+byckr verify assets --root /mnt/fylo --json  # integrity audit; exits 1 on corruption
+byckr get posts 4UUB32VGUDW --root /mnt/fylo --json
+byckr deleted posts --root /mnt/fylo --json
+byckr restore posts 4UUB32VGUDW --root /mnt/fylo --json
 
 # Document version control
-fylo checkout -b feature/docs --root /mnt/fylo
-fylo commit -m "snapshot feature docs" --root /mnt/fylo
-fylo branch --root /mnt/fylo
-fylo log --root /mnt/fylo
-fylo status --root /mnt/fylo
-fylo diff --root /mnt/fylo
-fylo restore-commit 4UUB32VGUDW --root /mnt/fylo --force
-fylo merge feature/docs -m "merge feature docs" --root /mnt/fylo
-fylo checkout main --root /mnt/fylo
+byckr checkout -b feature/docs --root /mnt/fylo
+byckr commit -m "snapshot feature docs" --root /mnt/fylo
+byckr branch --root /mnt/fylo
+byckr log --root /mnt/fylo
+byckr status --root /mnt/fylo
+byckr diff --root /mnt/fylo
+byckr restore-commit 4UUB32VGUDW --root /mnt/fylo --force
+byckr merge feature/docs -m "merge feature docs" --root /mnt/fylo
+byckr checkout main --root /mnt/fylo
 
 # Schema
-fylo schema inspect article --schema-dir ./schemas --json
-fylo schema doctor article --schema-dir ./schemas
-fylo schema validate article @article.json --schema-dir ./schemas --json
-fylo schema mode article warn --root /mnt/fylo        # off, warn or strict
-fylo schema check article --schema-dir ./schemas --json  # documents the head rejects
-fylo schema push article --schema-dir ./schemas          # commit new versions to the registry
-fylo schema pull article --out ./schemas-copy            # write the registry back out
+byckr schema inspect article --schema-dir ./schemas --json
+byckr schema doctor article --schema-dir ./schemas
+byckr schema validate article @article.json --schema-dir ./schemas --json
+byckr schema mode article warn --root /mnt/fylo        # off, warn or strict
+byckr schema check article --schema-dir ./schemas --json  # documents the head rejects
+byckr schema push article --schema-dir ./schemas          # commit new versions to the registry
+byckr schema pull article --out ./schemas-copy            # write the registry back out
 ```
 
 Each collection has a schema validation mode, kept in its catalog descriptor
@@ -1305,9 +1305,9 @@ and this process's count as `validation` and `schemaViolations`. `off` checks
 nothing. Every mode still stamps `_v` and encrypts `$encrypted` fields, and the
 mode applies to every write that stores a document body: `putData`,
 `batchPutData`, `importBulkData`, `patchDoc`, `patchDocs` and SQL `INSERT` and
-`UPDATE`. A collection with no recorded mode follows `fylo.strict`
+`UPDATE`. A collection with no recorded mode follows `yckr.strict`
 (`--strict-schema`): `strict` when it is on, `off` otherwise. Use `warn` while
-adopting a schema over existing data, and `fylo schema check` to find the
+adopting a schema over existing data, and `byckr schema check` to find the
 documents to fix before switching to `strict`.
 
 `status` and `diff` compare document payloads only (`docs/` and `.deleted/`),
@@ -1334,12 +1334,12 @@ files in a bucket.
 `restore-commit` refuses to overwrite uncommitted working tree changes unless
 `--force` is passed; commit snapshots themselves remain immutable. `merge`
 supports fast-forward and three-way document-payload merges. If both sides
-changed the same TTID payload differently, FYLO reports conflicts and leaves
+changed the same TTID payload differently, BYCKR reports conflicts and leaves
 the current branch untouched.
 
 ## Serverless Queue
 
-FYLO includes a durable, brokerless queue in the Rust engine. It requires no
+BYCKR includes a durable, brokerless queue in the Rust engine. It requires no
 Redis, SQS-compatible service, queue daemon, account, or network connection.
 Messages and consumer state live under the same filesystem root:
 
@@ -1403,7 +1403,7 @@ retries are idempotent only with the exact receipt that completed the delivery;
 each group retains the 1,000 most recently acknowledged ID/receipt pairs for
 that validation.
 “Serverless” means embedded and brokerless, not distributed multi-writer
-storage. FYLO still enforces one owning engine process per root. Concurrent
+storage. BYCKR still enforces one owning engine process per root. Concurrent
 worker tasks share that process and consumer group; another process can take
 over after the owner exits and the filesystem lease is released. There is no
 built-in forever-running worker—the application or its serverless invocation
@@ -1420,7 +1420,7 @@ visibility lease, a 30-day delay, and 1,000 dead letters returned per read.
 ### Machine Interface (cross-language)
 
 ```bash
-echo '{"op":"inspectCollection","root":"/mnt/fylo","collection":"posts"}' | fylo exec --request -
+echo '{"op":"inspectCollection","root":"/mnt/fylo","collection":"posts"}' | byckr exec --request -
 ```
 
 ```json
@@ -1446,7 +1446,7 @@ reading its index or documents:
 
 ```bash
 printf '%s\n' '{"op":"collectionExists","collection":"posts"}' '{"op":"listCollections"}' \
-    | fylo exec --loop --root /mnt/fylo
+    | byckr exec --loop --root /mnt/fylo
 ```
 
 They answer `{"collection":"posts","exists":true}` and
@@ -1457,13 +1457,13 @@ Before sending ordinary operations, supervisors can identify the exact runtime
 and discover its framing contract:
 
 ```bash
-fylo --version
-fylo version --output json
-printf '%s\n' '{"op":"handshake"}' | fylo exec --loop --root /mnt/fylo
+byckr --version
+byckr version --output json
+printf '%s\n' '{"op":"handshake"}' | byckr exec --loop --root /mnt/fylo
 ```
 
 `version --output json` and the `handshake` result share one stable identity:
-FYLO runtime and protocol versions, immutable release commit and target,
+BYCKR runtime and protocol versions, immutable release commit and target,
 effective frame limits, and supported capabilities. The `schemaValidation`
 capability names the built-in CHEX validator and the CHEX release it follows;
 WebAssembly builds add `compiledOnly: true`, because they validate only with
@@ -1499,12 +1499,12 @@ not count. A supervisor may lower or raise them, up to 64 MiB, and then confirm
 the effective values in the handshake:
 
 ```bash
-fylo exec --loop --root /mnt/fylo \
+byckr exec --loop --root /mnt/fylo \
   --max-request-bytes 1048576 \
   --max-response-bytes 8388608
 ```
 
-FYLO uses a fixed-capacity input buffer. It rejects invalid UTF-8
+BYCKR uses a fixed-capacity input buffer. It rejects invalid UTF-8
 (`EFRAME_UTF8`), malformed JSON (`EFRAME_JSON`), duplicate object keys
 (`EFRAME_DUPLICATE_KEY`), and oversized requests
 (`EFRAME_REQUEST_TOO_LARGE`). When an LF boundary is known, it emits one error
@@ -1548,12 +1548,12 @@ after a restart or in another process. `limit` is 1 to 1000 (default 256).
 
 - The feed reads collections in the segments layout and in `.vdbx` databases.
   A collection in the files layout is refused with `ELAYOUTUNSUPPORTED`; move
-  it with `fylo layout <collection> --to segments`.
-- Changes are kept as long as the collection's documents are: `fylo compact`
+  it with `byckr layout <collection> --to segments`.
+- Changes are kept as long as the collection's documents are: `byckr compact`
   keeps every document's newest change, so a cursor never goes stale with
   time or compaction.
 - A cursor expires only when the collection's change history starts again: a
-  drop and re-create, `fylo pack`, `fylo rekey`, a layout move, or an older copy
+  drop and re-create, `byckr pack`, `byckr rekey`, a layout move, or an older copy
   of the files put back. Then the answer is `ECURSOR_EXPIRED`: read the
   collection again, and continue from `"after": null`.
 - The JavaScript browser engine (`fylo-web.mjs`) reads the files layout and
@@ -1580,36 +1580,39 @@ is additive: new codes may appear in later releases, and an existing code
 keeps its meaning. Clients should branch on `error.code`, never on message
 text.
 
-| Code                                                                   | Meaning                                                                             | Retry guidance                                                            |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `EBADREQUEST`                                                          | The request shape, field types, access object, or page options are invalid          | Do not retry; fix the request                                             |
-| `EUNSUPPORTEDOP`                                                       | The operation is unknown to this runtime                                            | Do not retry; check the handshake capabilities                            |
-| `EINVALIDDOCID`                                                        | The supplied document ID is not a valid TTID                                        | Do not retry; fix the ID                                                  |
-| `EARRAYOFOBJECTS`                                                      | The document contains an array of objects, which the data model rejects             | Do not retry; restructure per the document-model rule below               |
-| `EACCES`                                                               | The identity has no grant for the operation on a protected database                 | Do not retry with the same identity                                       |
-| `EQUEUE_INVALID`                                                       | A queue name, identity, option, or idempotency reuse is invalid                     | Do not retry without correcting the request                               |
-| `EQUEUE_RECEIPT`                                                       | A queue receipt is incorrect, expired, or already superseded                        | Do not acknowledge as that worker                                         |
-| `EQUEUE_LIMIT`                                                         | A queue message, claim, delay, attempt, state, or read limit was exceeded           | Reduce the requested resource                                             |
-| `EINDEX_FULL`                                                          | The write could grow the collection's index past its 240 MiB write limit            | Do not retry; delete documents or use another collection                  |
-| `EDECRYPTFAILED`                                                       | An `$encrypted` field could not be decrypted with the configured key                | Do not retry; fix the key configuration                                   |
-| `ECURSOR_EXPIRED`                                                      | The change cursor is from before the collection's change history started again      | Read the collection again; continue from `after: null`                    |
-| `EINVALIDCURSOR`                                                       | The pagination cursor is invalid, expired, or from another process                  | Restart the traversal from page one                                       |
-| `ENATIVE_NOT_FOUND`                                                    | The named collection does not exist                                                 | Do not retry; create the collection first                                 |
-| `EBROWSER_UNSUPPORTED`                                                 | The browser or mobile engine does not implement the requested feature               | Do not retry; use the native engine                                       |
-| `EROOTLOCKED` / `EROOTLEASELOST`                                       | Another live process owns the root (see Root owner), or this session lost ownership | Retry after the owning process exits; run one `fylo exec --loop` per root |
-| `EREMOTEROOT`                                                          | The root is on a network filesystem (see Where a root may live)                     | Do not retry; move the root to a disk attached to this machine            |
-| `ESYSTEMDISK`                                                          | The root is on the system disk (see Where a root may live)                          | Do not retry; move the root to another local disk, or use the opt-out     |
-| `EFSPROBE`                                                             | The file system failed the app folder probe, or lost what `format.json` recorded    | Do not retry; move the app folder to a file system that passes the probe  |
-| `ENOTVOLUMEROOT`                                                       | The root's parent folder is not a mount point (see Where a root may live)           | Do not retry; move the root directly below a mount point                  |
-| `EFRAME_*`                                                             | Frame-contract violations, as documented above                                      | Per the framing rules above                                               |
-| `EQUERYLOOPREQUIRED` / `EQUERYITEMTOOLARGE` / `EQUERYSNAPSHOTTOOLARGE` | Pagination contract violations, as documented above                                 | Per the pagination rules above                                            |
-| `ESCHEMA`                                                              | A document does not match the head schema, or a schema is invalid                   | Do not retry; fix the document or schema                                  |
-| `ESCHEMACONFLICT`                                                      | A pushed schema label is already committed with different content                   | Do not retry; give the changed schema a new version label                 |
-| `ESCHEMAUNAVAILABLE`                                                   | This build cannot validate the collection's head schema version                     | Do not retry; push the schema natively, or write natively                 |
-| `EVDBX_NOT_VDBX` / `EVDBX_VERSION`                                     | The file is not a `.vdbx` database, or needs a newer FYLO                           | Do not retry; open it with a build that supports it                       |
-| `EVDBX_CORRUPT`                                                        | A `.vdbx` structure failed its checks                                               | Do not retry; run `fylo verify <db.vdbx>`                                 |
-| `ENATIVE_IO`                                                           | Native filesystem I/O failed, including disk pressure or xattr operations           | Treat a mutation as ambiguous; inspect the cause before retrying          |
-| `EUNKNOWN`                                                             | An engine failure without a more specific classification                            | Treat conservatively; inspect `error.message` diagnostically              |
+| Code                                                                   | Meaning                                                                                                          | Retry guidance                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `EBADREQUEST`                                                          | The request shape, field types, access object, or page options are invalid                                       | Do not retry; fix the request                                             |
+| `EUNSUPPORTEDOP`                                                       | The operation is unknown to this runtime                                                                         | Do not retry; check the handshake capabilities                            |
+| `EINVALIDDOCID`                                                        | The supplied document ID is not a valid TTID                                                                     | Do not retry; fix the ID                                                  |
+| `EARRAYOFOBJECTS`                                                      | The document contains an array of objects, which the data model rejects                                          | Do not retry; restructure per the document-model rule below               |
+| `EACCES`                                                               | The identity has no grant for the operation on a protected database                                              | Do not retry with the same identity                                       |
+| `EQUEUE_INVALID`                                                       | A queue name, identity, option, or idempotency reuse is invalid                                                  | Do not retry without correcting the request                               |
+| `EQUEUE_RECEIPT`                                                       | A queue receipt is incorrect, expired, or already superseded                                                     | Do not acknowledge as that worker                                         |
+| `EQUEUE_LIMIT`                                                         | A queue message, claim, delay, attempt, state, or read limit was exceeded                                        | Reduce the requested resource                                             |
+| `EINDEX_FULL`                                                          | The write could grow the collection's index past its 240 MiB write limit                                         | Do not retry; delete documents or use another collection                  |
+| `EDECRYPTFAILED`                                                       | An `$encrypted` field could not be decrypted with the configured key                                             | Do not retry; fix the key configuration                                   |
+| `ECURSOR_EXPIRED`                                                      | The change cursor is from before the collection's change history started again                                   | Read the collection again; continue from `after: null`                    |
+| `EINVALIDCURSOR`                                                       | The pagination cursor is invalid, expired, or from another process                                               | Restart the traversal from page one                                       |
+| `ENATIVE_NOT_FOUND`                                                    | The named collection does not exist                                                                              | Do not retry; create the collection first                                 |
+| `EBROWSER_UNSUPPORTED`                                                 | The browser or mobile engine does not implement the requested feature                                            | Do not retry; use the native engine                                       |
+| `EROOTLOCKED` / `EROOTLEASELOST`                                       | Another live process owns the root (see Root owner), or this session lost ownership                              | Retry after the owning process exits; run one `byckr exec --loop` per root |
+| `EREMOTEROOT`                                                          | The root is on a network filesystem (see Where a root may live)                                                  | Do not retry; move the root to a disk attached to this machine            |
+| `ESYSTEMDISK`                                                          | The root is on the system disk (see Where a root may live)                                                       | Do not retry; move the root to another local disk, or use the opt-out     |
+| `EFSPROBE`                                                             | The file system failed the app folder probe, or lost what `format.json` recorded                                 | Do not retry; move the app folder to a file system that passes the probe  |
+| `ENOTVOLUMEROOT`                                                       | The root's parent folder is not a mount point (see Where a root may live)                                        | Do not retry; move the root directly below a mount point                  |
+| `ENAMESPACEEXISTS`                                                     | The namespace to create already exists                                                                           | Do not retry; use the namespace, or drop it first                         |
+| `ENAMESPACENOTEMPTY`                                                   | The namespace to drop still holds collections                                                                    | Do not retry; drop it with `cascade` to delete them                       |
+| `ENAMESPACEUNSUPPORTED`                                                | Namespaces are not yet supported in this build; namespace separation arrives with the BYCKR layout release (L1-5) | Do not retry; use the default namespace `public` until then               |
+| `EFRAME_*`                                                             | Frame-contract violations, as documented above                                                                   | Per the framing rules above                                               |
+| `EQUERYLOOPREQUIRED` / `EQUERYITEMTOOLARGE` / `EQUERYSNAPSHOTTOOLARGE` | Pagination contract violations, as documented above                                                              | Per the pagination rules above                                            |
+| `ESCHEMA`                                                              | A document does not match the head schema, or a schema is invalid                                                | Do not retry; fix the document or schema                                  |
+| `ESCHEMACONFLICT`                                                      | A pushed schema label is already committed with different content                                                | Do not retry; give the changed schema a new version label                 |
+| `ESCHEMAUNAVAILABLE`                                                   | This build cannot validate the collection's head schema version                                                  | Do not retry; push the schema natively, or write natively                 |
+| `EVDBX_NOT_VDBX` / `EVDBX_VERSION`                                     | The file is not a `.vdbx` database, or needs a newer BYCKR                                                        | Do not retry; open it with a build that supports it                       |
+| `EVDBX_CORRUPT`                                                        | A `.vdbx` structure failed its checks                                                                            | Do not retry; run `byckr verify <db.vdbx>`                                 |
+| `ENATIVE_IO`                                                           | Native filesystem I/O failed, including disk pressure or xattr operations                                        | Treat a mutation as ambiguous; inspect the cause before retrying          |
+| `EUNKNOWN`                                                             | An engine failure without a more specific classification                                                         | Treat conservatively; inspect `error.message` diagnostically              |
 
 Storage-level failures may carry additional stable codes (for example
 `FYLO_COLLECTION_NOT_FOUND`); those retain their meaning across releases under
@@ -1618,7 +1621,7 @@ the same additive policy.
 #### Document model: no arrays of objects
 
 A stored document may contain scalars, nested objects, and arrays of scalars.
-It may **not** contain an array of objects at any depth. FYLO treats an array
+It may **not** contain an array of objects at any depth. BYCKR treats an array
 of objects as a sign the data wants to be its own collection, referenced by
 key, so every field is independently indexable.
 
@@ -1640,27 +1643,27 @@ field-queried, serialize it to a single string field.
 
 One process owns a root
 ([ADR 0003](docs/adr/0003-native-and-browser-storage-boundaries.md)). Every
-`fylo exec` session, a single `--request` or a `--loop`, takes the root's
+`byckr exec` session, a single `--request` or a `--loop`, takes the root's
 non-blocking kernel file lock when its first request opens the root, and holds
 it until the process exits. It does not release the lock between requests,
 even while it is idle.
 
-A second `fylo exec` on the same root gets `EROOTLOCKED` for every request
+A second `byckr exec` on the same root gets `EROOTLOCKED` for every request
 until the first process exits. It does not wait, and it executes no read or
 write. A second `--loop` keeps running and answers each request with that
 error; its first request after the owner exits succeeds, without a restart.
-So run one `fylo exec --loop` per root and send every caller through it. Two
+So run one `byckr exec --loop` per root and send every caller through it. Two
 containers or serverless instances that mount the same root are two processes:
 only one of them can use it at a time.
 Processes that each answer one request can share a root with
-`fylo exec --invocation` instead, which waits for the owner within a deadline
+`byckr exec --invocation` instead, which waits for the owner within a deadline
 (see [One request per process](#one-request-per-process-on-a-shared-root---invocation)).
 
 `--exclusive-root` takes the lock at startup instead, before the loop reads
 stdin:
 
 ```bash
-fylo exec --loop --root /mnt/fylo --exclusive-root
+byckr exec --loop --root /mnt/fylo --exclusive-root
 ```
 
 If another process owns the root, the session answers its first request with
@@ -1680,13 +1683,13 @@ The lease contract is supported on native local filesystems on macOS, Linux,
 and Windows. Containers on the same host can share it only when they share the
 same canonical bind-mounted root and host kernel lock domain. Network,
 clustered, object-backed, and independently synchronized filesystems are not a
-distributed lock service; FYLO refuses a root there (see below).
+distributed lock service; BYCKR refuses a root there (see below).
 
 #### Where a root may live
 
 A root, a folder or a `.vdbx` database, must be on a disk attached to the
-machine that runs FYLO: APFS, ext4, XFS, btrfs, NTFS and other local
-filesystems. FYLO refuses a root on a network filesystem with `EREMOTEROOT`,
+machine that runs BYCKR: APFS, ext4, XFS, btrfs, NTFS and other local
+filesystems. BYCKR refuses a root on a network filesystem with `EREMOTEROOT`,
 before it writes anything
 ([ADR 0029](docs/adr/0029-no-root-on-a-network-filesystem.md)):
 
@@ -1710,7 +1713,7 @@ which runs on EFS and NFS 4.1 as before.
 A local root must also be on a disk that is **not the system disk**
 ([ADR 0032](docs/adr/0032-primary-root-on-a-data-disk.md)): a disk under
 `/Volumes` on macOS, a mounted disk such as `/mnt/<disk>` on Linux, or a
-drive other than the Windows drive on Windows. FYLO compares disks, not
+drive other than the Windows drive on Windows. BYCKR compares disks, not
 paths: on macOS the APFS container, on Linux the device and its whole disk
 (also through bind mounts, btrfs subvolumes, LVM and ZFS pools), on Windows
 the volume and its physical disk. A root on the system disk, in the OS temp
@@ -1725,10 +1728,10 @@ the root folder sits directly in the top folder of its drive, such as
 `/Volumes/<disk>/<root>`, `/mnt/<disk>/<root>` or `D:\<root>`. A bind mount,
 a Docker volume and an NTFS folder mount point count as mount points. A root
 in a deeper folder is refused with `ENOTVOLUMEROOT`, which names the nearest
-mount point above it. FYLO checks the mount point first, then the disk. The
+mount point above it. BYCKR checks the mount point first, then the disk. The
 handshake reports the mount point of the default root in `storage.volume`
-(`null` without a default root, or when FYLO cannot tell). Inside a virtual
-machine or a container FYLO sees only that machine's own disks and mounts:
+(`null` without a default root, or when BYCKR cannot tell). Inside a virtual
+machine or a container BYCKR sees only that machine's own disks and mounts:
 the operator of the host decides where a virtual disk's file lives. On
 `develop` this mount-point rule is still switched off; it turns on with
 namespaces (ADR 0033 slice L1-5).
@@ -1737,11 +1740,11 @@ Two settings allow more:
 
 | Setting                                    | Flag                  | Environment                | `application.json`        |
 | ------------------------------------------ | --------------------- | -------------------------- | ------------------------- |
-| Allow the system disk (tests, CI, laptops) | `--allow-system-disk` | `FYLO_ALLOW_SYSTEM_DISK=1` | `"allowSystemDisk": true` |
-| App mode: the app's own data folder        | `--app-id <id>`       | `FYLO_APP_ID=<id>`         | `"appId": "<id>"`         |
+| Allow the system disk (tests, CI, laptops) | `--allow-system-disk` | `YCKR_ALLOW_SYSTEM_DISK=1` | `"allowSystemDisk": true` |
+| App mode: the app's own data folder        | `--app-id <id>`       | `YCKR_APP_ID=<id>`         | `"appId": "<id>"`         |
 
-With the opt-out on, `fylo` prints one warning line on stderr. App mode
-admits a root inside the app's own data folder, which FYLO computes from the
+With the opt-out on, `byckr` prints one warning line on stderr. App mode
+admits a root inside the app's own data folder, which BYCKR computes from the
 OS: `~/Library/Application Support/<id>` (or the sandbox container) on macOS,
 `%LOCALAPPDATA%\<id>` and `%APPDATA%\<id>` on Windows, `$XDG_DATA_HOME/<id>`
 (default `~/.local/share/<id>`) on Linux. iOS and Android apps need nothing.
@@ -1752,10 +1755,10 @@ network root. The handshake reports
 
 ### Compiled Executable
 
-The `fylo` binary (installed from a release) runs the same machine interface:
+The `byckr` binary (installed from a release) runs the same machine interface:
 
 ```bash
-fylo exec --request @request.json
+byckr exec --request @request.json
 ```
 
 Callable from any language that can spawn a process and read JSON: write a
@@ -1763,12 +1766,12 @@ machine request to stdin or `--request`, then read the JSON response from stdout
 
 #### One request per process on a shared root (`--invocation`)
 
-Serverless hosts that start one `fylo` process per request can share one
+Serverless hosts that start one `byckr` process per request can share one
 root with invocation mode:
 
 ```bash
 echo '{"op":"putData","collection":"posts","id":"4VRNF52JPCO","data":{"title":"Hi"}}' |
-  fylo exec --invocation --root /mnt/fylo --request - \
+  byckr exec --invocation --root /mnt/fylo --request - \
     --deadline-ms 3000 --cleanup-reserve-ms 500
 ```
 
@@ -1786,7 +1789,7 @@ filesystems such as EFS (see [ADR 0011](docs/adr/0011-serverless-invocation-cont
 
 The compiled executable interop contract is tested in CI against Python, Ruby,
 PHP, Dart, Java, C#, C++, Swift, Kotlin, and Rust. Each language invokes the
-same `fylo exec --request <json>` machine protocol, so non-JS callers do not
+same `byckr exec --request <json>` machine protocol, so non-JS callers do not
 depend on JS-only conveniences such as `new Fylo(...)`, `sql` template tags, or
 `db.<collection>` facades.
 
@@ -1806,7 +1809,7 @@ const result = await db.posts.rebuild()
 ```
 
 ```bash
-fylo rebuild posts --root /mnt/fylo --json
+byckr rebuild posts --root /mnt/fylo --json
 ```
 
 Use `db.<collection>.rebuild()` after operator-level recovery or when external
@@ -1833,13 +1836,13 @@ atomic link/rename semantics supported storage targets.
 
 ## EFS metadata candidate
 
-FYLO's broader direction is provider-independent serverless runtime capability.
-This storage work is a first backend slice inside FYLO, not an external AWS shim.
+BYCKR's broader direction is provider-independent serverless runtime capability.
+This storage work is a first backend slice inside BYCKR, not an external AWS shim.
 Invocation lifetime, fencing, retries and cold-start recovery need their own
 explicit core contracts. PaaS retains AWS infrastructure configuration.
 
 The isolated general invocation source candidate adds typed `InvocationOptions`
-and `InvocationRuntime` inside FYLO. It handles one bounded core frame with
+and `InvocationRuntime` inside BYCKR. It handles one bounded core frame with
 trusted host configuration and a monotonic deadline/cleanup reserve, then returns
 buffered response bytes only after private handles are gone and the owning lease
 has completed unique checked release. Legacy streaming APIs keep their behavior.
@@ -1888,15 +1891,15 @@ local fixture, mount or infrastructure plan is not a production support claim.
 
 | Limitation                           | Detail                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Filesystem-only engine**           | One engine writes to one supported local path. Snapshot, replication, and remote-copy tooling remain deployment concerns outside FYLO.                                                                                                                                             |
+| **Filesystem-only engine**           | One engine writes to one supported local path. Snapshot, replication, and remote-copy tooling remain deployment concerns outside BYCKR.                                                                                                                                             |
 | **Local-filesystem locking**         | PID-aware lock files plus kernel-owned takeover claims; live owners are never evicted by TTL. Use local POSIX filesystems or NTFS, not network/sync filesystems without equivalent atomic semantics.                                                                               |
 | **Indexes are derived**              | External writes to data files won't update indexes. Use `db.<collection>.rebuild()`.                                                                                                                                                                                               |
 | **Frequency leaks on encryption**    | HMAC blind indexes for `$eq` reveal value repetition even without decryption.                                                                                                                                                                                                      |
 | **Process-global cipher**            | One key per process for all `$encrypted` fields. No per-collection key rotation built in.                                                                                                                                                                                          |
 | **No cross-collection transactions** | SQL mutations and ordinary writes are atomic within one collection; there is no atomic multi-collection commit.                                                                                                                                                                    |
 | **Timestamp metadata**               | `createdAt` comes from TTID; `updatedAt` comes from file modification metadata. Every timestamp is whole epoch milliseconds.                                                                                                                                                       |
-| **Canonical identifiers**            | TTID matches case-insensitively but FYLO names a file after the identifier, so a write with a non-canonical spelling is refused. Uppercasing the identifier repairs it.                                                                                                            |
-| **Shard width is per collection**    | Recorded in the catalog descriptor and 1–4. A write configured for a different width fails with `ESHARDWIDTH`; `fylo reshard` moves the collection.                                                                                                                                |
+| **Canonical identifiers**            | TTID matches case-insensitively but BYCKR names a file after the identifier, so a write with a non-canonical spelling is refused. Uppercasing the identifier repairs it.                                                                                                            |
+| **Shard width is per collection**    | Recorded in the catalog descriptor and 1–4. A write configured for a different width fails with `ESHARDWIDTH`; `byckr reshard` moves the collection.                                                                                                                                |
 | **Bulk import for trusted sources**  | SSRF guard blocks private addresses and caps at 50 MiB. Not for user-provided URLs.                                                                                                                                                                                                |
 | **Word search**                      | `$match` matches word prefixes after lower-casing and removing Latin accents. No ranking, stemming, phrases or segmentation of text written without spaces. A release before ADR 0023 that writes to a word field leaves its words out until the next `$match` rebuilds the index. |
 | **Sorted queries**                   | `$sort` orders by one field's number only; documents without a number in that field are not returned. Sorting by text is not supported yet.                                                                                                                                        |

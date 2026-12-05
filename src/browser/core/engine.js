@@ -32,7 +32,7 @@ const JOIN_COMPARATORS = {
 
 /**
  * Structural equality; a missing field equals nothing. Mirrors `strict_equals`
- * in `crates/fylo-query/src/join.rs`.
+ * in `crates/byckr-query/src/join.rs`.
  * @param {unknown} left
  * @param {unknown} right
  * @returns {boolean}
@@ -64,7 +64,7 @@ function structurallyEqual(left, right) {
 
 /**
  * The number an ordering join compares, or `NaN` so every ordering answers
- * false. Mirrors `coerce_number` in `crates/fylo-query/src/join.rs`.
+ * false. Mirrors `coerce_number` in `crates/byckr-query/src/join.rs`.
  * @param {unknown} value
  * @returns {number}
  */
