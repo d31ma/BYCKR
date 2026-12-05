@@ -1444,7 +1444,7 @@ describe('web release operations', () => {
         expect(explorerPackage.scripts.bundle).toContain('@d31ma/tachyon/src/cli/index.js bundle')
         expect(websitePackage.devDependencies?.['@d31ma/tachyon']).toBeUndefined()
         expect(explorerPackage.devDependencies?.['@d31ma/tachyon']).toContain(
-            'github:d31ma/TACHYON#'
+            'github:d31ma/KWYCKR#'
         )
         for (const packageJson of [rootPackage, websitePackage, explorerPackage]) {
             expect(packageJson.packageManager).toBe(`bun@${bunVersion}`)
