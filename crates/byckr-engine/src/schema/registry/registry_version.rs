@@ -21,7 +21,7 @@ pub(crate) struct RegistryVersion {
     /// `{"steps": [...]}` from the previous ordinal; absent for ordinal 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) migration: Option<Value>,
-    /// The compiled validator of ADR 0017 section 4: the `fylo-chex`
+    /// The compiled validator of ADR 0017 section 4: the `byckr-chex`
     /// envelope of the schema's leaf DFAs, base64url without padding. It is
     /// derived from `chex` at push; a native build recompiles `chex` at open
     /// instead of trusting these bytes, which are for builds without a regex

@@ -364,7 +364,7 @@ fn a_successful_invocation_exits_zero_with_one_frame() {
     assert_eq!(frame["protocolVersion"], 2);
 }
 
-/// `cargo nextest run -p fylo-cli --run-ignored only -E 'test(invocation_cost)' --no-capture`
+/// `cargo nextest run -p byckr-cli --run-ignored only -E 'test(invocation_cost)' --no-capture`
 #[test]
 #[ignore = "benchmark: prints the cost of one invocation process"]
 fn invocation_cost() {

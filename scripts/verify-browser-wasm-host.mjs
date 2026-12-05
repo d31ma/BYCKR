@@ -1,6 +1,6 @@
 // Drive the browser module through a real host table.
 //
-// `fylo-wasm` has no filesystem of its own, so nothing about it is exercised
+// `byckr-wasm` has no filesystem of its own, so nothing about it is exercised
 // until an embedder fills the twelve-function table. A browser cannot run in
 // `bun test`, but the boundary being tested is not browser-specific: it is
 // pointer handoff, errno mapping, the directory-listing retry, and the packed

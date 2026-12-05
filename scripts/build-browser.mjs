@@ -63,7 +63,7 @@ if (!engineOnly) {
 // one toolchain setup.
 // The engine reaches `getrandom` through both 0.3 and 0.4 (aes-gcm pulls the
 // latter), and neither supports wasm32-unknown-unknown without a backend. Both
-// majors call the same `__getrandom_v03_custom` symbol, which `fylo-wasm`
+// majors call the same `__getrandom_v03_custom` symbol, which `byckr-wasm`
 // exports over the host table, so one cfg covers them. It stays scoped to this
 // build: the index kernel has no such shim to satisfy the flag.
 const CUSTOM_ENTROPY = '--cfg getrandom_backend="custom"'

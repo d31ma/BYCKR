@@ -2,7 +2,7 @@
 //!
 //! The WebAssembly builds link only `regex-automata`'s DFA search, so they
 //! cannot compile a CHEX schema. They validate a collection with the DFAs a
-//! native push stored in its schema registry, loaded through `fylo-chex`'s
+//! native push stored in its schema registry, loaded through `byckr-chex`'s
 //! validating `from_bytes`, and give the same answers and messages as a
 //! native build. Where there is nothing they can load, they fail closed: a
 //! write under `strict` or `warn` is refused with `ESCHEMAUNAVAILABLE` rather

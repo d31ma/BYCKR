@@ -563,7 +563,7 @@ fn a_non_portable_schema_validates_natively_but_does_not_load() {
 }
 
 // ---------------------------------------------------------------------------
-// Timing (run with `cargo test --release -p fylo-chex --test compiled --
+// Timing (run with `cargo test --release -p byckr-chex --test compiled --
 // --ignored --nocapture`; prints, never asserts)
 // ---------------------------------------------------------------------------
 

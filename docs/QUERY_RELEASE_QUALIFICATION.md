@@ -783,7 +783,7 @@ share databases after the puts (0.75 s and 0.70 s).
 
 **Locks (spike 2).** On the share `FilesystemInfo` reports `smbfs`,
 remote and not qualified, and the probe lock is refused, so a writer takes
-the lock-free lease. `fylo-lock-harness qualify` there reports "lease
+the lock-free lease. `byckr-lock-harness qualify` there reports "lease
 fallback". With two writer processes on this Mac and a 5k database on the
 share:
 

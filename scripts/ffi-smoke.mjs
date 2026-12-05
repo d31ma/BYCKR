@@ -1,4 +1,4 @@
-// Build fylo-ffi's static library, link tests/c/smoke.c against it with the
+// Build byckr-ffi's static library, link tests/c/smoke.c against it with the
 // system C compiler, and run it on one new .vdbx file (ADR 0026).
 //
 //   bun run test:ffi

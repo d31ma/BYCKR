@@ -500,7 +500,7 @@ fn assert_auto_reads_through_the_tier(parent: &Path) {
 }
 
 /// Run against real network mounts:
-/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs cargo nextest run -p fylo-cli --test
+/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs cargo nextest run -p byckr-cli --test
 /// temp_tier_processes --run-ignored only`. Each folder gets a throwaway
 /// subfolder, removed afterwards.
 #[cfg(unix)]

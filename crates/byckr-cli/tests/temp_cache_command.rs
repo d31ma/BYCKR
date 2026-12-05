@@ -35,7 +35,7 @@ impl Place {
         fs::read_dir(self.base()).unwrap().count()
     }
 
-    fn fylo(&self, arguments: &[&str]) -> Output {
+    fn byckr(&self, arguments: &[&str]) -> Output {
         Command::new(Self::BINARY)
             .args(arguments)
             .current_dir(&self.0)
@@ -45,7 +45,7 @@ impl Place {
     }
 
     fn json(&self, arguments: &[&str]) -> Value {
-        let output = self.fylo(arguments);
+        let output = self.byckr(arguments);
         assert!(output.status.success(), "{output:?}");
         serde_json::from_slice(&output.stdout).unwrap()
     }
@@ -154,7 +154,7 @@ fn status_and_clear_report_and_remove_the_folder() {
 fn status_prints_plain_text_without_json() {
     let place = Place::new();
     let base = place.base();
-    let output = place.fylo(&["cache", "status", "--temp-cache-dir", path_text(&base)]);
+    let output = place.byckr(&["cache", "status", "--temp-cache-dir", path_text(&base)]);
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(text.contains("exists: false"), "{text}");
     assert!(text.contains("dir: "), "{text}");
@@ -185,7 +185,7 @@ fn bad_temp_cache_options_are_configuration_errors() {
         &["cache", "status", "--root", "somewhere"][..],
         &["cache", "empty"][..],
     ] {
-        let output = place.fylo(arguments);
+        let output = place.byckr(arguments);
         assert!(!output.status.success(), "{arguments:?}");
         assert!(output.stdout.is_empty(), "{arguments:?}");
         assert!(!output.stderr.is_empty(), "{arguments:?}");
@@ -206,7 +206,7 @@ fn a_folder_other_users_may_reach_is_refused_and_kept() {
         "unsafe folder"
     );
     let base = place.base();
-    let output = place.fylo(&["cache", "clear", "--temp-cache-dir", path_text(&base)]);
+    let output = place.byckr(&["cache", "clear", "--temp-cache-dir", path_text(&base)]);
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("other users"));
     assert!(folder.is_dir());

@@ -332,7 +332,7 @@ mod macos {
         fn new(name: &str) -> Self {
             let fixture = Fixture::new(name);
             let path = fixture.path("test.keychain-db");
-            let password = format!("fylo-test-{}", std::process::id());
+            let password = format!("byckr-test-{}", std::process::id());
             security(&["create-keychain", "-p", &password, path.to_str().unwrap()]);
             security(&["set-keychain-settings", path.to_str().unwrap()]);
             security(&["unlock-keychain", "-p", &password, path.to_str().unwrap()]);
@@ -361,7 +361,7 @@ mod macos {
     }
 
     fn label(name: &str) -> String {
-        format!("com.delma.fylo-test.{name}.{}", std::process::id())
+        format!("com.delma.byckr-test.{name}.{}", std::process::id())
     }
 
     fn security(arguments: &[&str]) {
@@ -448,7 +448,7 @@ mod windows {
     impl CngKey {
         fn new(name: &str) -> Self {
             Self {
-                name: format!("fylo-test-{name}-{}", std::process::id()),
+                name: format!("byckr-test-{name}-{}", std::process::id()),
             }
         }
 

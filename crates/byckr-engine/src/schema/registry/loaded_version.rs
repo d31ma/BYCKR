@@ -152,7 +152,7 @@ impl LoadedVersion {
     }
 
     /// The validator a build without a regex compiler runs: this version's
-    /// stored `compiled` envelope, loaded once through `fylo-chex`'s
+    /// stored `compiled` envelope, loaded once through `byckr-chex`'s
     /// validating `from_bytes`.
     ///
     /// # Errors

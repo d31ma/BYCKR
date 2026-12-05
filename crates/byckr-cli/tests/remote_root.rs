@@ -159,7 +159,7 @@ fn a_local_invocation_root_reports_its_filesystem() {
 }
 
 /// Run against real network mounts:
-/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs:/mnt/smb cargo nextest run -p fylo-cli
+/// `BYCKR_TEST_NETWORK_ROOTS=/mnt/nfs:/mnt/smb cargo nextest run -p byckr-cli
 /// --test remote_root --run-ignored only`. Each folder gets a throwaway
 /// subfolder, removed afterwards.
 #[test]

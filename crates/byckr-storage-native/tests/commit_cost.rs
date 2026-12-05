@@ -3,7 +3,7 @@
 //! round trip, so this is the number to cut.
 //!
 //! Ignored in ordinary runs. Run it with
-//! `BYCKR_COMMIT_COST_DIR=<folder> cargo test -p fylo-storage-native --test commit_cost -- --ignored --nocapture`.
+//! `BYCKR_COMMIT_COST_DIR=<folder> cargo test -p byckr-storage-native --test commit_cost -- --ignored --nocapture`.
 //! `BYCKR_COMMIT_COST_PROFILE=efs` opens the root with the EFS profile, the
 //! profile a network share gets. A call-counting library loaded with
 //! `DYLD_INSERT_LIBRARIES` can watch the `stat` of `/fylo-trace/begin` and

@@ -27,7 +27,7 @@ impl Place {
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
     const NETWORK_ROOTS: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
     const DATA_DISK_ROOTS: &'static str = "BYCKR_TEST_DATA_DISK_ROOTS";
-    const APP: &'static str = "com.fylo.systemdisktest";
+    const APP: &'static str = "com.byckr.systemdisktest";
     const WARNING: &'static str = "BYCKR warning: system-disk check disabled by";
 
     fn under(base: &Path) -> Self {
@@ -525,7 +525,14 @@ fn a_disk_image_whose_file_is_on_the_system_disk_is_refused() {
     let mount = place.path("mounted");
     let created = Command::new("/usr/bin/hdiutil")
         .args([
-            "create", "-size", "16m", "-fs", "APFS", "-volname", "FyloTest", "-quiet",
+            "create",
+            "-size",
+            "16m",
+            "-fs",
+            "APFS",
+            "-volname",
+            "ByckrTest",
+            "-quiet",
         ])
         .arg(&image)
         .status()

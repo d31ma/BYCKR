@@ -1,4 +1,4 @@
-// Drive `fylo-wasm` over real OPFS inside a dedicated Worker and publish the
+// Drive `byckr-wasm` over real OPFS inside a dedicated Worker and publish the
 // result for the Playwright spec to assert.
 
 const status = document.querySelector('output')

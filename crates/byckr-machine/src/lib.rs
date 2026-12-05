@@ -94,7 +94,7 @@ const BUILD_KIND: &str = match option_env!("BYCKR_BUILD_KIND") {
     None => "development-compiled",
 };
 const BUILD_TARGET: Option<&str> = option_env!("BYCKR_BUILD_TARGET");
-/// The CHEX release whose validator `fylo-chex` vendors.
+/// The CHEX release whose validator `byckr-chex` vendors.
 const CHEX_VERSION: &str = "26.32.02";
 const DOCUMENT_BUCKET_OPERATIONS: &[&str] = &[
     "createCollection",

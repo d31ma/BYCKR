@@ -1,5 +1,5 @@
 /*
- * Links the fylo-ffi static library from C and runs one plain database
+ * Links the byckr-ffi static library from C and runs one plain database
  * through every call of include/byckr.h (ADR 0026). Run it with
  * `bun run test:ffi`. Exit status 0 means every check passed.
  */

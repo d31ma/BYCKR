@@ -1,4 +1,4 @@
-// Build FYLO's iOS package (ADR 0026): fylo-ffi as a static library for the
+// Build FYLO's iOS package (ADR 0026): byckr-ffi as a static library for the
 // device and the simulator with the `mobile` profile, Fylo.xcframework with
 // the CFylo module (crates/byckr-ffi/include), its release zip and SwiftPM
 // checksum, inside a copy of the FyloKit Swift package (<target>/fylo-ios/FyloKit).

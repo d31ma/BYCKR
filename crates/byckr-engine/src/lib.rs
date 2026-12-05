@@ -72,7 +72,7 @@ pub struct ReadOnlyEngine {
 /// Native BYCKR write engine.
 ///
 /// The engine owns schema-declared field encryption and canonical document
-/// encoding; `fylo-storage-native` owns durability. Encryption is applied
+/// encoding; `byckr-storage-native` owns durability. Encryption is applied
 /// before any byte reaches the transaction journal so a crash can never leave
 /// plaintext behind for a declared field.
 #[derive(Clone)]

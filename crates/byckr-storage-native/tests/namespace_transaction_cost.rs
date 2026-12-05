@@ -2,7 +2,7 @@
 //! against 25 writes in one collection (BYCKR-TXN2), in a given folder.
 //!
 //! Ignored in ordinary runs. Run it with
-//! `BYCKR_TXN2_MEASURE_DIR=<folder> cargo test -p fylo-storage-native --test namespace_transaction_cost -- --ignored --nocapture`.
+//! `BYCKR_TXN2_MEASURE_DIR=<folder> cargo test -p byckr-storage-native --test namespace_transaction_cost -- --ignored --nocapture`.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

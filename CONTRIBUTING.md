@@ -53,7 +53,7 @@ one of:
 - `full`: run the full workspace. This happens when a `Cargo.toml`,
   `Cargo.lock`, `build.rs`, `rust-toolchain.toml`, `.cargo/`, `.config/`
   (nextest), `deny.toml`, `rustfmt.toml` or the shared test harness
-  `crates/fylo-test-support/` changed, or when a changed file outside every
+  `crates/byckr-test-support/` changed, or when a changed file outside every
   crate affects Rust (a `.rs` file, `VERSION`, `tests/fixtures/`, `vendor/`,
   `fuzz/`). Stderr names each file that caused it.
 

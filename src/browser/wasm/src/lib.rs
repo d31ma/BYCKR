@@ -1,6 +1,6 @@
 //! Narrow C ABI for the portable BYCKR prefix-index kernel.
 //!
-//! All parsing, validation, and scanning lives in the safe `fylo-query`
+//! All parsing, validation, and scanning lives in the safe `byckr-query`
 //! crate. Unsafe code is confined to copying bytes across the WebAssembly
 //! linear-memory boundary.
 

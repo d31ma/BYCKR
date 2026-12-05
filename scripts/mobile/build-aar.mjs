@@ -1,4 +1,4 @@
-// Build FYLO's Android library (ADR 0026): fylo-ffi for each Android ABI with
+// Build FYLO's Android library (ADR 0026): byckr-ffi for each Android ABI with
 // the `mobile` profile, then the Gradle project in bindings/mobile/android.
 //
 //   bun scripts/mobile/build-aar.mjs           # the AAR

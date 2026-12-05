@@ -524,4 +524,4 @@ jobs:
                   cargo +nightly-2026-07-20 miri setup
 
             - name: Run portable crates under Miri
-              run: cargo +nightly-2026-07-20 miri test -p fylo-format -p fylo-query --lib --tests
+              run: cargo +nightly-2026-07-20 miri test -p byckr-format -p byckr-query --lib --tests

@@ -25,7 +25,7 @@ impl Fixture {
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         let keychain = directory.join("test.keychain-db");
-        let password = format!("fylo-test-{}", std::process::id());
+        let password = format!("byckr-test-{}", std::process::id());
         security(&[
             "create-keychain",
             "-p",
@@ -57,7 +57,7 @@ impl Fixture {
     }
 
     fn reference(name: &str) -> String {
-        format!("enclave:com.delma.fylo-test.{name}.{}", std::process::id())
+        format!("enclave:com.delma.byckr-test.{name}.{}", std::process::id())
     }
 
     /// Create `app.vdbx` with an enclave identity as its admin; returns the

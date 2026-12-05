@@ -100,11 +100,11 @@ its `unsafe` and both direct dependencies.
 
 ## The harness
 
-`fylo-lock-harness` is a binary of `byckr-storage-native`.
+`byckr-lock-harness` is a binary of `byckr-storage-native`.
 
 ```sh
-cargo build --release -p byckr-storage-native --bin fylo-lock-harness
-target/release/fylo-lock-harness qualify --dir <directory on the filesystem> \
+cargo build --release -p byckr-storage-native --bin byckr-lock-harness
+target/release/byckr-lock-harness qualify --dir <directory on the filesystem> \
     --procs 8 --threads 2 --seconds 10 --label "<filesystem>" --json result.json
 ```
 
@@ -147,12 +147,12 @@ file, with `--sync` so each holder flushes its data before releasing, and
 `--start-at` so they start together:
 
 ```sh
-fylo-lock-harness prepare --file /Volumes/ATLAS/locktest.vdbx    # once
-fylo-lock-harness share --file /Volumes/ATLAS/locktest.vdbx --machines 2 --machine 0 \
+byckr-lock-harness prepare --file /Volumes/ATLAS/locktest.vdbx    # once
+byckr-lock-harness share --file /Volumes/ATLAS/locktest.vdbx --machines 2 --machine 0 \
     --start-at 1793000000 --sync --json 0.json                   # machine 0
-fylo-lock-harness share --file <same file> --machines 2 --machine 1 \
+byckr-lock-harness share --file <same file> --machines 2 --machine 1 \
     --start-at 1793000000 --sync --json 1.json                   # machine 1
-fylo-lock-harness verify --file /Volumes/ATLAS/locktest.vdbx 0.json 1.json
+byckr-lock-harness verify --file /Volumes/ATLAS/locktest.vdbx 0.json 1.json
 ```
 
 `verify` sums every machine's entries and compares them with the counters in

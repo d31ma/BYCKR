@@ -1,7 +1,7 @@
 //! Write a small `.vdbx` file for tests and demos: two collections with
 //! published generations, one segment extent, and one checkpoint.
 //!
-//! `cargo run -p fylo-storage-native --example vdbx_fixture -- <out.vdbx>`
+//! `cargo run -p byckr-storage-native --example vdbx_fixture -- <out.vdbx>`
 //!
 //! The file holds no records yet; it exercises the container structures
 //! (superblock, map, directory) that `inspectDatabase` reports.

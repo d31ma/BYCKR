@@ -1,4 +1,4 @@
-//! The C entry points (ADR 0026). Everything `unsafe` in `fylo-ffi` lives
+//! The C entry points (ADR 0026). Everything `unsafe` in `byckr-ffi` lives
 //! here: reading the caller's pointers, and handing out and taking back
 //! output buffers. Nothing below this file knows a C caller exists.
 

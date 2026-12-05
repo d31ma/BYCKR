@@ -2,7 +2,7 @@
 //! folder (ADR 0033 section 4 asks L1-3 to measure them on a network mount).
 //!
 //! Ignored in ordinary runs. Run it with
-//! `BYCKR_LEASE_MEASURE_DIR=<folder> cargo test -p fylo-storage-native --test lease_latency -- --ignored --nocapture`.
+//! `BYCKR_LEASE_MEASURE_DIR=<folder> cargo test -p byckr-storage-native --test lease_latency -- --ignored --nocapture`.
 //! `BYCKR_LEASE_MEASURE_PROFILE=efs` opens the root with the EFS profile, the
 //! only profile admitted on a network mount before the layout release.
 
