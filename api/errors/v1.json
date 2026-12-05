@@ -10,6 +10,10 @@
             "retryable": false
         },
         {
+            "code": "EUNSUPPORTEDSQL",
+            "retryable": false
+        },
+        {
             "code": "EUNKNOWN",
             "retryable": false
         },
@@ -58,6 +62,30 @@
             "retryable": false
         },
         {
+            "code": "ETXNSCOPE",
+            "retryable": false
+        },
+        {
+            "code": "ETXNEXPIRED",
+            "retryable": false
+        },
+        {
+            "code": "ETXNUNKNOWN",
+            "retryable": false
+        },
+        {
+            "code": "ETXNBUSY",
+            "retryable": true
+        },
+        {
+            "code": "ETXNLIMIT",
+            "retryable": false
+        },
+        {
+            "code": "ETXNLAYOUT",
+            "retryable": false
+        },
+        {
             "code": "EQUERYITEMTOOLARGE",
             "retryable": false
         },
@@ -94,7 +122,19 @@
             "retryable": false
         },
         {
-            "code": "ENOTFYLOROOT",
+            "code": "ENOTBYCKRROOT",
+            "retryable": false
+        },
+        {
+            "code": "ENAMESPACEEXISTS",
+            "retryable": false
+        },
+        {
+            "code": "ENAMESPACENOTEMPTY",
+            "retryable": false
+        },
+        {
+            "code": "ENAMESPACEUNSUPPORTED",
             "retryable": false
         },
         {
@@ -303,6 +343,10 @@
         },
         {
             "code": "EENGINE_CONCURRENT_WRITE",
+            "retryable": true
+        },
+        {
+            "code": "EENGINE_NAMESPACE_UNSETTLED",
             "retryable": true
         },
         {

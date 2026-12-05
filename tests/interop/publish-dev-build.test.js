@@ -189,6 +189,7 @@ test('collect writes fylo.sha256 and returns the manifest entry', async () => {
     const entry = await PublishDevBuild.collect(staging, platform('windows-arm64'), commit)
     expect(entry).toEqual({
         file: 'fylo.exe',
+        alias: 'byckr.exe',
         sha256: expected,
         bytes: 'binary for windows-arm64'.length,
         rustc: 'rustc 1.97.1 (test)',
@@ -201,6 +202,16 @@ test('collect writes fylo.sha256 and returns the manifest entry', async () => {
     expect(await readdir(staging)).toEqual(['windows-arm64'])
 })
 
+test('collect writes the same bytes as byckr with byckr.sha256', async () => {
+    const staging = await temporaryRoot()
+    const expected = await stageLane(staging, 'windows-arm64')
+    await PublishDevBuild.collect(staging, platform('windows-arm64'), commit)
+    const folder = path.join(staging, 'windows-arm64')
+    expect(await PublishDevBuild.sha256(path.join(folder, 'byckr.exe'))).toBe(expected)
+    expect(await readFile(path.join(folder, 'byckr.sha256'), 'utf8')).toBe(`${expected}  byckr.exe\n`)
+    expect((await readdir(folder)).sort()).toEqual(['byckr.exe', 'byckr.sha256', 'fylo.exe', 'fylo.sha256'])
+})
+
 test('collect makes the published files read-only', async () => {
     const staging = await temporaryRoot()
     await stageLane(staging, 'macos-arm64')
@@ -209,6 +220,10 @@ test('collect makes the published files read-only', async () => {
     const checksum = await stat(path.join(staging, 'macos-arm64', 'fylo.sha256'))
     expect(binary.mode & 0o777).toBe(0o555)
     expect(checksum.mode & 0o777).toBe(0o444)
+    const alias = await stat(path.join(staging, 'macos-arm64', 'byckr'))
+    const aliasChecksum = await stat(path.join(staging, 'macos-arm64', 'byckr.sha256'))
+    expect(alias.mode & 0o777).toBe(0o555)
+    expect(aliasChecksum.mode & 0o777).toBe(0o444)
 })
 
 test('collect refuses a file that changed after the lane built it', async () => {

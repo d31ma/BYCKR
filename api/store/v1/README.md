@@ -1,13 +1,13 @@
-# FYLO Store Contract v1 (FROZEN)
+# BYCKR Store Contract v1 (FROZEN)
 
 **Frozen on 2026-11-21 by [ADR 0035](../../../docs/adr/0035-fylos-own-sdk-in-the-store-shape.md).
-Not built yet; slices SDK-2 and SDK-3 build it, and it ships in the next FYLO
+Not built yet; slices SDK-2 and SDK-3 build it, and it ships in the next BYCKR
 release.** TACHYON and Mesail code against this text. A change needs an
 amendment to ADR 0035 and a notice to their Build Coordinators.
 Amendment 1 (2026-11-21, ADR 0035): `ne` never matches `null` or a missing
 field, and `storeSave` takes `requireExisting`.
 
-The Store is FYLO's document API in the shape of TACHYON's `Store`: a
+The Store is BYCKR's document API in the shape of TACHYON's `Store`: a
 Repository base and queries with AND-joined predicates, an order and a page.
 The machine operations that carry it are in
 [`api/machine/v2`](../../machine/v2/README.md). The JSON shapes are in
@@ -40,7 +40,7 @@ Every Store operation takes:
 
 | Field | Type | Required | Meaning |
 | ----- | ---- | -------- | ------- |
-| `collection` | string | yes (not for `listCollections`) | FYLO collection name rules |
+| `collection` | string | yes (not for `listCollections`) | BYCKR collection name rules |
 | `namespace` | string | no, default `public` | ADR 0033 namespace |
 | `idField` | string | no, default `"id"` | the field of the entity that holds the document id, in requests and results |
 | `transaction` | string | no | a handle from `transactionBegin` (section "Transactions") |
@@ -48,13 +48,13 @@ Every Store operation takes:
 ## Documents and ids
 
 - A result **entity** is the document's JSON object with its id added under
-  `idField`. The id is FYLO's TTID string.
-- The stored document never contains the `idField` key; FYLO removes it on
+  `idField`. The id is BYCKR's TTID string.
+- The stored document never contains the `idField` key; BYCKR removes it on
   write and adds it on read.
-- **`save(entity)`**: when `entity[idField]` is missing or `null`, FYLO
+- **`save(entity)`**: when `entity[idField]` is missing or `null`, BYCKR
   creates a new document with a new TTID. When it names an id that exists,
-  FYLO replaces the whole document (same id). When it names a valid TTID that
-  does not exist, FYLO creates the document with that id. An id that is not a
+  BYCKR replaces the whole document (same id). When it names a valid TTID that
+  does not exist, BYCKR creates the document with that id. An id that is not a
   valid TTID fails with `EINVALIDDOCID`. The answer is the saved entity.
 - **`save(entity, { requireExisting: true })`** (machine field
   `requireExisting`, default `false`; Amendment 1): the save only replaces.
@@ -68,7 +68,7 @@ Every Store operation takes:
 - **`findById(id)`**: the entity, or `null` when the id does not exist (not
   an error).
 - **`deleteById(id)`**: the number deleted, `0` or `1`.
-- Writes keep every check FYLO makes today: schemas (`_v` stamp), encrypted
+- Writes keep every check BYCKR makes today: schemas (`_v` stamp), encrypted
   fields, word fields, identities and policies, the drive rule, the lease.
 
 ## Queries
@@ -97,13 +97,13 @@ Every Store operation takes:
 | `isNull` | none | the field is `null` or missing |
 | `isNotNull` | none | the field is present and not `null` |
 
-- **FYLO extensions** (TACHYON does not use them): `like` (string pattern
+- **BYCKR extensions** (TACHYON does not use them): `like` (string pattern
   with `%` and `_`, as SQL `LIKE`, case-sensitive) and `match` (word search on
   word fields, ADR 0023; `value` is the search text). A top-level `anyOf`
   (a list of up to 8 predicate lists, OR between lists, AND inside) gives OR.
 - A **scalar** is a string, a finite number, a boolean or `null`.
 - `orderBy`: up to 4 `{ field, direction }` items, `direction` `asc` (default)
-  or `desc`. FYLO always adds the id ascending as the last tie-breaker.
+  or `desc`. BYCKR always adds the id ascending as the last tie-breaker.
 
 ### Equality
 
@@ -168,41 +168,56 @@ Every Store operation takes:
 
 ## Transactions
 
-One collection only (ADR 0035 section 5).
+One or several collections of **one namespace** (ADR 0035, Amendment on
+several collections). A transaction over one collection is ADR 0035 section
+5; over several, all its writes commit together or not at all.
 
 - **Batch:** `storeTransaction { collection, writes }` where each write is one
   of `{ "save": entity }`, `{ "patch": { "id", "fields" } }`,
-  `{ "deleteById": id }`, `{ "delete": query }`. The answer is the list of
-  results in order (as the single operations answer). All writes commit as one
-  log record, or none does. A failing write answers its own error code, with
-  `error.details.index` set to its position; nothing is written.
+  `{ "deleteById": id }`, `{ "delete": query }`, each with an optional
+  `collection` (default: the frame's `collection`). Every write is in the
+  batch frame's namespace. The answer is the list of results in order (as the
+  single operations answer). All writes commit as one transaction, or none
+  does. A failing write answers its own error code, with `error.details.index`
+  set to its position; nothing is written.
 - **Begin / commit / rollback:** `transactionBegin { collection, timeoutMs? }`
-  answers `{ "transaction": "<handle>" }`. Every Store operation then takes
-  `transaction: "<handle>"`. `transactionCommit { transaction }` answers
-  `{ "committed": true, "writes": n }`; `transactionRollback { transaction }`
-  answers `{ "rolledBack": true }`.
-- **Handle:** an opaque string, valid only in the `fylo` process that gave
+  answers `{ "transaction": "<handle>" }` and binds the namespace of its
+  frame. Every Store operation then takes `transaction: "<handle>"` and may
+  name any collection of that namespace. `transactionCommit { transaction }`
+  answers `{ "committed": true, "writes": n }`; `transactionRollback {
+  transaction }` answers `{ "rolledBack": true }`.
+- **Handle:** an opaque string, valid only in the `byckr` process that gave
   it. After that process ends, or for any other string: `ETXNUNKNOWN`.
 - **Time limit:** `timeoutMs` from begin, default 30,000, maximum 300,000
-  (a FYLO setting may lower the maximum). After it the transaction is rolled
+  (a BYCKR setting may lower the maximum). After it the transaction is rolled
   back; the next call with its handle answers `ETXNEXPIRED`. TACHYON passes
   the rest of its own store-time budget, so a transaction ends before TACHYON
-  stops `fylo`.
-- **Size limits:** 1,000 writes, 8 MiB of documents: `ETXNLIMIT`, and the
-  transaction rolls back.
+  stops `byckr`.
+- **Size limits:** 1,000 writes, 8 MiB of documents, over every collection of
+  the transaction: `ETXNLIMIT`, and the transaction rolls back.
 - **Reads** with the handle see the transaction's writes; reads without it
-  see committed state only.
-- **Other writes** to the same collection in the same process wait for the
-  transaction up to its time limit, then fail with `ETXNBUSY`. Writes to
-  other collections do not wait.
+  see committed state only. There is no read snapshot across collections: a
+  reader without the handle may see one collection's new state before
+  another's.
+- **Other writes** to a collection the transaction has written, in the same
+  process, wait for the transaction up to its time limit, then fail with
+  `ETXNBUSY`. Writes to collections it has not written do not wait.
 - **A process that ends before commit** (exit, kill, crash) wrote nothing.
   The next open needs no recovery for it. A crash during commit leaves the
   state before or after, never a mix.
 - **Refused inside a transaction** with `ETXNSCOPE` (and the transaction
-  rolls back): a write to another collection; queue operations; schema
-  operations; `createCollection`, `dropCollection`.
-- **Layouts:** files layout and `.vdbx`. The segments layout answers
-  `ETXNLAYOUT` if it cannot write the batch as one record (decided in SDK-3).
+  rolls back): a write to a collection of another namespace; queue
+  operations; schema operations; `createCollection`, `dropCollection`.
+- **Profiles and layouts:** transactions need a document collection whose
+  writes go through the commit log, which writes all of a transaction's
+  writes in one log record with one durable flush. The native filesystem
+  profile always has it, and so does the `efs-sidecar-v1` profile on Unix
+  (ADR 0013 Amendment 2). A raw-file collection, or a sidecar-store root on
+  Windows, where its documents do not go through the log, answers
+  `ETXNLAYOUT` to `storeTransaction` and `transactionBegin`. Both layouts
+  (files and segments) and `.vdbx` databases take a one-collection
+  transaction; a transaction over several collections refuses a segment
+  collection with `ETXNLAYOUT` (`error.details.collection` names it).
 
 ## Error codes
 
@@ -228,7 +243,7 @@ Existing codes keep their meaning. Codes marked "new" enter
 | `ETXNUNKNOWN` (new) | an unknown handle, or one from an ended process | no (begin again) |
 | `ETXNBUSY` (new) | a write waited for another transaction on its collection past the limit | yes |
 | `ETXNLIMIT` (new) | a transaction passes 1,000 writes or 8 MiB | no |
-| `ETXNLAYOUT` (new) | the collection's layout cannot hold a transaction | no |
+| `ETXNLAYOUT` (new) | the collection does not write through a commit log (a raw-file collection, or a filesystem profile without one), so it cannot hold a transaction | no |
 
 `storeExists` on a missing collection answers `false`, not an error, so a
 caller can check without a separate `collectionExists` call.

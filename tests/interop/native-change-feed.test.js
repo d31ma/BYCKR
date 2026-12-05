@@ -11,11 +11,8 @@ class NativeChangeFeedSamples {
     static collection = 'notes'
 
     static binary = path.resolve(
-        process.env.FYLO_BINARY ??
-            CargoArtifacts.path(
-                'debug',
-                process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
-            )
+        process.env.BYCKR_BINARY ??
+            CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
     )
 
     /** @param {string} root @param {(fylo: Fylo) => Promise<void>} body */

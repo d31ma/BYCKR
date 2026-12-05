@@ -1,6 +1,6 @@
-//! Narrow C ABI for the portable FYLO prefix-index kernel.
+//! Narrow C ABI for the portable BYCKR prefix-index kernel.
 //!
-//! All parsing, validation, and scanning lives in the safe `fylo-query`
+//! All parsing, validation, and scanning lives in the safe `byckr-query`
 //! crate. Unsafe code is confined to copying bytes across the WebAssembly
 //! linear-memory boundary.
 
@@ -8,7 +8,7 @@
 
 use std::cell::RefCell;
 
-use fylo_query::{parse_queries, IndexSnapshot, QueryLimits};
+use byckr_query::{parse_queries, IndexSnapshot, QueryLimits};
 
 const ERROR: i32 = -1;
 const ABI_VERSION: u32 = 1;

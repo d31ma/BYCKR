@@ -383,7 +383,7 @@ function assertEqual(actual, expected, name) {
 }
 
 function finish(evidence) {
-    globalThis.__FYLO_WASM_EVIDENCE__ = evidence
+    globalThis.__BYCKR_WASM_EVIDENCE__ = evidence
     output.dataset.status = evidence.status
     output.textContent = JSON.stringify(evidence)
 }

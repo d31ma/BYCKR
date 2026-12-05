@@ -3,18 +3,18 @@ import { spawn } from 'node:child_process'
 export class ClippyWasmTarget {
     static BROWSER_TARGET = 'wasm32-unknown-unknown'
     static WASI_TARGET = 'wasm32-wasip1'
-    static WASI_PACKAGES = ['fylo-cli', 'fylo-identity']
+    static WASI_PACKAGES = ['byckr-cli', 'byckr-identity']
     static BROWSER_PACKAGES = [
-        'fylo-wasm',
-        'fylo-browser-index',
-        'fylo-machine',
-        'fylo-engine',
-        'fylo-storage-native',
-        'fylo-vfs',
-        'fylo-query',
-        'fylo-format',
-        'fylo-identity',
-        'fylo-chex'
+        'byckr-wasm',
+        'byckr-browser-index',
+        'byckr-machine',
+        'byckr-engine',
+        'byckr-storage-native',
+        'byckr-vfs',
+        'byckr-query',
+        'byckr-format',
+        'byckr-identity',
+        'byckr-chex'
     ]
     static TARGET_RUSTFLAGS = '--cfg getrandom_backend="custom"'
 

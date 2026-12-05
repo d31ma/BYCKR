@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@d31ma/fylo",
+      "name": "@d31ma/byckr",
       "devDependencies": {
         "@playwright/test": "1.62.0",
         "@types/bun": "^1.2.19",

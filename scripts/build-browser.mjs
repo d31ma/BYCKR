@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const engineOnly = process.argv.includes('--engine-only')
 const withWasm = process.argv.includes('--wasm') || engineOnly
 const bunVersion = (
-    process.env.FYLO_BUN_VERSION ??
+    process.env.BYCKR_BUN_VERSION ??
     (await readFile(new URL('../.bun-version', import.meta.url), 'utf8'))
 ).trim()
 
@@ -63,7 +63,7 @@ if (!engineOnly) {
 // one toolchain setup.
 // The engine reaches `getrandom` through both 0.3 and 0.4 (aes-gcm pulls the
 // latter), and neither supports wasm32-unknown-unknown without a backend. Both
-// majors call the same `__getrandom_v03_custom` symbol, which `fylo-wasm`
+// majors call the same `__getrandom_v03_custom` symbol, which `byckr-wasm`
 // exports over the host table, so one cfg covers them. It stays scoped to this
 // build: the index kernel has no such shim to satisfy the flag.
 const CUSTOM_ENTROPY = '--cfg getrandom_backend="custom"'
@@ -76,11 +76,11 @@ const CUSTOM_ENTROPY = '--cfg getrandom_backend="custom"'
 const ENGINE_PROFILE = { CARGO_PROFILE_RELEASE_OPT_LEVEL: 'z' }
 
 const WASM_ARTIFACTS = [
-    ['fylo_browser_index.wasm', 'fylo-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
+    ['byckr_browser_index.wasm', 'fylo-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
     [
-        'fylo_wasm.wasm',
+        'byckr_wasm.wasm',
         'fylo-browser.wasm',
-        'crates/fylo-wasm/Cargo.toml',
+        'crates/byckr-wasm/Cargo.toml',
         CUSTOM_ENTROPY,
         ENGINE_PROFILE,
         true
@@ -172,7 +172,7 @@ async function buildWasm(manifest, rustflags, profile) {
 
 async function requireWasmOpt() {
     const version = (
-        process.env.FYLO_BINARYEN_VERSION ??
+        process.env.BYCKR_BINARYEN_VERSION ??
         (await readFile(new URL('../.binaryen-version', import.meta.url), 'utf8'))
     ).trim()
     const installed = await capture('wasm-opt', ['--version']).catch(() => '')

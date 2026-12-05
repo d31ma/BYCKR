@@ -1,13 +1,19 @@
 #!/bin/sh
-# Fylo installer for macOS and Linux.
+# BYCKR installer for macOS and Linux.
 #   curl -fsSL https://fylo.del.ma/install.sh | sh
 # Downloads the right binary from the latest GitHub release, verifies its
-# checksum, and installs it to a directory on your PATH.
+# checksum, and installs it to a directory on your PATH as `byckr`, with
+# `fylo` beside it as a link for scripts that still call the old name.
+# A release from before the rename has only fylo-* assets; then the fylo
+# asset is installed under both names.
 set -eu
 
-REPO="d31ma/Fylo"
+REPO="d31ma/BYCKR"
+LEGACY_REPO="d31ma/Fylo"
 BASE="https://github.com/${REPO}/releases/latest/download"
-BASE="${FYLO_RELEASE_BASE:-$BASE}"
+BASE="${BYCKR_RELEASE_BASE:-${FYLO_RELEASE_BASE:-$BASE}}"
+INSTALL_DIR="${BYCKR_INSTALL_DIR:-${FYLO_INSTALL_DIR:-}}"
+VERIFY_PROVENANCE="${BYCKR_VERIFY_PROVENANCE:-${FYLO_VERIFY_PROVENANCE:-0}}"
 
 os=$(uname -s)
 arch=$(uname -m)
@@ -24,12 +30,9 @@ case "$arch" in
     *) echo "Unsupported architecture: $arch" >&2; exit 1 ;;
 esac
 
-asset="fylo-${os_tag}-${arch_tag}"
-url="${BASE}/${asset}"
-
 # Pick an install dir on PATH we can write to; fall back to ~/.local/bin.
-if [ -n "${FYLO_INSTALL_DIR:-}" ]; then
-    dest="$FYLO_INSTALL_DIR"
+if [ -n "$INSTALL_DIR" ]; then
+    dest="$INSTALL_DIR"
 elif [ -w /usr/local/bin ]; then
     dest="/usr/local/bin"
 else
@@ -50,9 +53,18 @@ else
     exit 1
 fi
 
-echo "Downloading ${asset}..."
-curl -fSL "$url" -o "$tmp/fylo"
 curl -fsSL "${BASE}/SHA256SUMS" -o "$tmp/SHA256SUMS"
+
+asset="byckr-${os_tag}-${arch_tag}"
+attestation_repo="$REPO"
+if ! awk -v asset="$asset" '$2 == asset || $2 == "*" asset { found = 1 } END { exit found ? 0 : 1 }' "$tmp/SHA256SUMS"; then
+    asset="fylo-${os_tag}-${arch_tag}"
+    attestation_repo="$LEGACY_REPO"
+fi
+url="${BASE}/${asset}"
+
+echo "Downloading ${asset}..."
+curl -fSL "$url" -o "$tmp/byckr"
 
 row_counts=$(awk -v asset="$asset" '
     $2 == asset || $2 == "*" asset {
@@ -67,30 +79,32 @@ if [ "$row_counts" != "1 1" ]; then
 fi
 expected=$(awk -v asset="$asset" '$2 == asset || $2 == "*" asset { print tolower($1) }' "$tmp/SHA256SUMS")
 if [ "$hash_tool" = "sha256sum" ]; then
-    actual=$(sha256sum "$tmp/fylo" | awk '{ print tolower($1) }')
+    actual=$(sha256sum "$tmp/byckr" | awk '{ print tolower($1) }')
 else
-    actual=$(shasum -a 256 "$tmp/fylo" | awk '{ print tolower($1) }')
+    actual=$(shasum -a 256 "$tmp/byckr" | awk '{ print tolower($1) }')
 fi
 if [ "$expected" != "$actual" ]; then
     echo "Checksum mismatch for ${asset}. Aborting." >&2
     exit 1
 fi
 
-if [ "${FYLO_VERIFY_PROVENANCE:-0}" = "1" ]; then
+if [ "$VERIFY_PROVENANCE" = "1" ]; then
     if ! command -v gh >/dev/null 2>&1; then
-        echo "FYLO_VERIFY_PROVENANCE=1 requires GitHub CLI (gh). Aborting." >&2
+        echo "BYCKR_VERIFY_PROVENANCE=1 requires GitHub CLI (gh). Aborting." >&2
         exit 1
     fi
     echo "Verifying signed GitHub artifact provenance..."
-    gh attestation verify "$tmp/fylo" --repo "$REPO"
+    gh attestation verify "$tmp/byckr" --repo "$attestation_repo"
 fi
 
-chmod +x "$tmp/fylo"
-mv -f "$tmp/fylo" "$dest/fylo"
+chmod +x "$tmp/byckr"
+mv -f "$tmp/byckr" "$dest/byckr"
+rm -f "$dest/fylo"
+ln -s byckr "$dest/fylo"
 
-echo "Installed fylo to ${dest}/fylo"
+echo "Installed byckr to ${dest}/byckr (and ${dest}/fylo, a link to it)"
 case ":$PATH:" in
     *":$dest:"*) : ;;
     *) echo "Note: ${dest} is not on your PATH. Add it, e.g.:"; echo "  export PATH=\"${dest}:\$PATH\"" ;;
 esac
-echo "Run 'fylo --help' to get started."
+echo "Run 'byckr --help' to get started."

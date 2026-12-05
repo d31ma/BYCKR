@@ -13,7 +13,7 @@ const binary = path.resolve(
     '..',
     'target',
     'debug',
-    process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+    process.platform === 'win32' ? 'byckr.exe' : 'byckr'
 )
 const staging = await mkdtemp(path.join(os.tmpdir(), 'fylo-explorer-seed-'))
 const db = new Fylo(root, { binary, exclusiveRoot: true })
@@ -135,7 +135,7 @@ const CODE = {
     rb: 'def greet(name)\n  "hi #{name}"\nend\nputs greet("fylo")\n',
     java: 'public class App {\n  public static void main(String[] a) { System.out.println("fylo"); }\n}\n',
     c: '#include <stdio.h>\nint main(){ printf("fylo\\n"); return 0; }\n',
-    h: '#ifndef FYLO_H\n#define FYLO_H\nint answer(void);\n#endif\n'
+    h: '#ifndef BYCKR_H\n#define BYCKR_H\nint answer(void);\n#endif\n'
 }
 
 /** @type {{ name: string, data: Uint8Array | string }[]} */

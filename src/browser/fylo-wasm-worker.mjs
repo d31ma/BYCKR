@@ -51,7 +51,7 @@ self.onmessage = async (event) => {
 async function open(moduleUrl, root, buffer) {
     if (!buffer) {
         throw new Error(
-            'fylo-wasm needs a SharedArrayBuffer bridge for OPFS; the page must be ' +
+            'byckr-wasm needs a SharedArrayBuffer bridge for OPFS; the page must be ' +
                 'cross-origin isolated (COOP: same-origin, COEP: require-corp). ' +
                 `SharedArrayBuffer is ${typeof SharedArrayBuffer}, crossOriginIsolated is ` +
                 `${globalThis.crossOriginIsolated === true}.`

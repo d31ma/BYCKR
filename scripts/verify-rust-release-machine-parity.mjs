@@ -13,6 +13,9 @@ for (const helper of ['ttid', 'chex']) {
 const registry = JSON.parse(await readFile('api/machine/v1/operations.json', 'utf8'))
 const canonicalOperations = registry.operations.map(({ name }) => name).sort()
 const candidateOnlyOperations = [
+    'createNamespace',
+    'dropNamespace',
+    'listNamespaces',
     'changes',
     'collectionExists',
     'compactCollection',
@@ -88,7 +91,7 @@ async function runScenario(label, binary, root) {
     ])
 
     const request = async (checkpoint, body, options = {}) => {
-        if (process.env.FYLO_PARITY_DEBUG === '1') {
+        if (process.env.BYCKR_PARITY_DEBUG === '1') {
             console.error(`[${label}] ${checkpoint}`)
         }
         operations.add(body.op)
@@ -457,7 +460,11 @@ async function runScenario(label, binary, root) {
                 { record: false }
             )
             assert(exists?.exists === true, 'Rust collectionExists did not find records')
-            const listed = await request('list-collections', { op: 'listCollections' }, { record: false })
+            const listed = await request(
+                'list-collections',
+                { op: 'listCollections' },
+                { record: false }
+            )
             assert(
                 listed?.collections?.includes('records'),
                 'Rust listCollections did not list records'

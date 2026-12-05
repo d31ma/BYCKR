@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 
 const TARGETS = ['x86_64-unknown-linux-gnu', 'x86_64-pc-windows-gnu', 'aarch64-apple-darwin']
-const PACKAGES = ['fylo-format', 'fylo-query', 'fylo-storage-native', 'fylo-engine', 'fylo-machine']
+const PACKAGES = ['byckr-format', 'byckr-query', 'byckr-storage-native', 'byckr-engine', 'byckr-machine']
 
 const toolchainConfig = await readFile(new URL('../rust-toolchain.toml', import.meta.url), 'utf8')
 const toolchain = toolchainConfig.match(/^channel\s*=\s*"([^"]+)"\s*$/m)?.[1]

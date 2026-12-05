@@ -1,11 +1,11 @@
-// Build FYLO's Android library (ADR 0026): fylo-ffi for each Android ABI with
+// Build FYLO's Android library (ADR 0026): byckr-ffi for each Android ABI with
 // the `mobile` profile, then the Gradle project in bindings/mobile/android.
 //
 //   bun scripts/mobile/build-aar.mjs           # the AAR
 //   bun scripts/mobile/build-aar.mjs --test    # and the instrumented tests on
 //                                              # the emulator (take the VM lock)
 //
-// Needs the pinned NDK, Gradle 8 on PATH (or FYLO_GRADLE naming the project's
+// Needs the pinned NDK, Gradle 8 on PATH (or BYCKR_GRADLE naming the project's
 // pinned wrapper, as the release job does) and JAVA_HOME set to a JDK 17 to 21.
 // Output: <cargo target dir>/fylo-android/fylo-android-<version>.aar
 import { spawn } from 'node:child_process'
@@ -22,7 +22,7 @@ class AarBuild {
         [MobileTargets.ANDROID_ARM]: 'arm64-v8a',
         [MobileTargets.ANDROID_X86]: 'x86_64'
     }
-    static LIBRARY = 'libfylo_ffi.so'
+    static LIBRARY = 'libbyckr_ffi.so'
     static PROFILE = 'mobile'
 
     static async run(options) {
@@ -52,7 +52,7 @@ class AarBuild {
                 '--target',
                 target,
                 '-p',
-                'fylo-ffi'
+                'byckr-ffi'
             ],
             MobileTargets.environment(target, process.env)
         )
@@ -66,7 +66,7 @@ class AarBuild {
     }
 
     static gradle(tasks, libraries) {
-        return AarBuild.step('gradle', process.env.FYLO_GRADLE ?? 'gradle', [
+        return AarBuild.step('gradle', process.env.BYCKR_GRADLE ?? 'gradle', [
             ...tasks,
             `-Pfylo.jniLibs=${libraries}`,
             `-Pfylo.version=${AarBuild.version()}`,

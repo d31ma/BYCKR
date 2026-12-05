@@ -17,14 +17,14 @@
 # not ignored) at /build/src, with CARGO_TARGET_DIR=/build/target on the
 # owner's own build volume fylo-linux-lane-build-<owner>, which is kept
 # between runs (TMPDIR is /build/tmp there too, an ext4 folder, never the
-# container's overlay /tmp). The owner is --owner, else FYLO_TEST_OWNER or
-# MAC_HEAVY_OWNER, else the worktree's folder name; FYLO_LINUX_BUILD_VOLUME
+# container's overlay /tmp). The owner is --owner, else BYCKR_TEST_OWNER or
+# MAC_HEAVY_OWNER, else the worktree's folder name; BYCKR_LINUX_BUILD_VOLUME
 # names another volume. One volume per owner, and sources extracted with
 # fresh modification times (tar -m), so cargo never reuses crates another
 # worktree built from other sources. --show-volumes prints the volumes a run
 # would use and exits, without Docker.
 # Core dumps are off, because the crash tests abort children on purpose. It runs through
-# scripts/ci/test-disk.sh run --mount /data, so FYLO_TEST_ROOT is a job folder
+# scripts/ci/test-disk.sh run --mount /data, so BYCKR_TEST_ROOT is a job folder
 # on the test disk that is removed afterwards.
 #
 # It starts Colima when docker does not answer, and stops it again only if it
@@ -33,15 +33,15 @@
 set -o pipefail
 
 fylo_lane_colima_env() {
-  echo "${FYLO_COLIMA_ENV:-$HOME/.local/share/tachyon-ci/docker-linux/colima-env.zsh}"
+  echo "${BYCKR_COLIMA_ENV:-$HOME/.local/share/tachyon-ci/docker-linux/colima-env.zsh}"
 }
 
 fylo_lane_test_volume() {
-  echo "${FYLO_LINUX_TEST_VOLUME:-fylo-test-volume}"
+  echo "${BYCKR_LINUX_TEST_VOLUME:-fylo-test-volume}"
 }
 
 fylo_lane_build_volume() {
-  echo "${FYLO_LINUX_BUILD_VOLUME:-fylo-linux-lane-build-$(fylo_lane_volume_name_part "$1")}"
+  echo "${BYCKR_LINUX_BUILD_VOLUME:-fylo-linux-lane-build-$(fylo_lane_volume_name_part "$1")}"
 }
 
 fylo_lane_volume_name_part() {
@@ -51,7 +51,7 @@ fylo_lane_volume_name_part() {
 fylo_lane_default_owner() {
   local folder
   folder="$(git rev-parse --show-toplevel 2> /dev/null)" || folder="$PWD"
-  echo "${FYLO_TEST_OWNER:-${MAC_HEAVY_OWNER:-$(basename "$folder")}}"
+  echo "${BYCKR_TEST_OWNER:-${MAC_HEAVY_OWNER:-$(basename "$folder")}}"
 }
 
 fylo_lane_show_volumes() {
@@ -126,7 +126,7 @@ fylo_lane_container() {
   local image="$1" stage="$2" owner="$3"
   shift 3
   docker run --rm --init --ulimit core=0 -u "$(fylo_lane_container_user)" \
-    -e "FYLO_TEST_OWNER=$owner" -e "CARGO_BUILD_JOBS=${MAC_HEAVY_CORES:-4}" \
+    -e "BYCKR_TEST_OWNER=$owner" -e "CARGO_BUILD_JOBS=${MAC_HEAVY_CORES:-4}" \
     -e "NEXTEST_TEST_THREADS=${MAC_HEAVY_CORES:-4}" \
     -v "$(fylo_lane_test_volume):/data" -v "$(fylo_lane_build_volume "$owner"):/build" -v "$stage:/stage:ro" \
     "$image" bash /stage/inner.sh "$@"

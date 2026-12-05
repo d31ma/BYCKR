@@ -2,25 +2,25 @@
 
 - Status: **Proposed** (draft for the user, 2026-11-07)
 - Date: **2026-11-07**
-- Owners: **FYLO maintainers**
+- Owners: **BYCKR maintainers**
 - Supersedes, once accepted: ADR 0015 section 10 (POSTIX on segments) and the
   POSTIX parts of ADR 0016's costs.
 - Amends, once accepted: ADR 0016 section 9 (encryption), ADR 0013 (commit
-  records), ADR 0019 (`OpenOptions`, `fylo link`'s configuration).
+  records), ADR 0019 (`OpenOptions`, `byckr link`'s configuration).
 - Background: the design study
   ["Access control by application identity"](../access-control-design.md)
   (section numbers below refer to it).
 
 ## Context
 
-FYLO's access control today is POSTIX: a per-record `uid`, `gid` and `mode`
-that the caller claims and FYLO's own code checks (study section 2). A record
+BYCKR's access control today is POSTIX: a per-record `uid`, `gid` and `mode`
+that the caller claims and BYCKR's own code checks (study section 2). A record
 without a descriptor is open to everyone, and segment and `.vdbx` collections
 are enforced only by the library a process could skip.
 
 The user asked for access control in the shape of AWS security groups:
 everything is denied by default, and an application or process named by a
-static identifier is allowed to read or write. FYLO runs inside the caller's
+static identifier is allowed to read or write. BYCKR runs inside the caller's
 process and never opens a listener, so a rule must be backed by something the
 caller cannot skip: the operating system's secret store and cryptography
 (study section 3).
@@ -34,25 +34,25 @@ caller cannot skip: the operating system's secret store and cryptography
     - The public key is hashed in its SEC1 uncompressed form (65 bytes), the
       form WebCrypto's `raw` export, the macOS keychain and CNG all produce.
     - Base32 is RFC 4648, upper case, without padding: 52 characters.
-- P-256 because every hardware key store FYLO targets (Secure Enclave,
+- P-256 because every hardware key store BYCKR targets (Secure Enclave,
   TPM 2.0, Android StrongBox) and WebCrypto's non-extractable keys support it.
 - The private key never enters a database. A process names it by a **key
   reference**:
 
 | Reference                  | Private key                                                                                                                                                                                 | Platforms                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `file:<path>`              | PKCS#8 PEM file, mode `0400` or `0600`, owned by the process's user. FYLO refuses a file any other user can read or write                                                                   | Everywhere; development and CI                  |
-| `keychain:<label>`         | A macOS keychain item; `FYLO_KEYCHAIN` names a keychain file to use instead of the default keychain                                                                                         | macOS                                           |
+| `file:<path>`              | PKCS#8 PEM file, mode `0400` or `0600`, owned by the process's user. BYCKR refuses a file any other user can read or write                                                                   | Everywhere; development and CI                  |
+| `keychain:<label>`         | A macOS keychain item; `YCKR_KEYCHAIN` names a keychain file to use instead of the default keychain                                                                                         | macOS                                           |
 | `enclave:<label>`          | A Secure Enclave key that never leaves the enclave; its token blob is a keychain item (phase 8, section 8)                                                                                  | macOS with a Secure Enclave                     |
 | `cng:<name>`               | A Windows CNG key, DPAPI-protected                                                                                                                                                          | Windows                                         |
 | `tpm:<name>`               | A TPM 2.0 key of the Microsoft Platform Crypto Provider that never leaves the TPM (phase 8, section 8)                                                                                      | Windows with a TPM 2.0                          |
 | `creds:<name>`             | A `systemd-creds` credential handed to one unit                                                                                                                                             | Linux services                                  |
-| `android-keystore:<alias>` | A P-256 key made in the Android Keystore (StrongBox when present, else the TEE) that signs and agrees and never leaves it; FYLO's Android library answers through JNI (ADR 0026, section 8) | Android 12+ with `io.github.d31ma:fylo-android` |
+| `android-keystore:<alias>` | A P-256 key made in the Android Keystore (StrongBox when present, else the TEE) that signs and agrees and never leaves it; BYCKR's Android library answers through JNI (ADR 0026, section 8) | Android 12+ with `io.github.d31ma:fylo-android` |
 | `webcrypto:<name>`         | A non-extractable `CryptoKey` in the origin's IndexedDB                                                                                                                                     | Browser                                         |
 
 A reference to a store the platform does not have fails with
-`EIDENTITY_UNSUPPORTED`. `fylo identity create --store <reference>` makes a
-key and prints its identifier; `fylo identity show <reference>` prints the
+`EIDENTITY_UNSUPPORTED`. `byckr identity create --store <reference>` makes a
+key and prints its identifier; `byckr identity show <reference>` prints the
 identifier of an existing key.
 
 ### 2. Protected databases are encrypted `.vdbx` files with a signed policy
@@ -74,15 +74,15 @@ proposed. The ADR itself stays Proposed until phase 3 starts.
 
 |     | Question                      | Proposed decision                                                                                                                                                                                                                                                                         | Reason                                                                                                                          |
 | --- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Per application only?         | **Yes.** POSTIX (per-record `uid`/`gid`/`mode`, `.as()`, `--uid`, `--groups`, the machine `access` field) is removed in the breaking release; end-user rules stay in the application                                                                                                      | A per-record rule is only a claim FYLO's own code checks, which the caller can skip                                             |
+| Q1  | Per application only?         | **Yes.** POSTIX (per-record `uid`/`gid`/`mode`, `.as()`, `--uid`, `--groups`, the machine `access` field) is removed in the breaking release; end-user rules stay in the application                                                                                                      | A per-record rule is only a claim BYCKR's own code checks, which the caller can skip                                             |
 | Q2  | Protected by default?         | **Yes.** A new `.vdbx` is protected unless created with `--unprotected`; directory roots stay as an unprotected layout for development and tooling. **Decided** (the user, 2026-11-07)                                                                                                    | Deny by default; a directory root leaks indexed values through file names (study 2.5) and cannot be protected                   |
 | Q3  | Key storage per platform      | **Accepted for version 1, documented:** same-user malware on Linux desktops and unpackaged Windows apps can take a software key. Servers are told to run each application under its own OS user (`creds:` on Linux). The option D helper is not built. **Decided** (the user, 2026-11-07) | The study's threat model (section 6) shows no in-process design does better there; option D brings back a privileged subprocess |
 | Q4  | Write implies read?           | **Yes**                                                                                                                                                                                                                                                                                   | A writer must read the collection's directory and index to append and maintain indexes                                          |
 | Q5  | Admin implies read and write? | **Yes**                                                                                                                                                                                                                                                                                   | Granting `read` to a new identity means wrapping a key the admin must hold                                                      |
-| Q6  | Revocation                    | **Forward-only by default** (a new key epoch); `fylo rekey --collection` rewrites old frames on request                                                                                                                                                                                   | Rewriting at once would make a revoke as slow as a full pack on a large collection                                              |
+| Q6  | Revocation                    | **Forward-only by default** (a new key epoch); `byckr rekey --collection` rewrites old frames on request                                                                                                                                                                                   | Rewriting at once would make a revoke as slow as a full pack on a large collection                                              |
 | Q7  | Trust anchor                  | **Pinning required.** An open of a protected database without a pinned anchor fails with `EPOLICY`, unless the caller opts in to trust on first use, which warns. **Decided** (the user, 2026-11-07)                                                                                      | Without a pin, whoever can write the file can replace the database with one carrying their own anchor                           |
 | Q8  | Hardware keys                 | **Later** (phase 8); version 1 uses software keys in the OS secret stores                                                                                                                                                                                                                 | Hardware keys take milliseconds per operation and differ per platform                                                           |
-| Q9  | `fylo link`                   | **Yes:** `fylo.identity` and `fylo.trustAnchor` in `application.json`, or `FYLO_IDENTITY` and `FYLO_TRUST_ANCHOR`                                                                                                                                                                         | Turso's `Database::open` carries only a path                                                                                    |
+| Q9  | `byckr link`                   | **Yes:** `yckr.identity` and `yckr.trustAnchor` in `application.json`, or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR`                                                                                                                                                                         | Turso's `Database::open` carries only a path                                                                                    |
 | Q10 | The browser                   | **Yes:** the origin is the boundary, plus an optional `webcrypto:` identity for files moved between origins                                                                                                                                                                               | OPFS is already private to the origin                                                                                           |
 | Q11 | Buckets and the queue         | **They wait in protected databases:** a protected `.vdbx` refuses them until `.vdbx` holds them; they stay available in unprotected roots. **Decided** (the user, 2026-11-07)                                                                                                             | Shipping them unprotected beside protected collections would be an allow by default                                             |
 
@@ -115,7 +115,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
       breaks anywhere is refused with `EPOLICY`.
     - A policy names identities by public key (`fpk1:p256:` and the
       base64url SEC1 point), since a wrap and a signature check need the
-      key, not only its fingerprint. `fylo identity show --json` prints it.
+      key, not only its fingerprint. `byckr identity show --json` prints it.
     - The keyring holds HPKE wraps (section 2) of the catalog key, for every
       identity a rule names, and of each collection key, per collection and
       epoch, for every identity a rule covering that collection names. The
@@ -136,7 +136,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   collection's descriptor needs `write` on it; sealing any unit of a
   collection needs `write` on it. Phase 4 backs the write grant with a
   signature on every record.
-- **Grants and revocation.** `fylo access grant` and `fylo access revoke`,
+- **Grants and revocation.** `byckr access grant` and `byckr access revoke`,
   run as an admin, write the next policy version, signed by that admin, and
   rebuild the keyring from it: the catalog key for every identity a rule
   names, and every epoch of each live collection's key for every identity a
@@ -178,7 +178,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
     - A frame that fails is `ESIGNATURE`. It is never cut as a torn tail. A
       reader reads the collection as it stood before the first such record;
       a writer refuses to write past it, since readers would stop before
-      what it added. `fylo verify <db.vdbx>` run with an identity checks
+      what it added. `byckr verify <db.vdbx>` run with an identity checks
       every frame's signature (`badSignature`); without one it checks only
       the structures, as before.
     - Compaction and checkpoints sign what they write, so a compactor needs
@@ -203,21 +203,21 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
 - **The catalog key was not rotated on revocation** in phases 3 to 6;
   phase 7 rotates it (section 7).
 - **Not yet** (as of phase 3; phase 7, section 7, added both).
-  `fylo pack --sealed` and `fylo rekey` refused a protected database. The browser build has no identities (phase 5)
+  `byckr pack --sealed` and `byckr rekey` refused a protected database. The browser build has no identities (phase 5)
   and opens a protected file locked; P-256, ECDSA and HPKE stay out of
   `fylo-browser.wasm`, which they would grow by about 190 KB. Policy
   conditions (`notBefore`, `notAfter`) are not in `fylo.policy/1` yet.
-- **Creation.** `fylo create <db.vdbx> --admin <reference>`;
-  `fylo create` without `--admin` needs `--unprotected` (Q2). The machine
+- **Creation.** `byckr create <db.vdbx> --admin <reference>`;
+  `byckr create` without `--admin` needs `--unprotected` (Q2). The machine
   protocol creates a missing database protected, with the configured
   identity as its admin, and refuses with `ENOIDENTITY` when none is
   configured (decision P5-1, phase 5).
-- **Entry points (phase 5).** The `fylo` crate opens `.vdbx` databases
+- **Entry points (phase 5).** The `byckr` crate opens `.vdbx` databases
   (no directory lease; the file coordinates its writers) and takes
   `OpenOptions::with_identity(identity, trust)`; a database holds no queue
-  (`ELAYOUTUNSUPPORTED`). `fylo::LinkIdentity` reads `FYLO_IDENTITY` and
-  `FYLO_TRUST_ANCHOR`, or `fylo.identity` and `fylo.trustAnchor` from the
-  `application.json` beside the database, for `fylo link`'s open hook (Q9).
+  (`ELAYOUTUNSUPPORTED`). `byckr::LinkIdentity` reads `YCKR_IDENTITY` and
+  `YCKR_TRUST_ANCHOR`, or `yckr.identity` and `yckr.trustAnchor` from the
+  `application.json` beside the database, for `byckr link`'s open hook (Q9).
   SQL over a `.vdbx` database, protected or not (decision P5-6): `Root::sql`
   registers the database's live document collections as tables and reads
   and writes them through the same root, so a protected one runs as the
@@ -229,8 +229,8 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   one (`ENOENT`) instead of creating a database or a SQLite file.
 - **`cng:` (phase 5, decision P5-2).** A key persisted under its name in the
   Microsoft Software Key Storage Provider (DPAPI-protected, per user),
-  imported from PKCS#8 with an export policy so FYLO signs in software;
-  `crates/fylo-identity/src/cng_key_store.rs` is that crate's one `unsafe`
+  imported from PKCS#8 with an export policy so BYCKR signs in software;
+  `crates/byckr-identity/src/cng_key_store.rs` is that crate's one `unsafe`
   module (`docs/security/unsafe-inventory.md`). Checked for the Windows
   target; it runs only on the `windows-vm` lane.
 - **Browser and Explorer (phase 5, decisions P5-3 and P5-5).** The
@@ -249,7 +249,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   HKDF-SHA256, AES-256-GCM) is written in JavaScript over WebCrypto and
   opens native wraps, as native opens its wraps. The page passes
   `identity: { name, workerUrl, trustAnchor }` when it opens a database,
-  and the module takes it through `fylo_configure` (module ABI 2). The
+  and the module takes it through `byckr_configure` (module ABI 2). The
   browser gets full read and write, and an admin identity can create
   collections; opening as an identity needs a cross-origin isolated page
   (`ENOISOLATION` otherwise). Without an identity a protected file opens
@@ -258,7 +258,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   locked, with a note that its collections and documents stay sealed.
 - **The browser engine's size (phase 5).** The access code in
   `fylo-browser.wasm` (policy, grants, signed records, key epochs, and the
-  identity paths `fylo_configure` makes reachable) measured about 125 KB.
+  identity paths `byckr_configure` makes reachable) measured about 125 KB.
   Half the overshoot first blamed on `Session::dispatch_once` was a
   measuring error: mangled names carry per-build crate hashes, and with
   them stripped that function did not grow. The growth was the access code
@@ -271,7 +271,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   agreed to about 20 KB if the module was still over after one more cut.
 - **A temporary raise to 2,460 KiB, undone by phase 8 (the user's
   decision, 2026-11-08: trim first, then raise).** The engine had gone
-  over 2,448 KiB before phase 8: `fylo access settle` (section 7) took it
+  over 2,448 KiB before phase 8: `byckr access settle` (section 7) took it
   from 2,500,367 to 2,510,357 bytes, phase 8 added about 2 KB (the session
   certificate a reader checks, and the `enclave:` and `tpm:` reference
   names), and the directory journal 3,882 bytes that run in the browser.
@@ -298,13 +298,13 @@ Each was decided as recommended. Phase 5 starts when the user says so.
 |      | Question                                                                         | Decision                                                                                                                                                                                                                                                        | Reason                                                                                                                   |
 | ---- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | P5-1 | What does the machine protocol do with a missing `.vdbx`?                        | Create it **protected**, with the configured identity as its admin and trust anchor; with no identity configured, refuse with `ENOIDENTITY`                                                                                                                     | Deny by default (Q2): a database no one is named for is not created open                                                 |
-| P5-2 | How does `cng:` reach Windows' key APIs?                                         | An **exception to ADR 0004's no-`unsafe` rule** for one small, reviewed FYLO module over Microsoft's `windows-sys` bindings, recorded in `docs/security/unsafe-inventory.md`; the rest of FYLO stays `unsafe`-free                                              | CNG is a C API with no safe binding of its own; one owned, reviewed module is easier to audit than a third-party wrapper |
-| P5-3 | How does the browser hold a `webcrypto:` identity?                               | The **browser's own WebCrypto**, called from FYLO's JavaScript adapter (non-extractable P-256 keys in the origin's IndexedDB); the Wasm engine keeps no P-256, ECDSA or HPKE code                                                                               | Putting the Rust crypto in `fylo-browser.wasm` adds about 190 KB and breaks its size budget (section 4)                  |
+| P5-2 | How does `cng:` reach Windows' key APIs?                                         | An **exception to ADR 0004's no-`unsafe` rule** for one small, reviewed BYCKR module over Microsoft's `windows-sys` bindings, recorded in `docs/security/unsafe-inventory.md`; the rest of BYCKR stays `unsafe`-free                                              | CNG is a C API with no safe binding of its own; one owned, reviewed module is easier to audit than a third-party wrapper |
+| P5-3 | How does the browser hold a `webcrypto:` identity?                               | The **browser's own WebCrypto**, called from BYCKR's JavaScript adapter (non-extractable P-256 keys in the origin's IndexedDB); the Wasm engine keeps no P-256, ECDSA or HPKE code                                                                               | Putting the Rust crypto in `fylo-browser.wasm` adds about 190 KB and breaks its size budget (section 4)                  |
 | P5-4 | Session certificates                                                             | **Wait for phase 8** (hardware keys)                                                                                                                                                                                                                            | With software keys they cost the same per signature and need storage (section 4, "Signed records")                       |
 | P5-5 | How does the browser engine sign and check records with a `webcrypto:` identity? | A **crypto bridge Worker** calls WebCrypto with the origin's non-extractable key, and the engine waits on a `SharedArrayBuffer` with `Atomics.wait`, as the OPFS bridge does; the browser gets full read and write, and the engine stays within its size budget | WebCrypto is asynchronous, and the engine signs and checks each record synchronously                                     |
-| P5-6 | SQL over `.vdbx`                                                                 | **Built before phase 6**, protected and unprotected, so Turso-SDK apps reached through `fylo link` open protected databases                                                                                                                                     | `fylo link` is how most applications reach FYLO (ADR 0019)                                                               |
+| P5-6 | SQL over `.vdbx`                                                                 | **Built before phase 6**, protected and unprotected, so Turso-SDK apps reached through `byckr link` open protected databases                                                                                                                                     | `byckr link` is how most applications reach BYCKR (ADR 0019)                                                               |
 | P5-7 | Run `cng:` on Windows                                                            | **Yes**, on the `windows-vm` lane under the shared VM lock, then stop the VMs                                                                                                                                                                                   | It is the only way to run the one `unsafe` module                                                                        |
-| P5-8 | Phase 6: `fylo pack --protect` and per-record access descriptors                 | **Refuse** unless `--drop-record-access` or `--keep-record-access-as-metadata` is given                                                                                                                                                                         | A silent drop would lose access rules the old root enforced                                                              |
+| P5-8 | Phase 6: `byckr pack --protect` and per-record access descriptors                 | **Refuse** unless `--drop-record-access` or `--keep-record-access-as-metadata` is given                                                                                                                                                                         | A silent drop would lose access rules the old root enforced                                                              |
 
 **Exception to P5-1 and Q2 (the user, 2026-11-11; ADR 0025).** The browser
 engine may create a missing `.vdbx` that is **encrypted and unprotected**,
@@ -314,22 +314,22 @@ never creates a plain database, and without a key it still creates nothing.
 Native creation is unchanged.
 
 Also settled: POSTIX (`.as()`, `--uid`, `--groups`, the per-request
-`access` field) goes in the same breaking release (Q1); `fylo rekey`,
-`fylo pack --sealed` and catalog-key rotation for protected databases stay
+`access` field) goes in the same breaking release (Q1); `byckr rekey`,
+`byckr pack --sealed` and catalog-key rotation for protected databases stay
 in phase 7.
 
 ### 6. Migration and the removal of POSTIX (phase 6)
 
-- **`fylo access report <root|db.vdbx>`** reads every record and writes
+- **`byckr access report <root|db.vdbx>`** reads every record and writes
   nothing. It lists, per collection, the POSTIX descriptors the records
   carry (grouped by `uid`, `gid` and `mode`), the live and deleted
   documents and the `$encrypted` fields; for the root, its encryption
-  (`none`, `shared-key`, `protected`), what `fylo pack` refuses, what a
+  (`none`, `shared-key`, `protected`), what `byckr pack` refuses, what a
   move changes and the command to run.
-- **`fylo pack --protect --admin <reference>`** copies a directory root, or
+- **`byckr pack --protect --admin <reference>`** copies a directory root, or
   a plain or shared-key database opened with its key, into a new protected
   database, through the staging file, the document oracle and the adopt
-  step plain packs use, and checks the staging file as `fylo verify` does
+  step plain packs use, and checks the staging file as `byckr verify` does
   with the admin's identity (structures and signatures) before naming it.
   `--grants <file.json>` adds grants inside the same pack. Records with a
   descriptor are refused (`EPOLICY`) unless `--drop-record-access` or
@@ -337,7 +337,7 @@ in phase 7.
   descriptor needs neither, since nothing would be dropped. Kept
   descriptors become the metadata field `legacyAccess`, unchanged and
   unenforced. Record file modes, the descriptors' projection, are dropped.
-  A protected source is refused (its rewrite is phase 7's `fylo rekey`).
+  A protected source is refused (its rewrite is phase 7's `byckr rekey`).
 - **POSTIX is removed** (Q1). Old descriptors stay on their records as
   opaque attributes: reads ignore them and print a one-time warning per
   process, and layout migrations and plain packs copy them, so no data is
@@ -355,7 +355,7 @@ in phase 7.
 - **`$encrypted` fields use per-collection keys (decided by the user,
   2026-11-07).** In a protected database a collection's `$encrypted`
   field values are encrypted with a key derived from that collection's
-  key, never with the shared `fylo.encryption.key`, which stays for
+  key, never with the shared `yckr.encryption.key`, which stays for
   unprotected roots only. Each collection key epoch derives one field key:
   64 bytes of HKDF-SHA256 with the epoch's collection key as input, the
   database id as salt and `fylo.field/1\0`, the collection id and the
@@ -366,23 +366,23 @@ in phase 7.
   key.
     - A value is written with the newest epoch's key and read with each
       epoch's key the identity holds, newest first, then with
-      `fylo.encryption.key`'s when one is configured: AES-GCM refuses a
+      `yckr.encryption.key`'s when one is configured: AES-GCM refuses a
       value under any other key, so trying each is safe. That last step
       reads values written before this change, when a protected database
-      still used the shared key; `fylo rekey` rewrites them under the
+      still used the shared key; `byckr rekey` rewrites them under the
       collection's key, which is the migration path.
     - Indexes follow the key without a separate step. The prefix index
       of an `$encrypted` field is built from the stored values, which are
       ciphertext under a random nonce, so it holds nothing to rotate; a
       rewrite of the values rebuilds it. The blind-index tokens
-      `fylo verify` expects are keyed with the newest epoch's field key.
+      `byckr verify` expects are keyed with the newest epoch's field key.
     - `NativeRoot::field_keys` gives the engine a collection's field keys
       (`ENOIDENTITY` for a locked database, `EACCES` without a key of the
       collection), and `DatabaseAccess::field_keys` derives them.
 
-- **`fylo rekey` of a protected database.** Run by an admin (its
-  identity, `--identity`), `fylo rekey <db.vdbx>` gives the catalog key
-  and every collection key new values, and `fylo rekey <db.vdbx>
+- **`byckr rekey` of a protected database.** Run by an admin (its
+  identity, `--identity`), `byckr rekey <db.vdbx>` gives the catalog key
+  and every collection key new values, and `byckr rekey <db.vdbx>
 --collection <name>` only that collection's key, at the epoch after its
   newest, so a revoked identity that kept an old key reads none of the
   old data either. `--new-key`, `--encrypt` and `--decrypt` stay for
@@ -391,7 +391,7 @@ in phase 7.
       units in place would free extents that still hold the old
       ciphertext, readable with the key the revoked identity kept, until
       something reuses them. So both forms write a staging file beside the
-      database, as the shared-key rekey does, check it as `fylo verify`
+      database, as the shared-key rekey does, check it as `byckr verify`
       does with the admin's identity (structures and every signature),
       flush it, and rename it over the database: the rename is the commit
       point, a stop before it leaves the database as it was and a staging
@@ -416,15 +416,15 @@ in phase 7.
       epochs, so the engine writes each `$encrypted` value of its records
       again under the new field key (`DocumentRekey`, which the CLI gives
       `rekey_protected_database`): read with the old field keys and, when
-      configured, `fylo.encryption.key`, written with the new one, and
+      configured, `yckr.encryption.key`, written with the new one, and
       checked to read back the same. That is also the migration of values
-      a protected database wrote under the shared key: `fylo rekey
---collection <name>` with `fylo.encryption.key` configured moves
+      a protected database wrote under the shared key: `byckr rekey
+--collection <name>` with `yckr.encryption.key` configured moves
       them to the collection's key.
     - A sealed protected database is never rekeyed: rekey its source and
       pack it again.
 
-- **`fylo pack --sealed` of a protected database.** Run by an admin, it
+- **`byckr pack --sealed` of a protected database.** Run by an admin, it
   builds a copy as a rekey builds its new file, with every key, epoch and
   policy version as they are and no new version (each record signed again
   by the admin), then writes it as a sealed file whose blocks are not
@@ -438,7 +438,7 @@ in phase 7.
   headers are opened with the catalog key, to see which are dropped, and
   copied as they are. The access slots are read through the image like
   any other byte. The copy is checked against the source with the oracle
-  and as `fylo verify` checks it with the admin's identity, then flushed
+  and as `byckr verify` checks it with the admin's identity, then flushed
   and named; a pack that stops leaves no output. `--encrypt` is refused
   with it. The section 4 rule "never with `INCOMPAT_SEALED`" no longer
   holds.
@@ -473,12 +473,12 @@ in phase 7.
       the access document or of the directory (a grant, a revocation, a new
       collection) finishes the reseal first. Until it does, the revoked
       identity can still open blocks that are under the old key, so the
-      rotation runs to the end within the same `fylo access revoke`.
+      rotation runs to the end within the same `byckr access revoke`.
     - **A stopped rotation is settled at once, and reported (gap closed,
       the user's decision, 2026-11-07).** Phase 7 left a stopped rotation
       pending until the next access or directory change, with nothing to
       tell the admin. Now:
-        - `fylo access settle <db.vdbx>`, as an admin, finishes it: under
+        - `byckr access settle <db.vdbx>`, as an admin, finishes it: under
           the allocation lock it takes in the newest access slot, reseals
           every directory block under the current key, and writes the
           access document without `previous` in one slot write, which also
@@ -487,7 +487,7 @@ in phase 7.
           slot write above, so a stop anywhere leaves the rotation pending
           and readable, and running it again finishes it; with nothing
           pending it says so and writes nothing. The name follows the
-          one-verb `fylo access` commands (`grant`, `revoke`, `audit`),
+          one-verb `byckr access` commands (`grant`, `revoke`, `audit`),
           and "settled" is the state the reseal leaves, as section 7 calls
           it.
         - A native admin's first write (taking a collection's writer
@@ -503,9 +503,9 @@ in phase 7.
           write leaves the rotation for an admin: it may not sign a policy
           version. A new collection still finishes it first, signed when
           its creator is an admin.
-        - `fylo access report` names the pending rotation
+        - `byckr access report` names the pending rotation
           (`catalogRotation`: `pendingSince`, the newest revocation's
-          version, a message and the `fylo access settle` command), `fylo
+          version, a message and the `byckr access settle` command), `byckr
 verify` warns `catalogRotationPending` (a warning: the file is
           sound), also without an identity since `previous` is visible in
           the access document, and the `exec --loop` handshake's
@@ -538,7 +538,7 @@ verify` warns `catalogRotationPending` (a warning: the file is
           still damage, and still refuses the open. A sealed copy is
           authenticated with its block number, so a journal copy cannot
           stand in for another block.
-        - `fylo verify` reports such a block as the warning
+        - `byckr verify` reports such a block as the warning
           `directoryBlockTorn` (the file is sound), and `directoryBlockDamaged`
           only when the journal cannot restore it.
         - A sealed pack clears the journal: its blocks are renumbered and
@@ -549,8 +549,8 @@ verify` warns `catalogRotationPending` (a warning: the file is
           written. Measured on an Apple M4 Mac mini (APFS, internal SSD),
           medians of 15 CLI runs: adding and dropping a collection
           unchanged within noise (about 3.5 and 4.8 ms per command),
-          `fylo access revoke` on 3 collections 11.1–11.6 ms before and
-          12.1–13.3 ms after, `fylo access settle` of 3 collections
+          `byckr access revoke` on 3 collections 11.1–11.6 ms before and
+          12.1–13.3 ms after, `byckr access settle` of 3 collections
           8.6–9.1 ms before and 9.6–10.3 ms after.
         - The format change needs no version: no block was ever written in
           the two places the journal takes unless the directory held more
@@ -571,7 +571,7 @@ verify` warns `catalogRotationPending` (a warning: the file is
   on carries `change` (`grant`, `revoke`, `rekey`, `rekeyCollection`,
   `settle`;
   with the rule or collection, and `at`, milliseconds since the Unix epoch
-  by the signer's clock), covered by the signature. `fylo access audit
+  by the signer's clock), covered by the signature. `byckr access audit
 <db.vdbx>`, run as any identity the policy names, lists every version
   oldest first with the admin whose signature it carries, its change, and
   the rules it added and removed against the version before; version 1 is
@@ -580,7 +580,7 @@ verify` warns `catalogRotationPending` (a warning: the file is
   revocation and has no version of its own, unless it stopped and was
   settled later, which writes a `settle` version.
     - **Deferred by the user's decision: logging opens and refusals.**
-      Design section 5.6 also lists every open, operations FYLO refused,
+      Design section 5.6 also lists every open, operations BYCKR refused,
       and `ESIGNATURE` findings. Recording those would need a write on
       every open, also by identities that may only read, and a separate
       append-only extent (a new extent kind, sealed under the catalog key
@@ -592,39 +592,39 @@ verify` warns `catalogRotationPending` (a warning: the file is
 
 ### 8. Hardware keys (phase 8)
 
-- **`enclave:<label>`** (macOS). `fylo identity create --store
+- **`enclave:<label>`** (macOS). `byckr identity create --store
 enclave:<label>` makes a P-256 key inside the Secure Enclave
   (`SecKeyCreateRandomKey` with the Secure Enclave token). The key never
-  leaves the enclave: FYLO asks it to sign (ECDSA, SHA-256) and to agree
+  leaves the enclave: BYCKR asks it to sign (ECDSA, SHA-256) and to agree
   (ECDH), and never sees the private scalar.
     - The key is made **non-permanent**. A permanent key in the Data
       Protection keychain, and an access group, need the
       `keychain-access-groups` entitlement, which only a signed application
       with a provisioning profile carries; an unsigned or ad-hoc signed
-      binary, such as `fylo` from `cargo build`, gets
+      binary, such as `byckr` from `cargo build`, gets
       `errSecMissingEntitlement` (-34018). Measured on this Mac.
-    - Instead FYLO keeps the enclave's **token blob** for the key, which
+    - Instead BYCKR keeps the enclave's **token blob** for the key, which
       only this Mac's Secure Enclave can use, as a generic-password item in
       the keychain: service `<label>`, account `fylo-enclave-identity`, in
-      the default keychain or in `FYLO_KEYCHAIN`. The keychain's access
+      the default keychain or in `YCKR_KEYCHAIN`. The keychain's access
       list binds the item to the application that created it, as for
       `keychain:`, so it is the code-signature binding; another
       application needs the user's consent. A copied blob is useless on
       another Mac, and on this one it can only ask the enclave to use the
-      key, never export it. `fylo identity show` restores the key from the
+      key, never export it. `byckr identity show` restores the key from the
       blob (`SecKeyCreateWithData` with the blob as `kSecAttrTokenOID`).
     - An application that is signed with an access group may move to a
       permanent Data Protection keychain key later; that is a new store,
       not this one.
     - The blob and `SecKeyCreateWithData` have no safe binding, so
-      `crates/fylo-identity/src/enclave_key.rs` is `fylo-identity`'s second
+      `crates/byckr-identity/src/enclave_key.rs` is `byckr-identity`'s second
       `unsafe` module (`docs/security/unsafe-inventory.md`).
     - Measured (Apple M4 Mac mini, this Mac): create 10–12 ms, a signature
       4.5–4.7 ms, an ECDH agreement 4.5 ms.
-- **`tpm:<name>`** (Windows). `fylo identity create --store tpm:<name>`
+- **`tpm:<name>`** (Windows). `byckr identity create --store tpm:<name>`
   asks the Microsoft Platform Crypto Provider to make a persisted P-256
   key (`NCryptCreatePersistedKey`, `ECDH_P256`, key usage signing and key
-  agreement) inside the TPM 2.0. FYLO signs with `NCryptSignHash` over the
+  agreement) inside the TPM 2.0. BYCKR signs with `NCryptSignHash` over the
   SHA-256 of the message and agrees with `NCryptSecretAgreement` and the
   raw-secret KDF (`TRUNCATE`, little-endian, turned big-endian). It extends
   the reviewed `cng_key_store.rs`, which stays the crate's only Windows
@@ -681,7 +681,7 @@ enclave:<label>` makes a P-256 key inside the Secure Enclave
       writer replaces it 5 minutes before the end with a new certificate
       (one more hardware signature). Readers do **not** check `notAfter`
       against their own clock: a record outlives the session that wrote
-      it, and FYLO has no trusted clock (as for the audit's `at`).
+      it, and BYCKR has no trusted clock (as for the audit's `at`).
       `notAfter` bounds how long one in-memory key signs, not how long its
       records count.
     - **Revocation** is the identity's, never a session's: revoking the
@@ -754,7 +754,7 @@ enclave:<label>` makes a P-256 key inside the Secure Enclave
       only it reached. A browser admin's write on a database with a
       rotation pending now leaves it pending, as a non-admin's write does:
       the file stays readable under both keys, `verifyDatabase` reports
-      it, and a native admin's next write or `fylo access settle` finishes
+      it, and a native admin's next write or `byckr access settle` finishes
       it. A browser admin's new collection still gets its keys.
       The enclave and `tpm:` stores, session-certificate issuing, grant,
       revoke, rekey and pack were already outside `fylo-browser.wasm`; what
@@ -777,7 +777,7 @@ phases start only after this ADR is accepted.
   go in the same release as ADR 0019 (its rule 3).
 - **New contracts:** `api/access/v1` (policy schema, identity and key-reference
   formats); error codes `ENOIDENTITY`, `EPOLICY`, `ESIGNATURE` and the
-  `EIDENTITY_*` codes of `fylo identity`.
+  `EIDENTITY_*` codes of `byckr identity`.
 - **Dependencies (ADR 0004):** RustCrypto's `p256` for keys and signatures,
   `hpke` for key wrapping (phase 3), and `security-framework` for the macOS
   keychain. Each is reviewed in `docs/security/access-identity-dependencies.md`

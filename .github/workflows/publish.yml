@@ -23,7 +23,7 @@ concurrency:
 env:
     # Tests open roots in the runner's temp folder, on the system disk
     # (ADR 0032).
-    FYLO_ALLOW_SYSTEM_DISK: '1'
+    YCKR_ALLOW_SYSTEM_DISK: '1'
 
 jobs:
     windows-storage:
@@ -75,7 +75,7 @@ jobs:
             - name: Test the native Rust storage contract
               run: >-
                   bun ./scripts/run-rust.mjs cargo test --locked
-                  -p fylo-storage-native -p fylo-engine -p fylo-machine -p fylo-cli
+                  -p byckr-storage-native -p byckr-engine -p byckr-machine -p byckr-cli
 
             - name: Recover every interrupted native durable transition
               run: bun run rust:crash:matrix
@@ -83,8 +83,8 @@ jobs:
             - name: Build exact native Rust release executable
               shell: pwsh
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   New-Item -ItemType Directory -Force dist-bin | Out-Null
                   bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe
@@ -92,11 +92,11 @@ jobs:
             - name: Verify compiled Windows executable behavior
               shell: pwsh
               env:
-                  FYLO_REQUIRE_WINDOWS_NATIVE: '1'
-                  FYLO_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
-                  FYLO_REQUIRE_NATIVE_RELEASE: '1'
-                  FYLO_BINARY: dist-bin/fylo-windows-x64.exe
-                  FYLO_EXPECT_TARGET: windows-x64
+                  BYCKR_REQUIRE_WINDOWS_NATIVE: '1'
+                  BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_EXPECT_TARGET: windows-x64
               run: |
                   bun test tests/interop/windows-native-binary.test.js --timeout 120000 --parallel=1
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -105,8 +105,8 @@ jobs:
             - name: Verify exact Rust CLI and model-checked soak behavior
               shell: pwsh
               env:
-                  FYLO_RUST_BINARY: dist-bin/fylo-windows-x64.exe
-                  FYLO_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -185,23 +185,23 @@ jobs:
             - name: Build exact native Rust release executable
               env:
                   ASSET: ${{ matrix.asset }}
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   mkdir -p dist-bin
                   bun ./scripts/build-executable.mjs --outfile "dist-bin/$ASSET"
 
             - name: Verify exact native root lease and identity
               env:
-                  FYLO_REQUIRE_NATIVE_RELEASE: '1'
-                  FYLO_BINARY: dist-bin/${{ matrix.asset }}
-                  FYLO_EXPECT_TARGET: ${{ matrix.target }}
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
 
             - name: Verify exact Rust CLI and published clients
               env:
-                  FYLO_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  FYLO_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -307,25 +307,25 @@ jobs:
             - name: Test native Rust storage crates
               run: >-
                   bun ./scripts/run-rust.mjs cargo test --locked
-                  -p fylo-storage-native -p fylo-engine -p fylo-machine -p fylo-cli
+                  -p byckr-storage-native -p byckr-engine -p byckr-machine -p byckr-cli
 
             - name: Build exact native Rust release executable
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun ./scripts/build-executable.mjs --outfile dist-bin/${{ matrix.asset }}
 
             - name: Verify exact native root lease and identity
               env:
-                  FYLO_REQUIRE_NATIVE_RELEASE: '1'
-                  FYLO_BINARY: dist-bin/${{ matrix.asset }}
-                  FYLO_EXPECT_TARGET: ${{ matrix.target }}
+                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
+                  BYCKR_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
 
             - name: Verify exact Rust CLI and published clients
               env:
-                  FYLO_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  FYLO_SKIP_RUST_BUILD: '1'
+                  BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
+                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -384,7 +384,7 @@ jobs:
                   bun run rust:fmt
                   bun run rust:clippy
                   bun run rust:test
-                  bun ./scripts/run-rust.mjs cargo build --locked -p fylo-cli --bin fylo-rust
+                  bun ./scripts/run-rust.mjs cargo build --locked -p byckr-cli --bin byckr
 
             - name: Test the browser host against the native engine
               run: bun test tests/browser/*.test.js --timeout 120000 --parallel=1
@@ -464,15 +464,15 @@ jobs:
 
             - name: Build exact Rust release executable
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun run build:exe
 
             - name: Run compiled binary interop tests
               env:
-                  FYLO_SKIP_BINARY_BUILD: '1'
-                  FYLO_EXPECT_BUILD_KIND: release
-                  FYLO_EXPECT_COMMIT: ${{ github.sha }}
+                  BYCKR_SKIP_BINARY_BUILD: '1'
+                  BYCKR_EXPECT_BUILD_KIND: release
+                  BYCKR_EXPECT_COMMIT: ${{ github.sha }}
               run: bun run test:interop
 
     mobile-android:
@@ -487,8 +487,8 @@ jobs:
             ANDROID_PLATFORM: android-35
             ANDROID_BUILD_TOOLS: 35.0.0
             ANDROID_SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
-            FYLO_ANDROID_AVD: fylo-ci
-            FYLO_GRADLE: ${{ github.workspace }}/bindings/mobile/android/gradlew
+            BYCKR_ANDROID_AVD: fylo-ci
+            BYCKR_GRADLE: ${{ github.workspace }}/bindings/mobile/android/gradlew
 
         steps:
             - name: Checkout
@@ -527,7 +527,7 @@ jobs:
 
             - name: Build the Android library
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
               run: bun run build:android
 
             - name: Check the phone library size budget
@@ -543,7 +543,7 @@ jobs:
             - name: Create the x86_64 test emulator
               run: >-
                   echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd
-                  --name "$FYLO_ANDROID_AVD" --package "$ANDROID_SYSTEM_IMAGE" --device pixel_6
+                  --name "$BYCKR_ANDROID_AVD" --package "$ANDROID_SYSTEM_IMAGE" --device pixel_6
 
             - name: Instrumented tests on the x86_64 emulator
               run: bun scripts/mobile/build-aar.mjs --test
@@ -568,7 +568,7 @@ jobs:
         env:
             XCODE_VERSION: '26.6'
             IOS_SIMULATOR_RUNTIME: '26.5'
-            FYLO_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-17
+            BYCKR_IOS_DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-17
             NEXTEST_VERSION: 0.9.146
 
         steps:
@@ -602,7 +602,7 @@ jobs:
 
             - name: Build the xcframework and run XCTest on the simulator
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
               run: bun run build:ios --test
 
             - name: Engine tests on the simulator
@@ -700,7 +700,7 @@ jobs:
                   (cd explorer && bun install --frozen-lockfile)
                   tachyon_cli=explorer/node_modules/@d31ma/tachyon/src/cli/index.js
                   if [ ! -f "$tachyon_cli" ]; then
-                    echo "::error::The Explorer install did not install the Tachyon CLI at $tachyon_cli." >&2
+                    echo "::error::The Explorer install did not install the KWYCKR CLI at $tachyon_cli." >&2
                     exit 1
                   fi
                   sh ./scripts/install-vendor-bins.sh
@@ -753,14 +753,14 @@ jobs:
 
             - name: Build local-first web bundle
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: bun run build:web:wasm
 
             - name: Build WASI engine
               env:
-                  FYLO_BUILD_COMMIT: ${{ github.sha }}
-                  FYLO_BUILD_KIND: release
+                  BYCKR_BUILD_COMMIT: ${{ github.sha }}
+                  BYCKR_BUILD_KIND: release
               run: |
                   set -euo pipefail
                   # run-rust.mjs pins the toolchain but does not add targets, and
@@ -775,7 +775,7 @@ jobs:
                   chmod +x release-assets/fylo-linux-x64
                   bun ./scripts/verify-artifact-interchange.mjs \
                     --binary release-assets/fylo-linux-x64 \
-                    --wasm target/wasm32-wasip1/release/fylo-rust.wasm
+                    --wasm target/wasm32-wasip1/release/byckr.wasm
                   bun ./scripts/verify-browser-wasm-host.mjs \
                     --binary release-assets/fylo-linux-x64
                   bun ./scripts/verify-browser-wasm-budgets.mjs \
@@ -819,7 +819,7 @@ jobs:
                   cp dist-web/dedicated.js release-assets/dedicated.js
                   cp dist-web/fylo-index.wasm release-assets/fylo-index.wasm
                   cp dist-web/fylo-browser.wasm release-assets/fylo-browser.wasm
-                  cp target/wasm32-wasip1/release/fylo-rust.wasm release-assets/fylo.wasm
+                  cp target/wasm32-wasip1/release/byckr.wasm release-assets/fylo.wasm
                   cp website/client/shared/assets/install.sh release-assets/install.sh
                   cp website/client/shared/assets/install.ps1 release-assets/install.ps1
 
@@ -849,6 +849,28 @@ jobs:
                   dependency-snapshot: false
                   syft-version: v1.49.0
 
+            - name: Add BYCKR-named copies of the release assets
+              working-directory: release-assets
+              env:
+                  VERSION: ${{ needs.version.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  # FYLO is now BYCKR. For the transition every fylo* asset is
+                  # also published under its byckr name, with the same bytes.
+                  for asset in fylo-* fylo.wasm; do
+                    case "$asset" in
+                      *.sha256) continue ;;
+                    esac
+                    cp "$asset" "byckr${asset#fylo}"
+                  done
+                  checksum=$(awk '{print $1}' "fylo-site-${VERSION}.zip.sha256")
+                  echo "$checksum  byckr-site-${VERSION}.zip" > "byckr-site-${VERSION}.zip.sha256"
+                  # The yckr dispatcher downloads <asset>.sha256 beside each binary
+                  # and compares the whole file, trimmed, with the SHA-256 in hex.
+                  for binary in byckr-linux-arm64 byckr-linux-x64 byckr-macos-arm64 byckr-macos-x64 byckr-windows-x64.exe; do
+                    sha256sum "$binary" | awk '{print $1}' > "$binary.sha256"
+                  done
+
             - name: Checksum and verify release assets
               working-directory: release-assets
               env:
@@ -856,6 +878,27 @@ jobs:
               run: |
                   set -euo pipefail
                   expected=$(cat <<EOF
+                  byckr-${VERSION}.spdx.json
+                  byckr-android-${VERSION}.aar
+                  byckr-browser.wasm
+                  byckr-clients.tar.gz
+                  byckr-explorer-${VERSION}.zip
+                  byckr-index.wasm
+                  byckr-ios-${VERSION}.xcframework.zip
+                  byckr-linux-arm64
+                  byckr-linux-arm64.sha256
+                  byckr-linux-x64
+                  byckr-linux-x64.sha256
+                  byckr-macos-arm64
+                  byckr-macos-arm64.sha256
+                  byckr-macos-x64
+                  byckr-macos-x64.sha256
+                  byckr-site-${VERSION}.zip
+                  byckr-site-${VERSION}.zip.sha256
+                  byckr-web.mjs
+                  byckr-windows-x64.exe
+                  byckr-windows-x64.exe.sha256
+                  byckr.wasm
                   dedicated.js
                   fylo-${VERSION}.spdx.json
                   fylo-android-${VERSION}.aar
@@ -879,7 +922,7 @@ jobs:
                   EOF
                   )
                   actual=$(find . -maxdepth 1 -type f -print | sed 's|^./||' | sort)
-                  diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual")
+                  diff -u <(printf '%s\n' "$expected" | sort) <(printf '%s\n' "$actual")
                   while IFS= read -r asset; do
                     sha256sum "$asset"
                   done <<<"$expected" > SHA256SUMS

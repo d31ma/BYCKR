@@ -2,7 +2,7 @@
 
 - Status: **Accepted** (the user's choices, through the Build Coordinator, 2026-11-11)
 - Date: **2026-11-11**
-- Owners: **FYLO maintainers**
+- Owners: **BYCKR maintainers**
 - Request: Mesail (CADUCEUS) feature request F3, "Full-text search and
   ordered, limited queries on an indexed field".
 - Builds on: the prefix index (`README.md`, "Index keys"), ADR 0008 (the
@@ -12,16 +12,16 @@
 
 ## Context
 
-Mesail keeps messages and mail in FYLO on its servers and, later, on each
-device. It needs two queries that FYLO cannot answer well today:
+Mesail keeps messages and mail in BYCKR on its servers and, later, on each
+device. It needs two queries that BYCKR cannot answer well today:
 
 1. **Search by word prefix** in a body, subject, sender or file name: the
    user types `meet tom` and expects messages with "meeting" and "Tomás".
-   FYLO has no full-text search. The prefix index writes `f`, `r` and `g3`
+   BYCKR has no full-text search. The prefix index writes `f`, `r` and `g3`
    (trigram) keys only for strings of at most 180 encoded bytes, so a message
    body gets only a hashed `eq` key, and `$like '%meet%'` reads every
    document. Turso's FTS is off (ADR 0019).
-2. **"The newest 50 messages of a conversation"**, then the next 50. FYLO has
+2. **"The newest 50 messages of a conversation"**, then the next 50. BYCKR has
    no ORDER BY. `findDocs` returns documents in TTID order. The machine
    protocol's `page` option keeps a whole result set in memory per cursor and
    needs `exec --loop`, so it is not available to one-shot calls or the
@@ -59,14 +59,14 @@ keys. The list is stored in the collection descriptor as `"words": [...]`,
 beside `"encrypted"`: in `.fylo-catalog/collections/<name>.json` for a
 directory root, and in the static part of the collection's directory block
 for a `.vdbx` database, rewritten in place exactly as the encrypted-fields
-record is. `fylo pack` and `unpack` carry it.
+record is. `byckr pack` and `unpack` carry it.
 
 It is set, replaced or cleared by one operation:
 
 | Surface | Form |
 | --- | --- |
 | Machine protocol | `{"op":"setWordFields","collection":"messages","fields":["body","subject"]}` → `{"collection":"messages","fields":[...],"rebuilt":true}` |
-| CLI | `fylo index words <collection> [<field>...]` (no fields clears the list) |
+| CLI | `byckr index words <collection> [<field>...]` (no fields clears the list) |
 | Inspection | `inspectCollection` reports `wordFields` |
 
 `setWordFields` takes the collection's writer lock, rebuilds the collection's
@@ -239,7 +239,7 @@ of the encoded word. A prefix search is therefore one key range.
 
 `$after` takes the `nextCursor` of the previous page. It is **stateless**: the
 engine keeps nothing between calls, so it works for one-shot processes, the
-loop, the `fylo` crate and both browser engines, and never expires.
+loop, the `byckr` crate and both browser engines, and never expires.
 
 ```text
 fys1.<a|d>.<16 hex digits: sortable value>.<encodeURIComponent(id)>.<16 hex digits: query digest>
@@ -277,7 +277,7 @@ bridge behave like the Rust engine:
   `findDocs` returning `{ items, nextCursor }` from `collect()` when `$sort`
   is present).
 
-ADR 0008 keeps the JavaScript engine until `fylo-wasm` replaces it; this ADR
+ADR 0008 keeps the JavaScript engine until `byckr-wasm` replaces it; this ADR
 does not change that plan.
 
 ### 8. Compatibility and migration of existing roots

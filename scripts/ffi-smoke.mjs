@@ -1,4 +1,4 @@
-// Build fylo-ffi's static library, link tests/c/smoke.c against it with the
+// Build byckr-ffi's static library, link tests/c/smoke.c against it with the
 // system C compiler, and run it on one new .vdbx file (ADR 0026).
 //
 //   bun run test:ffi
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
 
 class FfiSmoke {
-    static CRATE = fileURLToPath(new URL('../crates/fylo-ffi/', import.meta.url))
+    static CRATE = fileURLToPath(new URL('../crates/byckr-ffi/', import.meta.url))
     static SYSTEM_LIBRARIES = {
         darwin: ['-framework', 'Security', '-framework', 'CoreFoundation', '-liconv'],
         linux: ['-lpthread', '-ldl', '-lm']
@@ -25,7 +25,7 @@ class FfiSmoke {
                 'build',
                 '--locked',
                 '-p',
-                'fylo-ffi'
+                'byckr-ffi'
             ])
             const program = join(scratch, 'smoke')
             await FfiSmoke.step('link', '/usr/bin/cc', FfiSmoke.linkArguments(program))
@@ -43,7 +43,7 @@ class FfiSmoke {
             '-I',
             join(FfiSmoke.CRATE, 'include'),
             join(FfiSmoke.CRATE, 'tests', 'c', 'smoke.c'),
-            CargoArtifacts.path('debug', 'libfylo_ffi.a'),
+            CargoArtifacts.path('debug', 'libbyckr_ffi.a'),
             ...FfiSmoke.systemLibraries(),
             '-o',
             program

@@ -12,7 +12,7 @@
 //   clean reopens and kills between and inside batches, and checks the copy
 //   against the model after each one.
 //
-// FYLO_BROWSER_SOAK_SECONDS sets the soak's length (45 seconds by default).
+// BYCKR_BROWSER_SOAK_SECONDS sets the soak's length (45 seconds by default).
 
 import { expect, test } from './browser-test.mjs'
 import { expectOk, mintIds, nativeExec } from './engine-harness.mjs'
@@ -22,7 +22,7 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync } from 'node:zlib'
 
-const PLAIN_PORT = Number(process.env.FYLO_E2E_PLAIN_PORT ?? 4174)
+const PLAIN_PORT = Number(process.env.BYCKR_E2E_PLAIN_PORT ?? 4174)
 const PLAIN_ORIGIN = `http://127.0.0.1:${PLAIN_PORT}`
 const INSECURE_HOST = 'fylo-insecure.test'
 const INSECURE_ORIGIN = `http://${INSECURE_HOST}:${PLAIN_PORT}`
@@ -35,7 +35,7 @@ const KILL_DELAYS_MS = [0, 2, 6, 12, 25, 45, 80, 130, 220, 400, 700, 60_000]
 const KILL_BATCHES = 40
 const KILL_BATCH_SIZE = 5
 
-const SOAK_MS = Number(process.env.FYLO_BROWSER_SOAK_SECONDS ?? 45) * 1000
+const SOAK_MS = Number(process.env.BYCKR_BROWSER_SOAK_SECONDS ?? 45) * 1000
 const SOAK_EVENT_EVERY = 20
 const SOAK_SAMPLE = 120
 
@@ -410,7 +410,7 @@ for (const storage of STORAGES) {
         test.setTimeout(SOAK_MS + 600_000)
         const harness = await Harness.open(page)
         await requireStorage(harness, storage)
-        const seed = Number(process.env.FYLO_BROWSER_SOAK_SEED ?? Date.now() % 1_000_000)
+        const seed = Number(process.env.BYCKR_BROWSER_SOAK_SEED ?? Date.now() % 1_000_000)
         const next = random(seed)
         const fresh = mintIds(8000)
         const model = new Map()

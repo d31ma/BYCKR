@@ -1,7 +1,8 @@
 import '../../core/extensions.js'
 import { safeRecord } from '../../query/safe-record.js'
 
-export const FYLO_BROWSER_PROTOCOL_VERSION = 1
+export const BYCKR_BROWSER_PROTOCOL_VERSION = 1
+export const FYLO_BROWSER_PROTOCOL_VERSION = BYCKR_BROWSER_PROTOCOL_VERSION
 
 /**
  * @typedef {import('./types.js').BrowserRequest} BrowserRequest
@@ -245,7 +246,7 @@ export async function runBrowserRequest(fylo, request) {
     try {
         const result = await executeBrowserOperation(fylo, /** @type {BrowserRequest} */ (request))
         return {
-            protocolVersion: FYLO_BROWSER_PROTOCOL_VERSION,
+            protocolVersion: BYCKR_BROWSER_PROTOCOL_VERSION,
             ok: true,
             op: /** @type {BrowserOperation} */ (safeRequest.op),
             requestId: typeof safeRequest.requestId === 'string' ? safeRequest.requestId : null,
@@ -255,7 +256,7 @@ export async function runBrowserRequest(fylo, request) {
     } catch (error) {
         const failure = /** @type {Error & { code?: string }} */ (error)
         return {
-            protocolVersion: FYLO_BROWSER_PROTOCOL_VERSION,
+            protocolVersion: BYCKR_BROWSER_PROTOCOL_VERSION,
             ok: false,
             op:
                 typeof safeRequest.op === 'string'

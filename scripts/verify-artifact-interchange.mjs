@@ -12,8 +12,8 @@
 //
 // Usage:
 //   node scripts/verify-artifact-interchange.mjs \
-//     --binary target/release/fylo-rust \
-//     --wasm target/wasm32-wasip1/release/fylo-rust.wasm \
+//     --binary target/release/byckr \
+//     --wasm target/wasm32-wasip1/release/byckr.wasm \
 //     [--output target/interchange/report.json]
 
 import { CargoArtifacts } from './cargo-artifacts.mjs'
@@ -24,10 +24,10 @@ import { dirname, join, resolve } from 'node:path'
 
 const binary = resolve(
     option('--binary') ??
-        CargoArtifacts.path('release', process.platform === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
+        CargoArtifacts.path('release', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
 const wasm = resolve(
-    option('--wasm') ?? CargoArtifacts.path('wasm32-wasip1/release/fylo-rust.wasm')
+    option('--wasm') ?? CargoArtifacts.path('wasm32-wasip1/release/byckr.wasm')
 )
 const output = resolve(
     option('--output') ?? CargoArtifacts.path('interchange/artifact-interchange.json')

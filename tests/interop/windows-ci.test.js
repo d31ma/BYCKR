@@ -11,8 +11,8 @@ describe('native Windows release gate', () => {
             expect(workflow).toContain('windows-2025')
             expect(workflow).toContain('bun-version-file: .bun-version')
             expect(workflow).toContain('cargo test --locked')
-            expect(workflow).toContain('-p fylo-storage-native')
-            expect(workflow).toContain('-p fylo-machine')
+            expect(workflow).toContain('-p byckr-storage-native')
+            expect(workflow).toContain('-p byckr-machine')
             expect(workflow).toContain('rust:crash:matrix')
             expect(workflow).not.toContain('tests/integration/')
             expect(workflow).toContain('bun ./scripts/build-executable.mjs --outfile')
@@ -26,7 +26,7 @@ describe('native Windows release gate', () => {
         expect(workflow).toContain(
             'bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe'
         )
-        expect(workflow).toContain('FYLO_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe')
+        expect(workflow).toContain('BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe')
         expect(workflow).toContain("if: matrix.os == 'windows-2022'")
         expect(workflow).toContain('name: windows-release-${{ github.sha }}')
         expect(workflow).toContain('path: dist-bin/fylo-windows-x64.exe')
@@ -50,7 +50,7 @@ describe('native Windows release gate', () => {
         expect(manifest.scripts['build:exe:javascript']).toBeUndefined()
         expect(manifest.bin).toBeUndefined()
         expect(builder).toContain("'cargo',")
-        expect(builder).toContain("'fylo-rust'")
+        expect(builder).toContain("'byckr'")
         expect(builder).not.toContain("'./src/cli/index.js'")
         expect(publicEntry).toContain('../clients/node/fylo.mjs')
     })
@@ -108,16 +108,16 @@ describe('release supply-chain pinning', () => {
         ])
 
         for (const installer of [shell, powershell]) {
-            expect(installer).toContain('v26.36.01')
+            expect(installer).toContain('v26.46.02')
             expect(installer).not.toContain('releases/latest')
             expect(installer).not.toContain('SHA256SUMS')
             // TTID and CHEX are built into FYLO; nothing downloads them.
             expect(installer).not.toContain('d31ma/TTID')
             expect(installer).not.toContain('d31ma/CHEX')
         }
-        expect(shell).toContain('1bf8d005bc2552dec0b8b1fbfeefde1b01ef6c4342f98b8d958d76d75c8d9f80')
+        expect(shell).toContain('a062ed5e7523739515b25117dc3426bd1b9f7e82a6eac110611df06adff462a6')
         expect(powershell).toContain(
-            '8b8cc73a8407e5397e66d7fab6f3946162847c4b5639d089d0f16af57f3631f8'
+            '5950bc91fd7eef88e7cd03b9ef4d26ecbdb248eca9a068cb2f45576e91fb6bab'
         )
         expect(kotlin).toContain("KOTLIN_VERSION='2.1.10'")
         expect(kotlin).toContain(

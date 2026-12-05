@@ -3,12 +3,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { platform, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const workspace = await mkdtemp(join(tmpdir(), 'fylo-rust-cli-'))
+const workspace = await mkdtemp(join(tmpdir(), 'byckr-cli-'))
 const root = join(workspace, 'root')
 const schemaRoot = join(workspace, 'schema')
 
 try {
-    if (process.env.FYLO_SKIP_RUST_BUILD !== '1') {
+    if (process.env.BYCKR_SKIP_RUST_BUILD !== '1') {
         await required([
             process.execPath,
             './scripts/run-rust.mjs',
@@ -16,16 +16,16 @@ try {
             'build',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ])
     }
-    const binary = process.env.FYLO_RUST_BINARY
-        ? resolve(process.env.FYLO_RUST_BINARY)
-        : CargoArtifacts.path('debug', platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust')
-    const releasedBinary = process.env.FYLO_RELEASED_BINARY
-        ? resolve(process.env.FYLO_RELEASED_BINARY)
+    const binary = process.env.BYCKR_RUST_BINARY
+        ? resolve(process.env.BYCKR_RUST_BINARY)
+        : CargoArtifacts.path('debug', platform() === 'win32' ? 'byckr.exe' : 'byckr')
+    const releasedBinary = process.env.BYCKR_RELEASED_BINARY
+        ? resolve(process.env.BYCKR_RELEASED_BINARY)
         : null
     await mkdir(root, { recursive: true })
 

@@ -22,15 +22,15 @@ import { MobileTargets } from './mobile/mobile-targets.mjs'
 
 class MobileTestRun {
     static PACKAGES = [
-        'fylo-format',
-        'fylo-query',
-        'fylo-vfs',
-        'fylo-xattr',
-        'fylo-identity',
-        'fylo-storage-native',
-        'fylo-engine',
-        'fylo',
-        'fylo-ffi'
+        'byckr-format',
+        'byckr-query',
+        'byckr-vfs',
+        'byckr-xattr',
+        'byckr-identity',
+        'byckr-storage-native',
+        'byckr-engine',
+        'byckr',
+        'byckr-ffi'
     ]
     // Tests that cannot run on a phone: they start a program, or read the
     // repository's files, by its path on the Mac.
@@ -194,7 +194,7 @@ class MobileTestRun {
             ...MobileTargets.environment(this.plan.target, process.env),
             [`CARGO_TARGET_${name}_RUNNER`]: `${MobileTestRun.SCRIPTS}${this.plan.runner}`,
             ANDROID_SERIAL: device.serial ?? '',
-            FYLO_IOS_SIMULATOR: device.udid ?? ''
+            BYCKR_IOS_SIMULATOR: device.udid ?? ''
         }
     }
 

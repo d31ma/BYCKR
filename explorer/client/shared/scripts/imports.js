@@ -1,8 +1,8 @@
 const THEME_KEY = 'w-theme'
 const THEME_ICON = { dark: '☾', light: '☀' }
-const ASSET_VERSION = '__FYLO_ASSET_VERSION__'
+const ASSET_VERSION = '__BYCKR_ASSET_VERSION__'
 
-globalThis.__FYLO_BUILD = ASSET_VERSION
+globalThis.__BYCKR_BUILD = ASSET_VERSION
 
 function assetUrl(path) {
     return `${path}?v=${ASSET_VERSION}`

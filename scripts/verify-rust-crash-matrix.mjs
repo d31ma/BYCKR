@@ -47,7 +47,7 @@ if (!['native', 'efs-sidecar-v1'].includes(filesystemProfile)) {
     throw new Error('unknown filesystem profile: ' + filesystemProfile)
 }
 
-const workspace = await realpath(await mkdtemp(join(tmpdir(), 'fylo-rust-crash-')))
+const workspace = await realpath(await mkdtemp(join(tmpdir(), 'byckr-crash-')))
 const template = join(workspace, 'template')
 const collection = 'records'
 const fileCollection = 'assets'
@@ -97,11 +97,11 @@ const wideDocument = (seed) =>
     )
 const binary = join(
     options['binary-dir'] ?? CargoArtifacts.path('debug'),
-    platform() === 'win32' ? 'fylo-write-preview.exe' : 'fylo-write-preview'
+    platform() === 'win32' ? 'byckr-write-preview.exe' : 'byckr-write-preview'
 )
 const machineBinary = join(
     options['binary-dir'] ?? CargoArtifacts.path('debug'),
-    platform() === 'win32' ? 'fylo-rust.exe' : 'fylo-rust'
+    platform() === 'win32' ? 'byckr.exe' : 'byckr'
 )
 
 class EfsMachine {
@@ -183,11 +183,11 @@ try {
             'build',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-write-preview',
+            'byckr-write-preview',
             '--bin',
-            'fylo-rust'
+            'byckr'
         ])
 
     if (filesystemProfile === 'efs-sidecar-v1') {
@@ -644,14 +644,14 @@ async function verifyNativeCrashScenarios() {
             // The new key is a secret reference, resolved from the
             // environment as fylo.encryption.key is.
             name: 'rekey-database',
-            env: { FYLO_CRASH_MATRIX_REKEY_KEY: 'crash-matrix-generated-key-not-a-real-secret' },
+            env: { BYCKR_CRASH_MATRIX_REKEY_KEY: 'crash-matrix-generated-key-not-a-real-secret' },
             args: (root) => [
                 'rekey',
                 '--root',
                 join(root, 'db.vdbx'),
                 '--encrypt',
                 '--new-key',
-                '${FYLO_CRASH_MATRIX_REKEY_KEY}'
+                '${BYCKR_CRASH_MATRIX_REKEY_KEY}'
             ]
         }),
         onSegments({
@@ -703,8 +703,8 @@ async function verifyNativeCrashScenarios() {
                 if (scenario.prepare) await scenario.prepare(binary, root)
                 const failed = await run(binary, scenario.args(root), {
                     ...scenario.env,
-                    FYLO_RUST_FAILPOINT: failpoint,
-                    FYLO_RUST_FAILPOINT_ACTION: action
+                    YCKR_RUST_FAILPOINT: failpoint,
+                    YCKR_RUST_FAILPOINT_ACTION: action
                 })
                 // A mutation the platform does not offer at all never reaches
                 // the transition, so it is not evidence either way.
@@ -828,9 +828,9 @@ async function verifyNativeCompactionInterruptions() {
             const root = join(workspace, `compaction-${failpoint}-${skip}`)
             await cloneRoot(source, root)
             const failed = await run(binary, scenario.args(root), {
-                FYLO_RUST_FAILPOINT: failpoint,
-                FYLO_RUST_FAILPOINT_ACTION: 'abort',
-                FYLO_RUST_FAILPOINT_SKIP: String(skip)
+                YCKR_RUST_FAILPOINT: failpoint,
+                YCKR_RUST_FAILPOINT_ACTION: 'abort',
+                YCKR_RUST_FAILPOINT_SKIP: String(skip)
             })
             if (failed.exitCode === 0) {
                 const walAfter = (
@@ -875,9 +875,9 @@ async function verifyEfsCompactionInterruptions() {
             await cloneRoot(source, root)
             const before = await efsInventory(root)
             const writer = new EfsMachine(root, {
-                FYLO_RUST_FAILPOINT: failpoint,
-                FYLO_RUST_FAILPOINT_ACTION: 'abort',
-                FYLO_RUST_FAILPOINT_SKIP: String(skip)
+                YCKR_RUST_FAILPOINT: failpoint,
+                YCKR_RUST_FAILPOINT_ACTION: 'abort',
+                YCKR_RUST_FAILPOINT_SKIP: String(skip)
             })
             let crashed = false
             try {
@@ -1006,8 +1006,8 @@ async function verifyQueueCrashScenarios(binary, source, workspace) {
                     binary,
                     ['exec', '--request', JSON.stringify(request), '--root', root],
                     {
-                        FYLO_RUST_FAILPOINT: failpoint,
-                        FYLO_RUST_FAILPOINT_ACTION: action
+                        YCKR_RUST_FAILPOINT: failpoint,
+                        YCKR_RUST_FAILPOINT_ACTION: action
                     }
                 )
                 assert(
@@ -1643,8 +1643,8 @@ async function verifyEfsCrashScenarios(preview, workspace) {
         await efsDatabase(expectedRoot, (database) => requestRequired(database, scenario.request))
         const expectedAfter = await efsInventory(expectedRoot)
         const writer = new EfsMachine(root, {
-            FYLO_RUST_FAILPOINT: failpoint,
-            FYLO_RUST_FAILPOINT_ACTION: action
+            YCKR_RUST_FAILPOINT: failpoint,
+            YCKR_RUST_FAILPOINT_ACTION: action
         })
         const started = Date.now()
         let response

@@ -4033,7 +4033,7 @@ class BrowserCollectionFacade {
 }
 
 // src/browser/core/protocol.js
-var FYLO_BROWSER_PROTOCOL_VERSION = 1;
+var BYCKR_BROWSER_PROTOCOL_VERSION = 1;
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -4144,7 +4144,7 @@ async function runBrowserRequest(fylo, request) {
   try {
     const result = await executeBrowserOperation(fylo, request);
     return {
-      protocolVersion: FYLO_BROWSER_PROTOCOL_VERSION,
+      protocolVersion: BYCKR_BROWSER_PROTOCOL_VERSION,
       ok: true,
       op: safeRequest.op,
       requestId: typeof safeRequest.requestId === "string" ? safeRequest.requestId : null,
@@ -4154,7 +4154,7 @@ async function runBrowserRequest(fylo, request) {
   } catch (error) {
     const failure = error;
     return {
-      protocolVersion: FYLO_BROWSER_PROTOCOL_VERSION,
+      protocolVersion: BYCKR_BROWSER_PROTOCOL_VERSION,
       ok: false,
       op: typeof safeRequest.op === "string" ? safeRequest.op : null,
       requestId: typeof safeRequest.requestId === "string" ? safeRequest.requestId : null,

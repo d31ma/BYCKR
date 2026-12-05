@@ -1,8 +1,8 @@
-# FYLO Machine Protocol v2 (FROZEN)
+# BYCKR Machine Protocol v2 (FROZEN)
 
 **Frozen on 2026-11-21 by [ADR 0035](../../../docs/adr/0035-fylos-own-sdk-in-the-store-shape.md).
-Not built yet. It replaces [v1](../v1/README.md) in the next FYLO release:
-`fylo exec --loop` and `fylo exec --invocation` then speak v2 only.** TACHYON
+Not built yet. It replaces [v1](../v1/README.md) in the next BYCKR release:
+`byckr exec --loop` and `byckr exec --invocation` then speak v2 only.** TACHYON
 and Mesail code against this text. A change needs an amendment to ADR 0035 and
 a notice to their Build Coordinators.
 
@@ -32,13 +32,18 @@ ignore unknown result fields. Every response carries `protocolVersion: 2`.
 `{ "op": "handshake" }` answers, beside the v1 fields:
 
 - `protocolVersion: 2`;
-- `capabilities.store: 1` (this contract and `api/store/v1`);
+- `capabilities.store: { "version": 1, "multiCollectionTransactions": true }`
+  (this contract and `api/store/v1`; a transaction may span several
+  collections of one namespace);
 - `capabilities.sql: 1` (`api/sql/v1`);
 - the ADR 0033 fields (`storage.layout`, `storage.volume`).
 
 A client that needs the Store checks `protocolVersion == 2` and
-`capabilities.store >= 1`, and refuses an older `fylo` with its own error
-naming the needed version (TACHYON: a TY error).
+`capabilities.store.version >= 1`, and refuses an older `byckr` with its own
+error naming the needed version (TACHYON: a TY error). A client that opens a
+transaction over several collections checks
+`capabilities.store.multiCollectionTransactions == true`.
+
 
 ## Common request fields
 
@@ -96,7 +101,8 @@ maps; v2 answers entities with the id under `idField`.
 
 Every other v1 operation keeps its v1 request and result shape:
 `handshake` (plus the fields above), `executeSQL` (plus `parameters`),
-`createCollection`, `dropCollection`, `inspectCollection`,
+`createCollection`, `dropCollection`, `createNamespace`, `dropNamespace`,
+`listNamespaces`, `inspectCollection`,
 `rebuildCollection`, `setWordFields`, `reshardCollection`, `migrateLayout`,
 `compactCollection`, `verifyCollection`, `getFileData`, `getMeta`, `setMeta`,
 `findDeletedDocs`, `changes`, `restoreDoc`, `joinDocs`, `importBulkData`,

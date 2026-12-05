@@ -1,0 +1,7 @@
+module CFylo {
+    header "byckr.h"
+    link "iconv"
+    link framework "Security"
+    link framework "CoreFoundation"
+    export *
+}

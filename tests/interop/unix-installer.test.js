@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { chmod, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dir, '../..')
 const installer = path.join(root, 'website/client/shared/assets/install.sh')
 const roots = []
 
-async function fixture(checksums) {
+async function fixture(checksums, prefix = 'fylo') {
     const directory = await mkdtemp(path.join(os.tmpdir(), 'fylo-install-test-'))
     roots.push(directory)
     const release = path.join(directory, 'release')
@@ -16,7 +16,7 @@ async function fixture(checksums) {
     await mkdir(destination)
     const osTag = process.platform === 'darwin' ? 'macos' : 'linux'
     const archTag = process.arch === 'arm64' ? 'arm64' : 'x64'
-    const asset = `fylo-${osTag}-${archTag}`
+    const asset = `${prefix}-${osTag}-${archTag}`
     const bytes = Buffer.from('verified replacement')
     await writeFile(path.join(release, asset), bytes)
     const digest = new Bun.CryptoHasher('sha256').update(bytes).digest('hex')
@@ -30,8 +30,8 @@ async function run(input) {
     return Bun.spawn(['/bin/sh', installer], {
         env: {
             ...process.env,
-            FYLO_RELEASE_BASE: `file://${input.release}`,
-            FYLO_INSTALL_DIR: input.destination
+            BYCKR_RELEASE_BASE: `file://${input.release}`,
+            BYCKR_INSTALL_DIR: input.destination
         },
         stdout: 'pipe',
         stderr: 'pipe'
@@ -43,6 +43,41 @@ afterEach(async () => {
 })
 
 describe('Unix installer integrity', () => {
+    test('installs the byckr asset as byckr, with fylo as a link to it', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
+        expect(await run(input)).toBe(0)
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'verified replacement'
+        )
+        expect(await readlink(path.join(input.destination, 'fylo'))).toBe('byckr')
+    })
+
+    test('a release with only the fylo asset installs it under both names', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
+        expect(await run(input)).toBe(0)
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'verified replacement'
+        )
+        expect(await readlink(path.join(input.destination, 'fylo'))).toBe('byckr')
+    })
+
+    test('the YCKR_ names choose the release and the folder', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
+        const child = Bun.spawn(['/bin/sh', installer], {
+            env: {
+                ...process.env,
+                BYCKR_RELEASE_BASE: `file://${input.release}`,
+                BYCKR_INSTALL_DIR: input.destination
+            },
+            stdout: 'pipe',
+            stderr: 'pipe'
+        })
+        expect(await child.exited).toBe(0)
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'verified replacement'
+        )
+    })
+
     test('installs only after an exact, valid asset checksum', async () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         expect(await run(input)).toBe(0)
@@ -79,7 +114,8 @@ describe('Unix installer integrity', () => {
         expect(script).toContain('A SHA-256 tool (sha256sum or shasum) is required')
         expect(script).toContain('curl -fsSL "${BASE}/SHA256SUMS"')
         expect(script).toContain('FYLO_VERIFY_PROVENANCE')
-        expect(script).toContain('gh attestation verify "$tmp/fylo" --repo "$REPO"')
+        expect(script).toContain('BYCKR_VERIFY_PROVENANCE')
+        expect(script).toContain('gh attestation verify "$tmp/byckr" --repo "$attestation_repo"')
         expect(script).not.toContain('SHA256SUMS" || true')
     })
 
@@ -94,7 +130,17 @@ describe('Unix installer integrity', () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         const tools = path.join(input.directory, 'tools')
         await mkdir(tools)
-        for (const command of ['uname', 'mkdir', 'mktemp', 'rm', 'curl', 'awk', 'chmod', 'mv']) {
+        for (const command of [
+            'uname',
+            'mkdir',
+            'mktemp',
+            'rm',
+            'curl',
+            'awk',
+            'chmod',
+            'mv',
+            'ln'
+        ]) {
             const candidates = [`/usr/bin/${command}`, `/bin/${command}`]
             const source = candidates.find((candidate) => Bun.file(candidate).size > 0)
             if (source) await symlink(source, path.join(tools, command))

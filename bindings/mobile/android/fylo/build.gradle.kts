@@ -38,7 +38,7 @@ android {
 
     packaging {
         jniLibs {
-            keepDebugSymbols += "**/libfylo_ffi.so"
+            keepDebugSymbols += "**/libbyckr_ffi.so"
         }
     }
 

@@ -1,4 +1,4 @@
-// The twelve filesystem functions `fylo-wasm` imports.
+// The twelve filesystem functions `byckr-wasm` imports.
 //
 // The module owns the layout, the transactions, the index, and recovery. The
 // host owns bytes and handles — nothing here knows what a document is.

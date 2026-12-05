@@ -16,9 +16,9 @@ function linuxLane(words, environment = {}) {
         stderr: 'pipe',
         env: {
             ...process.env,
-            FYLO_TEST_OWNER: '',
+            BYCKR_TEST_OWNER: '',
             MAC_HEAVY_OWNER: '',
-            FYLO_LINUX_BUILD_VOLUME: '',
+            BYCKR_LINUX_BUILD_VOLUME: '',
             ...environment
         }
     })
@@ -49,8 +49,8 @@ test.skipIf(onWindows)(
     }
 )
 
-test.skipIf(onWindows)('linux-lane.sh takes the owner from FYLO_TEST_OWNER', () => {
-    const result = linuxLane(['--show-volumes'], { FYLO_TEST_OWNER: 'from-env' })
+test.skipIf(onWindows)('linux-lane.sh takes the owner from BYCKR_TEST_OWNER', () => {
+    const result = linuxLane(['--show-volumes'], { BYCKR_TEST_OWNER: 'from-env' })
     expect(result.output).toContain('build fylo-linux-lane-build-from-env\n')
 })
 
@@ -59,9 +59,9 @@ test.skipIf(onWindows)("linux-lane.sh falls back to the worktree's folder name",
     expect(result.output).toContain(`build fylo-linux-lane-build-${path.basename(process.cwd())}\n`)
 })
 
-test.skipIf(onWindows)('FYLO_LINUX_BUILD_VOLUME names the build volume', () => {
+test.skipIf(onWindows)('BYCKR_LINUX_BUILD_VOLUME names the build volume', () => {
     const result = linuxLane(['--owner', 'ignored', '--show-volumes'], {
-        FYLO_LINUX_BUILD_VOLUME: 'my-volume'
+        BYCKR_LINUX_BUILD_VOLUME: 'my-volume'
     })
     expect(result.output).toContain('build my-volume\n')
 })

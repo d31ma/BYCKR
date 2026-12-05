@@ -106,6 +106,6 @@ describe('Rust CI qualification contract', () => {
         expect(workflow).toContain('-Zsanitizer=address')
         expect(workflow).toContain('-Zsanitizer=leak')
         expect(workflow).toContain('-Zsanitizer=thread')
-        expect(workflow).toContain('-p fylo-storage-native')
+        expect(workflow).toContain('-p byckr-storage-native')
     })
 })

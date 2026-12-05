@@ -53,7 +53,7 @@ export class SingleFileDatabase {
 
     /**
      * `encryption.key` opens an encrypted file (ADR 0025): bytes or a string
-     * of at least 32 bytes, the same secret native `fylo.encryption.key`
+     * of at least 32 bytes, the same secret native `yckr.encryption.key`
      * names, or a non-extractable HKDF `CryptoKey` with the `deriveBits`
      * usage. With `create: true` a missing OPFS working copy is created,
      * encrypted with that key; the browser never creates a plain database.

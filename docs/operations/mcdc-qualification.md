@@ -56,8 +56,8 @@ rather than relabeling region coverage as MC/DC.
 | Whole-core claim                | Yes                                           | No                                                       |
 | Ordinary branch/region coverage | Separate branch measurement                   | Separate LLVM line/function/region ratchet               |
 
-The next ratchet is to inventory every compound decision in `fylo-format`,
-`fylo-query`, `fylo-engine`, `fylo-storage-native`, and `fylo-machine`; either
+The next ratchet is to inventory every compound decision in `byckr-format`,
+`byckr-query`, `byckr-engine`, `byckr-storage-native`, and `byckr-machine`; either
 register an independence proof or record a reviewed single-condition,
 unreachable, or defensive-code disposition. Whole-core parity with SQLite can
 be claimed only when that inventory is complete and the ordinary branch gate

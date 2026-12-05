@@ -20,7 +20,7 @@ concurrency:
     cancel-in-progress: false
 
 env:
-    FYLO_WEB_RELEASE_BUCKET: fylo-web-releases-117469679339
+    BYCKR_WEB_RELEASE_BUCKET: fylo-web-releases-117469679339
     PRODUCTION_ROLE: arn:aws:iam::117469679339:role/fylo-site-deploy-production
 
 jobs:
@@ -137,8 +137,8 @@ jobs:
 
             - name: Deploy, probe and record production (rolls back on failure)
               run: |
-                  FYLO_WEB_RELEASE_ARTIFACT="site/fylo-site-$VERSION.zip" \
-                  FYLO_WEB_RELEASE_ARTIFACT_SHA256="$SHA256" \
+                  BYCKR_WEB_RELEASE_ARTIFACT="site/fylo-site-$VERSION.zip" \
+                  BYCKR_WEB_RELEASE_ARTIFACT_SHA256="$SHA256" \
                     bun scripts/amplify-release.mjs deploy fylo
 
     rollback:

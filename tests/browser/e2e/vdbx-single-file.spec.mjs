@@ -8,7 +8,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { STUB_SIZE, stubBytes } from '../fixtures/vdbx-stub.mjs'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.FYLO_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
 
 test.beforeAll(async () => {
     test.setTimeout(600_000)
@@ -25,7 +25,7 @@ test.beforeAll(async () => {
             '--quiet',
             '--locked',
             '-p',
-            'fylo-storage-native',
+            'byckr-storage-native',
             '--example',
             'vdbx_fixture',
             '--',
@@ -53,9 +53,9 @@ test.beforeAll(async () => {
             '--quiet',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust',
+            'byckr',
             '--',
             'create',
             'target/browser-fixtures/documents.vdbx',
@@ -70,9 +70,9 @@ test.beforeAll(async () => {
             '--quiet',
             '--locked',
             '-p',
-            'fylo-cli',
+            'byckr-cli',
             '--bin',
-            'fylo-rust',
+            'byckr',
             '--',
             'exec',
             '--loop',
@@ -96,7 +96,7 @@ async function run(page, testInfo, scenario) {
     await expect(
         page.locator('[data-status="passed"], [data-status="failed"], [data-status="unsupported"]')
     ).toBeVisible()
-    const evidence = await page.evaluate(() => globalThis.__FYLO_VDBX_EVIDENCE__)
+    const evidence = await page.evaluate(() => globalThis.__BYCKR_VDBX_EVIDENCE__)
     const path = testInfo.outputPath(`vdbx-${scenario}-evidence.json`)
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, `${JSON.stringify(evidence, null, 2)}\n`)

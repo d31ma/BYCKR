@@ -7,3 +7,4 @@
  */
 export { Fylo } from '../clients/node/fylo.mjs'
 export { Fylo as default } from '../clients/node/fylo.mjs'
+export { Byckr } from '../clients/node/byckr.mjs'
