@@ -136,11 +136,11 @@
                 },
                 {
                     "path": "/install.sh",
-                    "contains": "FYLO"
+                    "contains": "BYCKR"
                 },
                 {
                     "path": "/install.ps1",
-                    "contains": "FYLO"
+                    "contains": "BYCKR"
                 }
             ]
         }

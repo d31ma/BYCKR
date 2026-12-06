@@ -86,7 +86,7 @@ function writeConfig(path, extra) {
     writeFileSync(
         path,
         JSON.stringify({
-            fylo: {
+            byckr: {
                 ...extra,
                 encryption: { key: '${BYCKR_E2E_KEY}' },
                 cipher: { salt: '${BYCKR_E2E_SALT}' }

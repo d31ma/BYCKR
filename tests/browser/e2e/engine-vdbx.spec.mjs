@@ -801,7 +801,7 @@ function keyConfig(paths) {
     writeFileSync(
         config,
         JSON.stringify({
-            fylo: {
+            byckr: {
                 encryption: { key: '${BYCKR_E2E_DATABASE_KEY}' },
                 cipher: { salt: '${BYCKR_E2E_CIPHER_SALT}' }
             }
