@@ -16,14 +16,7 @@ impl Root {
     const UNSUPPORTED: &str = "ENAMESPACEUNSUPPORTED";
 
     fn new() -> Self {
-        let folder = byckr_test_support::TestFolder::path().join(format!(
-            "byckr-namespace-off-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let folder = byckr_test_support::TestFolder::unique("byckr-namespace-off");
         std::fs::create_dir_all(&folder).unwrap();
         Self {
             folder: std::fs::canonicalize(folder).unwrap(),

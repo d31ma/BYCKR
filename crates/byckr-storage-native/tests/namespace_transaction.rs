@@ -17,14 +17,7 @@ struct Fixture(PathBuf);
 
 impl Fixture {
     fn create(label: &str) -> Self {
-        let path = byckr_test_support::TestFolder::path().join(format!(
-            "byckr-txn2-{label}-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos(),
-        ));
+        let path = byckr_test_support::TestFolder::unique(&format!("byckr-txn2-{label}"));
         fs::create_dir(&path).unwrap();
         let writer = NativeWriteRoot::open(&path).unwrap();
         for name in NAMES {
@@ -606,14 +599,7 @@ fn a_long_namespace_log_is_settled_by_the_writer() {
 #[test]
 fn a_sidecar_root_commits_and_recovers_over_two_collections() {
     use byckr_storage_native::FilesystemProfile;
-    let path = byckr_test_support::TestFolder::path().join(format!(
-        "byckr-txn2-sidecar-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos(),
-    ));
+    let path = byckr_test_support::TestFolder::unique("byckr-txn2-sidecar");
     fs::create_dir(&path).unwrap();
     let fixture = Fixture(fs::canonicalize(&path).unwrap());
     let lease =

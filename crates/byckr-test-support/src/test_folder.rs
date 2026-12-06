@@ -1,4 +1,6 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The folder BYCKR's tests create their roots in: `BYCKR_TEST_ROOT` when it
 /// is set (the macOS test image on HANGAR, made by
@@ -18,6 +20,35 @@ impl TestFolder {
     #[must_use]
     pub fn path() -> PathBuf {
         Self::existing(Self::configured().unwrap_or_else(std::env::temp_dir))
+    }
+
+    /// A path in the test folder that no other call gives:
+    /// `<prefix>-<process id>-<call number>-<nanoseconds>`. The clock alone
+    /// is not enough: macOS gives only microseconds, so two tests that start
+    /// together would share one folder.
+    #[must_use]
+    pub fn unique(prefix: &str) -> PathBuf {
+        Self::path().join(format!(
+            "{prefix}-{}-{}-{}",
+            std::process::id(),
+            Self::next_number(),
+            Self::nanoseconds()
+        ))
+    }
+
+    fn next_number() -> usize {
+        Self::counter().fetch_add(1, Ordering::SeqCst)
+    }
+
+    fn counter() -> &'static AtomicUsize {
+        static COUNTER: AtomicUsize = AtomicUsize::new(0);
+        &COUNTER
+    }
+
+    fn nanoseconds() -> u128 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.as_nanos())
     }
 
     fn configured() -> Option<PathBuf> {
@@ -40,6 +71,19 @@ impl TestFolder {
 #[cfg(test)]
 mod tests {
     use super::TestFolder;
+
+    #[test]
+    fn two_unique_folders_in_the_same_instant_differ() {
+        assert_ne!(TestFolder::unique("same"), TestFolder::unique("same"));
+    }
+
+    #[test]
+    fn a_unique_folder_is_inside_the_test_folder() {
+        assert_eq!(
+            TestFolder::unique("inside").parent(),
+            Some(TestFolder::path().as_path())
+        );
+    }
 
     #[test]
     fn the_folder_exists() {

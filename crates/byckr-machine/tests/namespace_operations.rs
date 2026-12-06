@@ -15,14 +15,7 @@ impl Drive {
     fn new() -> Self {
         // These tests cover the namespace code itself, ahead of slice L1-5.
         NamespaceSeparation::enable_for_tests();
-        let folder = byckr_test_support::TestFolder::path().join(format!(
-            "byckr-namespace-ops-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let folder = byckr_test_support::TestFolder::unique("byckr-namespace-ops");
         std::fs::create_dir_all(&folder).unwrap();
         Self {
             folder: std::fs::canonicalize(folder).unwrap(),

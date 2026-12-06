@@ -25,14 +25,8 @@ struct Scratch {
 
 impl Scratch {
     fn new(label: &str) -> Self {
-        let folder = byckr_test_support::TestFolder::path().join(format!(
-            "byckr-crash-recovery-{label}-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let folder =
+            byckr_test_support::TestFolder::unique(&format!("byckr-crash-recovery-{label}"));
         fs::create_dir_all(&folder).unwrap();
         Self {
             folder: fs::canonicalize(folder).unwrap(),
