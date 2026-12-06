@@ -7,7 +7,10 @@
 # sets to <mount>/roots/<owner>-<pid> for one job and removes afterwards.
 #
 #   scripts/ci/test-image.sh run [--owner <name>] -- <command> [<argument>...]
-#   scripts/ci/test-image.sh attach | status | detach | compact
+#   scripts/ci/test-image.sh attach | status | detach | compact | place
+#
+# BYCKR_TEST_IMAGE_FOLDER and BYCKR_TEST_IMAGE_VOLUME move the image to another
+# folder on HANGAR or ANVIL; `place` only checks that the image may go there.
 #
 # Run it inside a mac-heavy or jobq job. It never falls back to another
 # folder: when the image cannot be used it prints
@@ -20,11 +23,11 @@ fylo_image_file() {
 }
 
 fylo_image_allowed_folder() {
-  echo "/Volumes/HANGAR/fylo-test"
+  echo "${BYCKR_TEST_IMAGE_FOLDER:-/Volumes/HANGAR/fylo-test}"
 }
 
 fylo_image_volume() {
-  echo "/Volumes/HANGAR"
+  echo "${BYCKR_TEST_IMAGE_VOLUME:-/Volumes/HANGAR}"
 }
 
 fylo_image_mount_point() {
@@ -106,6 +109,14 @@ fylo_image_place_problem() {
   local image="$1"
   case "$image" in
     /Volumes/HAVEN/* | /Volumes/ATLAS/*) echo "$image is on a production volume (HAVEN or ATLAS)" ;;
+    /Volumes/HANGAR/* | /Volumes/ANVIL/*) fylo_image_folder_problem "$image" ;;
+    *) echo "$image is not on HANGAR or ANVIL; a test image never goes on the internal disk" ;;
+  esac
+}
+
+fylo_image_folder_problem() {
+  local image="$1"
+  case "$image" in
     "$(fylo_image_allowed_folder)"/*.sparsebundle) echo none ;;
     *) echo "$image is not a .sparsebundle in $(fylo_image_allowed_folder); the macOS lane attaches only its own image" ;;
   esac
@@ -129,7 +140,7 @@ fylo_image_folder_readable() {
 fylo_image_require_volume() {
   local volume
   volume="$(fylo_image_volume)"
-  fylo_image_volume_mounted || { fylo_image_fail "$volume is not mounted (is the HANGAR SSD plugged in?)"; return 1; }
+  fylo_image_volume_mounted || { fylo_image_fail "$volume is not mounted (is its SSD plugged in?)"; return 1; }
   fylo_image_within "$(fylo_image_check_seconds)" fylo_image_folder_readable "$volume" && return 0
   fylo_image_fail "$volume did not answer within $(fylo_image_check_seconds) s"
 }
@@ -440,6 +451,11 @@ fylo_image_command_status() {
   echo "jobs: $(fylo_image_live_jobs | wc -l | tr -d ' ')"
 }
 
+fylo_image_command_place() {
+  fylo_image_require_place || return 1
+  echo "allowed: $(fylo_image_file)"
+}
+
 fylo_image_main() {
   local command="${1:-}"
   shift
@@ -449,7 +465,8 @@ fylo_image_main() {
     detach) fylo_image_command_detach ;;
     compact) fylo_image_command_compact ;;
     status) fylo_image_command_status ;;
-    *) echo "usage: $0 run [--owner <name>] -- <command> | attach | status | detach | compact" >&2; return 2 ;;
+    place) fylo_image_command_place ;;
+    *) echo "usage: $0 run [--owner <name>] -- <command> | attach | status | detach | compact | place" >&2; return 2 ;;
   esac
 }
 
