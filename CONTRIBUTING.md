@@ -19,6 +19,7 @@ Run the smallest relevant test first, then:
 
 ```bash
 bun install --frozen-lockfile
+(cd explorer && bun install --frozen-lockfile)
 bun run contracts:verify
 bun run query:verify
 bun run predicate:verify
@@ -28,11 +29,16 @@ bun run rust:clippy
 bun run rust:clippy:wasm
 bun run rust:test
 bun run rust:deny
-bun run rust:interop:readonly
 bun run typecheck
 bun run test
-bun run test:interop
+bun run build:exe
+BYCKR_SKIP_BINARY_BUILD=1 bun run test:interop
 ```
+
+Use the Bun that `.bun-version` pins. `test:interop` runs against the
+executable that `bun run build:exe` made, as CI does; without
+`BYCKR_SKIP_BINARY_BUILD=1` each interop file builds it again first, which
+can pass the 120-second hook limit on a cold build.
 
 ### Targeted merges: only the affected crates
 
