@@ -1,6 +1,6 @@
 # Web release and rollback
 
-Fylo has two independently deployed web surfaces:
+BYCKR has two independently deployed web surfaces:
 
 | Surface                     | Build output                      | Production target                                              |
 | --------------------------- | --------------------------------- | -------------------------------------------------------------- |

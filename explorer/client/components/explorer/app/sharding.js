@@ -49,7 +49,7 @@ export function historicalShardCandidates(id, layout = normalizeShardLayout()) {
 
 function normalizeWidth(value) {
     if (!Number.isInteger(value) || value < 0 || value > MAX_SHARD_WIDTH) {
-        throw new Error(`Invalid FYLO shard width: ${String(value)}`)
+        throw new Error(`Invalid BYCKR shard width: ${String(value)}`)
     }
     return value
 }

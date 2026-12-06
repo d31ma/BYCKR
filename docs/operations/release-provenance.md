@@ -40,7 +40,7 @@ repository:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify ./fylo-linux-x64 --repo d31ma/Fylo
+gh attestation verify ./fylo-linux-x64 --repo d31ma/BYCKR
 ```
 
 On macOS, use `shasum -a 256 fylo-macos-arm64` and compare it with the one
@@ -49,7 +49,7 @@ command. On Windows:
 
 ```powershell
 (Get-FileHash -Algorithm SHA256 .\fylo-windows-x64.exe).Hash
-gh attestation verify .\fylo-windows-x64.exe --repo d31ma/Fylo
+gh attestation verify .\fylo-windows-x64.exe --repo d31ma/BYCKR
 ```
 
 The release SBOM is named `byckr-<CalVer>.spdx.json`; it is itself covered by

@@ -72,7 +72,7 @@ where Yon already authenticates its users.
   read the segment or `.vdbx` file reads every record.
 - **The identity is a claim, not a proof.** The UID comes from the caller: a
   `--uid` flag, or the `access` object of a machine frame. README: "The UID is
-  still an authorization claim supplied by your application. Fylo does not
+  still an authorization claim supplied by your application. BYCKR does not
   authenticate it."
 - **Default allow.** A record written without `.as()` has no descriptor and is
   readable and writable by any caller.

@@ -1,11 +1,11 @@
-# Fylo language clients
+# BYCKR language clients
 
-Drop-in clients that let an app use Fylo like a library — no npm, no native
+Drop-in clients that let an app use BYCKR like a library — no npm, no native
 addon. There are two kinds, sharing the same method names:
 
 - **Thin shims** spawn the compiled `byckr` binary and speak the machine protocol
   over stdin/stdout. Install one binary, drop in one file for your language.
-- **Local-only clients** embed Fylo's engine on-device (a phone or a browser
+- **Local-only clients** embed the BYCKR engine on-device (a phone or a browser
   can't spawn the binary). Reads and writes hit the device's own OPFS store —
   fully offline, no backend, no network.
 
@@ -51,7 +51,7 @@ irm https://fylo.del.ma/install.ps1 | iex
 ```
 
 The installer grabs the right binary for your OS/arch from the latest
-[GitHub release](https://github.com/d31ma/Fylo/releases), verifies its checksum,
+[GitHub release](https://github.com/d31ma/BYCKR/releases), verifies its checksum,
 and puts `byckr` on your PATH. Or pick a build from the
 [download page](https://fylo.del.ma/download). Then verify: `byckr --help`.
 
@@ -62,7 +62,7 @@ These files live in this directory, and each release also ships them as a
 machine protocol). Grab the one file for your language:
 
 ```sh
-curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/fylo-clients.tar.gz | tar -xz
+curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/fylo-clients.tar.gz | tar -xz
 # then copy e.g. clients/python/fylo.py into your project
 ```
 

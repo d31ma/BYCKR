@@ -86,6 +86,6 @@ if (typeof document !== 'undefined') {
     const description = document.createElement('meta')
     description.name = 'description'
     description.content =
-        'Fylo Explorer is a local, in-browser workbench for browsing, querying, and editing a FYLO document store.'
+        'BYCKR Explorer is a local, in-browser workbench for browsing, querying, and editing a BYCKR document store.'
     document.head.appendChild(description)
 }

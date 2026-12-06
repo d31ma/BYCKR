@@ -330,7 +330,7 @@ conn.execute("UPDATE products SET doc = json_set(doc,'$.price',?) WHERE id = ?",
 ```
 
 - **Release.** Published to crates.io, or consumed as a git tag of
-  `d31ma/Fylo`. The workspace crates stop being `publish = false`.
+  `d31ma/BYCKR`. The workspace crates stop being `publish = false`.
 - **Version pin.** The `sql` feature depends on `turso_core = "=0.8.3"`, and
   Cargo enforces the pin.
 - **Platforms.**
@@ -415,7 +415,7 @@ the handler preludes, and `docs/SUPPORT_TIERS.md`.
 
 **BYCKR is a first-class driver** (`fylo:///absolute/root`, ADR 0032).
 
-- **Process.** `FyloStore` finds `byckr` on `PATH` (`ty doctor` checks it, as
+- **Process.** `FyloStore` finds `byckr` on `PATH` (`yckr --kw doctor` checks it, as
   "byckr datasource"). It holds **one long-lived `byckr exec --loop`
   subprocess** and speaks NDJSON machine protocol v1.
 - **Operations used.** `putData`, `patchDoc`, `getDoc`, `getLatest`, `delDoc`,

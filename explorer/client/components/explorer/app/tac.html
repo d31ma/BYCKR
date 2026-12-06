@@ -1,6 +1,6 @@
 <div class="explorer">
     <header class="explorer-bar">
-        <a class="explorer-avatar" href="/" title="FYLO — home" aria-label="FYLO home">FX</a>
+        <a class="explorer-avatar" href="/" title="BYCKR — home" aria-label="BYCKR home">FX</a>
         <logic :if="status === 'open'">
             <w-chip
                 label
@@ -23,7 +23,7 @@
             >
             <a
                 class="w-btn w-btn-text w-btn--sm"
-                href="https://github.com/d31ma/Fylo"
+                href="https://github.com/d31ma/BYCKR"
                 target="_blank"
                 rel="noopener noreferrer"
                 >GitHub</a
@@ -65,7 +65,7 @@
     </logic>
     <logic :if="rootWritable && lockWarning">
         <w-alert variant="warning" title="Database may be in use">
-            This root has live lock files — another FYLO process may be writing to it. There is no
+            This root has live lock files — another BYCKR process may be writing to it. There is no
             cross-process locking from a browser; concurrent writes are last-writer-wins.
         </w-alert>
     </logic>
@@ -75,21 +75,21 @@
             <logic :if="status === 'unsupported'">
                 <h2>{unsupportedBrowser} can't open local folders</h2>
                 <p>
-                    Fylo Explorer needs the File System Access API to read a real FYLO folder.
+                    BYCKR Explorer needs the File System Access API to read a real BYCKR folder.
                     {unsupportedBrowser} does not provide it. Use a current desktop version of
                     Chrome, Edge, or Brave instead, or open a single .vdbx database file below.
                 </p>
             </logic>
             <logic :if="status === 'pick'">
                 <div class="explorer-intro">
-                    <h1>Fylo Explorer (FX)</h1>
+                    <h1>BYCKR Explorer (FX)</h1>
                     <p class="explorer-intro-lead">
-                        A local, in-browser workbench for your FYLO document store. Point it at a
-                        FYLO root on your machine and browse, query, and edit it — everything runs
+                        A local, in-browser workbench for your BYCKR document store. Point it at a
+                        BYCKR root on your machine and browse, query, and edit it — everything runs
                         client-side through the File System Access API. Nothing is uploaded, and
                         reads never modify your folder. Available in browsers that support the File
                         System Access API, including Chrome, Edge, and Brave. To explore a remote
-                        FYLO root, first mount it locally (for example via FTP, SFTP, or SMB), then
+                        BYCKR root, first mount it locally (for example via FTP, SFTP, or SMB), then
                         select that mounted folder.
                     </p>
                     <ul class="explorer-intro-features">
@@ -112,13 +112,13 @@
                         </li>
                     </ul>
                 </div>
-                <h2>Open a FYLO root</h2>
+                <h2>Open a BYCKR root</h2>
                 <p>
                     Pick the folder once — the choice is remembered, and with “Allow on every visit”
                     the Explorer reopens it automatically. Reads never modify the folder.
                 </p>
                 <button type="button" class="w-btn w-btn-filled" on:click="openPicker()">
-                    Open FYLO root…
+                    Open BYCKR root…
                 </button>
                 <logic :if="roots.length > 0">
                     <h3>Recent roots</h3>
@@ -166,7 +166,7 @@
             >
                 <h2 id="explorer-database-heading">Open a database file</h2>
                 <p>
-                    A .vdbx file holds a whole FYLO database. It opens read-only in any current
+                    A .vdbx file holds a whole BYCKR database. It opens read-only in any current
                     browser, including Firefox and Safari. Drop one here or choose it.
                     <logic :if="canCopyDatabase">
                         To change it, edit a copy kept in this browser and save it back.
@@ -233,7 +233,7 @@
                     </dd>
                     <dt>Format</dt>
                     <dd>
-                        <logic :if="dbReport">FYLO database, {dbReport.format}</logic>
+                        <logic :if="dbReport">BYCKR database, {dbReport.format}</logic>
                         <logic :if="!dbReport && dbMagic">.vdbx header, but unreadable</logic>
                         <logic :if="!dbReport && !dbMagic">no .vdbx header found</logic>
                     </dd>
@@ -380,7 +380,7 @@
                 <div class="explorer-schema-notice" role="note">
                     <w-alert variant="info" title="Read-only: this collection has a schema">
                         This folder view runs an engine that cannot check {active}'s schema,
-                        so it does not write to it. Write to it with the FYLO CLI or your
+                        so it does not write to it. Write to it with the BYCKR CLI or your
                         application.
                     </w-alert>
                 </div>
@@ -469,7 +469,7 @@
                     <h3>Collections</h3>
                     <logic :if="collections.length === 0 && buckets.length === 0">
                         <p class="explorer-hint">
-                            Nothing found — this folder doesn't look like a FYLO root. Pick the
+                            Nothing found — this folder doesn't look like a BYCKR root. Pick the
                             directory that contains <code>.collections/</code> or
                             <code>.buckets/</code>.
                         </p>

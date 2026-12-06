@@ -89,7 +89,7 @@ describe('standalone Explorer app', () => {
         expect(styles).toContain('@media (hover: none)')
     })
 
-    test('links the standalone Explorer topbar back to Fylo resources', async () => {
+    test('links the standalone Explorer topbar back to BYCKR resources', async () => {
         const app = await Bun.file(
             path.join(explorer, 'client/components/explorer/app/tac.html')
         ).text()
@@ -97,7 +97,7 @@ describe('standalone Explorer app', () => {
         expect(app).toContain('class="explorer-nav"')
         expect(app).toContain('href="https://fylo.del.ma/docs"')
         expect(app).toContain('href="https://fylo.del.ma/download"')
-        expect(app).toContain('href="https://github.com/d31ma/Fylo"')
+        expect(app).toContain('href="https://github.com/d31ma/BYCKR"')
     })
 
     test('ships real media fixtures for every Explorer preview format', async () => {

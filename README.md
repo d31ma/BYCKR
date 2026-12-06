@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d31ma/Fylo/releases/latest"><img src="https://img.shields.io/github/v/release/d31ma/Fylo?label=latest&color=blue" alt="Latest Release"></a>
+  <a href="https://github.com/d31ma/BYCKR/releases/latest"><img src="https://img.shields.io/github/v/release/d31ma/BYCKR?label=latest&color=blue" alt="Latest Release"></a>
   <a href="https://github.com/d31ma/BYCKR/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/d31ma/BYCKR/ci.yml?branch=main&label=CI" alt="CI Status"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
   <a href="https://github.com/d31ma/BYCKR/stargazers"><img src="https://img.shields.io/github/stars/d31ma/BYCKR?style=flat" alt="GitHub Stars"></a>
@@ -58,14 +58,14 @@ BYCKR trades complexity for clarity. Documents are plain JSON files on disk. Ind
 ## Quick Start
 
 BYCKR ships as a single self-contained `byckr` binary via
-[GitHub Releases](https://github.com/d31ma/Fylo/releases) — not npm. Install it
+[GitHub Releases](https://github.com/d31ma/BYCKR/releases) — not npm. Install it
 onto your `PATH`. [CHEX](https://github.com/d31ma/CHEX) schema validation and
 [TTID](https://github.com/d31ma/TTID) identifiers are built in, so there is
 nothing else to install:
 
 ```bash
 # byckr (macOS / Linux)
-curl -fsSL https://github.com/d31ma/Fylo/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/install.sh | sh
 ```
 
 Set `BYCKR_VERIFY_PROVENANCE=1` before running the installer to require signed
@@ -101,12 +101,12 @@ through `FyloKit` and the `fylo-android` AAR — see [`clients/`](clients/).
 
 ### Web Applications
 
-The marketing website and Fylo Explorer are separate Tachyon applications.
+The marketing website and BYCKR Explorer are separate Tachyon applications.
 Run either one from its own root:
 
 ```bash
 git clone https://github.com/d31ma/BYCKR.git
-cd Fylo/website && bun install --frozen-lockfile && bun run serve
+cd BYCKR/website && bun install --frozen-lockfile && bun run serve
 cd ../explorer && bun install --frozen-lockfile && bun run serve
 ```
 
@@ -401,7 +401,7 @@ adjacent module URL. `collection.inspect()` reports `indexAcceleration` as
 `active`, `fallback`, or `off`; the feature remains opt-in while the integration
 prototype is benchmarked on representative stores.
 
-### Fylo Explorer
+### BYCKR Explorer
 
 The Explorer is a browser UI over a **real BYCKR root on your disk** — no
 server, no protocol. It opens the folder through the File System Access API:
@@ -421,7 +421,7 @@ Extract it directly into the root of a static host:
 
 ```bash
 VERSION=26.45.07
-curl -fLO "https://github.com/d31ma/Fylo/releases/download/v${VERSION}/fylo-explorer-${VERSION}.zip"
+curl -fLO "https://github.com/d31ma/BYCKR/releases/download/v${VERSION}/fylo-explorer-${VERSION}.zip"
 mkdir "fylo-explorer-${VERSION}"
 unzip "fylo-explorer-${VERSION}.zip" -d "fylo-explorer-${VERSION}"
 python3 -m http.server 8080 --directory "fylo-explorer-${VERSION}"

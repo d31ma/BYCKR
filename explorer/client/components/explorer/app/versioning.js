@@ -1,4 +1,4 @@
-// Reads FYLO's git-like `.fylo-vcs` store straight from the filesystem — the
+// Reads BYCKR's git-like `.fylo-vcs` store straight from the filesystem — the
 // browser engine doesn't expose version control, so the Explorer walks it.
 
 import { historicalShardCandidates, normalizeShardLayout } from './sharding.js'

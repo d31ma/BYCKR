@@ -95,7 +95,7 @@ describe('Rust CI qualification contract', () => {
         expect(verifier).toContain('another condition changed in the independence pair')
         expect(verifier).toContain('compiled MC/DC proof tests')
         expect(verifier).toContain('emitted MC/DC proof files')
-        expect(guide).toContain('Fylo does not yet match SQLite')
+        expect(guide).toContain('BYCKR does not yet match SQLite')
         expect(guide).toContain('100% branch and MC/DC coverage of its core')
     })
 

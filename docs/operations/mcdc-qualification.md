@@ -1,6 +1,6 @@
 # MC/DC qualification
 
-Fylo applies unique-cause modified condition/decision coverage (MC/DC) to a
+BYCKR applies unique-cause modified condition/decision coverage (MC/DC) to a
 registered set of safety-critical Rust decisions. For every atomic condition,
 the proof must contain two cases where only that condition changes and the
 overall decision changes with it.
@@ -40,15 +40,15 @@ and its coverage process uses `testcase()` instrumentation to expose condition
 outcomes that branch coverage alone can miss. SQLite also rebuilds and reruns
 the delivered configuration after coverage-specific instrumentation.
 
-Fylo does not yet match SQLite. This gate is explicit matrix evidence for a
-small safety-critical slice, while Fylo's LLVM coverage ratchet separately
+BYCKR does not yet match SQLite. This gate is explicit matrix evidence for a
+small safety-critical slice, while BYCKR's LLVM coverage ratchet separately
 measures whole-workspace line, function, and region execution. Rustc's
 [documented source-coverage summary][rust-coverage] reports function,
-instantiation, line, and region statistics, not an MC/DC statistic, so Fylo
+instantiation, line, and region statistics, not an MC/DC statistic, so BYCKR
 uses executable unique-cause matrices and retained condition-pair evidence
 rather than relabeling region coverage as MC/DC.
 
-| Capability                      | SQLite published position                     | Fylo position after this gate                            |
+| Capability                      | SQLite published position                     | BYCKR position after this gate                            |
 | ------------------------------- | --------------------------------------------- | -------------------------------------------------------- |
 | MC/DC scope                     | 100% of the core SQLite library               | Five registered safety-critical decisions                |
 | Criterion                       | Condition outcomes plus independent influence | Unique-cause independent influence                       |

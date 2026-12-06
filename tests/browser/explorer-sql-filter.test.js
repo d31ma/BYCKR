@@ -253,10 +253,10 @@ describe('hosted Explorer', () => {
             'https://fylo.example/shared/assets/fylo-web.mjs?v=26.28.07'
         )
         expect(() => engineAssetUrl('../evil', 'https://fylo.example')).toThrow(
-            'Invalid FYLO Explorer build token'
+            'Invalid BYCKR Explorer build token'
         )
         expect(() => engineAssetUrl('ok', 'data:text/html,evil')).toThrow(
-            'Invalid FYLO Explorer asset origin'
+            'Invalid BYCKR Explorer asset origin'
         )
     })
 

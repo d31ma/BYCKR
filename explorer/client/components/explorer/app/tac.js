@@ -1,4 +1,4 @@
-// FYLO Explorer — browses a real FYLO root through the File System Access
+// BYCKR Explorer — browses a real BYCKR root through the File System Access
 // API. The engine bundle (/shared/assets/fylo-web.mjs) runs against an
 // FsaFilesystem wrapped in a copy-on-write overlay, so index rebuilds land in
 // RAM and the picked folder is never written to. Write mode is opt-in: it
@@ -37,7 +37,7 @@ export function validatedBuildToken(value) {
     if (value === undefined || value === null || value === '' || value === UNFINGERPRINTED)
         return ''
     const token = String(value)
-    if (!BUILD_TOKEN.test(token)) throw new Error('Invalid FYLO Explorer build token')
+    if (!BUILD_TOKEN.test(token)) throw new Error('Invalid BYCKR Explorer build token')
     return token
 }
 
@@ -115,10 +115,10 @@ export function databaseReportRows(report) {
 
 function sharedAssetUrl(pathname, build, origin) {
     const base = new URL(origin)
-    if (!/^https?:$/.test(base.protocol)) throw new Error('Invalid FYLO Explorer asset origin')
+    if (!/^https?:$/.test(base.protocol)) throw new Error('Invalid BYCKR Explorer asset origin')
     const asset = new URL(pathname, base)
     if (asset.origin !== base.origin || asset.pathname !== pathname) {
-        throw new Error('Invalid FYLO Explorer asset URL')
+        throw new Error('Invalid BYCKR Explorer asset URL')
     }
     const token = validatedBuildToken(build)
     if (token) asset.searchParams.set('v', token)
@@ -177,7 +177,7 @@ export function schemaFailure(error) {
 }
 
 function limitError(operation, actual, maximum) {
-    return `${operation} is limited to ${formatBytes(maximum)}; selected input is ${formatBytes(actual)}. Use the FYLO CLI for larger data.`
+    return `${operation} is limited to ${formatBytes(maximum)}; selected input is ${formatBytes(actual)}. Use the BYCKR CLI for larger data.`
 }
 
 function formatBytes(bytes) {
@@ -890,7 +890,7 @@ export default class {
         }
     }
 
-    // A FYLO root is identified by at least one of its reserved directories.
+    // A BYCKR root is identified by at least one of its reserved directories.
     // We probe the handle directly so "missing" is distinct from "empty".
     async looksLikeFyloRoot(handle) {
         for (const marker of ['.collections', '.buckets', '.fylo-catalog', '.fylo-vcs']) {
@@ -909,7 +909,7 @@ export default class {
             const { pickFyloRoot, forgetRecentRoot } = await this.lib()
             const handle = await pickFyloRoot()
             if (!(await this.looksLikeFyloRoot(handle))) {
-                this.error = `“${handle.name}” isn’t a FYLO folder — pick the folder that contains .collections/ or .buckets/.`
+                this.error = `“${handle.name}” isn’t a BYCKR folder — pick the folder that contains .collections/ or .buckets/.`
                 await forgetRecentRoot(handle.name).catch(() => {})
                 return
             }
@@ -928,7 +928,7 @@ export default class {
                 return
             }
             if (!(await this.looksLikeFyloRoot(recent.handle))) {
-                this.error = `“${recent.name}” isn’t a FYLO folder anymore — it has no .collections or .buckets.`
+                this.error = `“${recent.name}” isn’t a BYCKR folder anymore — it has no .collections or .buckets.`
                 return
             }
             await this.connect(recent.handle)
@@ -2286,7 +2286,7 @@ export default class {
         }
     }
 
-    // --- Version history (read FYLO's git-like .fylo-vcs store directly) ---
+    // --- Version history (read BYCKR's git-like .fylo-vcs store directly) ---
 
     async loadVersions(id) {
         const filename = this.isFileCollection() ? this.rawName : `${id}.json`
@@ -2374,7 +2374,7 @@ export default class {
                     await this.loadVersions(id)
                 } else {
                     const obj = JSON.parse(new TextDecoder().decode(bytes))
-                    // drop FYLO-internal fields (e.g. _v) before patching
+                    // drop BYCKR-internal fields (e.g. _v) before patching
                     const data = Object.fromEntries(
                         Object.entries(obj).filter(([k]) => !k.startsWith('_'))
                     )
@@ -2843,7 +2843,7 @@ export default class {
                     else ids.push(...Object.keys(page))
                     if (ids.length > EXPLORER_LIMITS.exportRecords) {
                         throw new Error(
-                            `Export is limited to ${EXPLORER_LIMITS.exportRecords.toLocaleString()} records. Use the FYLO CLI for larger collections.`
+                            `Export is limited to ${EXPLORER_LIMITS.exportRecords.toLocaleString()} records. Use the BYCKR CLI for larger collections.`
                         )
                     }
                 }
@@ -2939,7 +2939,7 @@ export default class {
         if (!Array.isArray(records)) throw new Error('Import JSON must be an array or NDJSON')
         if (records.length > EXPLORER_LIMITS.importRecords) {
             throw new Error(
-                `Import is limited to ${EXPLORER_LIMITS.importRecords.toLocaleString()} records. Split the input or use the FYLO CLI.`
+                `Import is limited to ${EXPLORER_LIMITS.importRecords.toLocaleString()} records. Split the input or use the BYCKR CLI.`
             )
         }
         return records.map((record, index) => {
@@ -2980,7 +2980,7 @@ export default class {
     // --- SQL autocomplete (keywords, collections/buckets, sampled columns) ---
 
     // Collect dot-path column names from a record, descending into plain nested
-    // objects up to `depth` levels (FYLO's SQL parser turns address.city into the
+    // objects up to `depth` levels (BYCKR's SQL parser turns address.city into the
     // address/city path). Arrays aren't descended; a size cap avoids blowups.
     flattenKeys(obj, prefix, depth, out) {
         for (const key of Object.keys(obj)) {
@@ -3153,7 +3153,7 @@ export default class {
                       )
                   )
             if (lockedTarget) {
-                this.error = `${lockedTarget} has a schema, which this folder view cannot check, so it only runs SELECT on it. Write to it with the FYLO CLI or your application.`
+                this.error = `${lockedTarget} has a schema, which this folder view cannot check, so it only runs SELECT on it. Write to it with the BYCKR CLI or your application.`
                 return
             }
             try {
@@ -3184,7 +3184,7 @@ export default class {
     }
 
     // Row-shaped = a plain object whose every value is itself an object, i.e.
-    // the `{ <ttid>: { ...row } }` shape FYLO returns for SELECT * queries.
+    // the `{ <ttid>: { ...row } }` shape BYCKR returns for SELECT * queries.
     isRowShaped(result) {
         if (!result || typeof result !== 'object' || Array.isArray(result)) return false
         const values = Object.values(result)
