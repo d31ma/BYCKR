@@ -1430,8 +1430,8 @@ async function createAccessHandle(file) {
     await new Promise((resolve) => setTimeout(resolve, HANDLE_RETRY_MS));
   }
 }
-async function streamInto(handle, blob, progress) {
-  handle.truncate(0);
+async function streamInto(handle2, blob, progress) {
+  handle2.truncate(0);
   const total = blob.size;
   let copied = 0;
   const reader = blob.stream().getReader();
@@ -1441,14 +1441,14 @@ async function streamInto(handle, blob, progress) {
       break;
     let written = 0;
     while (written < value.length) {
-      written += handle.write(value.subarray(written), { at: copied + written });
+      written += handle2.write(value.subarray(written), { at: copied + written });
     }
     copied += value.length;
     progress({ copied, total });
   }
   if (copied !== total)
     throw new Error(`copied ${copied} of ${total} bytes`);
-  handle.flush();
+  handle2.flush();
 }
 function snapshot() {
   const file = opened();
@@ -1556,10 +1556,10 @@ function createProbe(target) {
     check(table.open(PATH, encoded.length, flags, SCRATCH), "open");
     return view().getBigUint64(SCRATCH, true);
   };
-  const handle = openHandle(target.writable ? OPEN_READ | OPEN_WRITE : OPEN_READ);
+  const handle2 = openHandle(target.writable ? OPEN_READ | OPEN_WRITE : OPEN_READ);
   return {
     backend: target,
-    handle: Number(handle),
+    handle: Number(handle2),
     call(request) {
       switch (request.call) {
         case "stat": {
@@ -1573,7 +1573,7 @@ function createProbe(target) {
         }
         case "read": {
           room(request.length);
-          check(table.read_at(handle, BigInt(request.offset), DATA, request.length, SCRATCH), "read_at");
+          check(table.read_at(handle2, BigInt(request.offset), DATA, request.length, SCRATCH), "read_at");
           const read = view().getUint32(SCRATCH, true);
           return { read, bytes: bytes().slice(DATA, DATA + read) };
         }
@@ -1581,14 +1581,14 @@ function createProbe(target) {
           const from = new Uint8Array(request.bytes);
           room(from.length);
           bytes().set(from, DATA);
-          check(table.write_at(handle, BigInt(request.offset), DATA, from.length, SCRATCH), "write_at");
+          check(table.write_at(handle2, BigInt(request.offset), DATA, from.length, SCRATCH), "write_at");
           return { written: view().getUint32(SCRATCH, true) };
         }
         case "truncate":
-          check(table.truncate(handle, BigInt(request.length)), "truncate");
+          check(table.truncate(handle2, BigInt(request.length)), "truncate");
           return { length: request.length };
         case "flush":
-          check(table.flush(handle), "flush");
+          check(table.flush(handle2), "flush");
           return { flushed: true };
         case "openWrite":
           table.close(openHandle(OPEN_READ | OPEN_WRITE));
@@ -1598,7 +1598,7 @@ function createProbe(target) {
       }
     },
     close() {
-      table.close(handle);
+      table.close(handle2);
     }
   };
 }
