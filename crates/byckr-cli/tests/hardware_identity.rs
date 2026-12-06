@@ -50,8 +50,6 @@ impl Fixture {
             .current_dir(&self.directory)
             .args(arguments)
             .env("YCKR_KEYCHAIN", &self.keychain)
-            .env_remove("YCKR_IDENTITY")
-            .env_remove("YCKR_TRUST_ANCHOR")
             .output()
             .unwrap()
     }

@@ -39,7 +39,7 @@ executed by the embedded Boa runtime. Reading the code on `develop` on
    Only the explicit `schemaMaterialize` operation runs the upgrader chain, so
    an application sees whatever version each document was written at.
 3. **The schema lives outside the database.** Schemas are files under
-   `yckr.schema`, beside the root rather than in it. Copying a root, packing a
+   `byckr.schema`, beside the root rather than in it. Copying a root, packing a
    `.vdbx` file or opening one in Explorer leaves the schema behind, a schema
    edited on disk applies to the next write with no record of the change, and
    nothing ties a schema change to the documents written under it.
@@ -130,7 +130,7 @@ MongoDB's split between what is checked and what happens on failure:
 
 - A new `.vdbx` database, and any collection created with a schema, defaults
   to `strict`.
-- An existing directory root keeps today's behavior: `yckr.strict: true`
+- An existing directory root keeps today's behavior: `byckr.strict: true`
   means `strict`, otherwise `off`. `byckr schema mode <collection> <mode>`
   changes it.
 - `warn` exists for adopting a schema over data that does not yet match it.
@@ -199,7 +199,7 @@ unvalidated documents or stopping its log scan at an unknown record kind. A `.vd
 `READ_ONLY_COMPAT_SCHEMAS` (bit 0), so a build that predates this ADR opens it
 read-only.
 
-**`yckr.schema` becomes the authoring folder.** The per-collection folder
+**`byckr.schema` becomes the authoring folder.** The per-collection folder
 layout (`manifest.json`, `history/`, `upgraders/`) stays the way schemas are
 written and kept in source control. The database no longer reads it on every
 write:
@@ -210,10 +210,10 @@ write:
   committed versions are immutable.
 - `byckr schema pull <collection> --out DIR` writes the registry back out as
   the folder layout.
-- `yckr.schema.autoPush: true` pushes at open, which keeps today's "edit the
+- `byckr.schema.autoPush: true` pushes at open, which keeps today's "edit the
   file, the next write uses it" workflow for development. It is off by
   default.
-- The first time a binary with this ADR opens a root whose `yckr.schema`
+- The first time a binary with this ADR opens a root whose `byckr.schema`
   folder has versions the root does not, it pushes them once and records that
   it did, so upgrading does not silently drop validation.
 
@@ -403,7 +403,7 @@ Each step lands on `develop` on its own and is useful by itself.
 3. **Compiled validator in WebAssembly**, within the budget, with the
    differential corpus.
 4. **Registry in the database**: schema records, the schemas snapshot, the
-   fences, `push` and `pull`, and the one-time import from `yckr.schema`.
+   fences, `push` and `pull`, and the one-time import from `byckr.schema`.
    Needs ADR 0015 merged; `.vdbx` support follows ADR 0016's format core.
 5. **Declarative migrations**, lazy reads, convergence counts, `migrate`, and
    Boa context reuse.
@@ -434,7 +434,7 @@ Costs:
 
 ## Alternatives considered
 
-- **Keep schemas in `yckr.schema` only.** Simplest, but a `.vdbx` file opened
+- **Keep schemas in `byckr.schema` only.** Simplest, but a `.vdbx` file opened
   anywhere else has no schema, and nothing records which schema a document was
   validated against.
 - **A source-of-truth schema extent in `.vdbx`.** Needs its own atomic publish

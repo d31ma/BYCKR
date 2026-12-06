@@ -62,8 +62,34 @@ test('parse reads the commit and gate log for a publish', () => {
         logs: '',
         gateLog: '/logs/gate.txt',
         ungated: false,
-        contains: []
+        contains: [],
+        buildsRoot: '',
+        clone: ''
     })
+})
+
+test('the builds root and the clone come from flags, never the environment', () => {
+    const before = { ...process.env }
+    process.env.BYCKR_DEV_BUILDS_ROOT = '/environment/must/not/win'
+    process.env.BYCKR_PUBLISH_CLONE = '/environment/clone/must/not/win'
+    try {
+        const options = PublishDevBuild.parse([
+            '88c31fa',
+            '--ungated',
+            '--builds-root',
+            '/anvil/byckr-builds',
+            '--clone',
+            '/anvil/git/BYCKR'
+        ])
+        const settings = PublishDevBuild.settings(options)
+        expect(settings.root).toBe('/anvil/byckr-builds')
+        expect(settings.clone).toBe('/anvil/git/BYCKR')
+        const defaults = PublishDevBuild.settings(PublishDevBuild.parse(['88c31fa', '--ungated']))
+        expect(defaults.root.endsWith(path.join('AnvilTargets', 'fylo-builds'))).toBe(true)
+        expect(defaults.clone.endsWith(path.join('AnvilTargets', 'git', 'FYLO'))).toBe(true)
+    } finally {
+        process.env = before
+    }
 })
 
 test('parse reads an ungated publish with contained commits', () => {
@@ -103,7 +129,9 @@ test('parse reads a lane run', () => {
         logs: '/tmp/logs',
         gateLog: '',
         ungated: false,
-        contains: []
+        contains: [],
+        buildsRoot: '',
+        clone: ''
     })
 })
 

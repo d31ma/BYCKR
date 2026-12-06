@@ -6,6 +6,7 @@ use crate::RootConfig;
 use byckr_storage_native::{CollectionLayout, DatabaseKey, Durability};
 
 use super::application_config::ApplicationConfig;
+use super::lease_section::LeaseSection;
 use super::secret_reference::SecretReference;
 use super::secrets::Secrets;
 use super::temp_cache_section::TempCacheSection;
@@ -13,7 +14,7 @@ use super::temp_cache_section::TempCacheSection;
 pub(super) struct Settings;
 
 impl Settings {
-    pub(super) const SECTION: &'static str = "yckr";
+    pub(super) const SECTION: &'static str = "byckr";
     const ROOT_KEY: &'static str = "root";
     const STRICT_KEY: &'static str = "strict";
     const SCHEMA_KEY: &'static str = "schema";
@@ -35,7 +36,7 @@ impl Settings {
     const MAXIMUM_SHARD_WIDTH: u64 = 4;
     const MINIMUM_KEY_BYTES: usize = 32;
     const PATH_ERROR: &'static str = "must be a nonempty path without NUL";
-    const KEYS: [&'static str; 14] = [
+    const KEYS: [&'static str; 15] = [
         Self::ROOT_KEY,
         Self::STRICT_KEY,
         Self::SCHEMA_KEY,
@@ -50,8 +51,9 @@ impl Settings {
         Self::ALLOW_SYSTEM_DISK_KEY,
         Self::APP_ID_KEY,
         TempCacheSection::KEY,
+        LeaseSection::KEY,
     ];
-    const CREDENTIAL_ERROR: &'static str = "yckr.encryption.key and yckr.cipher.salt require paired secret references; key must contain at least 32 UTF-8 bytes and salt must not be empty";
+    const CREDENTIAL_ERROR: &'static str = "byckr.encryption.key and byckr.cipher.salt require paired secret references; key must contain at least 32 UTF-8 bytes and salt must not be empty";
 
     pub(super) fn load(value: &Value, file: &Path) -> Result<ApplicationConfig, String> {
         let settings = Self::object(value, Self::SECTION)?;
@@ -62,7 +64,7 @@ impl Settings {
         let mut secrets = Secrets::new(directory);
         let root = Self::path_setting(
             settings.get(Self::ROOT_KEY),
-            "yckr.root",
+            "byckr.root",
             directory,
             &mut secrets,
         )?;
@@ -78,7 +80,7 @@ impl Settings {
             Self::encryption(settings.get(Self::ENCRYPTION_KEY), &mut secrets)?;
         let salt = Self::secret_setting(
             Self::member(settings, Self::CIPHER_KEY, "salt")?,
-            "yckr.cipher.salt",
+            "byckr.cipher.salt",
             &mut secrets,
         )?;
         let database_key = secret.as_deref().map(DatabaseKey::new);
@@ -91,15 +93,16 @@ impl Settings {
             (secret, salt) => Self::credentials(secret, salt)?,
         };
         Self::reject_removed_chex(settings)?;
-        let identity_reference = Self::text(settings.get(Self::IDENTITY_KEY), "yckr.identity")?;
-        let trust_anchor = Self::text(settings.get(Self::TRUST_ANCHOR_KEY), "yckr.trustAnchor")?;
+        let identity_reference = Self::text(settings.get(Self::IDENTITY_KEY), "byckr.identity")?;
+        let trust_anchor = Self::text(settings.get(Self::TRUST_ANCHOR_KEY), "byckr.trustAnchor")?;
         let allow_system_disk = Self::boolean(
             settings.get(Self::ALLOW_SYSTEM_DISK_KEY),
-            "yckr.allowSystemDisk",
+            "byckr.allowSystemDisk",
         )?;
-        let app_id = Self::text(settings.get(Self::APP_ID_KEY), "yckr.appId")?;
+        let app_id = Self::text(settings.get(Self::APP_ID_KEY), "byckr.appId")?;
         let temp_cache =
             TempCacheSection::load(settings.get(TempCacheSection::KEY), directory, &mut secrets)?;
+        let lease_timing = LeaseSection::load(settings.get(LeaseSection::KEY))?;
         Ok(ApplicationConfig {
             root,
             storage: RootConfig {
@@ -122,10 +125,11 @@ impl Settings {
             allow_system_disk,
             app_id,
             namespace: None,
+            lease_timing,
         })
     }
 
-    /// A nonempty string setting, such as `yckr.identity`; a key reference
+    /// A nonempty string setting, such as `byckr.identity`; a key reference
     /// or identifier, never a secret.
     fn text(value: Option<&Value>, name: &str) -> Result<Option<String>, String> {
         value
@@ -139,7 +143,7 @@ impl Settings {
             .transpose()
     }
 
-    /// `yckr.encryption`: `key`, a secret reference, and `file`, whether a
+    /// `byckr.encryption`: `key`, a secret reference, and `file`, whether a
     /// `.vdbx` database created with this configuration is encrypted with
     /// it (ADR 0016 section 9). Encryption is opt-in: `file` is off unless
     /// set, and it needs the key.
@@ -150,23 +154,23 @@ impl Settings {
         let Some(value) = value else {
             return Ok((None, false));
         };
-        let name = "yckr.encryption";
+        let name = "byckr.encryption";
         let encryption = Self::object(value, name)?;
         Self::known_keys(encryption, &[Self::SECRET_KEY, Self::FILE_KEY], name)?;
         let secret = Self::secret_setting(
             encryption.get(Self::SECRET_KEY),
-            "yckr.encryption.key",
+            "byckr.encryption.key",
             secrets,
         )?;
         let file = match encryption.get(Self::FILE_KEY) {
             None => false,
             Some(value) => value
                 .as_bool()
-                .ok_or("yckr.encryption.file must be a boolean")?,
+                .ok_or("byckr.encryption.file must be a boolean")?,
         };
         if file && secret.is_none() {
             return Err(
-                "yckr.encryption.file requires yckr.encryption.key, the secret a database's key is derived from".into(),
+                "byckr.encryption.file requires byckr.encryption.key, the secret a database's key is derived from".into(),
             );
         }
         Ok((secret, file))
@@ -174,7 +178,7 @@ impl Settings {
 
     /// The database key `reference` names, a `${NAME}` secret reference
     /// resolved from the environment or the `.env` file in `directory`, as
-    /// `yckr.encryption.key` is; `name` names the setting in errors.
+    /// `byckr.encryption.key` is; `name` names the setting in errors.
     pub(super) fn database_key(
         reference: &str,
         name: &str,
@@ -191,7 +195,7 @@ impl Settings {
         Ok(DatabaseKey::new(secret))
     }
 
-    /// `yckr.schema`: the folder path, or `{"path": ..., "autoPush": bool}`
+    /// `byckr.schema`: the folder path, or `{"path": ..., "autoPush": bool}`
     /// to also push the folder's new versions into the root's schema
     /// registry when a write engine opens (ADR 0017 section 3).
     fn schema(
@@ -200,28 +204,28 @@ impl Settings {
         secrets: &mut Secrets,
     ) -> Result<(Option<PathBuf>, bool), String> {
         let Some(Value::Object(schema)) = value else {
-            let path = Self::path_setting(value, "yckr.schema", directory, secrets)?;
+            let path = Self::path_setting(value, "byckr.schema", directory, secrets)?;
             return Ok((path, false));
         };
         Self::known_keys(
             schema,
             &[Self::PATH_KEY, Self::AUTO_PUSH_KEY],
-            "yckr.schema",
+            "byckr.schema",
         )?;
         let path = schema
             .get(Self::PATH_KEY)
-            .ok_or("yckr.schema.path is required when yckr.schema is an object")?;
-        let path = Self::resolve_path(path, "yckr.schema.path", directory, secrets)?;
+            .ok_or("byckr.schema.path is required when byckr.schema is an object")?;
+        let path = Self::resolve_path(path, "byckr.schema.path", directory, secrets)?;
         let auto_push = match schema.get(Self::AUTO_PUSH_KEY) {
             None => false,
             Some(value) => value
                 .as_bool()
-                .ok_or("yckr.schema.autoPush must be a boolean")?,
+                .ok_or("byckr.schema.autoPush must be a boolean")?,
         };
         Ok((Some(path), auto_push))
     }
 
-    /// `yckr.durability`: `"process"` (the default) or `"power-loss"`.
+    /// `byckr.durability`: `"process"` (the default) or `"power-loss"`.
     fn durability(value: Option<&Value>) -> Result<Durability, String> {
         let Some(value) = value else {
             return Ok(Durability::default());
@@ -229,10 +233,10 @@ impl Settings {
         value
             .as_str()
             .and_then(Durability::parse)
-            .ok_or_else(|| "yckr.durability must be \"process\" or \"power-loss\"".into())
+            .ok_or_else(|| "byckr.durability must be \"process\" or \"power-loss\"".into())
     }
 
-    /// `yckr.layout`: `"files"` (the default) or `"segments"`, for document
+    /// `byckr.layout`: `"files"` (the default) or `"segments"`, for document
     /// collections created from now on.
     fn layout(value: Option<&Value>) -> Result<CollectionLayout, String> {
         let Some(value) = value else {
@@ -241,16 +245,16 @@ impl Settings {
         value
             .as_str()
             .and_then(|name| CollectionLayout::parse(name).ok())
-            .ok_or_else(|| "yckr.layout must be \"files\" or \"segments\"".into())
+            .ok_or_else(|| "byckr.layout must be \"files\" or \"segments\"".into())
     }
 
-    /// `yckr.chex.binary` selected the external validator BYCKR used to spawn.
+    /// `byckr.chex.binary` selected the external validator BYCKR used to spawn.
     /// CHEX now runs in-process, so the setting has nothing left to choose;
     /// say so rather than reporting a generic unknown key.
     fn reject_removed_chex(settings: &Map<String, Value>) -> Result<(), String> {
         if settings.contains_key(Self::CHEX_KEY) {
             return Err(
-                "yckr.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting".into(),
+                "byckr.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting".into(),
             );
         }
         Ok(())
@@ -311,7 +315,7 @@ impl Settings {
     }
 
     fn strict(value: Option<&Value>) -> Result<bool, String> {
-        Self::boolean(value, "yckr.strict")
+        Self::boolean(value, "byckr.strict")
     }
 
     /// A boolean setting; off when absent.
@@ -328,8 +332,8 @@ impl Settings {
         let width = value
             .as_u64()
             .filter(|width| Self::valid_shard_width(*width))
-            .ok_or("yckr.shard.width must be an integer from 1 to 4")?;
-        u32::try_from(width).map_err(|_| "yckr.shard.width is out of range".into())
+            .ok_or("byckr.shard.width must be an integer from 1 to 4")?;
+        u32::try_from(width).map_err(|_| "byckr.shard.width is out of range".into())
     }
 
     fn valid_shard_width(width: u64) -> bool {
@@ -361,8 +365,8 @@ impl Settings {
     }
 
     fn string_error(name: &str) -> String {
-        if name == "yckr.schema" {
-            return "yckr.schema must be a string or an object with a path".into();
+        if name == "byckr.schema" {
+            return "byckr.schema must be a string or an object with a path".into();
         }
         format!("{name} must be a string")
     }

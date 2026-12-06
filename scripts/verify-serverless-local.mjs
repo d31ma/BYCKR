@@ -486,13 +486,11 @@ async function serviceDrill(name, mount) {
                         '-e',
                         `K_REVISION=${NAME}-00001-abc`,
                         '-e',
-                        `K_CONFIGURATION=${NAME}`,
-                        '-e',
-                        `YCKR_ROOT=${root}`
+                        `K_CONFIGURATION=${NAME}`
                     ]),
                     'sh',
                     '-c',
-                    `${setup} && exec ${local}/http_invocation`
+                    `${setup} && exec ${local}/http_invocation --root ${root}`
                 ],
                 { quiet: true }
             )
@@ -500,7 +498,7 @@ async function serviceDrill(name, mount) {
             urls.push([instance, 'http://localhost:8080/'])
         } else {
             if (index === 0) await startAzurite()
-            const app = await functionApp(name)
+            const app = await functionApp(name, root)
             await docker(
                 [
                     ...clientArgs(instance, [
@@ -513,9 +511,7 @@ async function serviceDrill(name, mount) {
                         '-e',
                         'FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=1',
                         '-e',
-                        `AzureWebJobsStorage=${azuriteConnection()}`,
-                        '-e',
-                        `YCKR_ROOT=${root}`
+                        `AzureWebJobsStorage=${azuriteConnection()}`
                     ]),
                     'sh',
                     '-c',
@@ -674,7 +670,7 @@ function azuriteConnection() {
 }
 
 /** A custom-handler function app that forwards raw HTTP to the adapter. */
-async function functionApp(name) {
+async function functionApp(name, root) {
     const app = await mkdtemp(join(tmpdir(), `${NAME}-${name}-`))
     await mkdir(join(app, 'fylo'))
     await writeFile(
@@ -682,7 +678,10 @@ async function functionApp(name) {
         JSON.stringify({
             version: '2.0',
             customHandler: {
-                description: { defaultExecutablePath: `${local}/http_invocation` },
+                description: {
+                    defaultExecutablePath: `${local}/http_invocation`,
+                    arguments: ['--root', root]
+                },
                 enableForwardingHttpRequest: true
             }
         })

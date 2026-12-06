@@ -15,7 +15,7 @@ pub enum Durability {
 }
 
 impl Durability {
-    /// Parse the `yckr.durability` setting.
+    /// Parse the `byckr.durability` setting.
     #[must_use]
     pub fn parse(value: &str) -> Option<Self> {
         match value {

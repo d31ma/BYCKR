@@ -66,7 +66,6 @@ impl Place {
             .args(["--temp-cache", "on", "--temp-cache-dir"])
             .arg(self.base())
             .current_dir(&self.0)
-            .env_remove("YCKR_ROOT")
             .env_remove(Self::FAILPOINT);
         command
     }
@@ -268,7 +267,7 @@ impl DataDiskRoot {
         );
         let folder = std::env::temp_dir().join(&name);
         fs::create_dir_all(&folder).unwrap();
-        fs::write(folder.join("application.json"), br#"{"yckr":{}}"#).unwrap();
+        fs::write(folder.join("application.json"), br#"{"byckr":{}}"#).unwrap();
         Self {
             folder,
             root: parent.join(name),
@@ -286,8 +285,6 @@ impl DataDiskRoot {
             .arg(self.folder.join("application.json"))
             .args(["--temp-cache", "on"])
             .current_dir(&self.folder)
-            .env_remove("YCKR_ROOT")
-            .env_remove("YCKR_APP_ID")
             .env_remove("YCKR_ALLOW_SYSTEM_DISK")
             .env_remove(Place::FAILPOINT);
         command
@@ -439,7 +436,6 @@ impl NetworkRoot {
             .arg(self.0.join("root"))
             .args(Place::EFS)
             .current_dir(&self.0)
-            .env_remove("YCKR_ROOT")
             .env_remove(Place::FAILPOINT);
         command
     }

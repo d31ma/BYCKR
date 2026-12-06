@@ -11,9 +11,21 @@ set -eu
 REPO="d31ma/BYCKR"
 LEGACY_REPO="d31ma/Fylo"
 BASE="https://github.com/${REPO}/releases/latest/download"
-BASE="${BYCKR_RELEASE_BASE:-${FYLO_RELEASE_BASE:-$BASE}}"
-INSTALL_DIR="${BYCKR_INSTALL_DIR:-${FYLO_INSTALL_DIR:-}}"
-VERIFY_PROVENANCE="${BYCKR_VERIFY_PROVENANCE:-${FYLO_VERIFY_PROVENANCE:-0}}"
+INSTALL_DIR=""
+VERIFY_PROVENANCE="0"
+
+# Options: curl -fsSL https://fylo.del.ma/install.sh | sh -s -- [options]
+#   --dir <folder>          install into this folder
+#   --base-url <url>        download the release from this address
+#   --verify-provenance     check the signed GitHub provenance with gh
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --dir) INSTALL_DIR="${2:?--dir needs a folder}"; shift 2 ;;
+        --base-url) BASE="${2:?--base-url needs an address}"; shift 2 ;;
+        --verify-provenance) VERIFY_PROVENANCE="1"; shift ;;
+        *) echo "unknown option: $1" >&2; exit 2 ;;
+    esac
+done
 
 os=$(uname -s)
 arch=$(uname -m)
@@ -90,7 +102,7 @@ fi
 
 if [ "$VERIFY_PROVENANCE" = "1" ]; then
     if ! command -v gh >/dev/null 2>&1; then
-        echo "BYCKR_VERIFY_PROVENANCE=1 requires GitHub CLI (gh). Aborting." >&2
+        echo "--verify-provenance requires GitHub CLI (gh). Aborting." >&2
         exit 1
     fi
     echo "Verifying signed GitHub artifact provenance..."

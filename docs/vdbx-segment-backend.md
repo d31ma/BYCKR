@@ -386,8 +386,8 @@ schema versions set theirs, and `byckr inspect` lists them under `codecs`.
 
 **Sealed records (landed).** ADR 0016 section 9. Encryption is opt-in per
 database and off by default: `byckr create db.vdbx --encrypt`, `byckr pack
---encrypt`, or `yckr.encryption.file: true` in `application.json` creates an
-encrypted file, keyed by `yckr.encryption.key` (see
+--encrypt`, or `byckr.encryption.file: true` in `application.json` creates an
+encrypted file, keyed by `byckr.encryption.key` (see
 [configuration](configuration.md#encrypted-databases)). Every other database
 is plain, and its frames are as above.
 
@@ -595,7 +595,7 @@ second unpack refuses until it is removed.
 writes a sealed file: a read-only image of the database, for distribution
 or backup (ADR 0016 sections 8 and 11). See "Sealed packs".
 
-**Not carried:** the record of the one-time `yckr.schema` import, which a
+**Not carried:** the record of the one-time `byckr.schema` import, which a
 database has no place for ("Schema versions"); the earlier widths of an
 unfinished reshard, since every document is read wherever it is and
 written at the collection's current width; and record ownership, which a
@@ -629,7 +629,7 @@ ADR 0016 sections 8 and 11, as `NativeWriteRoot::pack_sealed_database`,
   so a point read opens the one block that holds its record. The image's
   first 8 KiB, the superblocks, are read from the file itself.
 - **Encryption.** Under `--encrypt`, or when the source database is
-  encrypted (its key, `yckr.encryption.key`, then also seals the output),
+  encrypted (its key, `byckr.encryption.key`, then also seals the output),
   each block is sealed with AES-256-GCM, its number the associated data
   (`ContainerSealContext::Block`), so a block moved to another place does
   not open. The records inside are plain: the blocks carry the seal.
@@ -663,11 +663,11 @@ ADR 0016 section 9, as `NativeWriteRoot::rekey_database`
 - **Command.** `byckr rekey db.vdbx --new-key '${NAME}'` rotates the key of an
   encrypted database; `--new-key '${NAME}' --encrypt` encrypts a plain one,
   and `--decrypt` writes an encrypted one plain. `--new-key` takes a secret
-  reference as `yckr.encryption.key` does, resolved from the environment and
+  reference as `byckr.encryption.key` does, resolved from the environment and
   then from a `.env` file beside the configuration (`--config`, or
   `application.json` in the working directory); a literal key is refused without
   being echoed, and the secret must be at least 32 bytes. The old key is
-  `yckr.encryption.key`. A rotation of a plain database, a decryption of a
+  `byckr.encryption.key`. A rotation of a plain database, a decryption of a
   plain one and an encryption of an encrypted one are refused with
   `ENATIVE_UNSUPPORTED`; a directory root is refused too.
 - **Old key first.** The database is opened with the old key, so a wrong or
@@ -752,7 +752,7 @@ the same way.
 - A collection's descriptor is its directory block's static part, which is
   not rewritten, so it names no head (`schemaHead`): the records alone are
   the head, and recovery has no descriptor to bring up to them.
-- **Not yet:** the record of the one-time import of a `yckr.schema` folder
+- **Not yet:** the record of the one-time import of a `byckr.schema` folder
   has no place in the file, so reading or writing it is refused with
   `ENATIVE_UNSUPPORTED`.
 - Compaction copies the schema records into the segment it writes, as it

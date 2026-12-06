@@ -26,13 +26,12 @@ async function fixture(checksums, prefix = 'fylo') {
     return { directory, release, destination, asset }
 }
 
+function flags(input) {
+    return ['--base-url', `file://${input.release}`, '--dir', input.destination]
+}
+
 async function run(input) {
-    return Bun.spawn(['/bin/sh', installer], {
-        env: {
-            ...process.env,
-            BYCKR_RELEASE_BASE: `file://${input.release}`,
-            BYCKR_INSTALL_DIR: input.destination
-        },
+    return Bun.spawn(['/bin/sh', installer, ...flags(input)], {
         stdout: 'pipe',
         stderr: 'pipe'
     }).exited
@@ -61,13 +60,15 @@ describe('Unix installer integrity', () => {
         expect(await readlink(path.join(input.destination, 'fylo'))).toBe('byckr')
     })
 
-    test('the YCKR_ names choose the release and the folder', async () => {
+    test('the environment does not choose the release or the folder', async () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
-        const child = Bun.spawn(['/bin/sh', installer], {
+        const elsewhere = path.join(input.directory, 'elsewhere')
+        await mkdir(elsewhere)
+        const child = Bun.spawn(['/bin/sh', installer, ...flags(input)], {
             env: {
                 ...process.env,
-                BYCKR_RELEASE_BASE: `file://${input.release}`,
-                BYCKR_INSTALL_DIR: input.destination
+                BYCKR_RELEASE_BASE: 'file:///this/release/must/not/win',
+                BYCKR_INSTALL_DIR: elsewhere
             },
             stdout: 'pipe',
             stderr: 'pipe'
@@ -76,6 +77,17 @@ describe('Unix installer integrity', () => {
         expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
             'verified replacement'
         )
+        expect(await readdir(elsewhere)).toEqual([])
+    })
+
+    test('an unknown flag stops the installer', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
+        const child = Bun.spawn(['/bin/sh', installer, ...flags(input), '--release-base', 'x'], {
+            stdout: 'pipe',
+            stderr: 'pipe'
+        })
+        expect(await child.exited).not.toBe(0)
+        expect(await new Response(child.stderr).text()).toContain('unknown option: --release-base')
     })
 
     test('installs only after an exact, valid asset checksum', async () => {
@@ -113,8 +125,8 @@ describe('Unix installer integrity', () => {
         const script = await Bun.file(installer).text()
         expect(script).toContain('A SHA-256 tool (sha256sum or shasum) is required')
         expect(script).toContain('curl -fsSL "${BASE}/SHA256SUMS"')
-        expect(script).toContain('FYLO_VERIFY_PROVENANCE')
-        expect(script).toContain('BYCKR_VERIFY_PROVENANCE')
+        expect(script).toContain('--verify-provenance')
+        expect(script).not.toMatch(/\b(BYCKR|FYLO|YCKR)_[A-Z_]+/)
         expect(script).toContain('gh attestation verify "$tmp/byckr" --repo "$attestation_repo"')
         expect(script).not.toContain('SHA256SUMS" || true')
     })
@@ -145,12 +157,10 @@ describe('Unix installer integrity', () => {
             const source = candidates.find((candidate) => Bun.file(candidate).size > 0)
             if (source) await symlink(source, path.join(tools, command))
         }
-        const child = Bun.spawn(['/bin/sh', installer], {
+        const child = Bun.spawn(['/bin/sh', installer, ...flags(input)], {
             env: {
                 ...process.env,
-                PATH: tools,
-                FYLO_RELEASE_BASE: `file://${input.release}`,
-                FYLO_INSTALL_DIR: input.destination
+                PATH: tools
             },
             stdout: 'pipe',
             stderr: 'pipe'

@@ -15,7 +15,7 @@ use super::schema_tools::SchemaTools;
 /// 0017 section 5, lazy migration).
 ///
 /// The versions come from the collection's schema registry when it has one,
-/// else from its `yckr.schema` folder. A collection with one version, or
+/// else from its `byckr.schema` folder. A collection with one version, or
 /// none, has no chain, and its documents are read as they are stored.
 pub(crate) struct VersionChain {
     labels: Vec<String>,

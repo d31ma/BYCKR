@@ -353,9 +353,9 @@ files, anything of a `.vdbx`.
 
 | Setting | CLI | `application.json` / `ApplicationConfig` | Default |
 | --- | --- | --- | --- |
-| temp tier mode | `--temp-cache off\|auto\|on` | `yckr.tempCache.mode` / `temp_cache.mode` | `auto` (decision D1) |
-| temp tier size | `--temp-cache-bytes <n>` | `yckr.tempCache.bytes` | 256 MiB, capped at half the free space |
-| temp tier folder | `--temp-cache-dir <path>` | `yckr.tempCache.dir` | the OS temp folder |
+| temp tier mode | `--temp-cache off\|auto\|on` | `byckr.tempCache.mode` / `temp_cache.mode` | `auto` (decision D1) |
+| temp tier size | `--temp-cache-bytes <n>` | `byckr.tempCache.bytes` | 256 MiB, capped at half the free space |
+| temp tier folder | `--temp-cache-dir <path>` | `byckr.tempCache.dir` | the OS temp folder |
 | query results | under `--hot-set-bytes` | `hot_set_bytes` | on wherever the hot set is on |
 
 All `exec` modes accept the temp flags (`--loop`, `--request`,
@@ -595,7 +595,7 @@ recently used entries first down to 90% of the budget, partial files older
 than 10 minutes, `sweep.stamp` with the last totals), and `CacheBudget`
 (256 MiB, at most half the free space). The machine protocol reports
 `capabilities.tempCache` (section 7), and the CLI takes `--temp-cache`,
-`--temp-cache-bytes` and `--temp-cache-dir`, `yckr.tempCache` in
+`--temp-cache-bytes` and `--temp-cache-dir`, `byckr.tempCache` in
 `application.json`, and `byckr cache status|clear`.
 
 There is no read path yet, so the tier is never active: when every rule of

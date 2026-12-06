@@ -2,8 +2,8 @@
 //!
 //! Qualification harness only, not a supported deployment: it speaks the
 //! Lambda runtime API over plain HTTP on the loopback socket Lambda provides,
-//! runs one BYCKR core request per event against `YCKR_ROOT` with the
-//! `efs-sidecar-v1` profile, and reports the response with timing. Each event
+//! runs one BYCKR core request per event against the root `--root <path>`
+//! names (default `/mnt/state/root`) with the `efs-sidecar-v1` profile, and reports the response with timing. Each event
 //! gets a fresh budget from the provider deadline.
 // ponytail: hand-rolled HTTP/1.1 against the local runtime API only; use a
 // Lambda runtime crate if this ever becomes a supported adapter.
@@ -22,7 +22,12 @@ type Headers = Vec<(String, String)>;
 
 fn main() -> io::Result<()> {
     let api = std::env::var("AWS_LAMBDA_RUNTIME_API").map_err(io::Error::other)?;
-    let root = std::env::var("YCKR_ROOT").unwrap_or_else(|_| "/mnt/state/root".into());
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let root = arguments
+        .iter()
+        .position(|argument| argument == "--root")
+        .and_then(|index| arguments.get(index + 1).cloned())
+        .unwrap_or_else(|| "/mnt/state/root".into());
     // The root sits one level under the EFS mount so its owner lock, which
     // lives beside the root, lands on EFS too. The profile needs the root to
     // exist, and nothing else provisions it on Lambda.

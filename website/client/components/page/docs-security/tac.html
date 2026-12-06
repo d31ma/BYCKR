@@ -23,8 +23,8 @@
             check the stored document first.
         </p>
         <ul>
-            <li>The secret referenced by <code>yckr.encryption.key</code> must contain at least 32 UTF-8 bytes.</li>
-            <li>Configure <code>yckr.cipher.salt</code> with the key; its nonempty secret derives the blind index.</li>
+            <li>The secret referenced by <code>byckr.encryption.key</code> must contain at least 32 UTF-8 bytes.</li>
+            <li>Configure <code>byckr.cipher.salt</code> with the key; its nonempty secret derives the blind index.</li>
             <li>Both settings must use explicit secret references; literal credentials in JSON are rejected.</li>
             <li>The cipher is process-global: one key for all collections.</li>
         </ul>
@@ -74,10 +74,9 @@
         </p>
         <pre class="code-block"><code>{documentationSecurity.grantCode}</code></pre>
         <p>
-            A process opens the database as one identity, with <code>--identity</code>,
-            <code>YCKR_IDENTITY</code>, or <code>yckr.identity</code>, and pins the admin with
-            <code>--trust-anchor</code>, <code>YCKR_TRUST_ANCHOR</code>, or
-            <code>yckr.trustAnchor</code>. Binary-backed shims pass these settings to the
+            A process opens the database as one identity, with <code>--identity</code>
+            or <code>byckr.identity</code>, and pins the admin with
+            <code>--trust-anchor</code> or <code>byckr.trustAnchor</code>. Binary-backed shims pass these settings to the
             <code>byckr</code> process they start:
         </p>
         <pre class="code-block"><code>{documentationSecurity.configCode}</code></pre>

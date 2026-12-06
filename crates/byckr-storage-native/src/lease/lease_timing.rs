@@ -1,4 +1,5 @@
 use crate::{NativeStorageError, NativeStorageErrorCode};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 /// How often an owner proves it is alive, and how long a process that finds
@@ -18,8 +19,6 @@ impl LeaseTiming {
     const DEFAULT_TAKEOVER: Duration = Duration::from_secs(20);
     const SHORTEST_HEARTBEAT: Duration = Duration::from_millis(10);
     const LONGEST_TAKEOVER: Duration = Duration::from_hours(24);
-    const HEARTBEAT_VARIABLE: &str = "YCKR_LEASE_HEARTBEAT_SECONDS";
-    const TAKEOVER_VARIABLE: &str = "YCKR_LEASE_TAKEOVER_SECONDS";
 
     /// # Errors
     ///
@@ -36,18 +35,39 @@ impl LeaseTiming {
         })
     }
 
-    /// The timing from `YCKR_LEASE_HEARTBEAT_SECONDS` and
-    /// `YCKR_LEASE_TAKEOVER_SECONDS` (decimal seconds), each falling back to
-    /// its default of 5 and 20 seconds.
+    /// The timing with each value that is not given at its default of 5
+    /// and 20 seconds, as `byckr.lease.heartbeatSeconds` and
+    /// `byckr.lease.takeoverSeconds` set it.
     ///
     /// # Errors
     ///
-    /// Refuses a value that is not a number of seconds, and the timings
-    /// [`LeaseTiming::new`] refuses.
-    pub fn from_environment() -> Result<Self, NativeStorageError> {
-        let heartbeat = Self::read_variable(Self::HEARTBEAT_VARIABLE, Self::DEFAULT_HEARTBEAT)?;
-        let takeover = Self::read_variable(Self::TAKEOVER_VARIABLE, Self::DEFAULT_TAKEOVER)?;
-        Self::new(heartbeat, takeover)
+    /// As [`LeaseTiming::new`].
+    pub fn with_defaults(
+        heartbeat: Option<Duration>,
+        takeover: Option<Duration>,
+    ) -> Result<Self, NativeStorageError> {
+        Self::new(
+            heartbeat.unwrap_or(Self::DEFAULT_HEARTBEAT),
+            takeover.unwrap_or(Self::DEFAULT_TAKEOVER),
+        )
+    }
+
+    /// Make this the timing of every root lease this process takes without
+    /// an explicit timing.
+    pub fn install(self) {
+        *Self::slot().lock().unwrap_or_else(PoisonError::into_inner) = Some(self);
+    }
+
+    /// The installed timing, or the default when none is.
+    #[must_use]
+    pub fn current() -> Self {
+        let installed = *Self::slot().lock().unwrap_or_else(PoisonError::into_inner);
+        installed.unwrap_or_default()
+    }
+
+    fn slot() -> &'static Mutex<Option<Self>> {
+        static SLOT: OnceLock<Mutex<Option<LeaseTiming>>> = OnceLock::new();
+        SLOT.get_or_init(|| Mutex::new(None))
     }
 
     #[must_use]
@@ -65,24 +85,6 @@ impl LeaseTiming {
     /// owner that beats more slowly than that setting expects.
     pub(super) fn takeover_against(&self, recorded_millis: u64) -> Duration {
         self.takeover.max(Duration::from_millis(recorded_millis))
-    }
-
-    fn read_variable(name: &str, default: Duration) -> Result<Duration, NativeStorageError> {
-        let Ok(text) = std::env::var(name) else {
-            return Ok(default);
-        };
-        Self::parse_seconds(name, &text)
-    }
-
-    fn parse_seconds(name: &str, text: &str) -> Result<Duration, NativeStorageError> {
-        let seconds = text.trim().parse::<f64>().ok();
-        let finite = seconds.filter(|value| value.is_finite() && *value > 0.0);
-        let duration = finite.and_then(|value| Duration::try_from_secs_f64(value).ok());
-        duration.ok_or_else(|| {
-            Self::invalid(format!(
-                "{name} must be a positive number of seconds, not {text:?}"
-            ))
-        })
     }
 
     fn require_heartbeat_floor(heartbeat: Duration) -> Result<(), NativeStorageError> {

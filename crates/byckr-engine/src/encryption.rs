@@ -22,10 +22,10 @@ const PBKDF2_ITERATIONS: u32 = 100_000;
 type SecretKey = Zeroizing<[u8; 32]>;
 
 /// Field encryption, with each collection's `$encrypted` lists read from its
-/// schema registry when it has one, else from the `yckr.schema` folder.
+/// schema registry when it has one, else from the `byckr.schema` folder.
 ///
 /// Every engine has one, because a registry collection needs its lists even
-/// where no `yckr.schema` is configured. With neither a registry nor a folder
+/// where no `byckr.schema` is configured. With neither a registry nor a folder
 /// a collection declares nothing and stored ciphertext fails closed.
 #[derive(Clone)]
 pub(crate) struct EncryptionReader {
@@ -254,7 +254,7 @@ impl EncryptionReader {
     }
 
     /// Keep `collection`'s encrypted-fields record equal to the head
-    /// `$encrypted` list its `yckr.schema` folder declares, so writers
+    /// `$encrypted` list its `byckr.schema` folder declares, so writers
     /// without the folder honour it. Only a keyed writer whose folder
     /// declares the collection records anything: one without the key could
     /// not have written the fields it lists, and a collection with a schema
@@ -286,13 +286,13 @@ impl EncryptionReader {
 
     /// The key `collection`'s values are written with: in a protected
     /// database the newest epoch's field key, which is derived from the
-    /// collection key (ADR 0021 section 7), and never `yckr.encryption.key`;
-    /// elsewhere the key `yckr.encryption.key` derives.
+    /// collection key (ADR 0021 section 7), and never `byckr.encryption.key`;
+    /// elsewhere the key `byckr.encryption.key` derives.
     fn encoding_key(&self, collection: &str) -> Result<SecretKey, String> {
         let Some(keys) = self.registry.field_keys(collection)? else {
             return self.key.clone().ok_or_else(|| {
                 format!(
-                    "cannot encrypt collection {collection}: yckr.encryption.key and yckr.cipher.salt are required"
+                    "cannot encrypt collection {collection}: byckr.encryption.key and byckr.cipher.salt are required"
                 )
             });
         };
@@ -303,7 +303,7 @@ impl EncryptionReader {
 
     /// The keys `collection`'s values are read with, in order: in a
     /// protected database each epoch's field key, newest first, then
-    /// `yckr.encryption.key`'s when it is configured, for values written
+    /// `byckr.encryption.key`'s when it is configured, for values written
     /// before the database moved to per-collection field keys (`byckr rekey`
     /// rewrites them).
     fn decoding_keys(&self, collection: &str) -> Result<Vec<SecretKey>, String> {
@@ -316,7 +316,7 @@ impl EncryptionReader {
         keys.extend(self.key.clone());
         if keys.is_empty() {
             return Err(format!(
-                "cannot decrypt collection {collection}: yckr.encryption.key and yckr.cipher.salt are required"
+                "cannot decrypt collection {collection}: byckr.encryption.key and byckr.cipher.salt are required"
             ));
         }
         Ok(keys)
@@ -398,7 +398,8 @@ impl EncryptionReader {
     fn index_key(&self, collection: &str) -> Result<SecretKey, String> {
         let Some(keys) = self.registry.field_keys(collection)? else {
             return self.hmac_key.clone().ok_or_else(|| {
-                "yckr.encryption.key and yckr.cipher.salt are required for blind indexes".to_owned()
+                "byckr.encryption.key and byckr.cipher.salt are required for blind indexes"
+                    .to_owned()
             });
         };
         keys.newest()
@@ -522,10 +523,10 @@ fn derive_keys(secret: &str, salt: &str) -> Result<(SecretKey, SecretKey), Strin
 
 fn derive_keys_uncached(secret: &str, salt: &str) -> Result<(SecretKey, SecretKey), String> {
     if secret.len() < 32 {
-        return Err("yckr.encryption.key must be at least 32 UTF-8 bytes long".into());
+        return Err("byckr.encryption.key must be at least 32 UTF-8 bytes long".into());
     }
     if salt.is_empty() {
-        return Err("yckr.cipher.salt must not be empty".into());
+        return Err("byckr.cipher.salt must not be empty".into());
     }
     let material = Zeroizing::new(pbkdf2_hmac_array::<Sha256, 64>(
         secret.as_bytes(),

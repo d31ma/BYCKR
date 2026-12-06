@@ -14,13 +14,13 @@ This guide moves an existing directory root, or a plain or shared-key
 | Before (POSTIX)                                       | Now (application identities)                                                    |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
 | A caller claimed a `uid` and `groups` on each request | A process opens the database as one identity, a P-256 key it holds              |
-| `.as({ uid, gid, mode })` in clients and shims        | Removed; configure `yckr.identity` (or `YCKR_IDENTITY`) once                    |
+| `.as({ uid, gid, mode })` in clients and shims        | Removed; configure `byckr.identity` (or `--identity`) once                      |
 | `--uid` and `--groups` on the CLI                     | Removed; use `--identity <key reference>` and `--trust-anchor <fid1:...>`       |
 | The machine protocol's per-request `access` object    | Removed; a request that carries it fails with `EBADREQUEST`                     |
 | `capabilities.machineAccess` in the handshake         | Removed; the handshake reports `identity`, with the database's grants           |
 | A record with no descriptor was open to every caller  | Nothing opens a protected database without an identity (`ENOIDENTITY`)          |
 | Rules checked by BYCKR's code, on macOS and Linux only | Rules backed by encryption and signatures, on every platform and in the browser |
-| One shared `yckr.encryption.key` opened everything    | Each collection has its own key, wrapped only for the identities granted it     |
+| One shared `byckr.encryption.key` opened everything    | Each collection has its own key, wrapped only for the identities granted it     |
 | `--allow-engine-only-access` for `layout` and `pack`  | Removed; nothing is enforced per record any more                                |
 
 Rules about end users (which person may read which record) stay in your
@@ -46,7 +46,7 @@ carry (grouped by `uid`, `gid` and `mode`) and its `$encrypted` fields. For
 the root it lists its encryption (`none`, `shared-key` or `protected`),
 what `byckr pack` cannot carry yet (`blockers`), what the move changes, and
 the command to run. A shared-key database is reported locked unless you
-pass its key through `yckr.encryption.key`.
+pass its key through `byckr.encryption.key`.
 
 Resolve every blocker first. A `.vdbx` database holds document collections
 only, so a root that uses buckets, the embedded queue or document version
@@ -116,7 +116,7 @@ byckr pack ./data --out app.vdbx --protect --admin file:/etc/myapp/admin.pem \
       that enforces it itself. It refuses a record whose metadata already
       has a `legacyAccess` field.
 - A shared-key `.vdbx` source is packed the same way, opened with its key
-  (`yckr.encryption.key` in the configuration).
+  (`byckr.encryption.key` in the configuration).
 - A protected source is refused; rewriting one (`byckr rekey`) comes later
   (ADR 0021, phase 7).
 
@@ -124,7 +124,7 @@ What the pack carries over: every collection with its documents, deleted
 documents, schema versions, validation mode and `$encrypted` field list.
 Each collection's indexes are folded again from its records inside the new
 file, sealed under the collection's key. Record file modes are not carried
-over. `$encrypted` fields stay sealed with `yckr.encryption.key`, which
+over. `$encrypted` fields stay sealed with `byckr.encryption.key`, which
 their readers still need.
 
 The pack is crash-safe. It builds a staging file beside `--out`, checks it
@@ -156,7 +156,7 @@ admin's `fid1:` identifier:
 
 ```json
 {
-    "yckr": {
+    "byckr": {
         "root": "./app.vdbx",
         "identity": "keychain:myapp-web",
         "trustAnchor": "fid1:..."
@@ -164,8 +164,7 @@ admin's `fid1:` identifier:
 }
 ```
 
-or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR` in the environment. The same
-settings serve the CLI (`--identity`, `--trust-anchor`), the machine
+The same settings serve the CLI (`--identity`, `--trust-anchor`), the machine
 protocol (`byckr exec --loop`, whose handshake reports the identity and its
 grants), and the `byckr` crate (`OpenOptions::with_identity`). In the browser, open the
 database with `identity: { name, workerUrl, trustAnchor }`.

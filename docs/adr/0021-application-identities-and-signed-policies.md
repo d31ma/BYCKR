@@ -82,7 +82,7 @@ proposed. The ADR itself stays Proposed until phase 3 starts.
 | Q6  | Revocation                    | **Forward-only by default** (a new key epoch); `byckr rekey --collection` rewrites old frames on request                                                                                                                                                                                   | Rewriting at once would make a revoke as slow as a full pack on a large collection                                              |
 | Q7  | Trust anchor                  | **Pinning required.** An open of a protected database without a pinned anchor fails with `EPOLICY`, unless the caller opts in to trust on first use, which warns. **Decided** (the user, 2026-11-07)                                                                                      | Without a pin, whoever can write the file can replace the database with one carrying their own anchor                           |
 | Q8  | Hardware keys                 | **Later** (phase 8); version 1 uses software keys in the OS secret stores                                                                                                                                                                                                                 | Hardware keys take milliseconds per operation and differ per platform                                                           |
-| Q9  | `byckr link`                   | **Yes:** `yckr.identity` and `yckr.trustAnchor` in `application.json`, or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR`                                                                                                                                                                         | Turso's `Database::open` carries only a path                                                                                    |
+| Q9  | `byckr link`                   | **Yes:** `byckr.identity` and `byckr.trustAnchor` in `application.json`                                                                                                                                                                                                                      | Turso's `Database::open` carries only a path                                                                                    |
 | Q10 | The browser                   | **Yes:** the origin is the boundary, plus an optional `webcrypto:` identity for files moved between origins                                                                                                                                                                               | OPFS is already private to the origin                                                                                           |
 | Q11 | Buckets and the queue         | **They wait in protected databases:** a protected `.vdbx` refuses them until `.vdbx` holds them; they stay available in unprotected roots. **Decided** (the user, 2026-11-07)                                                                                                             | Shipping them unprotected beside protected collections would be an allow by default                                             |
 
@@ -215,9 +215,8 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
 - **Entry points (phase 5).** The `byckr` crate opens `.vdbx` databases
   (no directory lease; the file coordinates its writers) and takes
   `OpenOptions::with_identity(identity, trust)`; a database holds no queue
-  (`ELAYOUTUNSUPPORTED`). `byckr::LinkIdentity` reads `YCKR_IDENTITY` and
-  `YCKR_TRUST_ANCHOR`, or `yckr.identity` and `yckr.trustAnchor` from the
-  `application.json` beside the database, for `byckr link`'s open hook (Q9).
+  (`ELAYOUTUNSUPPORTED`). `byckr::LinkIdentity` reads `byckr.identity` and
+  `byckr.trustAnchor` from the `application.json` beside the database, for `byckr link`'s open hook (Q9).
   SQL over a `.vdbx` database, protected or not (decision P5-6): `Root::sql`
   registers the database's live document collections as tables and reads
   and writes them through the same root, so a protected one runs as the
@@ -355,7 +354,7 @@ in phase 7.
 - **`$encrypted` fields use per-collection keys (decided by the user,
   2026-11-07).** In a protected database a collection's `$encrypted`
   field values are encrypted with a key derived from that collection's
-  key, never with the shared `yckr.encryption.key`, which stays for
+  key, never with the shared `byckr.encryption.key`, which stays for
   unprotected roots only. Each collection key epoch derives one field key:
   64 bytes of HKDF-SHA256 with the epoch's collection key as input, the
   database id as salt and `fylo.field/1\0`, the collection id and the
@@ -366,7 +365,7 @@ in phase 7.
   key.
     - A value is written with the newest epoch's key and read with each
       epoch's key the identity holds, newest first, then with
-      `yckr.encryption.key`'s when one is configured: AES-GCM refuses a
+      `byckr.encryption.key`'s when one is configured: AES-GCM refuses a
       value under any other key, so trying each is safe. That last step
       reads values written before this change, when a protected database
       still used the shared key; `byckr rekey` rewrites them under the
@@ -416,10 +415,10 @@ in phase 7.
       epochs, so the engine writes each `$encrypted` value of its records
       again under the new field key (`DocumentRekey`, which the CLI gives
       `rekey_protected_database`): read with the old field keys and, when
-      configured, `yckr.encryption.key`, written with the new one, and
+      configured, `byckr.encryption.key`, written with the new one, and
       checked to read back the same. That is also the migration of values
       a protected database wrote under the shared key: `byckr rekey
---collection <name>` with `yckr.encryption.key` configured moves
+--collection <name>` with `byckr.encryption.key` configured moves
       them to the collection's key.
     - A sealed protected database is never rekeyed: rekey its source and
       pack it again.

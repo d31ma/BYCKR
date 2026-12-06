@@ -5,17 +5,20 @@
 # as byckr.exe, with a fylo.exe copy for scripts that still call the old name.
 # A release from before the rename has only fylo-* assets; then the fylo asset
 # is installed under both names.
+# Options: & ([scriptblock]::Create((irm https://fylo.del.ma/install.ps1))) -BaseUrl <url> -VerifyProvenance
+param(
+    [string]$BaseUrl,
+    [switch]$VerifyProvenance
+)
 $ErrorActionPreference = 'Stop'
 
 $repo = 'd31ma/BYCKR'
 $legacyRepo = 'd31ma/Fylo'
-$baseUrl = if ($env:BYCKR_INSTALL_BASE_URL) { $env:BYCKR_INSTALL_BASE_URL } else { $env:FYLO_INSTALL_BASE_URL }
-$base = if ($baseUrl) {
-    $baseUrl.TrimEnd('/')
+$base = if ($BaseUrl) {
+    $BaseUrl.TrimEnd('/')
 } else {
     "https://github.com/$repo/releases/latest/download"
 }
-$verifyProvenance = if ($env:BYCKR_VERIFY_PROVENANCE) { $env:BYCKR_VERIFY_PROVENANCE } else { $env:FYLO_VERIFY_PROVENANCE }
 
 $dest = Join-Path $env:LOCALAPPDATA 'Fylo'
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -49,9 +52,9 @@ try {
         throw "Checksum mismatch for $asset. Aborting."
     }
 
-    if ($verifyProvenance -eq '1') {
+    if ($VerifyProvenance) {
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            throw 'BYCKR_VERIFY_PROVENANCE=1 (or FYLO_VERIFY_PROVENANCE=1) requires GitHub CLI (gh). Aborting.'
+            throw '-VerifyProvenance requires GitHub CLI (gh). Aborting.'
         }
         Write-Host 'Verifying signed GitHub artifact provenance...'
         & gh attestation verify $download --repo $attestationRepo

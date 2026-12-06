@@ -31,8 +31,6 @@ impl Fixture {
         Command::new(BINARY)
             .current_dir(&self.0)
             .args(arguments)
-            .env_remove("YCKR_IDENTITY")
-            .env_remove("YCKR_TRUST_ANCHOR")
             .envs(environment.iter().copied())
             .output()
             .unwrap()
@@ -43,7 +41,7 @@ impl Fixture {
     fn run_keyed(&self, secret: &str, arguments: &[&str]) -> Output {
         fs::write(
             self.0.join("keyed.json"),
-            r#"{"yckr":{"encryption":{"key":"${BYCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
+            r#"{"byckr":{"encryption":{"key":"${BYCKR_CLI_TEST_DATABASE_KEY}","file":true}}}"#,
         )
         .unwrap();
         let mut all = arguments.to_vec();
@@ -287,7 +285,7 @@ fn report_on_a_shared_key_database_needs_its_key() {
     assert_eq!(open["recordsWithAccess"], 1);
     assert_eq!(open["collections"][0]["layout"], "segments");
     assert_eq!(open["collections"][0]["documents"], 2);
-    assert!(open["changes"].to_string().contains("yckr.encryption.key"));
+    assert!(open["changes"].to_string().contains("byckr.encryption.key"));
 }
 
 #[test]

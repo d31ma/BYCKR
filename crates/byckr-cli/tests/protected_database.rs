@@ -26,8 +26,6 @@ impl Fixture {
         Command::new(BINARY)
             .current_dir(&self.0)
             .args(arguments)
-            .env_remove("YCKR_IDENTITY")
-            .env_remove("YCKR_TRUST_ANCHOR")
             .envs(environment.iter().copied())
             .output()
             .unwrap()
@@ -229,17 +227,18 @@ fn trust_on_first_use_opens_and_warns() {
 }
 
 #[test]
-fn the_environment_names_the_identity_and_the_anchor() {
+fn the_environment_does_not_name_the_identity() {
     let fixture = Fixture::new("environment");
     let admin = fixture.protected();
-    let listed = json(&fixture.run_with(
-        &["access", "list", "app.vdbx"],
+    let identifier = write_user(&fixture, &admin);
+    let error = failure(&fixture.run_with(
+        &["get", "users", &identifier, "--root", "app.vdbx"],
         &[
             ("YCKR_IDENTITY", "file:admin.pem"),
             ("YCKR_TRUST_ANCHOR", &admin),
         ],
     ));
-    assert_eq!(listed["identity"], admin.as_str());
+    assert!(error.contains("ENOIDENTITY"), "{error}");
 }
 
 #[test]
@@ -247,7 +246,7 @@ fn the_configuration_names_the_identity_and_the_anchor() {
     let fixture = Fixture::new("configuration");
     let admin = fixture.protected();
     let configuration = serde_json::json!({
-        "yckr": { "identity": "file:admin.pem", "trustAnchor": admin }
+        "byckr": { "identity": "file:admin.pem", "trustAnchor": admin }
     });
     fs::write(
         fixture.0.join("application.json"),
@@ -537,8 +536,6 @@ fn a_rekey_that_stops_before_the_rename_leaves_the_database_as_it_was() {
             "--trust-anchor",
             &admin,
         ])
-        .env_remove("YCKR_IDENTITY")
-        .env_remove("YCKR_TRUST_ANCHOR")
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()
@@ -689,8 +686,6 @@ fn a_sealed_pack_of_a_protected_database_that_stops_leaves_no_copy() {
             "--trust-anchor",
             &admin,
         ])
-        .env_remove("YCKR_IDENTITY")
-        .env_remove("YCKR_TRUST_ANCHOR")
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()
@@ -853,8 +848,6 @@ fn loop_handshake(fixture: &Fixture, anchor: &str) -> Value {
         .current_dir(&fixture.0)
         .args(["exec", "--loop", "--root", "app.vdbx"])
         .args(["--identity", "file:admin.pem", "--trust-anchor", anchor])
-        .env_remove("YCKR_IDENTITY")
-        .env_remove("YCKR_TRUST_ANCHOR")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

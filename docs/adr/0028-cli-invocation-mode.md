@@ -35,7 +35,7 @@ byckr exec --invocation --request <json|@path|-> \
 One process answers one request through `InvocationRuntime::execute`, then
 exits. The deadline is counted in milliseconds from process start. The
 cleanup reserve is the part of it kept for release; it must be nonzero and
-smaller than the deadline. The root is `--root`, else `yckr.root`, and must
+smaller than the deadline. The root is `--root`, else `byckr.root`, and must
 already exist. `--loop` and `--exclusive-root` are refused with it.
 
 Every ADR 0011 rule applies unchanged: the root lease is taken for this one

@@ -3,7 +3,9 @@ use std::path::{Path, PathBuf};
 use byckr_identity::{Identity, IdentityId};
 use byckr_storage_native::AccessTrust;
 use byckr_storage_native::layout::NamespaceName;
-use byckr_storage_native::{DatabaseIdentity, DatabaseKey, RootOpenOptions, TempCacheSettings};
+use byckr_storage_native::{
+    DatabaseIdentity, DatabaseKey, LeaseTiming, RootOpenOptions, TempCacheSettings,
+};
 
 use crate::{RootConfig, StrictValue};
 
@@ -16,23 +18,23 @@ pub struct ApplicationConfig {
     pub storage: RootConfig,
     pub schema: Option<PathBuf>,
     pub credentials: Option<(String, String)>,
-    /// The secret `yckr.encryption.key` names, which opens an encrypted
+    /// The secret `byckr.encryption.key` names, which opens an encrypted
     /// `.vdbx` database (ADR 0016 section 9).
     pub database_key: Option<DatabaseKey>,
-    /// `yckr.encryption.file`: a `.vdbx` database this configuration
+    /// `byckr.encryption.file`: a `.vdbx` database this configuration
     /// creates is encrypted with [`Self::database_key`]. Off by default.
     pub encrypt_databases: bool,
     /// Memory a session holding the root's exclusive lease keeps for warm
     /// reads (ADR 0014). `None` is the default budget; zero turns it off.
     pub hot_set_bytes: Option<usize>,
-    /// `yckr.tempCache`, or `--temp-cache`, `--temp-cache-bytes` and
+    /// `byckr.tempCache`, or `--temp-cache`, `--temp-cache-bytes` and
     /// `--temp-cache-dir`: the temp-disk read tier (ADR 0030 section 7).
     pub temp_cache: TempCacheSettings,
-    /// `yckr.identity`, or `YCKR_IDENTITY`: the key reference of the
+    /// `byckr.identity`: the key reference of the
     /// application identity a protected `.vdbx` database opens with
     /// (ADR 0021).
     pub identity_reference: Option<String>,
-    /// `yckr.trustAnchor`, or `YCKR_TRUST_ANCHOR`: the identifier of the
+    /// `byckr.trustAnchor`: the identifier of the
     /// admin a protected database must have been created by.
     pub trust_anchor: Option<String>,
     /// Trust a protected database's creator, whoever it is, instead of a
@@ -40,25 +42,23 @@ pub struct ApplicationConfig {
     pub trust_on_first_use: bool,
     /// The identity [`Self::open_identity`] opened from the settings above.
     pub identity: Option<DatabaseIdentity>,
-    /// `yckr.allowSystemDisk`: admit a root on the system disk (ADR 0032
+    /// `byckr.allowSystemDisk`: admit a root on the system disk (ADR 0032
     /// section 3.1). Off by default.
     pub allow_system_disk: bool,
-    /// `yckr.appId`: the app whose own data folder may hold the root
+    /// `byckr.appId`: the app whose own data folder may hold the root
     /// (ADR 0032 section 3.2).
     pub app_id: Option<String>,
     /// `byckr exec --namespace`: the namespace of requests that name none
     /// (ADR 0033 section 3). `None` means `public`.
     pub namespace: Option<NamespaceName>,
+    /// `byckr.lease`: the root lease's heartbeat and takeover time
+    /// (ADR 0033 section 4). `None` keeps the default 5 and 20 seconds.
+    pub lease_timing: Option<LeaseTiming>,
 }
 
 impl ApplicationConfig {
     const DEFAULT_FILE: &'static str = "application.json";
-    const RENAMED_SECTION: &'static str = "fylo";
-    const RENAMED_SECTION_ERROR: &'static str =
-        "the \"fylo\" section of application.json is now \"yckr\"; rename the key to \"yckr\"";
-
-    const IDENTITY_VARIABLE: &'static str = "YCKR_IDENTITY";
-    const TRUST_ANCHOR_VARIABLE: &'static str = "YCKR_TRUST_ANCHOR";
+    const RENAMED_SECTIONS: [&'static str; 2] = ["fylo", "yckr"];
 
     /// `options` with this configuration's database key and identity, so
     /// an encrypted `.vdbx` root opens unlocked and a protected one opens
@@ -83,17 +83,6 @@ impl ApplicationConfig {
             .map(|reference| self.opened_identity(reference))
             .transpose()?;
         Ok(())
-    }
-
-    /// Take `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR` from the environment
-    /// over the configuration file's settings.
-    pub fn apply_identity_environment(&mut self) {
-        if let Ok(reference) = std::env::var(Self::IDENTITY_VARIABLE) {
-            self.identity_reference = Some(reference);
-        }
-        if let Ok(anchor) = std::env::var(Self::TRUST_ANCHOR_VARIABLE) {
-            self.trust_anchor = Some(anchor);
-        }
     }
 
     fn opened_identity(&self, reference: &str) -> Result<DatabaseIdentity, String> {
@@ -130,7 +119,7 @@ impl ApplicationConfig {
     }
 
     /// The key a `.vdbx` database this configuration creates is encrypted
-    /// with: `Some` only under `yckr.encryption.file`.
+    /// with: `Some` only under `byckr.encryption.file`.
     #[must_use]
     pub fn creation_key(&self) -> Option<&DatabaseKey> {
         self.database_key
@@ -148,13 +137,12 @@ impl ApplicationConfig {
             .map(|source| Self::parse(source, &file))
             .transpose()?;
         let mut config = config.unwrap_or_default();
-        config.apply_identity_environment();
         config.open_identity()?;
         Ok(config)
     }
 
     /// The database key the secret reference `reference` names, resolved
-    /// as `yckr.encryption.key` is (ADR 0016 section 9): a complete
+    /// as `byckr.encryption.key` is (ADR 0016 section 9): a complete
     /// `${NAME}` reference, never a literal secret, read from the
     /// environment or else from the `.env` file beside the configuration
     /// file `path` names (default `./application.json`), and at least 32
@@ -205,14 +193,26 @@ impl ApplicationConfig {
         Ok(config.unwrap_or_default())
     }
 
-    /// A file that still names the `fylo` section is refused, so a renamed
-    /// root, key or identity is never left out without a word.
+    /// A file that still names the `fylo` or `yckr` section is refused, so
+    /// a renamed root, key or identity is never left out without a word.
     fn refuse_renamed_section(
         document: &serde_json::Map<String, serde_json::Value>,
     ) -> Result<(), String> {
-        if document.contains_key(Self::RENAMED_SECTION) {
-            return Err(Self::RENAMED_SECTION_ERROR.into());
-        }
-        Ok(())
+        Self::renamed_section(document).map_or(Ok(()), |name| Err(Self::renamed_error(name)))
+    }
+
+    fn renamed_section(
+        document: &serde_json::Map<String, serde_json::Value>,
+    ) -> Option<&'static str> {
+        Self::RENAMED_SECTIONS
+            .into_iter()
+            .find(|name| document.contains_key(*name))
+    }
+
+    fn renamed_error(name: &str) -> String {
+        format!(
+            "the \"{name}\" section of application.json is now \"{section}\"; rename the key to \"{section}\"",
+            section = Settings::SECTION
+        )
     }
 }

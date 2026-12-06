@@ -349,14 +349,14 @@ impl ContainerDatabase {
         if self.locked && self.protected {
             return Err(NativeStorageError::new(
                 NativeStorageErrorCode::NoIdentity,
-                "the .vdbx database is protected: open it with an identity (--identity, yckr.identity or YCKR_IDENTITY)",
+                "the .vdbx database is protected: open it with an identity (--identity or byckr.identity)",
             ));
         }
         if self.locked {
             return Err(NativeStorageError::new(
                 NativeStorageErrorCode::KeyRequired,
                 "the .vdbx database is encrypted and was opened without its key \
-                 (yckr.encryption.key)",
+                 (byckr.encryption.key)",
             ));
         }
         Ok(())
@@ -365,7 +365,7 @@ impl ContainerDatabase {
     fn wrong_key() -> NativeStorageError {
         NativeStorageError::new(
             NativeStorageErrorCode::KeyRequired,
-            "the encryption key does not match this .vdbx database (yckr.encryption.key)",
+            "the encryption key does not match this .vdbx database (byckr.encryption.key)",
         )
     }
 

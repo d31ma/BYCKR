@@ -81,7 +81,7 @@ is needed while it is taken. To restore one:
 
 The restored lease record still names the owner that ran when the snapshot
 was taken. The first new owner takes the root over after the takeover time
-(20 seconds by default, `YCKR_LEASE_TAKEOVER_SECONDS`), or at once when the
+(20 seconds by default, `byckr.lease.takeoverSeconds`), or at once when the
 record names this machine and that owner's process has ended.
 
 ## What is out of BYCKR's scope

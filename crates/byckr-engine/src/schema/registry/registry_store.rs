@@ -36,7 +36,7 @@ pub(crate) trait SchemaRegistryStore {
         verify: &mut dyn FnMut() -> Result<(), NativeStorageError>,
     ) -> Result<(), NativeStorageError>;
 
-    /// The record of the one-time import from `yckr.schema`, if it ran.
+    /// The record of the one-time import from `byckr.schema`, if it ran.
     fn import_record(&self) -> Result<Option<Vec<u8>>, NativeStorageError>;
 
     fn write_import_record(&self, record: &[u8]) -> Result<(), NativeStorageError>;
@@ -55,7 +55,7 @@ pub(crate) trait SchemaRegistryStore {
     ) -> Result<bool, NativeStorageError>;
 
     /// A collection's `$encrypted` field keys in a protected database, or
-    /// `None` where fields use `yckr.encryption.key` (ADR 0021 section 7).
+    /// `None` where fields use `byckr.encryption.key` (ADR 0021 section 7).
     fn field_keys(&self, collection: &str) -> Result<Option<FieldKeys>, NativeStorageError>;
 }
 

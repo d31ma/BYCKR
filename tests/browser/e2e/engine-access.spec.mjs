@@ -23,11 +23,9 @@ const ISOLATED_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PORT ?? 4173}`
 const FIXTURES = 'target/browser-fixtures/engine-access'
 const CANARY = 'WOMBAT-CANARY'
 
-/** The fylo CLI in `directory`, with no identity from the environment. */
+/** The fylo CLI in `directory`. */
 function fylo(directory, args) {
     const env = { ...process.env }
-    delete env.YCKR_IDENTITY
-    delete env.YCKR_TRUST_ANCHOR
     return execFileSync(nativeBinary(), args, { cwd: directory, env, encoding: 'utf8' }).trim()
 }
 

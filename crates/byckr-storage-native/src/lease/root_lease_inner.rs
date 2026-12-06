@@ -47,7 +47,7 @@ impl RootLeaseInner {
         root: impl AsRef<Path>,
         profile: FilesystemProfile,
     ) -> Result<Self, NativeStorageError> {
-        let timing = LeaseTiming::from_environment()?;
+        let timing = LeaseTiming::current();
         Self::acquire_timed(root.as_ref(), profile, timing, None)
     }
 
@@ -58,7 +58,7 @@ impl RootLeaseInner {
         profile: FilesystemProfile,
         wait_until: Instant,
     ) -> Result<Self, NativeStorageError> {
-        let timing = LeaseTiming::from_environment()?;
+        let timing = LeaseTiming::current();
         Self::acquire_waiting_timed(root, profile, timing, wait_until)
     }
 

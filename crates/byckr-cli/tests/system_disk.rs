@@ -21,7 +21,6 @@ struct Place(PathBuf);
 impl Place {
     const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
     const ALLOW: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
-    const APP_ID: &'static str = "YCKR_APP_ID";
     const SYSTEM_DISK: &'static str = "ESYSTEMDISK";
     const NOT_VOLUME_ROOT: &'static str = "ENOTVOLUMEROOT";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
@@ -62,7 +61,7 @@ impl Place {
     /// the working folder cannot turn the opt-out on.
     fn config(&self, settings: &Value) -> PathBuf {
         let path = self.path("application.json");
-        fs::write(&path, json!({ "yckr": settings }).to_string()).unwrap();
+        fs::write(&path, json!({ "byckr": settings }).to_string()).unwrap();
         path
     }
 
@@ -73,9 +72,7 @@ impl Place {
             .args(arguments)
             .arg("--config")
             .arg(self.config(&json!({})))
-            .env_remove(Self::ALLOW)
-            .env_remove(Self::APP_ID)
-            .env_remove("YCKR_ROOT");
+            .env_remove(Self::ALLOW);
         command
     }
 
@@ -201,8 +198,8 @@ fn a_plain_loop_answers_the_handshake_and_refuses_the_first_request() {
     );
     let message = frames[1]["error"]["message"].as_str().unwrap();
     assert!(message.contains("--allow-system-disk"), "{message}");
-    assert!(message.contains("YCKR_ALLOW_SYSTEM_DISK=1"), "{message}");
-    assert!(message.contains("yckr.allowSystemDisk"), "{message}");
+    assert!(!message.contains("YCKR_ALLOW_SYSTEM_DISK"), "{message}");
+    assert!(message.contains("byckr.allowSystemDisk"), "{message}");
     assert_eq!(place.entries(), vec![OsString::from("application.json")]);
 }
 
@@ -290,12 +287,11 @@ fn the_config_key_admits_the_root_and_warns_on_stderr() {
         .arg(&root)
         .arg("--config")
         .arg(config)
-        .env_remove(Place::ALLOW)
-        .env_remove(Place::APP_ID);
+        .env_remove(Place::ALLOW);
     let (frames, stderr) = Place::exec_loop(command, &[Place::create_collection()]);
     assert_eq!(frames[0]["ok"], true, "{}", frames[0]);
     assert!(
-        stderr.contains("disabled by yckr.allowSystemDisk"),
+        stderr.contains("disabled by byckr.allowSystemDisk"),
         "{stderr}"
     );
 }

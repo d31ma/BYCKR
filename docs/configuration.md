@@ -7,7 +7,7 @@ file beside that JSON file.
 
 ```json
 {
-    "yckr": {
+    "byckr": {
         "root": "./data",
         "schema": "./schemas",
         "strict": true,
@@ -28,7 +28,7 @@ for a configuration that does not require any secrets or schemas.
 ## Durability
 
 Every write is in its collection's write-ahead log before it returns
-([ADR 0013](adr/0013-collection-write-ahead-log.md)). `yckr.durability` chooses
+([ADR 0013](adr/0013-collection-write-ahead-log.md)). `byckr.durability` chooses
 how hard that log is flushed:
 
 - `"process"` (the default) flushes with `fsync`. Every acknowledged write
@@ -41,7 +41,7 @@ how hard that log is flushed:
   Mac.
 
 ```json
-{ "yckr": { "durability": "power-loss" } }
+{ "byckr": { "durability": "power-loss" } }
 ```
 
 Before downgrading BYCKR, stop every writer or run `byckr recover` on each
@@ -50,7 +50,7 @@ whose log has not been checkpointed, rather than ignore its writes.
 
 ## Collection layout
 
-`yckr.layout` chooses how document collections created from now on store
+`byckr.layout` chooses how document collections created from now on store
 their documents ([ADR 0015](adr/0015-append-only-document-segments.md)):
 
 - `"files"` (the default) keeps one JSON file per document under `docs/`,
@@ -61,7 +61,7 @@ their documents ([ADR 0015](adr/0015-append-only-document-segments.md)):
   appends to a file that already exists.
 
 ```json
-{ "yckr": { "layout": "segments" } }
+{ "byckr": { "layout": "segments" } }
 ```
 
 The setting never changes an existing collection. `createCollection` also
@@ -90,11 +90,11 @@ never replaces an existing file (ADR 0016).
 ## Encrypted databases
 
 A `.vdbx` database is plain unless you ask for encryption: it is opt-in per
-database and off by default. `yckr.encryption.file` asks for it:
+database and off by default. `byckr.encryption.file` asks for it:
 
 ```json
 {
-    "yckr": {
+    "byckr": {
         "root": "./app.vdbx",
         "encryption": { "key": "${BYCKR_ENCRYPTION_KEY}", "file": true }
     }
@@ -102,9 +102,9 @@ database and off by default. `yckr.encryption.file` asks for it:
 ```
 
 With `file` set, a database this configuration creates (by a session that
-finds none at `yckr.root`, by `byckr create`, or by `byckr pack`) seals its
+finds none at `byckr.root`, by `byckr create`, or by `byckr pack`) seals its
 records, dictionaries, schema snapshots and directory with a key derived
-from `yckr.encryption.key` (ADR 0016 section 9). `byckr create app.vdbx
+from `byckr.encryption.key` (ADR 0016 section 9). `byckr create app.vdbx
 --encrypt` and `byckr pack <root> --out app.vdbx --encrypt` ask for it for
 one file and also need the key. `file` needs the key, but the key alone with
 `file` set needs no cipher salt: the salt pairs with the key only for
@@ -119,11 +119,11 @@ file without the key, and `byckr inspect app.vdbx` reports `encrypted` and
 
 `byckr rekey app.vdbx --new-key '${BYCKR_NEW_ENCRYPTION_KEY}'` rewrites an
 encrypted database under another key. `--new-key` names the new secret the
-way `yckr.encryption.key` names the current one, from the environment or a
+way `byckr.encryption.key` names the current one, from the environment or a
 `.env` file beside the configuration, and a literal key is refused; the
-database opens with `yckr.encryption.key` first, so a wrong one changes
+database opens with `byckr.encryption.key` first, so a wrong one changes
 nothing. The new file replaces the old in one rename, so a stop leaves one
-or the other whole. Then set `yckr.encryption.key` to the new secret.
+or the other whole. Then set `byckr.encryption.key` to the new secret.
 `byckr rekey app.vdbx --new-key '${NAME}' --encrypt` encrypts a plain
 database and `byckr rekey app.vdbx --decrypt` writes an encrypted one plain.
 
@@ -157,8 +157,9 @@ BYCKR_CIPHER_SALT=replace-with-a-secret-salt
 Use an exact, whole-value `${NAME}` string to reference a secret. BYCKR resolves
 only explicitly referenced names, first from the process's inherited environment,
 then from the `.env` beside the selected configuration. The variable name does
-not need a `YCKR_` prefix. Unreferenced variables never become engine settings.
-For example, setting `YCKR_ROOT` in a shell has no effect on `yckr.root`.
+not need a product prefix. Unreferenced variables never become engine settings:
+the environment holds secrets only, and every setting is a property in
+`application.json`.
 
 References are not shell expressions: no commands, recursive expansion, or
 embedded interpolation is performed. A missing reference fails with a sanitized
@@ -179,21 +180,21 @@ nested key:
 
 | Old environment setting | New JSON location         | JSON type               |
 | ----------------------- | ------------------------- | ----------------------- |
-| `FYLO_ROOT`             | `yckr.root`               | string path             |
-| `FYLO_SCHEMA`           | `yckr.schema`             | string path             |
-| `FYLO_STRICT`           | `yckr.strict`             | boolean                 |
-| `FYLO_SHARD_WIDTH`      | `yckr.shard.width`        | integer, 1-4            |
+| `FYLO_ROOT`             | `byckr.root`               | string path             |
+| `FYLO_SCHEMA`           | `byckr.schema`             | string path             |
+| `FYLO_STRICT`           | `byckr.strict`             | boolean                 |
+| `FYLO_SHARD_WIDTH`      | `byckr.shard.width`        | integer, 1-4            |
 | `FYLO_CHEX_BINARY`      | removed; CHEX is built in | —                       |
-| `FYLO_ENCRYPTION_KEY`   | `yckr.encryption.key`     | string secret reference |
-| `FYLO_CIPHER_SALT`      | `yckr.cipher.salt`        | string secret reference |
+| `FYLO_ENCRYPTION_KEY`   | `byckr.encryption.key`     | string secret reference |
+| `FYLO_CIPHER_SALT`      | `byckr.cipher.salt`        | string secret reference |
 
-`yckr.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
+`byckr.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
 `path` is the folder, and `autoPush` (default `false`) pushes the folder's new
 versions into the root's schema registry whenever a write opens the root, as
 `byckr schema push` would (ADR 0017 section 3).
 
-CHEX schema validation now runs inside BYCKR, so `yckr.chex.binary` no longer
-exists. A configuration that still sets `yckr.chex` fails with a message asking
+CHEX schema validation now runs inside BYCKR, so `byckr.chex.binary` no longer
+exists. A configuration that still sets `byckr.chex` fails with a message asking
 you to remove it.
 
 Replace native SDK `env` options (file paths or environment maps) with `config`
@@ -234,13 +235,16 @@ variables above, and is not engine configuration.
 A process that owns a root proves it is alive by writing its lease record
 every heartbeat. A process that finds another owner's record waits for the
 takeover time, on its own clock, and takes the root only if the record did
-not change (ADR 0033 section 4). The lease reads two process variables, like
-`YCKR_KEYCHAIN` above; they are not engine configuration:
+not change (ADR 0033 section 4). Set the timing under `byckr.lease`:
 
-| Variable | Default | Meaning |
-| -------- | ------- | ------- |
-| `YCKR_LEASE_HEARTBEAT_SECONDS` | `5` | Seconds between heartbeats; decimals allowed, at least 0.01 |
-| `YCKR_LEASE_TAKEOVER_SECONDS` | `20` | Seconds a taker waits for a heartbeat; must be longer than the heartbeat |
+```json
+{ "byckr": { "lease": { "heartbeatSeconds": 5, "takeoverSeconds": 20 } } }
+```
+
+| Setting | Default | Meaning |
+| ------- | ------- | ------- |
+| `byckr.lease.heartbeatSeconds` | `5` | Seconds between heartbeats; decimals allowed, at least 0.01 |
+| `byckr.lease.takeoverSeconds` | `20` | Seconds a taker waits for a heartbeat; must be longer than the heartbeat, at most one day |
 
 A taker always waits the longer of its own takeover time and the one the
 owner recorded. A clean stop needs no wait. After a crash, a process on the
@@ -292,7 +296,7 @@ byckr access revoke app.vdbx --rule app-collection:orders \
 
 ```json
 {
-    "yckr": {
+    "byckr": {
         "root": "./app.vdbx",
         "identity": "keychain:com.example.app",
         "trustAnchor": "fid1:p256:..."
@@ -300,14 +304,14 @@ byckr access revoke app.vdbx --rule app-collection:orders \
 }
 ```
 
-| Setting | Environment | Flag | Meaning |
-| --- | --- | --- | --- |
-| `yckr.identity` | `YCKR_IDENTITY` | `--identity <reference>` | The identity a protected database opens with |
-| `yckr.trustAnchor` | `YCKR_TRUST_ANCHOR` | `--trust-anchor <fid1:...>` | The admin that must have created it |
-| | | `--trust-on-first-use` | Trust whoever created it, with a warning |
+| Setting | Flag | Meaning |
+| --- | --- | --- |
+| `byckr.identity` | `--identity <reference>` | The identity a protected database opens with |
+| `byckr.trustAnchor` | `--trust-anchor <fid1:...>` | The admin that must have created it |
+| | `--trust-on-first-use` | Trust whoever created it, with a warning |
 
-A flag wins over the environment, which wins over `application.json`. These
-two variables are read directly (ADR 0021, Q9). A protected database opened without an anchor fails with `EPOLICY` and
+A flag wins over `application.json`. The environment never names the identity
+or the anchor. A protected database opened without an anchor fails with `EPOLICY` and
 names the anchor to pin. A new database is protected by default: `byckr
 create` needs `--admin <reference>` or `--unprotected`, and the machine
 protocol (`byckr exec`) creates a missing `.vdbx` protected with the

@@ -44,7 +44,6 @@ impl Fixture {
             .args(["exec", "--invocation", "--root", &self.root()])
             .args(["--deadline-ms", deadline, "--cleanup-reserve-ms", reserve])
             .args(["--request", &request.to_string()])
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap()
     }
@@ -62,7 +61,6 @@ impl Fixture {
                 "--request",
                 &request.to_string(),
             ])
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap()
     }
@@ -119,7 +117,6 @@ impl Fixture {
     fn hold_root(&self) -> (Child, BufReader<ChildStdout>) {
         let mut child = Command::new(Self::BINARY)
             .args(["exec", "--loop", "--exclusive-root", "--root", &self.root()])
-            .env_remove("YCKR_ROOT")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -286,7 +283,6 @@ fn an_oversized_request_is_refused_with_the_frame_code() {
         .args(["exec", "--invocation", "--root", &fixture.root()])
         .args(["--deadline-ms", Fixture::LONG_DEADLINE])
         .args(["--cleanup-reserve-ms", Fixture::RESERVE, "--request", "-"])
-        .env_remove("YCKR_ROOT")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -344,7 +340,6 @@ fn host_configuration_errors_go_to_stderr() {
         let output = Command::new(Fixture::BINARY)
             .args(["exec", "--invocation", "--root", &fixture.root()])
             .args(arguments)
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap();
         assert!(!output.status.success());
@@ -439,7 +434,6 @@ fn unknown_and_valueless_exec_options_are_configuration_errors() {
         let output = Command::new(Fixture::BINARY)
             .args(["exec", "--root", &fixture.root()])
             .args(arguments)
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap();
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -461,7 +455,6 @@ fn other_subcommands_refuse_unknown_options_too() {
         let output = Command::new(Fixture::BINARY)
             .args(&arguments)
             .args(["--root", &fixture.root()])
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(1), "{arguments:?}");
@@ -474,14 +467,9 @@ fn other_subcommands_refuse_unknown_options_too() {
 fn the_short_version_flag_prints_the_runtime_version() {
     let long = Command::new(Fixture::BINARY)
         .arg("--version")
-        .env_remove("YCKR_ROOT")
         .output()
         .unwrap();
-    let short = Command::new(Fixture::BINARY)
-        .arg("-v")
-        .env_remove("YCKR_ROOT")
-        .output()
-        .unwrap();
+    let short = Command::new(Fixture::BINARY).arg("-v").output().unwrap();
     assert!(long.status.success());
     assert_eq!(short.status.code(), Some(0));
     assert_eq!(short.stdout, long.stdout);
@@ -492,7 +480,6 @@ fn the_short_version_flag_prints_the_runtime_version() {
 fn the_handshake_reports_the_invocation_capability() {
     let output = Command::new(Fixture::BINARY)
         .args(["version", "--output", "json"])
-        .env_remove("YCKR_ROOT")
         .output()
         .unwrap();
     assert!(output.status.success());

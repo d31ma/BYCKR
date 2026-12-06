@@ -1,7 +1,7 @@
 //! `$encrypted` fields of a protected `.vdbx` database (ADR 0021 section 7):
 //! each collection's values are encrypted with a key derived from that
 //! collection's key, so only identities granted the collection read them,
-//! and `yckr.encryption.key` is never needed or used to write.
+//! and `byckr.encryption.key` is never needed or used to write.
 
 use std::fs;
 use std::io::Cursor;
@@ -144,7 +144,7 @@ impl Fixture {
     }
 
     /// Create `pii` as the admin, with `ssn` in its encrypted-fields record
-    /// (a `.vdbx` database takes no `yckr.schema` folder).
+    /// (a `.vdbx` database takes no `byckr.schema` folder).
     fn create(&self) {
         self.succeed(
             "admin",

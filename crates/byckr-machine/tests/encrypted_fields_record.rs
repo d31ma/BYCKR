@@ -1,5 +1,5 @@
 //! The encrypted-fields record: a collection whose `$encrypted` fields only a
-//! `yckr.schema` folder declares keeps them encrypted for every writer. A
+//! `byckr.schema` folder declares keeps them encrypted for every writer. A
 //! keyed writer with the folder records the head's list in the database
 //! (the catalog descriptor of a directory root, the directory block of a
 //! `.vdbx` database), and a writer without the folder encrypts what the

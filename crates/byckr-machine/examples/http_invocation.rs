@@ -4,10 +4,11 @@
 //! Qualification harness only, not a supported deployment, like
 //! `lambda_invocation`: it listens on `PORT` (Cloud Run) or
 //! `FUNCTIONS_CUSTOMHANDLER_PORT` (Azure Functions), runs each POST body as one
-//! BYCKR core request against `YCKR_ROOT` with the `efs-sidecar-v1` profile, and
-//! answers with the response and timing. Every request gets its own
-//! `YCKR_REQUEST_TIMEOUT_MS` budget and its own thread, since both platforms
-//! send concurrent requests to one instance.
+//! BYCKR core request against the root `--root <path>` names (default
+//! `/mnt/state/root`) with the `efs-sidecar-v1` profile, and answers with the
+//! response and timing. Every request gets its own `--timeout-ms <n>` budget
+//! (default 30000) and its own thread, since both platforms send concurrent
+//! requests to one instance.
 // ponytail: hand-rolled HTTP/1.1, one request per connection; use an HTTP
 // server crate if this ever becomes a supported adapter.
 
@@ -21,24 +22,28 @@ use serde_json::{Value, json};
 
 const CLEANUP_RESERVE: Duration = Duration::from_secs(2);
 const MAX_BODY: usize = 8 << 20;
+const DEFAULT_ROOT: &str = "/mnt/state/root";
+const DEFAULT_TIMEOUT_MS: u64 = 30_000;
 
 fn main() -> io::Result<()> {
     let port = std::env::var("FUNCTIONS_CUSTOMHANDLER_PORT")
         .or_else(|_| std::env::var("PORT"))
         .unwrap_or_else(|_| "8080".into());
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let root = argument(&arguments, "--root").unwrap_or_else(|| DEFAULT_ROOT.into());
     let timeout = Duration::from_millis(
-        std::env::var("YCKR_REQUEST_TIMEOUT_MS")
-            .ok()
+        argument(&arguments, "--timeout-ms")
             .and_then(|value| value.parse().ok())
-            .unwrap_or(30_000),
+            .unwrap_or(DEFAULT_TIMEOUT_MS),
     );
     let cold = Instant::now();
     let listener = TcpListener::bind(("0.0.0.0", port.parse::<u16>().map_err(io::Error::other)?))?;
     eprintln!("byckr http invocation listening on {port}");
     for stream in listener.incoming() {
         let stream = stream?;
+        let root = root.clone();
         std::thread::spawn(move || {
-            if let Err(error) = serve(stream, cold, timeout) {
+            if let Err(error) = serve(stream, cold, timeout, &root) {
                 eprintln!("request failed: {error}");
             }
         });
@@ -46,7 +51,7 @@ fn main() -> io::Result<()> {
     Ok(())
 }
 
-fn serve(stream: TcpStream, cold: Instant, timeout: Duration) -> io::Result<()> {
+fn serve(stream: TcpStream, cold: Instant, timeout: Duration, root: &str) -> io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.read_line(&mut line)?;
@@ -79,7 +84,7 @@ fn serve(stream: TcpStream, cold: Instant, timeout: Duration) -> io::Result<()> 
         return respond(stream, 200, &json!({ "ready": true }));
     }
     let started = Instant::now();
-    let outcome = invoke(&event, started + timeout);
+    let outcome = invoke(&event, started + timeout, root);
     let body = json!({
         "instance": std::env::var("HOSTNAME").unwrap_or_default(),
         "sinceColdStartMs": cold.elapsed().as_millis(),
@@ -90,8 +95,13 @@ fn serve(stream: TcpStream, cold: Instant, timeout: Duration) -> io::Result<()> 
     respond(stream, 200, &body)
 }
 
-fn invoke(event: &[u8], deadline: Instant) -> io::Result<Value> {
-    let root = std::env::var("YCKR_ROOT").unwrap_or_else(|_| "/mnt/state/root".into());
+/// The value after `name` in `arguments`, such as `--root <path>`.
+fn argument(arguments: &[String], name: &str) -> Option<String> {
+    let index = arguments.iter().position(|argument| argument == name)?;
+    arguments.get(index + 1).cloned()
+}
+
+fn invoke(event: &[u8], deadline: Instant, root: &str) -> io::Result<Value> {
     let options = InvocationOptions::new(
         RootOpenOptions::new(root).with_profile(FilesystemProfile::EfsSidecarV1),
         ApplicationConfig::default(),

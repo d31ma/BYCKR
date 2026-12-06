@@ -40,3 +40,4 @@ benchmarks/
 coverage/
 test-results/
 playwright-report/
+application.test.local.json

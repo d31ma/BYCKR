@@ -380,7 +380,7 @@ impl NativeWriteRoot {
 
     /// Record `fields` as `collection_name`'s encrypted-fields record, the
     /// `$encrypted` paths every later writer of this root encrypts whether
-    /// or not it has the `yckr.schema` folder that declares them. Returns
+    /// or not it has the `byckr.schema` folder that declares them. Returns
     /// whether the record changed; an empty list replaces a record but
     /// never creates one.
     ///

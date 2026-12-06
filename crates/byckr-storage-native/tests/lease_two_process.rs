@@ -25,6 +25,7 @@ const TEST_PROFILE: &str = "BYCKR_LEASE_TEST_PROFILE";
 const MACHINE: &str = "YCKR_TEST_LEASE_MACHINE";
 const NAMESPACE: &str = "BYCKR_LEASE_TEST_NAMESPACE";
 const GO_WAIT: &str = "BYCKR_LEASE_TEST_GO_WAIT_SECONDS";
+const TIMING: &str = "BYCKR_LEASE_TEST_TIMING";
 const ITEMS: &str = "items";
 const HEARTBEAT_SECONDS: &str = "0.05";
 // On Windows a taker reads the owner's start time through PowerShell, which
@@ -145,8 +146,7 @@ fn start_child(
         .args(["--exact", "lease_child", "--nocapture", "--test-threads=1"])
         .env(CHILD, mode)
         .env(ROOT, &scratch.root)
-        .env("YCKR_LEASE_HEARTBEAT_SECONDS", HEARTBEAT_SECONDS)
-        .env("YCKR_LEASE_TAKEOVER_SECONDS", TAKEOVER_SECONDS)
+        .env(TIMING, format!("{HEARTBEAT_SECONDS},{TAKEOVER_SECONDS}"))
         .stdout(std::process::Stdio::null());
     if let Some(machine) = machine {
         command.env(MACHINE, machine);
@@ -261,11 +261,25 @@ fn namespace_child(mode: &str, app: &Path) {
     .unwrap();
 }
 
+/// The heartbeat and takeover time the parent gave this child as
+/// `<heartbeat>,<takeover>` seconds; none keeps BYCKR's default.
+fn install_child_timing() {
+    let Ok(text) = std::env::var(TIMING) else {
+        return;
+    };
+    let (heartbeat, takeover) = text.split_once(',').unwrap();
+    let seconds = |value: &str| Duration::from_secs_f64(value.parse().unwrap());
+    LeaseTiming::new(seconds(heartbeat), seconds(takeover))
+        .unwrap()
+        .install();
+}
+
 #[test]
 fn lease_child() {
     let Ok(mode) = std::env::var(CHILD) else {
         return;
     };
+    install_child_timing();
     if mode.ends_with("-namespace") {
         namespace_child(&mode, &PathBuf::from(std::env::var(ROOT).unwrap()));
         return;
@@ -466,7 +480,7 @@ impl RemoteMachine {
 
     fn start_child(&self, scratch: &Scratch) -> Child {
         let timing = format!(
-            "YCKR_LEASE_HEARTBEAT_SECONDS={} YCKR_LEASE_TAKEOVER_SECONDS={}",
+            "{TIMING}={},{}",
             Self::HEARTBEAT_SECONDS,
             Self::TAKEOVER_SECONDS
         );

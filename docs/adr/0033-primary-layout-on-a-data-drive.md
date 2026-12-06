@@ -412,13 +412,13 @@ README).
 
 #### 5.3 The opt-out and app mode stay
 
-- **The ADR 0032 opt-out, in all three forms** (`--allow-system-disk`,
-  `YCKR_ALLOW_SYSTEM_DISK=1`, `yckr.allowSystemDisk`), waives all three
+- **The ADR 0032 opt-out** (`--allow-system-disk` or
+  `byckr.allowSystemDisk`), waives all three
   checks of section 5.1 and the app-name check, with the same single warning
   line on stderr. The handshake reports `placement: "systemDiskAllowed"`.
   TACHYON's tests, `ty dev` and `ty preview` use it with temporary folders.
 - **App mode stays the one exception** (N6). With `--app-id <id>`
-  (`YCKR_APP_ID`, `yckr.appId`), and always on iOS and Android, the app's own
+  (`byckr.appId`), and always on iOS and Android, the app's own
   OS data folder plays the part of `<drive>/<app>`: namespaces live directly
   inside it. The app-name rule is not applied there (the id may contain dots
   and capitals); the handshake reports `storage.appName: null` and
@@ -518,7 +518,7 @@ Q6: "Shard only when big". N8: "Automatic (Rec.)".
   that too many small folders costs time too, so small collections stay
   flat.
 - The count comes from the collection's index, never a folder walk. The limit
-  is a setting (`yckr.shard.flatLimit`), but the width is recorded per
+  is a setting (`byckr.shard.flatLimit`), but the width is recorded per
   collection in its descriptor, so two processes never disagree.
 - **The move is automatic**, done only by the namespace's owner, with ADR
   0006's resumable `reshardCollection`:
@@ -727,7 +727,7 @@ Who must act before upgrading:
 
 1. **Every persistent root.** Stop the processes that use it. Then:
    `byckr upgrade-root --from <old root> --root <drive>/<app> --namespace
-   public`, check the result, and point `--root` (or `yckr.root`, or the
+   public`, check the result, and point `--root` (or `byckr.root`, or the
    `fylo://` URL) at `<drive>/<app>`. The old root stays as it was; keep it
    until the new one is checked. Document-only roots may use `byckr pack`
    then `byckr unpack --out <drive>/<app> --namespace public` instead.

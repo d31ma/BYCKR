@@ -24,7 +24,7 @@ describe('website guided homepage', () => {
         expect(code).toBeDefined()
         const configuration = JSON.parse(code.replaceAll('&#123;', '{').replaceAll('&#125;', '}'))
         expect(configuration).toEqual({
-            yckr: {
+            byckr: {
                 root: './data',
                 shard: { width: 1 },
                 encryption: { key: '${BYCKR_ENCRYPTION_KEY}' },

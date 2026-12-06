@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
+import { TestSettings } from './tests/setup/test-settings.js'
 
-process.env.YCKR_ALLOW_SYSTEM_DISK ??= '1'
+TestSettings.applySystemDiskSwitch()
 
 const ISOLATED_PORT = process.env.BYCKR_E2E_PORT ?? '4173'
 const PLAIN_PORT = process.env.BYCKR_E2E_PLAIN_PORT ?? '4174'

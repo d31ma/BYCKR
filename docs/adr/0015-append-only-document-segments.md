@@ -46,7 +46,7 @@ tree can be exported exactly.
 The first implementation covers **document collections on the `Native`
 profile, on Unix and Windows**. It is opt-in per collection: new collections
 still default to the file layout until the segment layout has passed a
-release. A root-level default (`yckr.layout` in `application.json`) is added
+release. A root-level default (`byckr.layout` in `application.json`) is added
 but defaults to `"files"`.
 
 These stay on the file layout and refuse the segment layout with

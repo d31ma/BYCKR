@@ -1,1 +1,3 @@
-process.env.YCKR_ALLOW_SYSTEM_DISK ??= '1'
+import { TestSettings } from './test-settings.js'
+
+TestSettings.applySystemDiskSwitch()

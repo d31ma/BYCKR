@@ -20,7 +20,7 @@ byckr create app.vdbx --admin file:admin.pem`
 byckr access list app.vdbx --identity file:app.pem --trust-anchor fid1:p256:...`
 
     configCode = `{
-    "yckr": {
+    "byckr": {
         "root": "./app.vdbx",
         "identity": "file:app.pem",
         "trustAnchor": "fid1:p256:..."

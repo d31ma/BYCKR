@@ -193,7 +193,7 @@ the transaction journal.
 
 A document collection can instead keep its documents in append-only segment
 files ([ADR 0015](docs/adr/0015-append-only-document-segments.md)): set
-`yckr.layout` to `"segments"` for new collections, or move one with
+`byckr.layout` to `"segments"` for new collections, or move one with
 `byckr layout <collection> --to segments`. Each segment record holds one
 document's exact JSON and all its metadata, the segment being appended to is
 the write-ahead log, and a read is one positioned read:
@@ -318,7 +318,7 @@ needs no cross-origin isolation (no COOP or COEP headers).
 import { SingleFileDatabase } from './vdbx-client.mjs'
 
 // Either the secret itself, at least 32 bytes (the same secret native
-// `yckr.encryption.key` names, so files move between native and the browser)…
+// `byckr.encryption.key` names, so files move between native and the browser)…
 const key = new TextEncoder().encode(secretFromYourServer)
 // …or a non-extractable HKDF CryptoKey, so the secret never sits in script.
 const hkdfKey = await crypto.subtle.importKey('raw', key, 'HKDF', false, ['deriveBits'])
@@ -473,14 +473,14 @@ should not share its JavaScript execution boundary.
 
 ## Configuration
 
-Native runtime settings live in `application.json` under the `yckr` key. Each
+Native runtime settings live in `application.json` under the `byckr` key. Each
 underscore in a former `YCKR_*` setting becomes a nested key; for example,
-`YCKR_SHARD_WIDTH` becomes `yckr.shard.width`. Environment settings are no longer
+`YCKR_SHARD_WIDTH` becomes `byckr.shard.width`. Environment settings are no longer
 implicit overrides.
 
 ```json
 {
-    "yckr": {
+    "byckr": {
         "root": "./data",
         "schema": "./schemas",
         "strict": true,
@@ -937,9 +937,8 @@ byckr access settle app.vdbx --identity file:admin.pem --trust-anchor fid1:...
 ```
 
 - **Opening.** A process opens a protected database as one identity:
-  `yckr.identity` and `yckr.trustAnchor` in `application.json`,
-  `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR`, or `--identity` and
-  `--trust-anchor`. The trust anchor is the `fid1:` identifier of the admin
+  `byckr.identity` and `byckr.trustAnchor` in `application.json`, or
+  `--identity` and `--trust-anchor`. The trust anchor is the `fid1:` identifier of the admin
   that created the database; an open without one fails with `EPOLICY`
   unless the caller opts in to `--trust-on-first-use`, which warns.
 - **Denials.** Without an identity the database is locked (`ENOIDENTITY`).
@@ -1001,10 +1000,10 @@ write-ahead log, rather than loading the whole index.
 
 ## Schema Versioning
 
-Schemas live under `yckr.schema` in a per-collection layout:
+Schemas live under `byckr.schema` in a per-collection layout:
 
 ```text
-<yckr.schema>/
+<byckr.schema>/
   <collection>/
     manifest.json          ← { current, versions: [{v, sha256?, addedAt?}] }
     history/
@@ -1116,7 +1115,7 @@ Behavior:
   `<root>/.fylo-schemas/<collection>/counts.json` (one file per branch
   worktree), stamped with the collection's generation, and recounts by scan
   whenever a crash, a recovery or another process leaves it stale. A
-  collection whose versions come only from the `yckr.schema` folder is counted
+  collection whose versions come only from the `byckr.schema` folder is counted
   by scan when asked
 - `schemaMaterialize` (`byckr schema materialize`) migrates one given document
   to the head shape in memory
@@ -1127,7 +1126,7 @@ Behavior:
   shape; `--include-unversioned` migrates them as the oldest version
 - A document is decrypted with the `$encrypted` list of the version in its
   `_v`, so a later version may rename or drop an encrypted field
-- Any collection directory under `yckr.schema` that contains a `manifest.json` is auto-created on `new Fylo(...)`; await `fylo.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
+- Any collection directory under `byckr.schema` that contains a `manifest.json` is auto-created on `new Fylo(...)`; await `fylo.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
 - BYCKR documents cannot hold arrays of objects — declare each nested object as its own collection. A write of a document with `items: [{ name: '...' }]` fails with `EARRAYOFOBJECTS`, even if its CHEX schema describes the array. Arrays of scalars and nested objects (as fields) are fine.
 
 ### Schema registry: `byckr schema push` and `pull`
@@ -1159,10 +1158,10 @@ byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the 
   Unicode `\b`) is committed with a warning that builds without a regex
   compiler cannot validate it.
 - `byckr schema pull` (`schemaPull`) writes the registry out as a
-  `yckr.schema` folder: manifest, history and migrations.
+  `byckr.schema` folder: manifest, history and migrations.
 - Once a collection has a registry, validation, `_v` stamping, `$encrypted`
   lists, `schemaMaterialize`, `schemaMigrate`, `schemaInspect` and
-  `schemaDoctor` read it, whether or not `yckr.schema` is configured, and edits
+  `schemaDoctor` read it, whether or not `byckr.schema` is configured, and edits
   to the folder take effect at the next push. A collection without one keeps
   reading the folder, as before.
 - The WebAssembly builds (`fylo.wasm`, `fylo-browser.wasm`) have no regex
@@ -1170,7 +1169,7 @@ byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the 
   the registry, which gives the same results and messages as the native
   binary. Where they cannot validate (a head version that is not portable, a
   record whose compiled validator is missing or refused, or a collection with
-  no registry whose schema is in a `yckr.schema` folder or whose descriptor
+  no registry whose schema is in a `byckr.schema` folder or whose descriptor
   records `strict` or `warn`) they refuse `strict` and `warn` writes with
   `ESCHEMAUNAVAILABLE` rather than store an unvalidated document; `off` writes
   as before. Push schemas with a native build.
@@ -1179,7 +1178,7 @@ byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the 
   which keeps the "edit the file, the next write uses it" workflow for
   development. It is off by default; `"schema": "./schemas"` is the same as
   `{ "path": "./schemas" }`.
-- The first time a write opens a root with a `yckr.schema` folder, every
+- The first time a write opens a root with a `byckr.schema` folder, every
   existing collection the folder versions is imported into the registry once,
   without a dry run, and `<root>/.fylo-schemas/import.json` records it, so
   upgrading does not silently drop validation. Collections created later wait
@@ -1221,8 +1220,8 @@ unencrypted — check the stored document if a field is not being encrypted.
 
 Requirements:
 
-- The secret referenced by `yckr.encryption.key` must contain at least 32 UTF-8 bytes
-- `yckr.encryption.key` and `yckr.cipher.salt` must be configured together as secret references; literal credentials in JSON are rejected
+- The secret referenced by `byckr.encryption.key` must contain at least 32 UTF-8 bytes
+- `byckr.encryption.key` and `byckr.cipher.salt` must be configured together as secret references; literal credentials in JSON are rejected
 - Process-global: one key for all collections
 
 Decryption is schema-driven and does not depend on write history: a read-only
@@ -1305,7 +1304,7 @@ and this process's count as `validation` and `schemaViolations`. `off` checks
 nothing. Every mode still stamps `_v` and encrypts `$encrypted` fields, and the
 mode applies to every write that stores a document body: `putData`,
 `batchPutData`, `importBulkData`, `patchDoc`, `patchDocs` and SQL `INSERT` and
-`UPDATE`. A collection with no recorded mode follows `yckr.strict`
+`UPDATE`. A collection with no recorded mode follows `byckr.strict`
 (`--strict-schema`): `strict` when it is on, `off` otherwise. Use `warn` while
 adopting a schema over existing data, and `byckr schema check` to find the
 documents to fix before switching to `strict`.
@@ -1738,10 +1737,10 @@ namespaces (ADR 0033 slice L1-5).
 
 Two settings allow more:
 
-| Setting                                    | Flag                  | Environment                | `application.json`        |
-| ------------------------------------------ | --------------------- | -------------------------- | ------------------------- |
-| Allow the system disk (tests, CI, laptops) | `--allow-system-disk` | `YCKR_ALLOW_SYSTEM_DISK=1` | `"allowSystemDisk": true` |
-| App mode: the app's own data folder        | `--app-id <id>`       | `YCKR_APP_ID=<id>`         | `"appId": "<id>"`         |
+| Setting                                    | Flag                  | `application.json`        |
+| ------------------------------------------ | --------------------- | ------------------------- |
+| Allow the system disk (tests, CI, laptops) | `--allow-system-disk` | `"allowSystemDisk": true` |
+| App mode: the app's own data folder        | `--app-id <id>`       | `"appId": "<id>"`         |
 
 With the opt-out on, `byckr` prints one warning line on stderr. App mode
 admits a root inside the app's own data folder, which BYCKR computes from the

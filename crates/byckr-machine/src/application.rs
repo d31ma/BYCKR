@@ -1,5 +1,6 @@
 mod application_config;
 mod config_file;
+mod lease_section;
 mod secret_declarations;
 mod secret_reference;
 mod secret_text;

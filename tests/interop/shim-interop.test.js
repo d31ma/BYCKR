@@ -139,7 +139,7 @@ describe('client shim interop via fylo exec --loop', () => {
         expect(example).toContain('BYCKR_CIPHER_SALT=')
         expect(example).not.toContain('YCKR_SHARD_WIDTH=')
         expect(example).not.toContain('YCKR_ROOT=')
-        expect(JSON.parse(application).yckr.shard.width).toBe(1)
+        expect(JSON.parse(application).byckr.shard.width).toBe(1)
         expect(ignore.split(/\r?\n/)).toContain('.env')
     })
 
@@ -485,7 +485,7 @@ try {
             config,
             JSON.stringify({
                 application: { name: 'host-app' },
-                yckr: { root: '/this/root/must/not/win', shard: { width: 2 } }
+                byckr: { root: '/this/root/must/not/win', shard: { width: 2 } }
             })
         )
         const script = `
@@ -553,9 +553,9 @@ console.log(JSON.stringify({ ok: true }))
         const root = await tempRoot('fylo-node-config-invalid-')
         const cases = [
             ['missing.json', undefined],
-            ['malformed.json', '{"yckr":'],
-            ['invalid.json', JSON.stringify({ yckr: { shard: { width: '2' } } })],
-            ['unknown.json', JSON.stringify({ yckr: { shard_width: 2 } })]
+            ['malformed.json', '{"byckr":'],
+            ['invalid.json', JSON.stringify({ byckr: { shard: { width: '2' } } })],
+            ['unknown.json', JSON.stringify({ byckr: { shard_width: 2 } })]
         ]
         for (const [name, source] of cases) {
             const config = path.join(root, name)
@@ -593,7 +593,7 @@ console.log(JSON.stringify({ ok: true }))
         await writeFile(
             config,
             JSON.stringify({
-                yckr: {
+                byckr: {
                     schema,
                     encryption: { key: '$' + '{BYCKR_INTEROP_SECRET}' },
                     cipher: { salt: '$' + '{BYCKR_INTEROP_SALT}' }
@@ -738,7 +738,7 @@ end
         await requireCommand('ruby')
         const root = await tempRoot('fylo-ruby-config-')
         const config = path.join(root, 'application.json')
-        await writeFile(config, JSON.stringify({ yckr: { shard: { width: 2 } } }))
+        await writeFile(config, JSON.stringify({ byckr: { shard: { width: 2 } } }))
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
 require 'fylo'

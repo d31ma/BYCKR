@@ -137,9 +137,9 @@ describe('website child-scoped BYCKR configuration', () => {
             expect(clients).toContain(client)
         }
         expect(clients).toContain('"shard": &#123; "width": 2 &#125;')
-        expect(operations).toContain('<code>yckr.shard.width</code>')
+        expect(operations).toContain('<code>byckr.shard.width</code>')
         expect(operations).toMatch(
-            /<td><code>yckr.shard.width<\/code><\/td>[\s\S]*?<td><code>1<\/code><\/td>/
+            /<td><code>byckr.shard.width<\/code><\/td>[\s\S]*?<td><code>1<\/code><\/td>/
         )
         expect(operations).not.toContain('<code>YCKR_LOGGING</code>')
         expect(operations).toContain('Resolution and isolation')

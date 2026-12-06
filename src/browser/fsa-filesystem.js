@@ -176,7 +176,7 @@ async function withRecents(mode, body) {
  * Show the OS folder picker once and remember the handle, so later visits
  * reopen the root without a picker (Chromium can persist the permission via
  * "Allow on every visit"). The browser's one-time picker gesture is the web
- * equivalent of selecting yckr.root in native application configuration.
+ * equivalent of selecting byckr.root in native application configuration.
  *
  * @param {{ mode?: 'read' | 'readwrite' }} [options]
  * @returns {Promise<FileSystemDirectoryHandle>}

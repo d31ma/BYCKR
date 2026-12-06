@@ -18,37 +18,37 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td><code>yckr.root</code></td>
+                        <td><code>byckr.root</code></td>
                         <td>Filesystem root for collections</td>
                         <td><code>./.fylo-data</code></td>
                     </tr>
                     <tr>
-                        <td><code>yckr.schema</code></td>
+                        <td><code>byckr.schema</code></td>
                         <td>Directory containing JSON validation schemas</td>
                         <td>—</td>
                     </tr>
                     <tr>
-                        <td><code>yckr.strict</code></td>
+                        <td><code>byckr.strict</code></td>
                         <td>Validate documents with chex before writes</td>
                         <td>—</td>
                     </tr>
                     <tr>
-                        <td><code>yckr.shard.width</code></td>
+                        <td><code>byckr.shard.width</code></td>
                         <td>Trailing TTID characters used for newly created collection shards</td>
                         <td><code>1</code></td>
                     </tr>
                     <tr>
-                        <td><code>yckr.encryption.key</code></td>
+                        <td><code>byckr.encryption.key</code></td>
                         <td>Secret reference for <code>$encrypted</code> fields (at least 32 UTF-8 bytes)</td>
                         <td>—</td>
                     </tr>
                     <tr>
-                        <td><code>yckr.cipher.salt</code></td>
+                        <td><code>byckr.cipher.salt</code></td>
                         <td>Salt for blind index derivation</td>
                         <td>—</td>
                     </tr>
                     <tr>
-                        <td><code>yckr.chex.binary</code></td>
+                        <td><code>byckr.chex.binary</code></td>
                         <td>Path to the schema validator executable</td>
                         <td>—</td>
                     </tr>
@@ -93,7 +93,7 @@
     <div class="doc-section">
         <h2>JSON settings, explicit secret references</h2>
         <pre class="code-block"><code>&#123;
-    "yckr": &#123;
+    "byckr": &#123;
         "root": "./data",
         "schema": "./schemas",
         "strict": true,
@@ -104,7 +104,7 @@
 &#125;</code></pre>
         <p>
             Each underscore in a former setting becomes a nested key: <code>YCKR_SHARD_WIDTH</code>
-            becomes <code>yckr.shard.width</code>. Keep only secrets in the adjacent
+            becomes <code>byckr.shard.width</code>. Keep only secrets in the adjacent
             <code>.env</code>. Configure the encryption key and cipher salt together as secret
             references, or omit both. Literal credentials in JSON are rejected.
         </p>

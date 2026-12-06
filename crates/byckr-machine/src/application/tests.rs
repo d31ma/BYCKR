@@ -108,8 +108,8 @@ fn empty_secret_references_are_rejected() {
 fn unknown_settings_are_rejected_before_invalid_root() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"unknown":true,"root":1}}"#),
-        "unknown key under yckr; use documented nested configuration keys"
+        fixture.error(r#"{"byckr":{"unknown":true,"root":1}}"#),
+        "unknown key under byckr; use documented nested configuration keys"
     );
 }
 
@@ -118,23 +118,41 @@ fn the_renamed_fylo_section_is_refused() {
     let fixture = Fixture::new();
     assert_eq!(
         fixture.error(r#"{"fylo":{"root":"data"}}"#),
-        "the \"fylo\" section of application.json is now \"yckr\"; rename the key to \"yckr\""
+        "the \"fylo\" section of application.json is now \"byckr\"; rename the key to \"byckr\""
     );
 }
 
 #[test]
-fn the_renamed_fylo_section_is_refused_beside_a_yckr_section() {
+fn the_renamed_fylo_section_is_refused_beside_a_byckr_section() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"root":"data"},"fylo":{"root":"old"}}"#),
-        "the \"fylo\" section of application.json is now \"yckr\"; rename the key to \"yckr\""
+        fixture.error(r#"{"byckr":{"root":"data"},"fylo":{"root":"old"}}"#),
+        "the \"fylo\" section of application.json is now \"byckr\"; rename the key to \"byckr\""
     );
 }
 
 #[test]
-fn a_yckr_section_names_the_root() {
+fn the_renamed_yckr_section_is_refused() {
     let fixture = Fixture::new();
-    let config = fixture.load(r#"{"yckr":{"root":"data"}}"#).unwrap();
+    assert_eq!(
+        fixture.error(r#"{"yckr":{"root":"data"}}"#),
+        "the \"yckr\" section of application.json is now \"byckr\"; rename the key to \"byckr\""
+    );
+}
+
+#[test]
+fn the_renamed_yckr_section_is_refused_beside_a_byckr_section() {
+    let fixture = Fixture::new();
+    assert_eq!(
+        fixture.error(r#"{"byckr":{"root":"data"},"yckr":{"root":"old"}}"#),
+        "the \"yckr\" section of application.json is now \"byckr\"; rename the key to \"byckr\""
+    );
+}
+
+#[test]
+fn a_byckr_section_names_the_root() {
+    let fixture = Fixture::new();
+    let config = fixture.load(r#"{"byckr":{"root":"data"}}"#).unwrap();
     assert_eq!(config.root, Some(fixture.0.join("data")));
 }
 
@@ -142,8 +160,8 @@ fn a_yckr_section_names_the_root() {
 fn invalid_root_is_rejected_before_invalid_schema() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"root":1,"schema":false}}"#),
-        "yckr.root must be a string"
+        fixture.error(r#"{"byckr":{"root":1,"schema":false}}"#),
+        "byckr.root must be a string"
     );
 }
 
@@ -151,37 +169,37 @@ fn invalid_root_is_rejected_before_invalid_schema() {
 fn invalid_schema_is_rejected_before_invalid_strict_flag() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"schema":false,"strict":0}}"#),
-        "yckr.schema must be a string or an object with a path"
+        fixture.error(r#"{"byckr":{"schema":false,"strict":0}}"#),
+        "byckr.schema must be a string or an object with a path"
     );
 }
 
 #[test]
 fn schema_accepts_a_path_or_an_object_with_auto_push() {
     let fixture = Fixture::new();
-    let plain = fixture.load(r#"{"yckr":{"schema":"schemas"}}"#).unwrap();
+    let plain = fixture.load(r#"{"byckr":{"schema":"schemas"}}"#).unwrap();
     assert_eq!(plain.schema, Some(fixture.0.join("schemas")));
     assert!(!plain.storage.schema_auto_push);
     let object = fixture
-        .load(r#"{"yckr":{"schema":{"path":"schemas","autoPush":true}}}"#)
+        .load(r#"{"byckr":{"schema":{"path":"schemas","autoPush":true}}}"#)
         .unwrap();
     assert_eq!(object.schema, Some(fixture.0.join("schemas")));
     assert!(object.storage.schema_auto_push);
     let default = fixture
-        .load(r#"{"yckr":{"schema":{"path":"schemas"}}}"#)
+        .load(r#"{"byckr":{"schema":{"path":"schemas"}}}"#)
         .unwrap();
     assert!(!default.storage.schema_auto_push);
     assert_eq!(
-        fixture.error(r#"{"yckr":{"schema":{"autoPush":true}}}"#),
-        "yckr.schema.path is required when yckr.schema is an object"
+        fixture.error(r#"{"byckr":{"schema":{"autoPush":true}}}"#),
+        "byckr.schema.path is required when byckr.schema is an object"
     );
     assert_eq!(
-        fixture.error(r#"{"yckr":{"schema":{"path":"schemas","autoPush":"yes"}}}"#),
-        "yckr.schema.autoPush must be a boolean"
+        fixture.error(r#"{"byckr":{"schema":{"path":"schemas","autoPush":"yes"}}}"#),
+        "byckr.schema.autoPush must be a boolean"
     );
     assert_eq!(
-        fixture.error(r#"{"yckr":{"schema":{"path":"schemas","push":true}}}"#),
-        "unknown key under yckr.schema; use documented nested configuration keys"
+        fixture.error(r#"{"byckr":{"schema":{"path":"schemas","push":true}}}"#),
+        "unknown key under byckr.schema; use documented nested configuration keys"
     );
 }
 
@@ -189,8 +207,8 @@ fn schema_accepts_a_path_or_an_object_with_auto_push() {
 fn invalid_strict_flag_is_rejected_before_invalid_shard() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"strict":0,"shard":null}}"#),
-        "yckr.strict must be a boolean"
+        fixture.error(r#"{"byckr":{"strict":0,"shard":null}}"#),
+        "byckr.strict must be a boolean"
     );
 }
 
@@ -198,8 +216,8 @@ fn invalid_strict_flag_is_rejected_before_invalid_shard() {
 fn unknown_shard_setting_is_rejected_before_invalid_width() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"shard":{"bad":0,"width":0},"encryption":null}}"#),
-        "unknown key under yckr.shard; use documented nested configuration keys"
+        fixture.error(r#"{"byckr":{"shard":{"bad":0,"width":0},"encryption":null}}"#),
+        "unknown key under byckr.shard; use documented nested configuration keys"
     );
 }
 
@@ -207,8 +225,8 @@ fn unknown_shard_setting_is_rejected_before_invalid_width() {
 fn invalid_shard_width_is_rejected_before_invalid_encryption() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"shard":{"width":0},"encryption":null}}"#),
-        "yckr.shard.width must be an integer from 1 to 4"
+        fixture.error(r#"{"byckr":{"shard":{"width":0},"encryption":null}}"#),
+        "byckr.shard.width must be an integer from 1 to 4"
     );
 }
 
@@ -216,8 +234,8 @@ fn invalid_shard_width_is_rejected_before_invalid_encryption() {
 fn literal_encryption_key_is_rejected_before_invalid_cipher() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"encryption":{"key":"literal"},"cipher":null}}"#),
-        "yckr.encryption.key must use a ${NAME} secret reference, not a literal credential"
+        fixture.error(r#"{"byckr":{"encryption":{"key":"literal"},"cipher":null}}"#),
+        "byckr.encryption.key must use a ${NAME} secret reference, not a literal credential"
     );
 }
 
@@ -225,8 +243,8 @@ fn literal_encryption_key_is_rejected_before_invalid_cipher() {
 fn invalid_cipher_is_rejected_before_the_removed_chex_setting() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"cipher":null,"chex":null}}"#),
-        "yckr.cipher must be an object"
+        fixture.error(r#"{"byckr":{"cipher":null,"chex":null}}"#),
+        "byckr.cipher must be an object"
     );
 }
 
@@ -234,8 +252,8 @@ fn invalid_cipher_is_rejected_before_the_removed_chex_setting() {
 fn removed_chex_setting_is_rejected_with_its_replacement() {
     let fixture = Fixture::new();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"chex":{"binary":"./chex"}}}"#),
-        "yckr.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting"
+        fixture.error(r#"{"byckr":{"chex":{"binary":"./chex"}}}"#),
+        "byckr.chex is no longer supported; CHEX schema validation is built into BYCKR, so remove the setting"
     );
 }
 
@@ -245,7 +263,7 @@ fn unused_secret_files_are_not_read_and_paths_remain_relative() {
     std::fs::create_dir(fixture.0.join(".env")).unwrap();
     let config = fixture.load(r#"{"other":{"root":1}}"#).unwrap();
     assert!(config.root.is_none());
-    let config = fixture.load(r#"{"yckr":{"root":"../data","schema":"schema.json","strict":true,"shard":{"width":4}}}"#).unwrap();
+    let config = fixture.load(r#"{"byckr":{"root":"../data","schema":"schema.json","strict":true,"shard":{"width":4}}}"#).unwrap();
     assert_eq!(config.root, Some(fixture.0.join("../data")));
     assert_eq!(config.schema, Some(fixture.0.join("schema.json")));
     assert!(config.storage.strict_schema);
@@ -328,20 +346,20 @@ fn encryption_file_opts_into_encrypted_databases_with_the_key_alone() {
         ),
     )
     .unwrap();
-    let plain = fixture.load(r#"{"yckr":{"root":"db.vdbx"}}"#).unwrap();
+    let plain = fixture.load(r#"{"byckr":{"root":"db.vdbx"}}"#).unwrap();
     assert!(plain.database_key.is_none());
     assert!(!plain.encrypt_databases);
     assert!(plain.creation_key().is_none());
 
     let config = fixture
-        .load(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":true}}}"#)
+        .load(r#"{"byckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":true}}}"#)
         .unwrap();
     assert!(config.encrypt_databases);
     assert!(config.creation_key().is_some());
     // A database key alone encrypts files, and no field.
     assert!(config.credentials.is_none());
     let unset = fixture
-        .load(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":false}}}"#);
+        .load(r#"{"byckr":{"encryption":{"key":"${BYCKR_UNIT_DATABASE_KEY}","file":false}}}"#);
     assert!(unset.is_err(), "a key without file still needs its salt");
 }
 
@@ -350,21 +368,21 @@ fn encryption_file_errors_are_stable() {
     let fixture = Fixture::new();
     std::fs::write(fixture.0.join(".env"), "BYCKR_UNIT_SHORT_KEY=short\n").unwrap();
     assert_eq!(
-        fixture.error(r#"{"yckr":{"encryption":{"file":"yes"}}}"#),
-        "yckr.encryption.file must be a boolean"
+        fixture.error(r#"{"byckr":{"encryption":{"file":"yes"}}}"#),
+        "byckr.encryption.file must be a boolean"
     );
     assert_eq!(
-        fixture.error(r#"{"yckr":{"encryption":{"file":true}}}"#),
-        "yckr.encryption.file requires yckr.encryption.key, the secret a database's key is derived from"
+        fixture.error(r#"{"byckr":{"encryption":{"file":true}}}"#),
+        "byckr.encryption.file requires byckr.encryption.key, the secret a database's key is derived from"
     );
     assert!(
         fixture
-            .error(r#"{"yckr":{"encryption":{"key":"${BYCKR_UNIT_SHORT_KEY}","file":true}}}"#)
+            .error(r#"{"byckr":{"encryption":{"key":"${BYCKR_UNIT_SHORT_KEY}","file":true}}}"#)
             .contains("32")
     );
     assert_eq!(
-        fixture.error(r#"{"yckr":{"encryption":{"files":true}}}"#),
-        "unknown key under yckr.encryption; use documented nested configuration keys"
+        fixture.error(r#"{"byckr":{"encryption":{"files":true}}}"#),
+        "unknown key under byckr.encryption; use documented nested configuration keys"
     );
 }
 
@@ -385,7 +403,7 @@ fn a_new_database_key_is_named_by_a_secret_reference_as_the_configured_one_is() 
         ApplicationConfig::database_key_reference(Some(&config), reference, "--new-key")
     };
     assert!(resolve("${BYCKR_UNIT_NEXT_KEY}").is_ok());
-    // A literal is refused without echoing it, as yckr.encryption.key is.
+    // A literal is refused without echoing it, as byckr.encryption.key is.
     let literal = "generated-literal-secret-of-forty-bytes!";
     let error = resolve(literal).unwrap_err();
     assert_eq!(
@@ -422,7 +440,7 @@ fn temp_cache_settings_default_to_auto_with_no_budget_or_folder() {
 fn temp_cache_settings_are_read_with_a_folder_relative_to_the_file() {
     let fixture = Fixture::new();
     let config = fixture
-        .load(r#"{"yckr":{"tempCache":{"mode":"on","bytes":4096,"dir":"cache-base"}}}"#)
+        .load(r#"{"byckr":{"tempCache":{"mode":"on","bytes":4096,"dir":"cache-base"}}}"#)
         .unwrap();
     assert_eq!(
         config.temp_cache.mode,
@@ -437,24 +455,85 @@ fn temp_cache_setting_errors_are_stable() {
     let fixture = Fixture::new();
     for (source, expected) in [
         (
-            r#"{"yckr":{"tempCache":"on"}}"#,
-            "yckr.tempCache must be an object",
+            r#"{"byckr":{"tempCache":"on"}}"#,
+            "byckr.tempCache must be an object",
         ),
         (
-            r#"{"yckr":{"tempCache":{"mode":"always"}}}"#,
-            "yckr.tempCache.mode must be",
+            r#"{"byckr":{"tempCache":{"mode":"always"}}}"#,
+            "byckr.tempCache.mode must be",
         ),
         (
-            r#"{"yckr":{"tempCache":{"bytes":-1}}}"#,
-            "yckr.tempCache.bytes must be",
+            r#"{"byckr":{"tempCache":{"bytes":-1}}}"#,
+            "byckr.tempCache.bytes must be",
         ),
         (
-            r#"{"yckr":{"tempCache":{"dir":""}}}"#,
-            "yckr.tempCache.dir must be",
+            r#"{"byckr":{"tempCache":{"dir":""}}}"#,
+            "byckr.tempCache.dir must be",
         ),
         (
-            r#"{"yckr":{"tempCache":{"size":1}}}"#,
-            "unknown key under yckr.tempCache",
+            r#"{"byckr":{"tempCache":{"size":1}}}"#,
+            "unknown key under byckr.tempCache",
+        ),
+    ] {
+        let error = fixture.error(source);
+        assert!(error.contains(expected), "{source}: {error}");
+    }
+}
+
+#[test]
+fn lease_settings_set_the_heartbeat_and_the_takeover_time() {
+    let fixture = Fixture::new();
+    let config = fixture
+        .load(r#"{"byckr":{"lease":{"heartbeatSeconds":0.5,"takeoverSeconds":3}}}"#)
+        .unwrap();
+    let timing = config.lease_timing.unwrap();
+    assert_eq!(timing.heartbeat(), std::time::Duration::from_millis(500));
+    assert_eq!(timing.takeover(), std::time::Duration::from_secs(3));
+}
+
+#[test]
+fn a_missing_lease_setting_keeps_its_default() {
+    let fixture = Fixture::new();
+    let config = fixture
+        .load(r#"{"byckr":{"lease":{"takeoverSeconds":30}}}"#)
+        .unwrap();
+    let timing = config.lease_timing.unwrap();
+    assert_eq!(timing.heartbeat(), std::time::Duration::from_secs(5));
+    assert_eq!(timing.takeover(), std::time::Duration::from_secs(30));
+}
+
+#[test]
+fn no_lease_section_leaves_the_timing_unset() {
+    let fixture = Fixture::new();
+    assert!(
+        fixture
+            .load(r#"{"byckr":{}}"#)
+            .unwrap()
+            .lease_timing
+            .is_none()
+    );
+}
+
+#[test]
+fn lease_setting_errors_are_stable() {
+    let fixture = Fixture::new();
+    for (source, expected) in [
+        (r#"{"byckr":{"lease":5}}"#, "byckr.lease must be an object"),
+        (
+            r#"{"byckr":{"lease":{"heartbeatSeconds":"5"}}}"#,
+            "byckr.lease.heartbeatSeconds must be a positive number of seconds",
+        ),
+        (
+            r#"{"byckr":{"lease":{"takeoverSeconds":0}}}"#,
+            "byckr.lease.takeoverSeconds must be a positive number of seconds",
+        ),
+        (
+            r#"{"byckr":{"lease":{"heartbeatSeconds":5,"takeoverSeconds":5}}}"#,
+            "the lease takeover time must be longer than the heartbeat",
+        ),
+        (
+            r#"{"byckr":{"lease":{"beat":1}}}"#,
+            "unknown key under byckr.lease",
         ),
     ] {
         let error = fixture.error(source);

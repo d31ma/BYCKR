@@ -1,15 +1,15 @@
 /// What a host was told on its command line and in its configuration file
 /// about where a root may live (ADR 0032 section 3). The environment is read
 /// by [`crate::RootPlacement`] itself, so a library host that sets nothing
-/// still gets `YCKR_ALLOW_SYSTEM_DISK` and `YCKR_APP_ID`.
+/// still gets `YCKR_ALLOW_SYSTEM_DISK`.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct PlacementSettings {
     /// `--allow-system-disk` was given.
     pub allow_flag: bool,
-    /// `yckr.allowSystemDisk` is `true`.
+    /// `byckr.allowSystemDisk` is `true`.
     pub allow_config: bool,
     /// The value of `--app-id`.
     pub app_id_flag: Option<String>,
-    /// The value of `yckr.appId`.
+    /// The value of `byckr.appId`.
     pub app_id_config: Option<String>,
 }

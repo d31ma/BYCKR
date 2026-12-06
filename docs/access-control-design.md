@@ -83,8 +83,8 @@ where Yon already authenticates its users.
 
 | Feature | Key | Cipher | Scope |
 | --- | --- | --- | --- |
-| `$encrypted` fields (schema) | PBKDF2-HMAC-SHA256, 100,000 rounds, from `yckr.encryption.key` and `yckr.cipher.salt`; also an HMAC key for blind indexes (`idx1.` tokens, equality only) | AES-256-GCM, random 96-bit nonce, `v2.` prefix | Named fields of a collection |
-| Encrypted `.vdbx` (ADR 0016 section 9) | HKDF-SHA256 from `yckr.encryption.key` and a 32-byte salt in the superblock; key-check value gives `EKEY` | AES-256-GCM per frame, random nonce, associated data binds collection id, LSN and entry index | Records, directory, dictionaries, snapshot and index extents. Off by default |
+| `$encrypted` fields (schema) | PBKDF2-HMAC-SHA256, 100,000 rounds, from `byckr.encryption.key` and `byckr.cipher.salt`; also an HMAC key for blind indexes (`idx1.` tokens, equality only) | AES-256-GCM, random 96-bit nonce, `v2.` prefix | Named fields of a collection |
+| Encrypted `.vdbx` (ADR 0016 section 9) | HKDF-SHA256 from `byckr.encryption.key` and a 32-byte salt in the superblock; key-check value gives `EKEY` | AES-256-GCM per frame, random nonce, associated data binds collection id, LSN and entry index | Records, directory, dictionaries, snapshot and index extents. Off by default |
 | `byckr rekey` | New secret named by reference | Rewrites the file (a `pack`) | Whole database |
 
 Code: `crates/byckr-engine/src/encryption.rs`,
@@ -285,7 +285,7 @@ identity private key (in the OS secret store, never in the database)
 - At open, the process unwraps only the keys its identity was granted, once.
   Every later frame uses the cached AES key, exactly as an encrypted `.vdbx`
   does today.
-- `yckr.encryption.key` (one shared secret) is retired for protected
+- `byckr.encryption.key` (one shared secret) is retired for protected
   databases. A plain `.vdbx` and a plain directory root still open without
   keys (see question Q2).
 
@@ -329,7 +329,7 @@ its last valid commit. It cannot be prevented, only detected (section 6).
   wraps the catalog key for it, and stores the admin's identifier in the
   signed superblock as the **trust anchor**.
 - **Pinning:** an application names the expected anchor in its configuration
-  (`yckr.trustAnchor: "fid1:p256:Z8QE..."`). Without pinning, a process that
+  (`byckr.trustAnchor: "fid1:p256:Z8QE..."`). Without pinning, a process that
   can write the file could replace the whole database with one it made
   itself, with its own anchor. A pinned anchor makes the application refuse
   it with `EPOLICY`. An unpinned first open trusts on first use and warns,
@@ -350,7 +350,7 @@ its last valid commit. It cannot be prevented, only detected (section 6).
 - **Recovery:** create a second `admin` key that is kept offline (a key file
   on removable media, or a hardware key) as break-glass. Losing every admin
   key freezes the policy, but granted identities keep their access. Losing
-  every key loses the data, as a lost `yckr.encryption.key` does today.
+  every key loses the data, as a lost `byckr.encryption.key` does today.
 
 ### 5.6 Audit log
 
@@ -386,9 +386,9 @@ One identity per open database, per process. The identity is named by a
 | Entry point | How it names the identity |
 | --- | --- |
 | `byckr` crate (Yon) | `OpenOptions::identity(Identity::from_reference("keychain:com.delma.yon")?)` and `OpenOptions::trust_anchor("fid1:...")` |
-| `byckr link` (Turso SDKs) | Turso's `Database::open` takes only a path, so the hook reads `yckr.identity` and `yckr.trustAnchor` from the `application.json` beside the database, or `YCKR_IDENTITY` and `YCKR_TRUST_ANCHOR` from the environment. A URI parameter (`?byckr_identity=`) is possible only if the pinned `turso_core` parses URIs on that path; to be checked |
+| `byckr link` (Turso SDKs) | Turso's `Database::open` takes only a path, so the hook reads `byckr.identity` and `byckr.trustAnchor` from the `application.json` beside the database. A URI parameter (`?byckr_identity=`) is possible only if the pinned `turso_core` parses URIs on that path; to be checked |
 | `byckr exec --loop` | `--identity <ref>` at spawn. The handshake reports the identity and its grants. The per-request `access` field is removed (machine protocol v2) |
-| CLI | `--identity <ref>`, `YCKR_IDENTITY`, or `yckr.identity` in `application.json` |
+| CLI | `--identity <ref>` or `byckr.identity` in `application.json` |
 | Browser and Wasm | `webcrypto:<name>`. In the browser the origin is the real boundary: OPFS is already private to the origin, and the identity matters when a `.vdbx` file moves between origins or apps |
 | Explorer | Opens a protected database with an identity the user imports or picks; otherwise shows it as locked (ADR 0016's locked mode) |
 
@@ -491,7 +491,7 @@ against root.
 - **The hot set** (ADR 0014) holds plaintext in the process's memory. That is
   inside the trust boundary, because the process holds the key anyway.
 - **`$encrypted` fields** keep working, with their key derived from the
-  collection key instead of `yckr.encryption.key`. They become optional
+  collection key instead of `byckr.encryption.key`. They become optional
   defence in depth, and a later version could grant fields to a narrower set
   of identities.
 
@@ -589,8 +589,8 @@ records per commit, as it does already.
 - **Changed:** `api/machine` v2 (no per-request `access`; `--identity` and the
   handshake grants); `api/errors/v1.json` (`ENOIDENTITY`, `EPOLICY`,
   `ESIGNATURE`); `api/storage/v1` (the `.vdbx` extents);
-  `docs/configuration.md` (`yckr.identity`, `yckr.trustAnchor`, and
-  `yckr.encryption.key` retired for protected databases); README "POSTIX
+  `docs/configuration.md` (`byckr.identity`, `byckr.trustAnchor`, and
+  `byckr.encryption.key` retired for protected databases); README "POSTIX
   access control" and `clients/README.md` "POSIX access context", both
   replaced; `CONTEXT.md` (identity, policy, grant, trust anchor, key epoch).
 - **Code removed:** `AccessDescriptor`, `ACCESS_XATTR`, `apply_access`,

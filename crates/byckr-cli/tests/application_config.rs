@@ -73,7 +73,7 @@ fn application_root_replaces_environment_and_is_relative_to_config() {
     fs::create_dir(fixture.0.join("settings")).unwrap();
     fixture.write(
         Fixture::NESTED_CONFIG,
-        r#"{"other":{"port":1234},"yckr":{"root":"../data","shard":{"width":2}}}"#,
+        r#"{"other":{"port":1234},"byckr":{"root":"../data","shard":{"width":2}}}"#,
     );
     let output = fixture.run(&[
         Fixture::EXECUTE,
@@ -90,7 +90,7 @@ fn application_root_replaces_environment_and_is_relative_to_config() {
 #[test]
 fn flat_configuration_key_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":{"shard_width":2}}"#);
+    let output = fixture.invalid_config(r#"{"byckr":{"shard_width":2}}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -98,7 +98,7 @@ fn flat_configuration_key_fails_without_creating_data() {
 #[test]
 fn oversized_shard_width_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":{"shard":{"width":9}}}"#);
+    let output = fixture.invalid_config(r#"{"byckr":{"shard":{"width":9}}}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -106,7 +106,7 @@ fn oversized_shard_width_fails_without_creating_data() {
 #[test]
 fn zero_shard_width_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":{"shard":{"width":0}}}"#);
+    let output = fixture.invalid_config(r#"{"byckr":{"shard":{"width":0}}}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -114,7 +114,7 @@ fn zero_shard_width_fails_without_creating_data() {
 #[test]
 fn string_strict_flag_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":{"strict":"false"}}"#);
+    let output = fixture.invalid_config(r#"{"byckr":{"strict":"false"}}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -122,7 +122,7 @@ fn string_strict_flag_fails_without_creating_data() {
 #[test]
 fn duplicate_root_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":{"root":"a","root":"b"}}"#);
+    let output = fixture.invalid_config(r#"{"byckr":{"root":"a","root":"b"}}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -130,7 +130,7 @@ fn duplicate_root_fails_without_creating_data() {
 #[test]
 fn null_configuration_fails_without_creating_data() {
     let fixture = Fixture::new();
-    let output = fixture.invalid_config(r#"{"yckr":null}"#);
+    let output = fixture.invalid_config(r#"{"byckr":null}"#);
     assert!(!output.status.success());
     assert!(!fixture.0.join(Fixture::DEFAULT_ROOT).exists());
 }
@@ -167,7 +167,7 @@ fn secret_references_are_explicit_fail_closed_and_do_not_leak() {
     let fixture = Fixture::new();
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${BYCKR_CONFIG_TEST_SECRET}"}}"#,
+        r#"{"byckr":{"root":"${BYCKR_CONFIG_TEST_SECRET}"}}"#,
     );
     fixture.write(
         Fixture::SECRETS_FILE,
@@ -187,7 +187,7 @@ fn secret_references_are_explicit_fail_closed_and_do_not_leak() {
     assert!(!fixture.0.join(Fixture::FILE_SECRET).exists());
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${BYCKR_MISSING_CONFIG_TEST_SECRET}"}}"#,
+        r#"{"byckr":{"root":"${BYCKR_MISSING_CONFIG_TEST_SECRET}"}}"#,
     );
     let output = fixture.run(&[
         Fixture::EXECUTE,
@@ -203,7 +203,7 @@ fn adjacent_dotenv_is_not_a_global_environment_loader() {
     let fixture = Fixture::new();
     fixture.write(
         Fixture::APPLICATION_FILE,
-        r#"{"yckr":{"root":"${BYCKR_CONFIG_FILE_ONLY}"}}"#,
+        r#"{"byckr":{"root":"${BYCKR_CONFIG_FILE_ONLY}"}}"#,
     );
     fixture.write(
         Fixture::SECRETS_FILE,
@@ -271,7 +271,7 @@ impl Fixture {
     fn prepare_override(&self, persistent: bool) {
         self.write(
             Fixture::APPLICATION_FILE,
-            r#"{"yckr":{"root":"unused","shard":{"width":2}}}"#,
+            r#"{"byckr":{"root":"unused","shard":{"width":2}}}"#,
         );
         let root = self.0.join(Fixture::SELECTED_ROOT);
         let create = Fixture::CREATE_COLLECTION;
@@ -332,7 +332,7 @@ impl Fixture {
     fn invalid_secret(&self, source: &str) -> Output {
         self.write(
             Fixture::APPLICATION_FILE,
-            r#"{"yckr":{"encryption":{"key":"${CONFIG_KEY}"},"cipher":{"salt":"${CONFIG_SALT}"}}}"#,
+            r#"{"byckr":{"encryption":{"key":"${CONFIG_KEY}"},"cipher":{"salt":"${CONFIG_SALT}"}}}"#,
         );
         self.write(Fixture::SECRETS_FILE, source);
         self.run(&[

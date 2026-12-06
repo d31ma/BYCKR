@@ -255,8 +255,8 @@ One explicit setting, in three forms. Any one of them turns it on:
 | Form                 | Name                     | Values                                                                                                    |
 | -------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | CLI flag             | `--allow-system-disk`    | no value                                                                                                  |
-| Environment variable | `YCKR_ALLOW_SYSTEM_DISK` | `1` or `true` turn it on; unset, empty, `0` or `false` leave it off; any other value is an error at start |
-| Config key           | `yckr.allowSystemDisk`   | `true` or `false`                                                                                         |
+| Environment variable | `YCKR_ALLOW_SYSTEM_DISK` | test switch only, not a product setting (it moves to `application.test.json` in BY-SETTINGS2): `1` or `true` turn it on; unset, empty, `0` or `false` leave it off; any other value is an error at start |
+| Config key           | `byckr.allowSystemDisk`   | `true` or `false`                                                                                         |
 
 - The flag is a global option, like `--root`: it works with every command
   that opens a root, including `exec --loop`, `exec --request` and
@@ -276,7 +276,7 @@ One explicit setting, in three forms. Any one of them turns it on:
     ```
 
     `<source>` is `--allow-system-disk`, `YCKR_ALLOW_SYSTEM_DISK=1` or
-    `yckr.allowSystemDisk` (the first that is on, in that order). The
+    `byckr.allowSystemDisk` (the first that is on, in that order). The
     handshake also shows it, as `placement:"systemDiskAllowed"`. So nobody
     runs a server with the opt-out on without seeing it.
 
@@ -294,8 +294,7 @@ An app that keeps BYCKR data in its own per-app data folder declares it:
 | Form                 | Name                                                                    | Value        |
 | -------------------- | ----------------------------------------------------------------------- | ------------ |
 | CLI flag             | `--app-id <id>`                                                         | the app's id |
-| Environment variable | `YCKR_APP_ID`                                                           | the app's id |
-| Config key           | `yckr.appId`                                                            | the app's id |
+| Config key           | `byckr.appId`                                                            | the app's id |
 | Library              | `RootPlacement::AppOwned(AppId)`, installed for the process (section 5) | the app's id |
 
 The flag wins over the environment variable, which wins over the config key.
@@ -352,9 +351,8 @@ BYCKR root <path> is on the system disk (<disk>). A BYCKR server keeps its
 data on another local disk: a disk under /Volumes on macOS, a mounted disk
 such as /mnt/<disk> on Linux, or a drive other than the Windows drive on
 Windows. To use the system disk anyway (tests, CI, a laptop), pass
---allow-system-disk, set YCKR_ALLOW_SYSTEM_DISK=1 or set
-yckr.allowSystemDisk to true. An app that keeps its data in its own data
-folder passes --app-id <id> (YCKR_APP_ID, yckr.appId).
+--allow-system-disk or set byckr.allowSystemDisk to true. An app that keeps
+its data in its own data folder passes --app-id <id> or sets byckr.appId.
 ```
 
 The message is one line in the error frame; it is wrapped here only for
@@ -391,10 +389,10 @@ pub struct PlacementSettings {
   result the placement of every root the process opens. The CLI does this
   once, when it loads its configuration.
 - A host that installs nothing gets `RootPlacement::current()`, which reads
-  `YCKR_ALLOW_SYSTEM_DISK` and `YCKR_APP_ID` alone. So every library open
+  `YCKR_ALLOW_SYSTEM_DISK` alone. So every library open
   (`NativeRoot`, `NativeWriteRoot`, `RootLease`, the `byckr` crate) and the C
   ABI (ADR 0026) follow the environment without code in the host; a C ABI
-  host on a desktop sets `YCKR_APP_ID` for app mode.
+  host on a desktop passes the app id option for app mode.
 - `RootFilesystem::admit(path, profile)` keeps its signature and runs the
   rule after the network check. `RootFilesystem::describe(path)` reports
   the same without refusing, for the handshake, and
@@ -438,8 +436,7 @@ opt-out on in the parent environment:
 
 - unit tests pass `RootPlacement` explicitly, with fake disk descriptions,
   so the environment is never read;
-- CLI tests start `byckr` with `env_remove("YCKR_ALLOW_SYSTEM_DISK")` and
-  `env_remove("YCKR_APP_ID")`, with no `--allow-system-disk` or `--app-id`,
+- CLI tests start `byckr` with `env_remove("YCKR_ALLOW_SYSTEM_DISK")`, with no `--allow-system-disk` or `--app-id`,
   and with `--config` pointing at a test `application.json` that sets neither
   key (so a stray `./application.json` cannot turn it on);
 - one test proves this: with `YCKR_ALLOW_SYSTEM_DISK=1` set in the test
@@ -529,16 +526,18 @@ Who must act before upgrading:
     - a folder root: copy it with its extended attributes (macOS `ditto
 <old> <new>`, Linux `cp -a` or `rsync -aHAX`, Windows `robocopy <old>
 <new> /E /COPY:DATSO /DCOPY:DAT`);
-    - point `yckr.root` (or `--root`) at the new place, and run `byckr verify
+    - point `byckr.root` (or `--root`) at the new place, and run `byckr verify
 <collection>` for each collection.
 
-    Or keep it there and set `yckr.allowSystemDisk: true` (or the flag, or
-    the environment variable).
+    Or keep it there and set `byckr.allowSystemDisk: true` (or pass the
+    flag).
 
-2. **Tests, CI and laptops.** Set `YCKR_ALLOW_SYSTEM_DISK=1` in the test or
-   CI environment.
+2. **Tests, CI and laptops.** Laptops pass `--allow-system-disk` or set
+   `byckr.allowSystemDisk`. The test setup turns on the test switch
+   `YCKR_ALLOW_SYSTEM_DISK=1`; it is not a product setting and moves to
+   `application.test.json` in BY-SETTINGS2.
 3. **Desktop apps** that keep data in their own data folder: pass the app
-   id (`--app-id`, `YCKR_APP_ID`, `yckr.appId`, or the library and C ABI
+   id (`--app-id`, `byckr.appId`, or the library and C ABI
    option). Mobile apps need nothing.
 4. **Linux roots on tmpfs:** move them to a disk, or use the opt-out.
 
@@ -568,10 +567,9 @@ Known users on 2026-11-14:
   A disk image counts as its disk, but an image whose file is on the system
   disk is refused too (on macOS BYCKR asks `/usr/bin/hdiutil`).
   To keep using the system disk (tests, CI, a laptop), pass
-  `--allow-system-disk`, set `YCKR_ALLOW_SYSTEM_DISK=1` or set
-  `yckr.allowSystemDisk` to `true`; BYCKR then prints one warning line on
+  `--allow-system-disk` or set `byckr.allowSystemDisk` to `true`; BYCKR then prints one warning line on
   stderr saying the check is off. A desktop app that keeps its data in its
-  own data folder passes `--app-id <id>` (`YCKR_APP_ID`, `yckr.appId`);
+  own data folder passes `--app-id <id>` (`byckr.appId`);
   iOS and Android apps need nothing. Network roots stay refused
   (`EREMOTEROOT`, ADR 0029); the EFS profile works as before. See the
   migration note in ADR 0032.

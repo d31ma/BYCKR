@@ -50,7 +50,6 @@ impl Place {
             .args(["exec", "--loop", "--root"])
             .arg(root)
             .args(flags)
-            .env_remove("YCKR_ROOT")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -76,7 +75,6 @@ impl Place {
             .arg(root)
             .args(["--deadline-ms", "10000", "--cleanup-reserve-ms", "200"])
             .args(["--request", &request.to_string()])
-            .env_remove("YCKR_ROOT")
             .output()
             .unwrap();
         serde_json::from_str(String::from_utf8_lossy(&output.stdout).trim_end()).unwrap()
@@ -236,7 +234,6 @@ fn refuses_an_existing_root(place: &Place) {
         .args(["exec", "--root"])
         .arg(&root)
         .args(["--request", &Place::create_collection().to_string()])
-        .env_remove("YCKR_ROOT")
         .output()
         .unwrap();
     let frame: Value = serde_json::from_slice(&output.stdout).unwrap();

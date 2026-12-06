@@ -353,9 +353,7 @@ async function lambdaSmoke() {
             '--vpc-config',
             `SubnetIds=${subnet},SecurityGroupIds=${group}`,
             '--file-system-configs',
-            `Arn=${accessPoint.AccessPointArn},LocalMountPath=/mnt/state`,
-            '--environment',
-            'Variables={YCKR_ROOT=/mnt/state/root}'
+            `Arn=${accessPoint.AccessPointArn},LocalMountPath=/mnt/state`
         )
         const invoke = async (request) => {
             const out = join(context, `response-${crypto.randomUUID()}.json`)

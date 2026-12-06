@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
  * @typedef {{ runtimeVersion: string, commit: string, buildKind: string, buildTarget: string }} BuildIdentity
  * @typedef {{ sha256: string, rustc: string, target: string, glibc?: string, identity: BuildIdentity }} LaneReport
  * @typedef {{ file: string, alias: string, sha256: string, bytes: number, rustc: string, rustTarget: string, version: string, buildTarget: string, glibc?: string }} PlatformEntry
- * @typedef {{ mode: string, commit: string, platform: string, out: string, logs: string, gateLog: string, ungated: boolean, contains: string[] }} Options
+ * @typedef {{ mode: string, commit: string, platform: string, out: string, logs: string, gateLog: string, ungated: boolean, contains: string[], buildsRoot: string, clone: string }} Options
  * @typedef {{ gateLog: string, contains: string[] }} Provenance
  * @typedef {{ root: string, clone: string, worktree: string, target: string, colimaEnvironment: string, logRoot: string }} Settings
  * @typedef {{ cwd?: string, env?: Record<string, string | undefined>, log?: string, prefix?: string }} StreamOptions
@@ -90,14 +90,24 @@ export class PublishDevBuild {
     static LANE_REPORT = 'lane.json'
     static SSH_FAILURE = 255
     static SSH_RETRY_MILLISECONDS = 30000
-    static OPTION_FLAGS = ['--lane', '--sha', '--out', '--logs', '--gate-log', '--contains']
+    static OPTION_FLAGS = [
+        '--lane',
+        '--sha',
+        '--out',
+        '--logs',
+        '--gate-log',
+        '--contains',
+        '--builds-root',
+        '--clone'
+    ]
     static UNGATED_FLAG = '--ungated'
     static SIGNAL_EXIT = 143
     static USAGE =
         'Usage: bun scripts/ci/publish-dev-build.mjs <develop commit> (--gate-log <file> | --ungated)\n' +
-        '           [--contains <commit>]...\n' +
+        '           [--contains <commit>]... [--builds-root <folder>] [--clone <repository>]\n' +
         'Builds fylo for macos-arm64, linux-arm64 and windows-arm64 and publishes them to\n' +
-        '$FYLO_DEV_BUILDS_ROOT/<sha> (default ~/Developer/AnvilTargets/fylo-builds/<sha>).'
+        '<builds root>/<sha> (default ~/Developer/AnvilTargets/fylo-builds/<sha>).\n' +
+        '--clone names the git clone the commit is read from (default ~/Developer/AnvilTargets/git/FYLO).'
     static SCRIPT = fileURLToPath(import.meta.url)
     static SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url))
     static HOME = homedir()
@@ -124,25 +134,24 @@ export class PublishDevBuild {
             logs: '',
             gateLog: '',
             ungated: false,
-            contains: []
+            contains: [],
+            buildsRoot: '',
+            clone: ''
         }
         PublishDevBuild.#readArguments(argv, options)
         PublishDevBuild.#requireOptions(options)
         return options
     }
 
-    /** @returns {Settings} */
-    static settings() {
+    /**
+     * @param {Options} options
+     * @returns {Settings}
+     */
+    static settings(options) {
         const anvil = path.join(PublishDevBuild.HOME, 'Developer', 'AnvilTargets')
         return {
-            root: PublishDevBuild.#environment(
-                ['BYCKR_DEV_BUILDS_ROOT', 'FYLO_DEV_BUILDS_ROOT'],
-                path.join(anvil, 'fylo-builds')
-            ),
-            clone: PublishDevBuild.#environment(
-                ['BYCKR_PUBLISH_CLONE', 'FYLO_PUBLISH_CLONE'],
-                path.join(anvil, 'git', 'FYLO')
-            ),
+            root: options.buildsRoot || path.join(anvil, 'fylo-builds'),
+            clone: options.clone || path.join(anvil, 'git', 'FYLO'),
             worktree: path.join(anvil, 'work', 'FYLO', 'publish-build'),
             target: path.join(anvil, 'targets', 'publish'),
             colimaEnvironment: path.join(
@@ -306,7 +315,7 @@ export class PublishDevBuild {
      * @returns {Promise<number>}
      */
     static async #publish(options) {
-        const settings = PublishDevBuild.settings()
+        const settings = PublishDevBuild.settings(options)
         await mkdir(settings.root, { recursive: true })
         await PublishDevBuild.refuseProductionVolume(settings.root)
         const commit = PublishDevBuild.#resolveCommit(settings.clone, options.commit)
@@ -435,7 +444,7 @@ export class PublishDevBuild {
      * @returns {Promise<LaneReport>}
      */
     static async #macLane(options) {
-        const settings = PublishDevBuild.settings()
+        const settings = PublishDevBuild.settings(options)
         PublishDevBuild.#requireHead(settings.worktree, options.commit)
         const binary = path.join(options.out, 'fylo')
         await PublishDevBuild.#checkedStream(
@@ -465,7 +474,7 @@ export class PublishDevBuild {
      * @returns {Promise<LaneReport>}
      */
     static async #linuxLane(options) {
-        const settings = PublishDevBuild.settings()
+        const settings = PublishDevBuild.settings(options)
         const colimaLog = path.join(options.logs, 'colima.log')
         const environment = PublishDevBuild.#dockerEnvironment(settings.colimaEnvironment)
         try {
@@ -852,6 +861,12 @@ export class PublishDevBuild {
                 break
             case '--contains':
                 options.contains.push(value)
+                break
+            case '--builds-root':
+                options.buildsRoot = path.resolve(value)
+                break
+            case '--clone':
+                options.clone = path.resolve(value)
                 break
             default:
                 options.logs = path.resolve(value)
@@ -1273,16 +1288,6 @@ export class PublishDevBuild {
         const fallback = path.join(PublishDevBuild.HOME, 'Library', 'Logs', 'local')
         if (process.env.LOG_ROOT) return process.env.LOG_ROOT
         return spawnSync('test', ['-w', anvil]).status === 0 ? anvil : fallback
-    }
-
-    /**
-     * @param {string[]} names
-     * @param {string} fallback
-     * @returns {string}
-     */
-    static #environment(names, fallback) {
-        const name = names.find((candidate) => process.env[candidate])
-        return name === undefined ? fallback : String(process.env[name])
     }
 
     /**

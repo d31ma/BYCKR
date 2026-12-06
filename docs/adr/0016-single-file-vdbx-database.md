@@ -566,7 +566,7 @@ When enabled at creation (`byckr create db.vdbx --encrypt`, or
 `encryption: { file: true }` in `application.json`):
 
 - the file key is derived with HKDF-SHA256, built on the existing `hmac` and
-  `sha2` crates, from the secret named by `yckr.encryption.key` and a random
+  `sha2` crates, from the secret named by `byckr.encryption.key` and a random
   32-byte salt stored in the superblock;
 - every record frame, the collection directory, dictionaries and snapshot
   extents are sealed with **AES-256-GCM** (the `aes-gcm` crate the engine
@@ -592,7 +592,7 @@ loses the database; `byckr unpack` to a directory root stays the way to keep a
 plain copy.
 
 The key is rotated with `byckr rekey db.vdbx --new-key '${NAME}'`, which names
-the new secret the way `yckr.encryption.key` names the current one: an
+the new secret the way `byckr.encryption.key` names the current one: an
 environment variable, or a `.env` file beside the configuration; a literal key
 on the command line is refused. A rekey is a `byckr pack` of the database into
 itself. It takes the database exclusively, as `byckr compact --shrink` does,

@@ -41,7 +41,7 @@ of two keys:
 
 - **The secret as bytes** (`Uint8Array`, `ArrayBuffer`, a typed-array view,
   or a string taken as its UTF-8 bytes), at least 32 bytes. It is the same
-  secret native `yckr.encryption.key` names, so a file moves between native
+  secret native `byckr.encryption.key` names, so a file moves between native
   and the browser with no conversion. The engine derives the file key from
   it, as native does.
 - **A non-extractable HKDF `CryptoKey`** with the `deriveBits` usage,

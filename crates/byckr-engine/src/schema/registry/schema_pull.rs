@@ -9,7 +9,7 @@ use crate::EngineError;
 use crate::schema::schema_paths::SchemaPaths;
 
 /// `byckr schema pull`: write a collection's registry back out as the
-/// `yckr.schema` folder layout, so it can be edited and pushed again.
+/// `byckr.schema` folder layout, so it can be edited and pushed again.
 pub(crate) struct SchemaPull;
 
 impl SchemaPull {

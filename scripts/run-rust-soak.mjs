@@ -56,7 +56,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 try {
     await buildBinary()
     await snapshotBinary()
-    await writeFile(configuration, '{"yckr":{}}\n')
+    await writeFile(configuration, '{"byckr":{}}\n')
     await seedRoot()
     initialBytes = await directoryBytes(root)
     client = await openClient()

@@ -415,7 +415,7 @@ source of truth, and the durability promise above.
   cannot also fail the apply that leads there. The crash matrix gains raw-file
   `set-access`, `delete` and `restore` scenarios, which keep the journal's
   access and move failpoints covered.
-- **Setting.** The setting is `yckr.durability` in `application.json`:
+- **Setting.** The setting is `byckr.durability` in `application.json`:
   `"process"` (the default) or `"power-loss"`.
 
 ## Consequences

@@ -61,13 +61,13 @@
             "minimum": 0
         },
         "heartbeatMillis": {
-            "description": "The owner's heartbeat interval in milliseconds. Default 5000 (YCKR_LEASE_HEARTBEAT_SECONDS).",
+            "description": "The owner's heartbeat interval in milliseconds. Default 5000 (byckr.lease.heartbeatSeconds).",
             "type": "integer",
             "minimum": 10,
             "maximum": 86400000
         },
         "takeoverMillis": {
-            "description": "The owner's takeover time in milliseconds. Default 20000 (YCKR_LEASE_TAKEOVER_SECONDS). Greater than heartbeatMillis. A taker waits the longer of its own takeover time and this one.",
+            "description": "The owner's takeover time in milliseconds. Default 20000 (byckr.lease.takeoverSeconds). Greater than heartbeatMillis. A taker waits the longer of its own takeover time and this one.",
             "type": "integer",
             "minimum": 11,
             "maximum": 86400000

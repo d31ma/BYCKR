@@ -20,7 +20,7 @@ use crate::{EngineErrorCode, WriteEngine};
 const COLLECTION: &str = "corpus";
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
-/// A root and a `yckr.schema` folder, removed on drop.
+/// A root and a `byckr.schema` folder, removed on drop.
 struct Fixture {
     parent: PathBuf,
 }
@@ -368,7 +368,7 @@ fn a_recorded_validation_mode_without_a_registry_is_unavailable() {
     let fixture = Fixture::new();
     let engine = WriteEngine::open(fixture.root()).unwrap();
     create_collection(&engine);
-    // A browser has no `yckr.schema` folder to look in, but a collection
+    // A browser has no `byckr.schema` folder to look in, but a collection
     // whose descriptor asks for validation is meant to have a schema.
     for mode in [ValidationMode::Strict, ValidationMode::Warn] {
         engine.set_validation_mode(COLLECTION, mode).unwrap();

@@ -153,9 +153,9 @@ with `EREMOTEROOT` (not retryable) before it writes anything: at startup with
 EFS profile is admitted there as before.
 
 A local root on the system disk is refused the same way, with `ESYSTEMDISK`
-(not retryable), unless the opt-out (`--allow-system-disk`,
-`YCKR_ALLOW_SYSTEM_DISK=1`, `yckr.allowSystemDisk`) or app mode (`--app-id`,
-`YCKR_APP_ID`, `yckr.appId`) admits it
+(not retryable), unless the opt-out (`--allow-system-disk` or
+`byckr.allowSystemDisk`) or app mode (`--app-id`,
+`byckr.appId`) admits it
 ([ADR 0032](../../../docs/adr/0032-primary-root-on-a-data-disk.md)). The
 refusal is always an error frame on stdout: the first frame with
 `--exclusive-root`, otherwise the first request that opens the root; a
@@ -164,7 +164,7 @@ handshake alone opens no root and answers `ok`. `rootLock` reports
 default root, a remote root, the opt-out, app mode, or BYCKR could not tell)
 and `placement`, why the root is admitted (`dataDisk`, `systemDiskAllowed`,
 `appOwned`), or `null` when it would be refused. An invalid
-`YCKR_ALLOW_SYSTEM_DISK` value or app id stops the CLI at start with a
+app id stops the CLI at start with a
 message on stderr and exit code 1.
 
 A root whose parent folder is not a mount point is refused the same way,
@@ -304,7 +304,7 @@ folder root.
 `--temp-cache <off|auto|on>` (default `auto`), `--temp-cache-bytes <n>`
 (default 256 MiB, never more than half the free space) and
 `--temp-cache-dir <path>` set it for every `exec` mode, as do
-`yckr.tempCache.mode`, `.bytes` and `.dir` in `application.json`. A request
+`byckr.tempCache.mode`, `.bytes` and `.dir` in `application.json`. A request
 never changes them. The cache folder is `fylo-cache-v1` in the base folder
 (`fylo-cache-v1-<uid>` on Linux and Android). It is private to the OS user:
 mode `0700` (Windows: a protected DACL for the current user only). A folder
@@ -331,8 +331,8 @@ partial files and the last sweep; `byckr cache clear` deletes the folder.
 
 Access control is per application identity on protected `.vdbx` databases
 (ADR 0021). The session opens databases as the identity its configuration
-names (`yckr.identity` or `YCKR_IDENTITY`, pinned with `yckr.trustAnchor` or
-`YCKR_TRUST_ANCHOR`, or `--identity` and `--trust-anchor`); a request never
+names (`byckr.identity`, pinned with `byckr.trustAnchor`, or `--identity` and
+`--trust-anchor`); a request never
 names one.
 
 Every handshake reports top-level `identity`: `null` when no identity is

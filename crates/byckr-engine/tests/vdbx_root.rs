@@ -199,7 +199,7 @@ fn the_engine_answers_range_queries_from_a_database_index() {
     );
 }
 
-/// Write version `label` of `collection` into the `yckr.schema` folder at
+/// Write version `label` of `collection` into the `byckr.schema` folder at
 /// `folder`, with the manifest listing `versions` and, for a version after
 /// the first, the migration from the one before.
 fn author(

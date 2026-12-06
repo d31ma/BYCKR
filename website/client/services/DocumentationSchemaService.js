@@ -1,6 +1,6 @@
 @Service
 export default class DocumentationSchemaService {
-    layoutCode = `<yckr.schema>/
+    layoutCode = `<byckr.schema>/
   <collection>/
     manifest.json          # { current, versions: [{ v, sha256?, addedAt? }] }
     history/

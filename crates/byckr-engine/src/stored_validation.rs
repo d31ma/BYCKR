@@ -21,7 +21,7 @@ impl WriteEngine {
     /// stored validator, or its stored bytes are refused.
     ///
     /// A collection without a registry can only have a schema in a
-    /// `yckr.schema` folder, which would have to be compiled, so it is
+    /// `byckr.schema` folder, which would have to be compiled, so it is
     /// refused when the attached folder may hold one (a folder this build
     /// cannot inspect, as in a browser, counts as holding one) and when its
     /// descriptor records `strict` or `warn`, which only a collection meant
@@ -58,7 +58,7 @@ impl WriteEngine {
         {
             return Err(EngineError::schema_unavailable(format!(
                 "collection {collection} has no schema registry, and a build without a regex \
-                 compiler cannot compile a yckr.schema folder; push the schema into the \
+                 compiler cannot compile a byckr.schema folder; push the schema into the \
                  registry with a native build (byckr schema push)"
             )));
         }

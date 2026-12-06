@@ -315,8 +315,8 @@ Per-record access was removed. No shim sends a `uid`, `gid`, `groups`, or
 
 Access is now granted per application identity on a protected `.vdbx`
 database. The shim's `byckr` process opens the database as one identity. Set the
-identity with `yckr.identity` in `application.json` or with `YCKR_IDENTITY`,
-and pin the expected signer with `yckr.trustAnchor` or `YCKR_TRUST_ANCHOR`. An
+identity with `byckr.identity` in `application.json` or with `--identity`,
+and pin the expected signer with `byckr.trustAnchor` or `--trust-anchor`. An
 administrator grants each identity `read`, `write`, or `admin` with
 `byckr access grant`. To move an existing root, see
 [Migrating to protected databases](../docs/migrating-to-protected-databases.md).
@@ -347,7 +347,7 @@ console.log(identity.runtimeVersion, identity.commit, identity.machine)
 ```
 
 Every binary-backed shim accepts an optional `application.json` configuration
-path. Settings live under `byckr`, with nested keys such as `yckr.shard.width`.
+path. Settings live under `byckr`, with nested keys such as `byckr.shard.width`.
 The former `env` file/map option is replaced by `config`:
 
 | SDK             | Configuration                                                                  |

@@ -8,8 +8,8 @@ use super::placement_settings::PlacementSettings;
 ///
 /// The CLI resolves it once from its flags, the environment and its
 /// configuration file, and installs it. A library host that installs
-/// nothing gets the environment alone: `YCKR_ALLOW_SYSTEM_DISK` and
-/// `YCKR_APP_ID`.
+/// nothing gets the environment alone: `YCKR_ALLOW_SYSTEM_DISK`. The app
+/// id comes only from a flag or `byckr.appId`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RootPlacement {
     /// The default: a local disk that is not the system disk.
@@ -23,14 +23,12 @@ pub enum RootPlacement {
 impl RootPlacement {
     /// The opt-out's environment variable.
     pub const ALLOW_VARIABLE: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
-    /// App mode's environment variable.
-    pub const APP_ID_VARIABLE: &'static str = "YCKR_APP_ID";
 
     /// Resolve `settings` and the variables `environment` returns.
     ///
     /// The opt-out is on when the flag, the environment variable or the
     /// configuration key turns it on. The app id comes from the flag, else
-    /// the environment variable, else the configuration key. The opt-out
+    /// the configuration key. The opt-out
     /// wins over app mode.
     ///
     /// # Errors
@@ -43,7 +41,7 @@ impl RootPlacement {
     ) -> Result<Self, String> {
         let allow_environment = Self::allow_value(environment(Self::ALLOW_VARIABLE).as_deref())?;
         let source = Self::opt_out_source(settings, allow_environment);
-        let app_id = Self::app_id(settings, environment(Self::APP_ID_VARIABLE))?;
+        let app_id = Self::app_id(settings)?;
         Ok(Self::choose(source, app_id))
     }
 
@@ -100,15 +98,10 @@ impl RootPlacement {
         .find_map(|(on, source)| on.then_some(source))
     }
 
-    fn app_id(
-        settings: &PlacementSettings,
-        environment: Option<String>,
-    ) -> Result<Option<AppId>, String> {
-        let environment = environment.filter(|text| !text.is_empty());
+    fn app_id(settings: &PlacementSettings) -> Result<Option<AppId>, String> {
         let text = settings
             .app_id_flag
             .clone()
-            .or(environment)
             .or_else(|| settings.app_id_config.clone());
         text.map(|text| AppId::parse(&text)).transpose()
     }
@@ -225,7 +218,7 @@ mod tests {
     }
 
     #[test]
-    fn the_app_id_flag_wins_over_the_environment_and_the_config() {
+    fn the_app_id_flag_wins_over_the_config_and_the_environment_is_ignored() {
         let settings = PlacementSettings {
             app_id_flag: Some("com.example.flag".to_owned()),
             app_id_config: Some("com.example.config".to_owned()),
@@ -241,10 +234,6 @@ mod tests {
         };
         assert_eq!(
             resolve(&config, &[("YCKR_APP_ID", "com.example.environment")]),
-            RootPlacement::AppOwned(AppId::parse("com.example.environment").unwrap())
-        );
-        assert_eq!(
-            resolve(&config, &[]),
             RootPlacement::AppOwned(AppId::parse("com.example.config").unwrap())
         );
     }
@@ -264,11 +253,11 @@ mod tests {
 
     #[test]
     fn an_invalid_app_id_is_an_error() {
-        let error = RootPlacement::resolve(
-            &PlacementSettings::default(),
-            with(&[("YCKR_APP_ID", "../escape")]),
-        )
-        .unwrap_err();
+        let settings = PlacementSettings {
+            app_id_config: Some("../escape".to_owned()),
+            ..PlacementSettings::default()
+        };
+        let error = RootPlacement::resolve(&settings, with(&[])).unwrap_err();
         assert!(error.contains("app id"));
     }
 }

@@ -1,6 +1,6 @@
 //! Schema registry administration for the write engine: `byckr schema push`
-//! and `pull`, the one-time import of a `yckr.schema` folder, and
-//! `yckr.schema.autoPush` (ADR 0017 section 3).
+//! and `pull`, the one-time import of a `byckr.schema` folder, and
+//! `byckr.schema.autoPush` (ADR 0017 section 3).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -18,11 +18,11 @@ use crate::{EngineError, EngineErrorCode, WriteEngine};
 impl WriteEngine {
     /// The actor a push records when its caller names none.
     const PUSH_ACTOR: &'static str = "byckr schema push";
-    const AUTO_PUSH_ACTOR: &'static str = "yckr.schema autoPush";
+    const AUTO_PUSH_ACTOR: &'static str = "byckr.schema autoPush";
 
     /// `collection`'s head version in the root's schema registry, or `None`
     /// when the collection has no registry and its schemas come from the
-    /// `yckr.schema` folder.
+    /// `byckr.schema` folder.
     pub(crate) fn registry_head(
         &self,
         collection: &str,
@@ -30,13 +30,13 @@ impl WriteEngine {
         self.registry.head(collection).map_err(EngineError::schema)
     }
 
-    /// The configured `yckr.schema` folder, if any.
+    /// The configured `byckr.schema` folder, if any.
     #[must_use]
     pub fn schema_folder(&self) -> Option<&Path> {
         self.schema.as_deref().map(SchemaTools::schema_dir)
     }
 
-    /// `byckr schema push`: commit each version of the `yckr.schema` folder
+    /// `byckr schema push`: commit each version of the `byckr.schema` folder
     /// (`schema_dir`, else the configured one) that `collection`'s registry
     /// lacks, in manifest order, after migrating the collection's documents
     /// to the new head and validating them there.
@@ -204,7 +204,7 @@ impl WriteEngine {
     }
 
     /// `byckr schema pull`: write `collection`'s registry to `out` in the
-    /// `yckr.schema` folder layout.
+    /// `byckr.schema` folder layout.
     ///
     /// # Errors
     ///
@@ -214,9 +214,9 @@ impl WriteEngine {
         SchemaPull::run(&self.registry, collection, out)
     }
 
-    /// What an opening write engine does with its `yckr.schema` folder: the
+    /// What an opening write engine does with its `byckr.schema` folder: the
     /// one-time import into the root's registry, then, under
-    /// `yckr.schema.autoPush`, a push of every folder collection the root
+    /// `byckr.schema.autoPush`, a push of every folder collection the root
     /// has. Without a folder this does nothing.
     ///
     /// # Errors
@@ -295,7 +295,7 @@ impl WriteEngine {
         if let (Some(schema), Some(label)) = (self.schema.as_deref(), label.as_deref()) {
             match schema.current_version(collection) {
                 Ok(Some(folder)) if folder != label => warnings.push(format!(
-                    "the yckr.schema folder's current version of {collection} is {folder}, \
+                    "the byckr.schema folder's current version of {collection} is {folder}, \
                      but the schema registry's head is {label}; run byckr schema push or pull"
                 )),
                 Ok(_) => {}

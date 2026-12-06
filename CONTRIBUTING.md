@@ -93,8 +93,9 @@ or pass `--ungated` to publish a commit whose gates have not run; exactly one
 is required. `--contains` records an earlier commit whose changes the build
 includes (it must be an ancestor of the commit).
 
-It writes one folder per commit, under `$BYCKR_DEV_BUILDS_ROOT` (default
-`~/Developer/AnvilTargets/fylo-builds`):
+It reads the commit from the git clone `--clone <repository>` names (default
+`~/Developer/AnvilTargets/git/FYLO`) and writes one folder per commit under
+`--builds-root <folder>` (default `~/Developer/AnvilTargets/fylo-builds`):
 
 ```text
 <full sha>/macos-arm64/fylo        <full sha>/macos-arm64/fylo.sha256
@@ -134,11 +135,14 @@ Logs go to `$LOG_ROOT/BYCKR/publish-<time>-<short sha>/`. The script's tests are
 BYCKR refuses a root on the system disk
 ([ADR 0032](docs/adr/0032-primary-root-on-a-data-disk.md)), and the tests open
 their roots in the temp folder, on the system disk. So the repository turns
-the opt-out (`YCKR_ALLOW_SYSTEM_DISK=1`) on for its own commands:
-`.cargo/config.toml` for every cargo command, `bunfig.toml` (through
-`tests/setup/allow-system-disk.js`) for every bun command,
-`playwright.config.mjs` for the browser tests, and the GitHub workflows for
-CI. This includes `cargo run` of the `byckr` server in a checkout, which then
+the opt-out on for its own commands. The test settings are
+`application.test.json` (committed, `"byckr": { "allowSystemDisk": true }`)
+and an optional `application.test.local.json` (ignored by git; its values
+win). `bunfig.toml` (through `tests/setup/allow-system-disk.js`) and
+`playwright.config.mjs` read them and pass the value to child processes as the
+test switch `YCKR_ALLOW_SYSTEM_DISK`. `.cargo/config.toml` and the GitHub
+workflows still set that switch directly. The switch is for tests only, not a
+product setting; it moves into the test settings in BY-SETTINGS2. This includes `cargo run` of the `byckr` server in a checkout, which then
 prints `BYCKR warning: system-disk check disabled by YCKR_ALLOW_SYSTEM_DISK=1`
 on stderr. Run a real server from a built release binary, not from
 `cargo run` in a checkout. Tests of the rule itself start `byckr` with the
