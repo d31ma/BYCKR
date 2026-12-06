@@ -25,14 +25,10 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(label: &str) -> Self {
-        let path = std::env::temp_dir().join(format!(
-            "byckr-vdbx-objects-{label}-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let path = byckr_test_support::TestFolder::unique_in(
+            &std::env::temp_dir(),
+            &format!("byckr-vdbx-objects-{label}"),
+        );
         fs::create_dir(&path).unwrap();
         Self(path)
     }

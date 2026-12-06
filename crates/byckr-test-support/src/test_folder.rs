@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -28,7 +28,14 @@ impl TestFolder {
     /// together would share one folder.
     #[must_use]
     pub fn unique(prefix: &str) -> PathBuf {
-        Self::path().join(format!(
+        Self::unique_in(&Self::path(), prefix)
+    }
+
+    /// [`Self::unique`] in `base` instead of the test folder, for tests that
+    /// let an environment variable choose their folder.
+    #[must_use]
+    pub fn unique_in(base: &Path, prefix: &str) -> PathBuf {
+        base.join(format!(
             "{prefix}-{}-{}-{}",
             std::process::id(),
             Self::next_number(),
@@ -83,6 +90,21 @@ mod tests {
             TestFolder::unique("inside").parent(),
             Some(TestFolder::path().as_path())
         );
+    }
+
+    #[test]
+    fn two_unique_folders_in_one_base_differ() {
+        let base = std::path::Path::new("/base");
+        assert_ne!(
+            TestFolder::unique_in(base, "same"),
+            TestFolder::unique_in(base, "same")
+        );
+    }
+
+    #[test]
+    fn a_unique_folder_in_a_base_is_inside_that_base() {
+        let base = std::path::Path::new("/base");
+        assert_eq!(TestFolder::unique_in(base, "inside").parent(), Some(base));
     }
 
     #[test]
