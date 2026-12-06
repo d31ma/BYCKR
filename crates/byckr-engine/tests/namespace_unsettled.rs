@@ -12,14 +12,7 @@ struct TestRoot(PathBuf);
 
 impl TestRoot {
     fn create() -> Self {
-        let path = byckr_test_support::TestFolder::path().join(format!(
-            "byckr-engine-namespace-unsettled-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let path = byckr_test_support::TestFolder::unique("byckr-engine-namespace-unsettled");
         fs::create_dir_all(&path).unwrap();
         let writer = NativeWriteRoot::open(&path).unwrap();
         for name in ["alpha", "beta"] {
