@@ -89,6 +89,15 @@ test('rejects unknown worker guards, cache-first rules and unsafe manifest paths
     }
 })
 
+test('refuses a site with mounted app tables, whose hashes it does not refresh', async () => {
+    const built = await fixture()
+    await writeFile(path.join(built.web, '.tachyon', 'apps.json'), '{"apps":["/tools"]}')
+    const result = await patch(built.root)
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stderr).toContain('mounted app tables')
+    expect(await readFile(built.worker, 'utf8')).toBe(built.source)
+})
+
 test('verified assets stay network-first with checked offline fallback and private requests bypass cache', async () => {
     const built = await fixture()
     expect((await patch(built.root)).exitCode).toBe(0)

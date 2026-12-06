@@ -25,7 +25,7 @@ const serviceWorkerFile = path.join(web, 'tachyon-sw.js')
 const serviceWorker = await Bun.file(serviceWorkerFile).text()
 const networkFirstRules = 'const RULES = ([{"pattern":"^/[^?]*$","policy":"network-first"}])'
 const verifiedDispatch = `  const cacheFirst = !revalidate && (rule ? rule.policy === 'cache-first' : request.mode !== 'navigate')
-  event.respondWith(cacheFirst ? fromCache(request, asset) : fromNetwork(request, asset))
+  return cacheFirst ? fromCache(request, asset, place) : fromNetwork(request, asset, place)
 `
 const verifiedWorkerGuards = [
     'const ASSETS = {',
@@ -33,8 +33,9 @@ const verifiedWorkerGuards = [
     "if (url.pathname.startsWith('/.tachyon/live-reload') || url.pathname === '/.tachyon/hot') return",
     "if (request.method !== 'GET' && request.method !== 'HEAD')",
     'event.respondWith(writeThrough(request, url))',
+    'event.respondWith(answer(request, url))',
     "if (request.method === 'HEAD') return",
-    'const asset = !url.search && Object.hasOwn(ASSETS, url.pathname) ? ASSETS[url.pathname] : null',
+    'const asset = !url.search && Object.hasOwn(place.assets, url.pathname) ? place.assets[url.pathname] : null',
     "if (request.cache === 'no-store' || request.headers.has('authorization')",
     "|| request.headers.has('range') || rule?.policy === 'no-store'",
     "|| (!asset && (!rule || request.credentials !== 'omit')))",
@@ -42,12 +43,12 @@ const verifiedWorkerGuards = [
     "&& response.type !== 'opaque' && response.type !== 'opaqueredirect'",
     "const variesOnlyByEncoding = (response) => (response.headers.get('vary') || '').split(',')",
     'if (asset && !await matchesAsset(await bodyBytes(response.clone(), asset.bodyLimit ?? 4 * 1024 * 1024), asset))',
-    'if (asset && !await matchesAsset(bytes, asset)) { await evict(request); return }',
+    'if (asset && !await matchesAsset(bytes, asset)) { await evict(request, place); return }',
     'if (request.signal.aborted) throw error',
-    'const cached = await cacheRead(request, asset)',
+    'const cached = await cacheRead(request, asset, place)',
     "...(asset ? { credentials: 'omit' } : {})",
-    'await bounded(cacheWrite(request, response, asset)).catch(() => {})',
-    'if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name)'
+    'await bounded(cacheWrite(request, response, asset, place)).catch(() => {})',
+    'if (SHELL_CACHE.test(name) && name !== CACHE) await caches.delete(name)'
 ]
 
 async function refreshAssetManifest(source) {
@@ -87,6 +88,11 @@ async function refreshAssetManifest(source) {
         .replace(/^const VERSION = '[^']+'$/m, `const VERSION = '${version}'`)
 }
 
+if (await Bun.file(path.join(web, '.tachyon', 'apps.json')).exists()) {
+    throw new Error(
+        'The generated website has mounted app tables; this script refreshes only the shell asset manifest'
+    )
+}
 if (
     !verifiedWorkerGuards.every((guard) => serviceWorker.includes(guard)) ||
     !serviceWorker.includes(verifiedDispatch) ||

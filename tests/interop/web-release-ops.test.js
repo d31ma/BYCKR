@@ -1192,12 +1192,12 @@ describe('web release operations', () => {
         expect(serviceWorker).toContain(
             'const RULES = ([{"pattern":"^/[^?]*$","policy":"network-first"}])'
         )
-        expect(serviceWorker).toContain('fromNetwork(request, asset)')
-        expect(serviceWorker).toContain('async function cacheRead(request, asset)')
+        expect(serviceWorker).toContain('fromNetwork(request, asset, place)')
+        expect(serviceWorker).toContain('async function cacheRead(request, asset, place)')
         expect(serviceWorker).toContain('matchesAsset')
         expect(serviceWorker).toContain('url.origin !== self.location.origin')
         expect(serviceWorker).toContain("url.pathname.startsWith('/.tachyon/live-reload')")
-        expect(serviceWorker).toContain('name.startsWith(PREFIX) && name !== CACHE')
+        expect(serviceWorker).toContain('SHELL_CACHE.test(name) && name !== CACHE')
         expect(registration).toContain("host === 'localhost'")
         expect(registration).toContain('registration.unregister()')
         const mime = new Map([
