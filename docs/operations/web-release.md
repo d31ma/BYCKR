@@ -27,13 +27,16 @@ Web builds are reproducible only with the repository-pinned toolchains: Bun is r
 from `rust-toolchain.toml`. `build-browser.mjs` rejects a different Bun version, installs the exact
 Rust toolchain through rustup, and builds the locked Cargo dependency graph.
 
-The marketing/docs site is built with the Rust-native TACHYON `ty` v26.46.02, pinned by version
-and SHA-256 in `scripts/install-vendor-bins.sh` (and its PowerShell peer) and in
-`scripts/tachyon-pin.mjs`. `scripts/run-site.mjs` uses `TAC_BIN` when it is set (for example a
-TACHYON `develop` build); otherwise it runs the `ty` on `PATH` and refuses it unless its SHA-256
-is the pinned one for the platform. Install the pinned `ty` with `bun run vendor:install`
-(`BYCKR_VENDOR_BIN_DIR` picks the folder). A test checks that the two pin files list the same
-digests.
+The marketing/docs site is built with the KWYCKR frontend binary `kwyckr` (run as `yckr --kw`).
+`scripts/kwyckr-pin.json` is the one place that pins it: the KWYCKR repository, a commit on its
+`develop`, and the version that binary must report. `bun run vendor:install`
+(`scripts/install-vendor-bins.sh`, and its PowerShell peer on Windows) builds that commit with
+`cargo install --locked` and refuses a binary that reports another version (`BYCKR_VENDOR_BIN_DIR`
+picks the folder). `scripts/run-site.mjs` uses `KWYCKR_BIN` when it is set (the old name `TAC_BIN`
+still works for now), for example a local KWYCKR build; otherwise it runs the `kwyckr` on `PATH` and
+refuses it unless it reports the pinned version. Nothing downloads from the old TACHYON repository.
+When KWYCKR publishes releases, the installer should download a verified release asset instead of
+compiling.
 
 The site's configuration is `website/client/manifest.json` (TACHYON ADR 0052). Its bundle step
 fingerprints `/shared/assets/` URLs. Then `scripts/patch-tachyon-runtime.mjs` checks that the
@@ -95,7 +98,7 @@ authorization failure and stops rather than assuming the artifact is missing.
 Export the bucket name; AWS credentials and region continue to use the normal AWS CLI credential
 chain. Never place credentials in the repository or command history.
 
-The release host also needs rustup, Bun at the version in `.bun-version`, the verified `ty` binary,
+The release host also needs rustup, Bun at the version in `.bun-version`, the pinned `kwyckr` binary,
 a current AWS CLI, and `zip`. The CLI's S3 input skeletons must expose `IfMatch` and `IfNoneMatch`
 for `put-object` and `IfMatch` for `delete-object`; older builds such as AWS CLI 2.11.26 cannot
 provide the required atomicity and the release command refuses to deploy with them. Install the

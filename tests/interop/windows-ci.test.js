@@ -108,17 +108,15 @@ describe('release supply-chain pinning', () => {
         ])
 
         for (const installer of [shell, powershell]) {
-            expect(installer).toContain('v26.46.02')
+            expect(installer).toContain('kwyckr-pin.json')
+            expect(installer).toContain('--locked')
+            expect(installer).not.toContain('d31ma/Tachyon')
             expect(installer).not.toContain('releases/latest')
             expect(installer).not.toContain('SHA256SUMS')
             // TTID and CHEX are built into FYLO; nothing downloads them.
             expect(installer).not.toContain('d31ma/TTID')
             expect(installer).not.toContain('d31ma/CHEX')
         }
-        expect(shell).toContain('a062ed5e7523739515b25117dc3426bd1b9f7e82a6eac110611df06adff462a6')
-        expect(powershell).toContain(
-            '5950bc91fd7eef88e7cd03b9ef4d26ecbdb248eca9a068cb2f45576e91fb6bab'
-        )
         expect(kotlin).toContain("KOTLIN_VERSION='2.1.10'")
         expect(kotlin).toContain(
             "KOTLIN_SHA256='c6e9e2636889828e19c8811d5ab890862538c89dc2a3101956dfee3c2a8ba6b1'"

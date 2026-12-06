@@ -1412,7 +1412,7 @@ describe('web release operations', () => {
         }
     })
 
-    test('uses pinned Bun, Rust, and TACHYON toolchains for every browser release path', async () => {
+    test('uses pinned Bun, Rust, and KWYCKR toolchains for every browser release path', async () => {
         const bunVersion = (await Bun.file('.bun-version').text()).trim()
         const rustToolchain = await Bun.file('rust-toolchain.toml').text()
         const build = await Bun.file('scripts/build-browser.mjs').text()
@@ -1422,7 +1422,8 @@ describe('web release operations', () => {
         const vendorInstaller = await Bun.file('scripts/install-vendor-bins.sh').text()
         const tachyonPatch = await Bun.file('scripts/patch-tachyon-runtime.mjs').text()
         const siteRunner = await Bun.file('scripts/run-site.mjs').text()
-        const tachyonPin = await Bun.file('scripts/tachyon-pin.mjs').text()
+        const kwyckrPin = await Bun.file('scripts/kwyckr-pin.mjs').text()
+        const kwyckrCommit = await Bun.file('scripts/kwyckr-pin.json').json()
 
         expect(bunVersion).toBe('1.3.11')
         expect(rustToolchain).toContain('channel = "1.97.1"')
@@ -1430,17 +1431,19 @@ describe('web release operations', () => {
         expect(build).toContain("readFile(new URL('../.bun-version'")
         expect(build).toContain("readFile(new URL('../rust-toolchain.toml'")
         expect(build).toContain("'--locked'")
-        expect(vendorInstaller).toContain("TACHYON_VERSION='v26.46.02'")
+        expect(kwyckrCommit.repository).toBe('https://github.com/d31ma/KWYCKR')
+        expect(kwyckrCommit.commit).toMatch(/^[0-9a-f]{40}$/)
+        expect(vendorInstaller).toContain('kwyckr-pin.json')
+        expect(vendorInstaller).toContain('cargo install --locked --git')
+        expect(vendorInstaller).not.toContain('d31ma/Tachyon')
         expect(websitePackage.scripts.bundle).toContain('run-site.mjs bundle')
         expect(websitePackage.scripts.bundle).toContain('patch-tachyon-runtime.mjs')
         expect(tachyonPatch).toContain("path.join(web, '.tachyon', 'tac-client.js')")
         expect(tachyonPatch).toContain('refusing to refresh its asset manifest')
         expect(tachyonPatch).toContain('"policy":"network-first"')
-        expect(siteRunner).toContain('spawn(TachyonPin.binary(), [')
-        expect(tachyonPin).toContain("static VERSION = '26.46.02'")
-        for (const digest of tachyonPin.match(/'[0-9a-f]{64}'/g)) {
-            expect(vendorInstaller).toContain(`TACHYON_SHA256=${digest}`)
-        }
+        expect(siteRunner).toContain('spawn(KwyckrPin.binary(), [')
+        expect(kwyckrPin).toContain('kwyckr-pin.json')
+        expect(kwyckrPin).toContain('KWYCKR_BIN')
         expect(explorerPackage.scripts.bundle).toContain('@d31ma/tachyon/src/cli/index.js bundle')
         expect(websitePackage.devDependencies?.['@d31ma/tachyon']).toBeUndefined()
         expect(explorerPackage.devDependencies?.['@d31ma/tachyon']).toContain(
