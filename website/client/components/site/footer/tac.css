@@ -115,7 +115,7 @@
     color: var(--w-primary);
 }
 
-/* .footer-rule lives in site.css — Tachyon's scoped sheet does not reach it. */
+/* .footer-rule lives in site.css — KWYCKR's scoped sheet does not reach it. */
 
 .footer-bottom {
     display: flex;

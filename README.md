@@ -101,7 +101,7 @@ through `FyloKit` and the `fylo-android` AAR — see [`clients/`](clients/).
 
 ### Web Applications
 
-The marketing website and BYCKR Explorer are separate Tachyon applications.
+The marketing website and BYCKR Explorer are separate KWYCKR applications.
 Run either one from its own root:
 
 ```bash
@@ -455,11 +455,11 @@ local evaluation.
 The Explorer rejects oversized work before reading it into memory:
 previews are limited to 32 MiB, imports to 16 MiB and 10,000 records, exports
 to 64 MiB and 10,000 records, and bucket uploads to 64 MiB. Use the CLI for
-larger operations. Explorer is a standalone Tachyon app under `explorer/`; it
+larger operations. Explorer is a standalone KWYCKR app under `explorer/`; it
 builds directly at `/` for its dedicated origin and is not part of the marketing
-website bundle. Tachyon's generated component runtime currently uses `eval` for
+website bundle. KWYCKR's generated component runtime currently uses `eval` for
 bindings and event dispatch, so the deployment CSP must retain `unsafe-eval`
-until Tachyon offers a CSP-safe compiler mode. BYCKR's own runtime import does
+until KWYCKR offers a CSP-safe compiler mode. BYCKR's own runtime import does
 not use `eval` or `new Function`.
 
 For production deployments, serve Explorer from a dedicated origin that hosts
