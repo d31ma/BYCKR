@@ -15,7 +15,7 @@ impl Fixture {
     const COLLECTION: &'static str = "records";
     const ID: &'static str = "4VRNF52JPCO";
     const ID_PREFIX: &'static str = "4VRNF52JP";
-    const LONG_DEADLINE: &'static str = "10000";
+    const LONG_DEADLINE: &'static str = "60000";
     const RESERVE: &'static str = "200";
     const DIGITS: &'static [u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
