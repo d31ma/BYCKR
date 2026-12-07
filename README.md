@@ -368,8 +368,10 @@ bun run build:web:wasm
 ```
 
 The build re-encodes `fylo-browser.wasm` with binaryen's `wasm-opt` (the
-version in `.binaryen-version`). It runs no optimization pass: it only writes
-the module's numbers in their shortest form, which the Rust linker pads. Install
+version in `.binaryen-version`). It writes the module's numbers in their
+shortest form, which the Rust linker pads, and runs a fixed list of size passes
+(duplicate and similar functions merged, unused arguments and branches removed).
+It does not use `-Oz`, which makes the gzipped file larger. Install
 it with `brew install binaryen` or `sh scripts/install-binaryen.sh`.
 
 The page bundle `dist-web/fylo.mjs` is built with Bun's `--minify-whitespace`:

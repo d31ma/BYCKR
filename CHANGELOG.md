@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Build
+
+- **The browser engine `fylo-browser.wasm` is smaller.** The `wasm-opt` step
+  now runs a fixed list of size passes after the re-encode (duplicate and
+  similar functions merged, unused arguments and branches removed). On develop
+  902f08c6 the module went from 2,646,034 to 2,497,974 bytes raw and from
+  910,231 to 887,995 bytes gzipped. Behavior does not change.
+
 ### Breaking Changes
 
 - **FYLO is now BYCKR.** The repository is `d31ma/BYCKR`, the crates are

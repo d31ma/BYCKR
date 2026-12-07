@@ -96,6 +96,18 @@ const ENGINE_FEATURES = [
     '--enable-sign-ext'
 ]
 
+const ENGINE_SIZE_PASSES = [
+    '--duplicate-function-elimination',
+    '--merge-similar-functions',
+    '--duplicate-function-elimination',
+    '--dae-optimizing',
+    '--remove-unused-brs',
+    '--merge-blocks',
+    '--precompute',
+    '--optimize-instructions',
+    '--vacuum'
+]
+
 if (withWasm) {
     const artifacts = engineOnly ? WASM_ARTIFACTS.slice(1) : WASM_ARTIFACTS
     if (artifacts.some(([, , , , , reencode]) => reencode)) await requireWasmOpt()
@@ -187,7 +199,7 @@ async function requireWasmOpt() {
 
 /** @param {string} path */
 async function reencodeWasm(path) {
-    await run('wasm-opt', ['-O0', ...ENGINE_FEATURES, path, '-o', path])
+    await run('wasm-opt', ['-O0', ...ENGINE_SIZE_PASSES, ...ENGINE_FEATURES, path, '-o', path])
 }
 
 async function dependencySourceRemaps() {
