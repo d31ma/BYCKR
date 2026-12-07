@@ -25,8 +25,9 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { TestSettings } from '../../setup/test-settings.js'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${TestSettings.number(['test', 'e2e', 'plainPort'])}`
 const FIXTURE_ROOT = 'target/browser-fixtures/engine-security'
 /** This worker's fixture directory, so parallel workers never share a file. */
 let FIXTURES = FIXTURE_ROOT
@@ -99,7 +100,7 @@ function writeConfig(path, extra) {
 function keyedExec(config, root, requests) {
     const outcome = spawnSync(
         nativeBinary(),
-        ['--config', config, 'exec', '--loop', '--root', root],
+        ['--config', config, 'exec', '--loop', '--root', root, ...TestSettings.programFlags()],
         {
             input: `${requests.map((request) => JSON.stringify({ root, ...request })).join('\n')}\n`,
             encoding: 'utf8',
@@ -323,9 +324,13 @@ test.describe('encrypted .vdbx databases', () => {
         // database file as they are.
         packed = join(FIXTURES, 'encrypted-fields.vdbx')
         rmSync(packed, { force: true })
-        const pack = spawnSync(nativeBinary(), ['pack', registryFixture.root, '--out', packed], {
-            encoding: 'utf8'
-        })
+        const pack = spawnSync(
+            nativeBinary(),
+            ['pack', registryFixture.root, '--out', packed, ...TestSettings.programFlags()],
+            {
+                encoding: 'utf8'
+            }
+        )
         expect(pack.status, pack.stderr).toBe(0)
         // A whole-file encrypted database, sealed by `fylo pack --encrypt`
         // from a plain root: every record frame is sealed with the key.
@@ -340,7 +345,16 @@ test.describe('encrypted .vdbx databases', () => {
         rmSync(forged, { force: true })
         const sealed = spawnSync(
             nativeBinary(),
-            ['--config', registryFixture.keys, 'pack', plain, '--out', forged, '--encrypt'],
+            [
+                '--config',
+                registryFixture.keys,
+                'pack',
+                plain,
+                '--out',
+                forged,
+                '--encrypt',
+                ...TestSettings.programFlags()
+            ],
             {
                 encoding: 'utf8',
                 env: { ...process.env, BYCKR_E2E_KEY: KEY, BYCKR_E2E_SALT: SALT }

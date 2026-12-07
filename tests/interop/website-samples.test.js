@@ -4,6 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { sampleCode as renderSample } from '../../website/client/shared/scripts/samples.js'
 import { testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 function sampleCode(topic, lang) {
     return renderSample(lang, topic)
@@ -83,7 +84,7 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
 `
 
     static async buildBinary() {
-        if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
+        if (TestSettings.switch(['test', 'skip', 'binaryBuild'])) return
         const build = Bun.spawn(['bun', 'run', 'build:exe'], {
             cwd: BucketSampleRunner.repositoryRoot,
             stdout: 'pipe',
@@ -116,6 +117,9 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
         BucketSampleRunner.workspaces.push(workspace)
         const upload = path.join(workspace, 'summary.pdf')
         await writeFile(upload, BucketSampleRunner.fileContent)
+        const config = path.join(workspace, 'application.json')
+        const settings = { byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } }
+        await writeFile(config, JSON.stringify(settings))
         const shim = pathToFileURL(
             path.join(BucketSampleRunner.repositoryRoot, 'clients/node/fylo.mjs')
         )
@@ -127,7 +131,7 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
             )
             .replace(
                 "new Fylo('/mnt/fylo')",
-                `new Fylo(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)} })`
+                `new Fylo(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)}, config: ${JSON.stringify(config)} })`
             )
             .replaceAll('/uploads/summary.pdf', upload)
         const script = path.join(workspace, 'bucket-sample.mjs')

@@ -1,7 +1,4 @@
-# BYCKR's tests and scripts open roots in the OS temp folder, on the system
-# disk; ADR 0032 refuses those unless the opt-out is on (see
-# tests/setup/allow-system-disk.js).
-preload = ["./tests/setup/allow-system-disk.js"]
-
+# The Playwright specs in tests/browser/e2e run under Playwright
+# (playwright.config.mjs), never under bun test.
 [test]
-preload = ["./tests/setup/allow-system-disk.js"]
+pathIgnorePatterns = ["tests/browser/e2e/**"]

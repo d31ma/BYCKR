@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use byckr_test_support::TestFolder;
+use byckr_test_support::{TestFolder, TestProfile};
 use serde_json::{Value, json};
 
 struct LoopProcess {
@@ -31,7 +31,7 @@ impl LoopProcess {
         let mut child = Command::new(Self::BINARY)
             .args(["exec", "--loop", "--root"])
             .arg(&root)
-            .env("YCKR_ALLOW_SYSTEM_DISK", "1")
+            .args(TestProfile::load().program_flags())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

@@ -92,7 +92,7 @@ describe('release recovery and supply-chain gates', () => {
         expect(macos).toContain('shivammathur/setup-php@')
         expect(macos).toContain('actions/setup-go@')
         expect(interop).toContain('name: Build exact Rust release executable')
-        expect(interop).toContain("BYCKR_SKIP_BINARY_BUILD: '1'")
+        expect(interop).toContain('test-settings-local.mjs test.skip.binaryBuild=true')
     })
 
     test('waits for GitHub to index a newly created release draft', async () => {

@@ -6,9 +6,10 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { TestSettings } from '../../setup/test-settings.js'
 import { STUB_SIZE, stubBytes } from '../fixtures/vdbx-stub.mjs'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${TestSettings.number(['test', 'e2e', 'plainPort'])}`
 
 test.beforeAll(async () => {
     test.setTimeout(600_000)
@@ -59,7 +60,8 @@ test.beforeAll(async () => {
             '--',
             'create',
             'target/browser-fixtures/documents.vdbx',
-            '--unprotected'
+            '--unprotected',
+            ...TestSettings.programFlags()
         ],
         { stdio: ['ignore', 'ignore', 'inherit'] }
     )
@@ -77,7 +79,8 @@ test.beforeAll(async () => {
             'exec',
             '--loop',
             '--root',
-            'target/browser-fixtures/documents.vdbx'
+            'target/browser-fixtures/documents.vdbx',
+            ...TestSettings.programFlags()
         ],
         {
             input: requests.map((request) => JSON.stringify(request)).join('\n') + '\n',

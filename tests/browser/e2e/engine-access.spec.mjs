@@ -10,7 +10,7 @@
 // signature made by WebCrypto checks in Rust.
 //
 // The bridge blocks in `Atomics.wait`, so the page is served cross-origin
-// isolated (`BYCKR_E2E_PORT`, 4173 by default), unlike the plain single-file specs.
+// isolated (`test.e2e.port` in application.test.json), unlike the plain single-file specs.
 
 import { expect, test } from './browser-test.mjs'
 import { expectOk, nativeBinary } from './engine-harness.mjs'
@@ -18,8 +18,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { TestSettings } from '../../setup/test-settings.js'
 
-const ISOLATED_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PORT ?? 4173}`
+const ISOLATED_ORIGIN = `http://127.0.0.1:${TestSettings.number(['test', 'e2e', 'port'])}`
 const FIXTURES = 'target/browser-fixtures/engine-access'
 const CANARY = 'WOMBAT-CANARY'
 
@@ -36,7 +37,8 @@ function asAdmin(fixture, args) {
         '--identity',
         'file:admin.pem',
         '--trust-anchor',
-        fixture.admin
+        fixture.admin,
+        ...TestSettings.programFlags()
     ])
 }
 
@@ -46,7 +48,13 @@ function protectedDatabase(worker) {
     rmSync(directory, { recursive: true, force: true })
     mkdirSync(directory, { recursive: true })
     const admin = fylo(directory, ['identity', 'create', '--store', 'file:admin.pem'])
-    fylo(directory, ['create', 'app.vdbx', '--admin', 'file:admin.pem'])
+    fylo(directory, [
+        'create',
+        'app.vdbx',
+        '--admin',
+        'file:admin.pem',
+        ...TestSettings.programFlags()
+    ])
     const fixture = { directory, admin, url: `/${FIXTURES}/${worker}/app.vdbx` }
     for (const collection of ['users', 'notes']) {
         asAdmin(fixture, [

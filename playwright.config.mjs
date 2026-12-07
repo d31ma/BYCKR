@@ -1,10 +1,8 @@
 import { defineConfig } from '@playwright/test'
 import { TestSettings } from './tests/setup/test-settings.js'
 
-TestSettings.applySystemDiskSwitch()
-
-const ISOLATED_PORT = process.env.BYCKR_E2E_PORT ?? '4173'
-const PLAIN_PORT = process.env.BYCKR_E2E_PLAIN_PORT ?? '4174'
+const ISOLATED_PORT = TestSettings.number(['test', 'e2e', 'port'])
+const PLAIN_PORT = TestSettings.number(['test', 'e2e', 'plainPort'])
 
 export default defineConfig({
     testDir: './tests/browser/e2e',

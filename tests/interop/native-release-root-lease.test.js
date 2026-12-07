@@ -5,10 +5,11 @@ import { createInterface } from 'node:readline'
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 const required =
-    process.env.BYCKR_REQUIRE_NATIVE_BINARY === '1' ||
-    process.env.BYCKR_REQUIRE_NATIVE_RELEASE === '1'
+    TestSettings.switch(['test', 'require', 'nativeBinary']) ||
+    TestSettings.switch(['test', 'require', 'nativeRelease'])
 const binary = path.resolve(process.env.BYCKR_BINARY ?? 'dist-bin/fylo')
 const expectedBuildKind = process.env.BYCKR_EXPECT_BUILD_KIND ?? 'release'
 const expectedTarget =
@@ -18,7 +19,14 @@ const roots = []
 
 class ReleaseLoop {
     constructor(root, env = {}, config, filesystemProfile) {
-        const args = ['exec', '--loop', '--root', root, '--exclusive-root']
+        const args = [
+            'exec',
+            '--loop',
+            '--root',
+            root,
+            '--exclusive-root',
+            ...TestSettings.programFlags()
+        ]
         if (config) args.push('--config', config)
         if (filesystemProfile) args.push('--filesystem-profile', filesystemProfile)
         this.child = spawn(binary, args, {
@@ -270,7 +278,7 @@ describe.skipIf(!required)('exact native release root lease', () => {
 })
 
 // The exact candidate must be selected explicitly; this does not qualify EFS.
-describe.skipIf(!required || process.env.BYCKR_REQUIRE_EFS_PROFILE !== '1')(
+describe.skipIf(!required || !TestSettings.switch(['test', 'require', 'efsProfile']))(
     'explicit metadata profile root admission',
     () => {
         test.skipIf(process.platform === 'win32')(
@@ -355,7 +363,8 @@ describe.skipIf(!required || process.env.BYCKR_REQUIRE_EFS_PROFILE !== '1')(
                     root,
                     '--exclusive-root',
                     '--filesystem-profile',
-                    'unknown-profile'
+                    'unknown-profile',
+                    ...TestSettings.programFlags()
                 ],
                 { stdio: ['pipe', 'pipe', 'pipe'] }
             )

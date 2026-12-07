@@ -16,6 +16,7 @@ import { basename, join, relative, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { Fylo } from '../clients/node/fylo.mjs'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const { values: options } = parseArgs({
     options: {
@@ -48,6 +49,11 @@ if (!['native', 'efs-sidecar-v1'].includes(filesystemProfile)) {
 }
 
 const workspace = await realpath(await mkdtemp(join(tmpdir(), 'byckr-crash-')))
+const settings = join(workspace, 'application.json')
+await writeFile(
+    settings,
+    JSON.stringify({ byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } })
+)
 const template = join(workspace, 'template')
 const collection = 'records'
 const fileCollection = 'assets'
@@ -115,7 +121,8 @@ class EfsMachine {
                 root,
                 '--exclusive-root',
                 '--filesystem-profile',
-                'efs-sidecar-v1'
+                'efs-sidecar-v1',
+                ...TestSettings.programFlags()
             ],
             { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...overrides } }
         )
@@ -187,7 +194,9 @@ try {
             '--bin',
             'byckr-write-preview',
             '--bin',
-            'byckr'
+            'byckr',
+            '--features',
+            'byckr-storage-native/test-support'
         ])
 
     if (filesystemProfile === 'efs-sidecar-v1') {
@@ -204,7 +213,11 @@ async function verifyNativeCrashScenarios() {
     await mkdir(template, { recursive: true })
     const seedFile = join(workspace, 'seed.bin')
     await writeFile(seedFile, new Uint8Array([1, 2, 3, 4]))
-    const seed = new Fylo(template, { binary: machineBinary, exclusiveRoot: true })
+    const seed = new Fylo(template, {
+        binary: machineBinary,
+        config: settings,
+        exclusiveRoot: true
+    })
     await seed.ready
     await requestRequired(seed, { op: 'createCollection', collection, kind: 'document' })
     await requestRequired(seed, {
@@ -255,6 +268,7 @@ async function verifyNativeCrashScenarios() {
     await mkdir(versionedTemplate, { recursive: true })
     const versionedSeed = new Fylo(versionedTemplate, {
         binary: machineBinary,
+        config: settings,
         exclusiveRoot: true
     })
     await versionedSeed.ready
@@ -285,7 +299,11 @@ async function verifyNativeCrashScenarios() {
     // compaction has dead versions to drop.
     const segmentTemplate = join(workspace, 'segment-template')
     await mkdir(segmentTemplate, { recursive: true })
-    const segmentSeed = new Fylo(segmentTemplate, { binary: machineBinary, exclusiveRoot: true })
+    const segmentSeed = new Fylo(segmentTemplate, {
+        binary: machineBinary,
+        config: settings,
+        exclusiveRoot: true
+    })
     await segmentSeed.ready
     await requestRequired(segmentSeed, {
         op: 'createCollection',
@@ -802,7 +820,11 @@ async function seedNearCompaction(root, request) {
 async function verifyNativeCompactionInterruptions() {
     const source = join(workspace, 'compaction-template')
     await mkdir(source, { recursive: true })
-    const seed = new Fylo(source, { binary: machineBinary, exclusiveRoot: true })
+    const seed = new Fylo(source, {
+        binary: machineBinary,
+        config: settings,
+        exclusiveRoot: true
+    })
     await seed.ready
     const seededWal = await seedNearCompaction(source, (request) =>
         requestRequired(seed, request)
@@ -998,7 +1020,7 @@ async function verifyQueueCrashScenarios(binary, source, workspace) {
             for (const action of actions) {
                 const root = join(workspace, `${failpoint}--${scenario.name}--${action}`)
                 await cloneRoot(source, root)
-                const database = new Fylo(root, { binary, exclusiveRoot: true })
+                const database = new Fylo(root, { binary, config: settings, exclusiveRoot: true })
                 await database.ready
                 const request = await scenario.prepare(database)
                 await database.close()
@@ -1014,7 +1036,7 @@ async function verifyQueueCrashScenarios(binary, source, workspace) {
                     failed.exitCode !== 0,
                     `${failpoint}/${scenario.name}/${action}: queue operation was not interrupted`
                 )
-                const reopened = new Fylo(root, { binary, exclusiveRoot: true })
+                const reopened = new Fylo(root, { binary, config: settings, exclusiveRoot: true })
                 await reopened.ready
                 try {
                     await requestRequired(reopened, {
@@ -1116,7 +1138,11 @@ async function assertRecoverable(binary, root, failpoint, scenario, action) {
     // A database scenario's root is the `.vdbx` file in the cloned
     // directory, which a client opens without a root lease.
     const rootOf = (directory) => (scenario.database ? join(directory, 'db.vdbx') : directory)
-    const clientOptions = { binary: machineBinary, exclusiveRoot: !scenario.database }
+    const clientOptions = {
+        binary: machineBinary,
+        config: settings,
+        exclusiveRoot: !scenario.database
+    }
 
     if (action === 'abort') {
         // Nobody runs `recover` after a real crash: the next client to read
