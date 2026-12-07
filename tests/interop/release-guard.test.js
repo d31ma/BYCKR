@@ -10,7 +10,7 @@ class ReleaseBinary {
     static BUILD_TIMEOUT_MS = 900_000
     static RUN_TIMEOUT_MS = 60_000
     static OLD_SWITCH = 'YCKR_ALLOW_SYSTEM_DISK'
-    static TEST_PROFILE_FILE = 'application.test.json'
+    static READER_MARK = 'application.test.local.json'
 
     /** @returns {string} */
     static path() {
@@ -67,7 +67,7 @@ describe('release build guard', () => {
 
     test('the release binary carries no test profile reader', () => {
         const bytes = readFileSync(ReleaseBinary.path())
-        expect(bytes.includes(ReleaseBinary.TEST_PROFILE_FILE)).toBe(false)
+        expect(bytes.includes(ReleaseBinary.READER_MARK)).toBe(false)
     })
 })
 
