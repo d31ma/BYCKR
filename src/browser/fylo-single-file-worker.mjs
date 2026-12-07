@@ -32,7 +32,7 @@
 //   signing and unwrapping through a `SharedArrayBuffer`, so this one option
 //   needs a cross-origin isolated page;
 // - `exec { ndjson }` runs one engine batch;
-// - `host { call, ... }` calls one `fylo_host` import directly (stat, read,
+// - `host { call, ... }` calls one `byckr_host` import directly (stat, read,
 //   write, truncate, flush), through the same table the engine uses;
 // - `snapshot` flushes and returns the whole file as a `Blob`, for Save;
 // - `close` closes the file and releases the lock.
@@ -471,7 +471,7 @@ async function acquireLock(name) {
 }
 
 /**
- * Drive the `fylo_host` table without the engine, through a scratch memory.
+ * Drive the `byckr_host` table without the engine, through a scratch memory.
  *
  * The table reads paths from and writes results into module memory, so these
  * calls exercise exactly the pointers, lengths and errno the engine's own
@@ -486,7 +486,7 @@ function createProbe(target) {
         onError: (message) => {
             lastHostError = message
         }
-    }).fylo_host
+    }).byckr_host
     const SCRATCH = 0
     const PATH = 64
     const DATA = 4096

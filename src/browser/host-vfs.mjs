@@ -64,7 +64,7 @@ export function createHostImports({ memory, backend, identity, onError }) {
         }
 
     return {
-        fylo_host: {
+        byckr_host: {
             open: guard((pathPointer, pathLength, flags, handlePointer) => {
                 const handle = backend.open(readPath(pathPointer, pathLength), flags)
                 data().setBigUint64(handlePointer, BigInt(handle), true)
@@ -249,29 +249,29 @@ function errno(error) {
  * @returns {string} newline-delimited response frames
  */
 export function exec(instance, ndjson, trace = () => {}) {
-    const { fylo_alloc, fylo_free, fylo_exec, fylo_abi_version, memory } = instance.exports
-    if (fylo_abi_version() !== MODULE_ABI_VERSION) {
-        throw new Error(`unsupported FYLO module ABI: ${fylo_abi_version()}`)
+    const { byckr_alloc, byckr_free, byckr_exec, byckr_abi_version, memory } = instance.exports
+    if (byckr_abi_version() !== MODULE_ABI_VERSION) {
+        throw new Error(`unsupported BYCKR module ABI: ${byckr_abi_version()}`)
     }
     trace('abi-ok')
     const request = new TextEncoder().encode(ndjson)
-    const requestPointer = fylo_alloc(request.length)
+    const requestPointer = byckr_alloc(request.length)
     trace('allocated')
     new Uint8Array(memory.buffer).set(request, requestPointer)
     trace('request-written')
-    const packed = fylo_exec(requestPointer, request.length)
+    const packed = byckr_exec(requestPointer, request.length)
     trace('exec-returned')
-    fylo_free(requestPointer, request.length)
+    byckr_free(requestPointer, request.length)
     if (packed === 0n) return ''
     const pointer = Number(packed >> 32n)
     const length = Number(packed & 0xffffffffn)
     const response = new Uint8Array(memory.buffer).slice(pointer, pointer + length)
-    fylo_free(pointer, length)
+    byckr_free(pointer, length)
     return new TextDecoder().decode(response)
 }
 
 /**
- * Give the module its settings before its next batch (`fylo_configure`):
+ * Give the module its settings before its next batch (`byckr_configure`):
  * the `webcrypto:` identity a protected database opens with, and how its
  * creator is trusted. Throws `EIDENTITY` with the engine's reason when it
  * refuses them.
@@ -280,17 +280,17 @@ export function exec(instance, ndjson, trace = () => {}) {
  * @param {{ identity?: string, trustAnchor?: string, trustOnFirstUse?: boolean }} settings
  */
 export function configure(instance, settings) {
-    const { fylo_configure, fylo_abi_version } = instance.exports
-    if (fylo_abi_version() !== MODULE_ABI_VERSION) {
-        throw new Error(`unsupported FYLO module ABI: ${fylo_abi_version()}`)
+    const { byckr_configure, byckr_abi_version } = instance.exports
+    if (byckr_abi_version() !== MODULE_ABI_VERSION) {
+        throw new Error(`unsupported BYCKR module ABI: ${byckr_abi_version()}`)
     }
     const request = new TextEncoder().encode(JSON.stringify(settings))
-    sendSetting(instance, fylo_configure, request, 'EIDENTITY')
+    sendSetting(instance, byckr_configure, request, 'EIDENTITY')
 }
 
 /**
  * Give the module the key of an encrypted `.vdbx` file
- * (`fylo_set_database_key`, ADR 0025): the bytes `VdbxKey.material` made.
+ * (`byckr_set_database_key`, ADR 0025): the bytes `VdbxKey.material` made.
  * They are wiped here and in module memory once the module has them. Throws
  * `EKEY` with the engine's reason when it refuses them.
  *
@@ -299,7 +299,7 @@ export function configure(instance, settings) {
  */
 export function setDatabaseKey(instance, material) {
     try {
-        sendSetting(instance, instance.exports.fylo_set_database_key, material, 'EKEY')
+        sendSetting(instance, instance.exports.byckr_set_database_key, material, 'EKEY')
     } finally {
         material.fill(0)
     }
@@ -315,18 +315,18 @@ export function setDatabaseKey(instance, material) {
  * @param {string} code
  */
 function sendSetting(instance, setting, bytes, code) {
-    const { fylo_alloc, fylo_free, memory } = instance.exports
-    const requestPointer = fylo_alloc(bytes.length)
+    const { byckr_alloc, byckr_free, memory } = instance.exports
+    const requestPointer = byckr_alloc(bytes.length)
     new Uint8Array(memory.buffer).set(bytes, requestPointer)
     const packed = setting(requestPointer, bytes.length)
-    fylo_free(requestPointer, bytes.length)
+    byckr_free(requestPointer, bytes.length)
     if (packed === 0n) return
     const pointer = Number(packed >> 32n)
     const length = Number(packed & 0xffffffffn)
     const reason = new TextDecoder().decode(
         new Uint8Array(memory.buffer).slice(pointer, pointer + length)
     )
-    fylo_free(pointer, length)
+    byckr_free(pointer, length)
     throw Object.assign(new Error(reason), { code })
 }
 

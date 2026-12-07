@@ -1,5 +1,5 @@
 // The key a page gives the single-file Worker for an encrypted `.vdbx` file
-// (ADR 0025), turned into the bytes `fylo_set_database_key` takes: one flags
+// (ADR 0025), turned into the bytes `byckr_set_database_key` takes: one flags
 // byte, then the secret, or the salt, file key and key-check value derived
 // from an HKDF `CryptoKey`. WebCrypto runs once, here, before the engine
 // starts, so the engine never waits on it and the page needs no cross-origin

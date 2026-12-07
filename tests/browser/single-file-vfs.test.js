@@ -158,7 +158,7 @@ describe('single-file host backends', () => {
         const handle = accessHandle(sample(50))
         const backend = createAccessHandleBackend(handle)
         const memory = new WebAssembly.Memory({ initial: 1 })
-        const table = createHostImports({ memory: () => memory, backend }).fylo_host
+        const table = createHostImports({ memory: () => memory, backend }).byckr_host
         const view = new DataView(memory.buffer)
         const path = new TextEncoder().encode(PATH)
         new Uint8Array(memory.buffer).set(path, 64)

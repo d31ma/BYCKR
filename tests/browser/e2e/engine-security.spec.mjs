@@ -548,18 +548,18 @@ test('the engine module stays within its size and startup budgets', async ({
     expect(cost.bytes).toBe(onDisk.byteLength)
     expect(cost.contentType).toBe('application/wasm')
 
-    // Its imports are exactly the `fylo_host` table: no WASI, no `env`, no
+    // Its imports are exactly the `byckr_host` table: no WASI, no `env`, no
     // binding-generator glue an embedder would have to ship.
     const table = hostTable()
-    expect(cost.imports.filter((name) => !name.startsWith('fylo_host.'))).toEqual([])
-    expect([...cost.imports].sort()).toEqual(table.map((name) => `fylo_host.${name}`).sort())
+    expect(cost.imports.filter((name) => !name.startsWith('byckr_host.'))).toEqual([])
+    expect([...cost.imports].sort()).toEqual(table.map((name) => `byckr_host.${name}`).sort())
     expect(cost.exports).toEqual(
         expect.arrayContaining([
             'memory',
-            'fylo_abi_version',
-            'fylo_alloc',
-            'fylo_free',
-            'fylo_exec'
+            'byckr_abi_version',
+            'byckr_alloc',
+            'byckr_free',
+            'byckr_exec'
         ])
     )
 
@@ -629,13 +629,13 @@ function readBudgets() {
     return budgets
 }
 
-/** The functions the module imports from `fylo_host`, as boundary.rs declares them. */
+/** The functions the module imports from `byckr_host`, as boundary.rs declares them. */
 function hostTable() {
     const source = readFileSync('crates/byckr-wasm/src/boundary.rs', 'utf8')
     const block = source.match(
-        /#\[link\(wasm_import_module = "fylo_host"\)\]\s*unsafe extern "C" \{([\s\S]*?)\n\}/
+        /#\[link\(wasm_import_module = "byckr_host"\)\]\s*unsafe extern "C" \{([\s\S]*?)\n\}/
     )
-    expect(block, 'the fylo_host block in boundary.rs').not.toBeNull()
+    expect(block, 'the byckr_host block in boundary.rs').not.toBeNull()
     const names = [...block[1].matchAll(/\bfn (\w+)\(/g)].map((match) => match[1])
     expect(names.length).toBeGreaterThan(10)
     return names
