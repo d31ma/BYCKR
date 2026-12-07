@@ -20,11 +20,6 @@ concurrency:
         }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-    # Tests open roots in the runner's temp folder, on the system disk
-    # (ADR 0032).
-    YCKR_ALLOW_SYSTEM_DISK: '1'
-
 jobs:
     windows-storage:
         name: Windows x64 Rust release safety (${{ matrix.os }})
@@ -89,12 +84,14 @@ jobs:
                   New-Item -ItemType Directory -Force dist-bin | Out-Null
                   bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe
 
+            - name: Write the test settings for the next step
+              shell: pwsh
+              run: bun ./scripts/ci/test-settings-local.mjs test.require.windowsNative=true test.require.nativeRelease=true
+
             - name: Verify compiled Windows executable behavior
               shell: pwsh
               env:
-                  BYCKR_REQUIRE_WINDOWS_NATIVE: '1'
                   BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
-                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
                   BYCKR_BINARY: dist-bin/fylo-windows-x64.exe
                   BYCKR_EXPECT_TARGET: windows-x64
               run: |
@@ -106,7 +103,6 @@ jobs:
               shell: pwsh
               env:
                   BYCKR_RUST_BINARY: dist-bin/fylo-windows-x64.exe
-                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -191,9 +187,11 @@ jobs:
                   mkdir -p dist-bin
                   bun ./scripts/build-executable.mjs --outfile "dist-bin/$ASSET"
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.require.nativeRelease=true
+
             - name: Verify exact native root lease and identity
               env:
-                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
                   BYCKR_BINARY: dist-bin/${{ matrix.asset }}
                   BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
@@ -201,7 +199,6 @@ jobs:
             - name: Verify exact Rust CLI and published clients
               env:
                   BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -315,9 +312,11 @@ jobs:
                   BYCKR_BUILD_KIND: release
               run: bun ./scripts/build-executable.mjs --outfile dist-bin/${{ matrix.asset }}
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.require.nativeRelease=true
+
             - name: Verify exact native root lease and identity
               env:
-                  BYCKR_REQUIRE_NATIVE_RELEASE: '1'
                   BYCKR_BINARY: dist-bin/${{ matrix.asset }}
                   BYCKR_EXPECT_TARGET: ${{ matrix.target }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
@@ -325,7 +324,6 @@ jobs:
             - name: Verify exact Rust CLI and published clients
               env:
                   BYCKR_RUST_BINARY: dist-bin/${{ matrix.asset }}
-                  BYCKR_SKIP_RUST_BUILD: '1'
               run: |
                   bun run rust:interop:cli
                   bun ./scripts/verify-rust-language-clients.mjs
@@ -468,9 +466,11 @@ jobs:
                   BYCKR_BUILD_KIND: release
               run: bun run build:exe
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.skip.binaryBuild=true
+
             - name: Run compiled binary interop tests
               env:
-                  BYCKR_SKIP_BINARY_BUILD: '1'
                   BYCKR_EXPECT_BUILD_KIND: release
                   BYCKR_EXPECT_COMMIT: ${{ github.sha }}
               run: bun run test:interop

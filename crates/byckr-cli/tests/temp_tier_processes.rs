@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 const NOTES: &str = "notes";
@@ -65,6 +66,7 @@ impl Place {
             .args(self.1)
             .args(["--temp-cache", "on", "--temp-cache-dir"])
             .arg(self.base())
+            .args(TestProfile::load().program_flags())
             .current_dir(&self.0)
             .env_remove(Self::FAILPOINT);
         command
@@ -285,7 +287,6 @@ impl DataDiskRoot {
             .arg(self.folder.join("application.json"))
             .args(["--temp-cache", "on"])
             .current_dir(&self.folder)
-            .env_remove("YCKR_ALLOW_SYSTEM_DISK")
             .env_remove(Place::FAILPOINT);
         command
     }

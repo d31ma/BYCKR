@@ -25,6 +25,7 @@ import { spawn } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
+import { TestSettings } from '../../setup/test-settings.js'
 
 /**
  * A native `exec --loop` process kept open, so a later step can use what an
@@ -35,15 +36,19 @@ class NativeSession {
         this.root = root
         this.waiting = []
         this.stderr = ''
-        // No FYLO_* variables: the browser has no environment, so a native
+        // No YCKR_* variables: the browser has no environment, so a native
         // answer shaped by a developer's shell would not be comparable.
         const env = Object.fromEntries(
-            Object.entries(process.env).filter(([name]) => !name.startsWith('FYLO_'))
+            Object.entries(process.env).filter(([name]) => !name.startsWith('YCKR_'))
         )
-        this.child = spawn(nativeBinary(), ['exec', '--loop', '--root', root], {
-            env,
-            stdio: ['pipe', 'pipe', 'pipe']
-        })
+        this.child = spawn(
+            nativeBinary(),
+            ['exec', '--loop', '--root', root, ...TestSettings.programFlags()],
+            {
+                env,
+                stdio: ['pipe', 'pipe', 'pipe']
+            }
+        )
         this.child.stderr.on('data', (chunk) => {
             this.stderr += chunk
         })

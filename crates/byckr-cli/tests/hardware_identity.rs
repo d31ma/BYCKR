@@ -7,6 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
+use byckr_test_support::TestProfile;
 use serde_json::Value;
 
 const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
@@ -46,12 +47,23 @@ impl Fixture {
     }
 
     fn run(&self, arguments: &[&str]) -> Output {
-        Command::new(BINARY)
-            .current_dir(&self.directory)
-            .args(arguments)
-            .env("YCKR_KEYCHAIN", &self.keychain)
+        self.command(arguments)
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
+    }
+
+    fn run_identity(&self, arguments: &[&str]) -> Output {
+        self.command(arguments).output().unwrap()
+    }
+
+    fn command(&self, arguments: &[&str]) -> Command {
+        let mut command = Command::new(BINARY);
+        command
+            .current_dir(&self.directory)
+            .args(arguments)
+            .env("YCKR_KEYCHAIN", &self.keychain);
+        command
     }
 
     fn reference(name: &str) -> String {
@@ -62,7 +74,7 @@ impl Fixture {
     /// admin's reference and identifier.
     fn protected(&self, name: &str) -> (String, String) {
         let reference = Self::reference(name);
-        let admin = stdout(&self.run(&["identity", "create", "--store", &reference]));
+        let admin = stdout(&self.run_identity(&["identity", "create", "--store", &reference]));
         let created = json(&self.run(&["create", "app.vdbx", "--admin", &reference]));
         assert_eq!(created["protected"], true);
         assert_eq!(created["trustAnchor"], admin.as_str());
@@ -143,10 +155,11 @@ fn write_user(fixture: &Fixture, reference: &str, anchor: &str) -> String {
 fn create_makes_an_enclave_key_and_show_reads_it() {
     let fixture = Fixture::new("show");
     let reference = Fixture::reference("show");
-    let created = json(&fixture.run(&["identity", "create", "--store", &reference, "--json"]));
+    let created =
+        json(&fixture.run_identity(&["identity", "create", "--store", &reference, "--json"]));
     assert!(created["id"].as_str().unwrap().starts_with("fid1:p256:"));
     assert_eq!(created["reference"], reference.as_str());
-    let shown = json(&fixture.run(&["identity", "show", &reference, "--json"]));
+    let shown = json(&fixture.run_identity(&["identity", "show", &reference, "--json"]));
     assert_eq!(shown, created);
 }
 
@@ -154,11 +167,11 @@ fn create_makes_an_enclave_key_and_show_reads_it() {
 fn create_never_replaces_an_enclave_key() {
     let fixture = Fixture::new("exists");
     let reference = Fixture::reference("exists");
-    let created = stdout(&fixture.run(&["identity", "create", "--store", &reference]));
-    let error = failure(&fixture.run(&["identity", "create", "--store", &reference]));
+    let created = stdout(&fixture.run_identity(&["identity", "create", "--store", &reference]));
+    let error = failure(&fixture.run_identity(&["identity", "create", "--store", &reference]));
     assert!(error.contains("EIDENTITY_EXISTS"), "{error}");
     assert_eq!(
-        stdout(&fixture.run(&["identity", "show", &reference])),
+        stdout(&fixture.run_identity(&["identity", "show", &reference])),
         created
     );
 }
@@ -166,7 +179,8 @@ fn create_never_replaces_an_enclave_key() {
 #[test]
 fn show_reports_a_missing_enclave_key() {
     let fixture = Fixture::new("missing");
-    let error = failure(&fixture.run(&["identity", "show", &Fixture::reference("missing")]));
+    let error =
+        failure(&fixture.run_identity(&["identity", "show", &Fixture::reference("missing")]));
     assert!(error.contains("EIDENTITY_NOT_FOUND"), "{error}");
 }
 
@@ -203,8 +217,8 @@ fn a_software_reader_reads_what_the_enclave_admin_wrote() {
     let fixture = Fixture::new("reader");
     let (reference, admin) = fixture.protected("reader");
     let identifier = write_user(&fixture, &reference, &admin);
-    stdout(&fixture.run(&["identity", "create", "--store", "file:reader.pem"]));
-    let reader = json(&fixture.run(&["identity", "show", "file:reader.pem", "--json"]));
+    stdout(&fixture.run_identity(&["identity", "create", "--store", "file:reader.pem"]));
+    let reader = json(&fixture.run_identity(&["identity", "show", "file:reader.pem", "--json"]));
     let public_key = reader["publicKey"].as_str().unwrap();
     stdout(&fixture.as_identity(
         &reference,

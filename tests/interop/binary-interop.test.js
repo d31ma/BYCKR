@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { BuildVersion } from '../../scripts/build-version.mjs'
 import { testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 const roots = []
 const workspaces = []
@@ -62,6 +63,8 @@ async function tempRoot(prefix) {
 async function tempWorkspace(prefix) {
     const root = await mkdtemp(path.join(testFolder(), prefix))
     workspaces.push(root)
+    const settings = { byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } }
+    await writeFile(path.join(root, 'application.json'), JSON.stringify(settings))
     return root
 }
 
@@ -73,12 +76,14 @@ async function requireCommand(command) {
     expectSuccess(`required command ${command}`, result)
 }
 
+const BUILD_TIMEOUT_MS = 900_000
+
 beforeAll(async () => {
     await mkdir(path.dirname(binaryPath), { recursive: true })
-    if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
-    const build = await run(['bun', 'run', 'build:exe'], { timeout: 120_000 })
+    if (TestSettings.switch(['test', 'skip', 'binaryBuild'])) return
+    const build = await run(['bun', 'run', 'build:exe'], { timeout: BUILD_TIMEOUT_MS })
     expectSuccess('bun run build:exe', build)
-})
+}, BUILD_TIMEOUT_MS)
 
 afterAll(async () => {
     await Promise.all([
@@ -99,9 +104,17 @@ describe('compiled binary language interop', () => {
             { op: 'putData', collection: 'events', data: { items: [] } },
             { op: 'putData', collection: 'events', data: { nested: { a: 'b' } } }
         ]
-        const result = await run([binaryPath, 'exec', '--loop', '--root', path.join(root, 'db')], {
-            stdin: `${requests.map((request) => JSON.stringify(request)).join('\n')}\n`
-        })
+        const result = await run(
+            [
+                binaryPath,
+                'exec',
+                '--loop',
+                '--root',
+                path.join(root, 'db'),
+                ...TestSettings.programFlags()
+            ],
+            { stdin: `${requests.map((request) => JSON.stringify(request)).join('\n')}\n` }
+        )
         expectSuccess('compiled array-of-objects probe', result)
 
         const [, ...puts] = result.stdout.trim().split('\n').map(JSON.parse)
@@ -238,9 +251,17 @@ describe('compiled binary language interop', () => {
             },
             { op: 'findDocs', collection: 'users', query: {}, access: { uid: 1001, groups: [] } }
         ]
-        const result = await run([binaryPath, 'exec', '--loop', '--root', path.join(root, 'db')], {
-            stdin: `${requests.map((request) => JSON.stringify(request)).join('\n')}\n`
-        })
+        const result = await run(
+            [
+                binaryPath,
+                'exec',
+                '--loop',
+                '--root',
+                path.join(root, 'db'),
+                ...TestSettings.programFlags()
+            ],
+            { stdin: `${requests.map((request) => JSON.stringify(request)).join('\n')}\n` }
+        )
         expectSuccess('compiled access field probe', result)
         const [created, put, found] = result.stdout.trim().split('\n').map(JSON.parse)
 
@@ -299,7 +320,7 @@ print(json.dumps({"ok": True, "id": doc_id}))
 `
         )
 
-        const result = await run(['python3', script, binaryPath, root])
+        const result = await run(['python3', script, binaryPath, root], { cwd: workspace })
         expectSuccess('python interop', result)
         expect(existsSync(path.join(workspace, '__pycache__'))).toBe(false)
         expect(JSON.parse(result.stdout).ok).toBe(true)
@@ -346,7 +367,7 @@ puts JSON.generate({"ok" => true, "id" => doc_id})
 `
         )
 
-        const result = await run(['ruby', script, binaryPath, root])
+        const result = await run(['ruby', script, binaryPath, root], { cwd: workspace })
         expectSuccess('ruby interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -412,7 +433,7 @@ echo json_encode(["ok" => true, "id" => $docId], JSON_THROW_ON_ERROR) . PHP_EOL;
 `
         )
 
-        const result = await run(['php', script, binaryPath, root])
+        const result = await run(['php', script, binaryPath, root], { cwd: workspace })
         expectSuccess('php interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -468,7 +489,10 @@ Future<void> main(List<String> args) async {
 `
         )
 
-        const result = await run(['dart', script, binaryPath, root], { timeout: 120_000 })
+        const result = await run(['dart', script, binaryPath, root], {
+            cwd: workspace,
+            timeout: 120_000
+        })
         expectSuccess('dart interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -547,6 +571,7 @@ public class Interop {
         expectSuccess('javac interop compile', compile)
 
         const result = await run(['java', '-cp', workspace, 'Interop', binaryPath, root], {
+            cwd: workspace,
             timeout: 120_000
         })
         expectSuccess('java interop', result)
@@ -628,6 +653,7 @@ Console.WriteLine(JsonSerializer.Serialize(new { ok = true, id }));
         const result = await run(
             ['dotnet', 'run', '--project', workspace, '--', binaryPath, root],
             {
+                cwd: workspace,
                 timeout: 120_000
             }
         )
@@ -714,7 +740,10 @@ int main(int argc, char** argv) {
         })
         expectSuccess('c++ interop compile', compile)
 
-        const result = await run([executable, binaryPath, root], { timeout: 120_000 })
+        const result = await run([executable, binaryPath, root], {
+            cwd: workspace,
+            timeout: 120_000
+        })
         expectSuccess('c++ interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -773,7 +802,10 @@ print("{\"ok\":true,\"id\":\"\(id)\"}")
 `
         )
 
-        const result = await run(['swift', source, binaryPath, root], { timeout: 120_000 })
+        const result = await run(['swift', source, binaryPath, root], {
+            cwd: workspace,
+            timeout: 120_000
+        })
         expectSuccess('swift interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -831,7 +863,10 @@ fun main(args: Array<String>) {
         })
         expectSuccess('kotlinc interop compile', compile)
 
-        const result = await run(['java', '-jar', jar, binaryPath, root], { timeout: 120_000 })
+        const result = await run(['java', '-jar', jar, binaryPath, root], {
+            cwd: workspace,
+            timeout: 120_000
+        })
         expectSuccess('kotlin interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -906,7 +941,10 @@ fn main() {
         const compile = await run(['rustc', source, '-o', executable], { timeout: 120_000 })
         expectSuccess('rustc interop compile', compile)
 
-        const result = await run([executable, binaryPath, root], { timeout: 120_000 })
+        const result = await run([executable, binaryPath, root], {
+            cwd: workspace,
+            timeout: 120_000
+        })
         expectSuccess('rust interop', result)
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
@@ -940,7 +978,10 @@ fn main() {
             }
         ]
         const stdin = requests.map((r) => JSON.stringify(r)).join('\n') + '\n'
-        const result = await run([binaryPath, 'exec', '--loop', '--root', root], { stdin })
+        const result = await run(
+            [binaryPath, 'exec', '--loop', '--root', root, ...TestSettings.programFlags()],
+            { stdin }
+        )
         expectSuccess('loop interop', result)
         const responses = result.stdout
             .trim()
@@ -1304,6 +1345,7 @@ public class Interop {
         })
         expectSuccess('javac shim compile', compile)
         const result = await run(['java', '-cp', ws, 'Interop', binaryPath, root], {
+            cwd: ws,
             timeout: 120_000
         })
         expectShimOk('java shim', result)
@@ -1367,6 +1409,7 @@ sealed class Worker
 `
         )
         const result = await run(['dotnet', 'run', '--project', ws, '--', binaryPath, root], {
+            cwd: ws,
             timeout: 180_000
         })
         expectShimOk('csharp shim', result)

@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 const roots = []
 const repoRoot = process.cwd()
@@ -11,6 +12,7 @@ const binaryPath = process.env.BYCKR_BINARY
     ? path.resolve(process.env.BYCKR_BINARY)
     : path.join(repoRoot, 'dist-bin', process.platform === 'win32' ? 'fylo.exe' : 'fylo')
 const shimRoot = path.join(repoRoot, 'clients')
+let settingsFolder = repoRoot
 
 /**
  * @param {string[]} args
@@ -18,7 +20,7 @@ const shimRoot = path.join(repoRoot, 'clients')
  */
 async function run(args, options = {}) {
     const proc = Bun.spawn(args, {
-        cwd: options.cwd ?? repoRoot,
+        cwd: options.cwd ?? settingsFolder,
         env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...options.env },
         stdin: options.stdin === undefined ? 'ignore' : new Blob([options.stdin]),
         stdout: 'pipe',
@@ -55,6 +57,15 @@ async function tempRoot(prefix) {
 }
 
 /**
+ * @param {string} folder
+ * @returns {Promise<void>}
+ */
+async function writeSettings(folder) {
+    const settings = { byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } }
+    await writeFile(path.join(folder, 'application.json'), JSON.stringify(settings))
+}
+
+/**
  * @param {string} command
  */
 async function requireCommand(command) {
@@ -62,12 +73,19 @@ async function requireCommand(command) {
     expectSuccess(`required command ${command}`, result)
 }
 
+const BUILD_TIMEOUT_MS = 900_000
+
 beforeAll(async () => {
+    settingsFolder = await tempRoot('byckr-shim-settings-')
+    await writeSettings(settingsFolder)
     await mkdir(path.dirname(binaryPath), { recursive: true })
-    if (process.env.BYCKR_SKIP_BINARY_BUILD === '1') return
-    const build = await run(['bun', 'run', 'build:exe'], { timeout: 120_000 })
+    if (TestSettings.switch(['test', 'skip', 'binaryBuild'])) return
+    const build = await run(['bun', 'run', 'build:exe'], {
+        cwd: repoRoot,
+        timeout: BUILD_TIMEOUT_MS
+    })
     expectSuccess('bun run build:exe', build)
-})
+}, BUILD_TIMEOUT_MS)
 
 afterAll(async () => {
     await Promise.all(roots.map((root) => rm(root, { recursive: true, force: true })))
@@ -485,7 +503,11 @@ try {
             config,
             JSON.stringify({
                 application: { name: 'host-app' },
-                byckr: { root: '/this/root/must/not/win', shard: { width: 2 } }
+                byckr: {
+                    root: '/this/root/must/not/win',
+                    shard: { width: 2 },
+                    allowSystemDisk: TestSettings.allowSystemDisk()
+                }
             })
         )
         const script = `
@@ -551,11 +573,12 @@ console.log(JSON.stringify({ ok: true }))
     test('Node shim propagates missing, malformed, and invalid application configuration failures', async () => {
         await requireCommand('node')
         const root = await tempRoot('fylo-node-config-invalid-')
+        const systemDisk = { allowSystemDisk: TestSettings.allowSystemDisk() }
         const cases = [
             ['missing.json', undefined],
             ['malformed.json', '{"byckr":'],
-            ['invalid.json', JSON.stringify({ byckr: { shard: { width: '2' } } })],
-            ['unknown.json', JSON.stringify({ byckr: { shard_width: 2 } })]
+            ['invalid.json', JSON.stringify({ byckr: { ...systemDisk, shard: { width: '2' } } })],
+            ['unknown.json', JSON.stringify({ byckr: { ...systemDisk, shard_width: 2 } })]
         ]
         for (const [name, source] of cases) {
             const config = path.join(root, name)
@@ -595,6 +618,7 @@ console.log(JSON.stringify({ ok: true }))
             JSON.stringify({
                 byckr: {
                     schema,
+                    allowSystemDisk: TestSettings.allowSystemDisk(),
                     encryption: { key: '$' + '{BYCKR_INTEROP_SECRET}' },
                     cipher: { salt: '$' + '{BYCKR_INTEROP_SALT}' }
                 }
@@ -738,7 +762,12 @@ end
         await requireCommand('ruby')
         const root = await tempRoot('fylo-ruby-config-')
         const config = path.join(root, 'application.json')
-        await writeFile(config, JSON.stringify({ byckr: { shard: { width: 2 } } }))
+        await writeFile(
+            config,
+            JSON.stringify({
+                byckr: { shard: { width: 2 }, allowSystemDisk: TestSettings.allowSystemDisk() }
+            })
+        )
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
 require 'fylo'
@@ -1029,6 +1058,7 @@ try {
         async () => {
             await requireCommand('go')
             const directory = await tempRoot('fylo-go-failures-')
+            await writeSettings(directory)
             await mkdir(path.join(directory, 'fylo'))
             await writeFile(
                 path.join(directory, 'fylo', 'fylo.go'),

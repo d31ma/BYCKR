@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 /// A throwaway folder for one test: a root and a base folder for the temp
@@ -62,6 +63,7 @@ impl Place {
             path_text(&base),
         ];
         arguments.extend_from_slice(flags);
+        arguments.extend(TestProfile::load().program_flags());
         let frame = self.json(&arguments);
         assert_eq!(frame["ok"], true, "{frame}");
         frame["result"]["capabilities"]["tempCache"].clone()

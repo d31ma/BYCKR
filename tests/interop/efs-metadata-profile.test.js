@@ -9,8 +9,9 @@ import { cp, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/pro
 import os from 'node:os'
 import path from 'node:path'
 import { testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
-const required = process.env.BYCKR_REQUIRE_EFS_PROFILE === '1'
+const required = TestSettings.switch(['test', 'require', 'efsProfile'])
 const binary = path.resolve(process.env.BYCKR_BINARY ?? 'dist-bin/fylo')
 const profile = 'efs-sidecar-v1'
 const id = '4VRNF52JPCO'
@@ -20,7 +21,14 @@ const loops = new Set()
 
 class ProfileLoop {
     constructor(root, { selectedProfile = profile, env = {} } = {}) {
-        const args = ['exec', '--loop', '--root', root, '--exclusive-root']
+        const args = [
+            'exec',
+            '--loop',
+            '--root',
+            root,
+            '--exclusive-root',
+            ...TestSettings.programFlags()
+        ]
         if (selectedProfile !== null) args.push('--filesystem-profile', selectedProfile)
         this.child = spawn(binary, args, {
             stdio: ['pipe', 'pipe', 'pipe'],

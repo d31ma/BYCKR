@@ -169,6 +169,7 @@ name = "byckr-ffi"
 version = "0.1.0"
 dependencies = [
  "byckr",
+ "byckr-storage-native",
  "byckr-test-support",
  "jni",
  "serde",

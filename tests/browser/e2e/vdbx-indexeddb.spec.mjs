@@ -12,7 +12,7 @@
 //   clean reopens and kills between and inside batches, and checks the copy
 //   against the model after each one.
 //
-// BYCKR_BROWSER_SOAK_SECONDS sets the soak's length (45 seconds by default).
+// test.browser.soakSeconds in application.test.json sets the soak's length.
 
 import { expect, test } from './browser-test.mjs'
 import { expectOk, mintIds, nativeExec } from './engine-harness.mjs'
@@ -21,8 +21,9 @@ import { createServer, request as forward } from 'node:http'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync } from 'node:zlib'
+import { TestSettings } from '../../setup/test-settings.js'
 
-const PLAIN_PORT = Number(process.env.BYCKR_E2E_PLAIN_PORT ?? 4174)
+const PLAIN_PORT = TestSettings.number(['test', 'e2e', 'plainPort'])
 const PLAIN_ORIGIN = `http://127.0.0.1:${PLAIN_PORT}`
 const INSECURE_HOST = 'fylo-insecure.test'
 const INSECURE_ORIGIN = `http://${INSECURE_HOST}:${PLAIN_PORT}`
@@ -35,7 +36,7 @@ const KILL_DELAYS_MS = [0, 2, 6, 12, 25, 45, 80, 130, 220, 400, 700, 60_000]
 const KILL_BATCHES = 40
 const KILL_BATCH_SIZE = 5
 
-const SOAK_MS = Number(process.env.BYCKR_BROWSER_SOAK_SECONDS ?? 45) * 1000
+const SOAK_MS = TestSettings.number(['test', 'browser', 'soakSeconds']) * 1000
 const SOAK_EVENT_EVERY = 20
 const SOAK_SAMPLE = 120
 

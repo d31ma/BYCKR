@@ -1,5 +1,17 @@
 {
     "byckr": {
         "allowSystemDisk": true
+    },
+    "test": {
+        "e2e": {
+            "port": 4173,
+            "plainPort": 4174
+        },
+        "browser": {
+            "soakSeconds": 45
+        },
+        "require": {
+            "languageClients": ["node", "python", "ruby", "php", "go", "java"]
+        }
     }
 }

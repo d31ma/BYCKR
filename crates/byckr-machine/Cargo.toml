@@ -25,6 +25,8 @@ reqwest.workspace = true
 rustls.workspace = true
 
 [dev-dependencies]
+# Tests open roots in the OS temp folder: the test profile allows it.
+byckr-storage-native = { version = "0.1.0", path = "../byckr-storage-native", features = ["test-support"] }
 byckr-test-support = { version = "0.1.0", path = "../byckr-test-support" }
 # The tests turn namespace separation on with `NamespaceSeparation::enable_for_tests`.
 byckr-machine = { version = "0.1.0", path = ".", features = ["test-support"] }

@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const releasedBinary = resolve(requiredOption('--released-binary'))
 const releasedHelpers = resolve(requiredOption('--released-helpers'))
@@ -51,7 +52,11 @@ const rawSource = join(workspace, 'source.bin')
 try {
     await createSchemaFixture(schemaRoot)
     await createRegistrySchemaFixture(registrySchemaRoot)
-    await writeFile(applicationConfig, JSON.stringify({ fylo: { schema: schemaRoot } }))
+    const allowSystemDisk = TestSettings.allowSystemDisk()
+    await writeFile(
+        applicationConfig,
+        JSON.stringify({ byckr: { schema: schemaRoot, allowSystemDisk } })
+    )
     await writeFile(rawSource, new Uint8Array([0, 1, 2, 3, 254, 255]))
 
     const released = await runScenario('released', releasedBinary, join(workspace, 'released'))
@@ -91,7 +96,7 @@ async function runScenario(label, binary, root) {
     ])
 
     const request = async (checkpoint, body, options = {}) => {
-        if (process.env.BYCKR_PARITY_DEBUG === '1') {
+        if (TestSettings.switch(['test', 'debug', 'parity'])) {
             console.error(`[${label}] ${checkpoint}`)
         }
         operations.add(body.op)

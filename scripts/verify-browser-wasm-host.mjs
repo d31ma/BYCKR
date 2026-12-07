@@ -35,6 +35,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { webcrypto } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 import {
     KIND_DIRECTORY,
@@ -325,11 +326,12 @@ function endModuleSession(instance) {
 
 /** Run `requests` through the native binary, one process, one frame each. */
 function runNative(requests) {
-    const outcome = spawnSync(nativeBinary, ['exec', '--loop', '--root', root], {
+    const flags = TestSettings.programFlags()
+    const outcome = spawnSync(nativeBinary, ['exec', '--loop', '--root', root, ...flags], {
         input: `${requests.map((request) => JSON.stringify(request)).join('\n')}\n`,
         encoding: 'utf8',
         env: Object.fromEntries(
-            Object.entries(process.env).filter(([name]) => !name.startsWith('FYLO_'))
+            Object.entries(process.env).filter(([name]) => !name.startsWith('YCKR_'))
         ),
         cwd: root
     })

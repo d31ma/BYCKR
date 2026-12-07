@@ -9,8 +9,10 @@ use std::path::Path;
 use serde_json::json;
 
 mod test_folder;
+mod test_profile;
 
 pub use test_folder::TestFolder;
+pub use test_profile::TestProfile;
 
 /// One evaluated row in a unique-cause MC/DC decision table.
 #[derive(Clone, Debug, Eq, PartialEq)]

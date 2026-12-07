@@ -5,6 +5,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use byckr_test_support::TestProfile;
 use serde_json::Value;
 
 const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
@@ -28,12 +29,21 @@ impl Fixture {
     }
 
     fn run_with(&self, arguments: &[&str], environment: &[(&str, &str)]) -> Output {
-        Command::new(BINARY)
-            .current_dir(&self.0)
-            .args(arguments)
+        self.command(arguments)
+            .args(TestProfile::load().program_flags())
             .envs(environment.iter().copied())
             .output()
             .unwrap()
+    }
+
+    fn run_identity(&self, arguments: &[&str]) -> Output {
+        self.command(arguments).output().unwrap()
+    }
+
+    fn command(&self, arguments: &[&str]) -> Command {
+        let mut command = Command::new(BINARY);
+        command.current_dir(&self.0).args(arguments);
+        command
     }
 
     /// Run with `keyed.json`, which names the shared database key
@@ -85,7 +95,7 @@ impl Fixture {
 
     fn identity(&self, name: &str) -> String {
         let reference = format!("file:{name}.pem");
-        let created = self.run(&["identity", "create", "--store", &reference]);
+        let created = self.run_identity(&["identity", "create", "--store", &reference]);
         assert!(created.status.success(), "{created:?}");
         String::from_utf8(created.stdout).unwrap().trim().to_owned()
     }
@@ -324,7 +334,7 @@ fn report_needs_a_root() {
 impl Fixture {
     fn public_key(&self, name: &str) -> String {
         let reference = format!("file:{name}.pem");
-        let shown = json(&self.run(&["identity", "show", &reference, "--json"]));
+        let shown = json(&self.run_identity(&["identity", "show", &reference, "--json"]));
         shown["publicKey"].as_str().unwrap().to_owned()
     }
 
@@ -587,6 +597,7 @@ fn a_pack_protect_stopped_after_staging_leaves_the_source_whole() {
             "file:admin.pem",
             "--drop-record-access",
         ])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()

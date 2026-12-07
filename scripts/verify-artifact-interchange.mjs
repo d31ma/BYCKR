@@ -21,6 +21,7 @@ import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const binary = resolve(
     option('--binary') ??
@@ -145,9 +146,12 @@ async function drive(command, script) {
                     .join(source)
             )
             .join('\n')}\n`
-        const child = spawn(command[0], [...command.slice(1), 'exec', '--loop', '--root', root], {
-            stdio: ['pipe', 'pipe', 'pipe']
-        })
+        const flags = TestSettings.programFlags()
+        const child = spawn(
+            command[0],
+            [...command.slice(1), 'exec', '--loop', '--root', root, ...flags],
+            { stdio: ['pipe', 'pipe', 'pipe'] }
+        )
         child.stdin.end(input)
         const [stdout] = await Promise.all([
             collect(child.stdout),

@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const releasedBinary = resolve(requiredOption('--released-binary'))
 const rustBinary = resolve(requiredOption('--rust-binary'))
@@ -24,12 +25,17 @@ const output = resolve(
 )
 const workspace = await mkdtemp(join(tmpdir(), 'byckr-released-rollback-'))
 const root = join(workspace, 'root')
+const rustSettings = join(workspace, 'application.json')
 const collection = 'records'
 let identifier
 
 try {
     await chmod(releasedBinary, 0o755).catch(() => {})
     await chmod(rustBinary, 0o755).catch(() => {})
+    await writeFile(
+        rustSettings,
+        JSON.stringify({ byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } })
+    )
     const releasedIdentity = await jsonCommand([releasedBinary, 'version', '--output', 'json'])
     const rustIdentity = await jsonCommand([rustBinary, 'version', '--output', 'json'])
     if (releasedIdentity.buildKind !== 'release') {
@@ -230,7 +236,8 @@ async function relocateToSupersededLayout(collectionRoot) {
 }
 
 async function open(binary) {
-    const client = new MachineFylo(root, { binary, exclusiveRoot: true })
+    const settings = binary === rustBinary ? { config: rustSettings } : {}
+    const client = new MachineFylo(root, { binary, exclusiveRoot: true, ...settings })
     await client.ready
     return client
 }

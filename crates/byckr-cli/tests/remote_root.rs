@@ -6,6 +6,7 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use byckr_storage_native::{NativeRoot, RootFilesystem};
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 /// A throwaway folder for one test, removed when the test ends.
@@ -50,6 +51,7 @@ impl Place {
             .args(["exec", "--loop", "--root"])
             .arg(root)
             .args(flags)
+            .args(TestProfile::load().program_flags())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -75,6 +77,7 @@ impl Place {
             .arg(root)
             .args(["--deadline-ms", "10000", "--cleanup-reserve-ms", "200"])
             .args(["--request", &request.to_string()])
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap();
         serde_json::from_str(String::from_utf8_lossy(&output.stdout).trim_end()).unwrap()
@@ -234,6 +237,7 @@ fn refuses_an_existing_root(place: &Place) {
         .args(["exec", "--root"])
         .arg(&root)
         .args(["--request", &Place::create_collection().to_string()])
+        .args(TestProfile::load().program_flags())
         .output()
         .unwrap();
     let frame: Value = serde_json::from_slice(&output.stdout).unwrap();

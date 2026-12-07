@@ -255,7 +255,7 @@ One explicit setting, in three forms. Any one of them turns it on:
 | Form                 | Name                     | Values                                                                                                    |
 | -------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | CLI flag             | `--allow-system-disk`    | no value                                                                                                  |
-| Environment variable | `YCKR_ALLOW_SYSTEM_DISK` | test switch only, not a product setting (it moves to `application.test.json` in BY-SETTINGS2): `1` or `true` turn it on; unset, empty, `0` or `false` leave it off; any other value is an error at start |
+| Test settings        | `byckr.allowSystemDisk` in `application.test.json` | read only by a test build (`test-support` feature) and only when no placement is installed; see "Amendment: BY-SETTINGS2" |
 | Config key           | `byckr.allowSystemDisk`   | `true` or `false`                                                                                         |
 
 - The flag is a global option, like `--root`: it works with every command
@@ -632,3 +632,18 @@ The user then chose `hdiutil` over IOKit for macOS disk images (2026-11-15).
 The hub added: run it only as `/usr/bin/hdiutil`, with a 5-second limit, and
 refuse as "could not tell" on a timeout or unreadable output (section 2.2).
 Nothing is open.
+
+## Amendment: BY-SETTINGS2 (2026-12-06)
+
+The environment variable `YCKR_ALLOW_SYSTEM_DISK` is removed. No build reads
+it. The opt-out comes from the flag `--allow-system-disk` or the key
+`byckr.allowSystemDisk` in `application.json`. A process that installs no
+placement gets a data disk; only a test build (the `test-support` feature of
+`byckr-storage-native`) reads `byckr.allowSystemDisk` from the repository's
+`application.test.json` and `application.test.local.json` instead. Tests that
+start the `byckr` program pass the flag. `scripts/ci/verify-release-features.mjs`
+proves that a release build of `byckr-cli` and `byckr-ffi` has no
+`test-support` feature, and `tests/interop/release-guard.test.js` proves that
+the release binary refuses a system-disk root with the old variable set. The
+table rows above that name `.cargo/config.toml`, the workflow `env:` keys and
+the variable are history.

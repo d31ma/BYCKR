@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use byckr_storage_native::ContainerFile;
+use byckr_test_support::TestProfile;
 use serde_json::Value;
 
 const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
@@ -21,6 +22,7 @@ impl Fixture {
         Command::new(BINARY)
             .current_dir(&self.0)
             .args(arguments)
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
     }
@@ -37,6 +39,7 @@ impl Fixture {
             .current_dir(&self.0)
             .args(arguments)
             .args(["--config", "keyed.json"])
+            .args(TestProfile::load().program_flags())
             .env("BYCKR_CLI_TEST_DATABASE_KEY", secret)
             .output()
             .unwrap()
@@ -58,6 +61,7 @@ impl Fixture {
             .args(["rekey", "app.vdbx"])
             .args(arguments)
             .args(["--config", "keyed.json"])
+            .args(TestProfile::load().program_flags())
             .env("BYCKR_CLI_TEST_DATABASE_KEY", old)
             .env("BYCKR_CLI_TEST_NEW_KEY", new)
             .output()
@@ -270,6 +274,7 @@ fn a_pack_stopped_after_staging_leaves_no_database() {
     let stopped = Command::new(BINARY)
         .current_dir(&fixture.0)
         .args(["pack", "data", "--out", "app.vdbx"])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()
@@ -284,6 +289,7 @@ fn a_pack_stopped_after_staging_leaves_no_database() {
     let failed = Command::new(BINARY)
         .current_dir(&fixture.0)
         .args(["pack", "data", "--out", "app.vdbx"])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .output()
         .unwrap();
@@ -313,6 +319,7 @@ fn a_sealed_pack_stopped_after_staging_leaves_no_database() {
     let stopped = Command::new(BINARY)
         .current_dir(&fixture.0)
         .args(["pack", "data", "--out", "app.vdbx", "--sealed"])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()

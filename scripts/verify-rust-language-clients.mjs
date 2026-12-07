@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const workspace = await mkdtemp(join(tmpdir(), 'byckr-clients-'))
@@ -16,7 +17,7 @@ const rustBinary = process.env.BYCKR_RUST_BINARY
     : CargoArtifacts.path('debug', platform() === 'win32' ? 'byckr.exe' : 'byckr')
 
 try {
-    if (process.env.BYCKR_SKIP_RUST_BUILD !== '1') {
+    if (!process.env.BYCKR_RUST_BINARY && !TestSettings.switch(['test', 'skip', 'rustBuild'])) {
         await command([
             process.execPath,
             './scripts/run-rust.mjs',
@@ -31,12 +32,7 @@ try {
     }
 
     const clients = await clientProbes(workspace)
-    const required = new Set(
-        (process.env.BYCKR_REQUIRED_LANGUAGE_CLIENTS ?? 'node,python,ruby,php,go,java')
-            .split(',')
-            .map((name) => name.trim())
-            .filter(Boolean)
-    )
+    const required = new Set(TestSettings.list(['test', 'require', 'languageClients']))
     const available = []
     for (const client of clients) {
         if (!(await commandExists(client.command))) {
@@ -54,6 +50,7 @@ try {
         }
     }
 
+    const allowSystemDisk = TestSettings.allowSystemDisk()
     for (const client of available) {
         const root = join(workspace, `${client.name}-rust`)
         const defaultRoot = join(workspace, `${client.name}-default-rust`)
@@ -78,7 +75,8 @@ try {
         await writeFile(
             configurationFile,
             JSON.stringify({
-                fylo: {
+                byckr: {
+                    allowSystemDisk,
                     schema,
                     shard: { width: 2 },
                     encryption: { key: '${BYCKR_LANGUAGE_TEST_KEY}' },
@@ -90,25 +88,15 @@ try {
             join(root, '.env'),
             'BYCKR_LANGUAGE_TEST_KEY=interop-secret-at-least-thirty-two-bytes\nBYCKR_LANGUAGE_TEST_SALT=interop-cipher-salt\n'
         )
-        await writeFile(defaultConfiguration, JSON.stringify({ fylo: {} }))
+        await writeFile(defaultConfiguration, JSON.stringify({ byckr: { allowSystemDisk } }))
         await writeFile(
             invalidConfiguration,
-            JSON.stringify({ fylo: { shard: { width: secretSentinel } } })
+            JSON.stringify({ byckr: { allowSystemDisk, shard: { width: secretSentinel } } })
         )
         const identifier = await seed(root, rustBinary, configurationFile)
         const reviewer = `${client.name}-rust`
-        const inheritedEnvironment = {
-            [platform() === 'win32' ? 'fylo_shard_width' : 'YCKR_SHARD_WIDTH']: '4'
-        }
         const output = (
-            await client.run(
-                rustBinary,
-                root,
-                reviewer,
-                identifier,
-                configurationFile,
-                inheritedEnvironment
-            )
+            await client.run(rustBinary, root, reviewer, identifier, configurationFile)
         ).trim()
         const created = output.startsWith('{') ? JSON.parse(output).result : output
         if (!created)
@@ -119,14 +107,7 @@ try {
         await verify(root, rustBinary, reviewer, identifier, configurationFile)
         let invalidRejected = false
         try {
-            await client.run(
-                rustBinary,
-                root,
-                reviewer,
-                identifier,
-                invalidConfiguration,
-                inheritedEnvironment
-            )
+            await client.run(rustBinary, root, reviewer, identifier, invalidConfiguration)
         } catch (error) {
             if (String(error).includes(secretSentinel))
                 throw new Error(`${client.name} leaked an invalid setting value`)
@@ -135,14 +116,7 @@ try {
         if (!invalidRejected)
             throw new Error(`${client.name} accepted invalid application configuration`)
         const defaultOutput = (
-            await client.run(
-                rustBinary,
-                defaultRoot,
-                reviewer,
-                '',
-                defaultConfiguration,
-                inheritedEnvironment
-            )
+            await client.run(rustBinary, defaultRoot, reviewer, '', defaultConfiguration)
         ).trim()
         const defaultIdentifier = defaultOutput.startsWith('{')
             ? JSON.parse(defaultOutput).result
@@ -240,10 +214,8 @@ try {
 } finally { await db.close() }
 `
     )
-    return probe('node', 'node', (binary, database, reviewer, identifier, config, environment) =>
-        command(['node', source, binary, database, reviewer, identifier, config], {
-            env: environment
-        })
+    return probe('node', 'node', (binary, database, reviewer, identifier, config) =>
+        command(['node', source, binary, database, reviewer, identifier, config])
     )
 }
 
@@ -269,13 +241,8 @@ with Fylo(root, binary=binary, config=config) as db:
     print(db.put_data('users', {'configuration': 'python'}))
 `
     )
-    return probe(
-        'python',
-        'python3',
-        (binary, database, reviewer, identifier, config, environment) =>
-            command(['python3', source, binary, database, reviewer, identifier, config], {
-                env: environment
-            })
+    return probe('python', 'python3', (binary, database, reviewer, identifier, config) =>
+        command(['python3', source, binary, database, reviewer, identifier, config])
     )
 }
 
@@ -301,10 +268,8 @@ Fylo.open(root, binary: binary, config: config) do |db|
 end
 `
     )
-    return probe('ruby', 'ruby', (binary, database, reviewer, identifier, config, environment) =>
-        command(['ruby', source, binary, database, reviewer, identifier, config], {
-            env: environment
-        })
+    return probe('ruby', 'ruby', (binary, database, reviewer, identifier, config) =>
+        command(['ruby', source, binary, database, reviewer, identifier, config])
     )
 }
 
@@ -330,10 +295,8 @@ try {
 } finally { $db->close(); }
 `
     )
-    return probe('php', 'php', (binary, database, reviewer, identifier, config, environment) =>
-        command(['php', source, binary, database, reviewer, identifier, config], {
-            env: environment
-        })
+    return probe('php', 'php', (binary, database, reviewer, identifier, config) =>
+        command(['php', source, binary, database, reviewer, identifier, config])
     )
 }
 
@@ -363,10 +326,9 @@ func main() {
 }
 `
     )
-    return probe('go', 'go', (binary, database, reviewer, identifier, config, environment) =>
+    return probe('go', 'go', (binary, database, reviewer, identifier, config) =>
         command(['go', 'run', '.', binary, database, reviewer, identifier, config], {
-            cwd: directory,
-            env: environment
+            cwd: directory
         })
     )
 }
@@ -399,13 +361,8 @@ async function javaProbe(root) {
 `
     )
     await command(['javac', 'Fylo.java', 'Probe.java'], { cwd: directory })
-    return probe('java', 'java', (binary, database, reviewer, identifier, config, environment) =>
-        command(
-            ['java', '-cp', directory, 'Probe', binary, database, reviewer, identifier, config],
-            {
-                env: environment
-            }
-        )
+    return probe('java', 'java', (binary, database, reviewer, identifier, config) =>
+        command(['java', '-cp', directory, 'Probe', binary, database, reviewer, identifier, config])
     )
 }
 
@@ -433,25 +390,19 @@ if (get.RootElement.GetProperty("result").GetProperty(args[3]).GetProperty("name
 Console.Write(db.PutData("users", new Dictionary<string, object> { ["configuration"] = "csharp" }).GetString());
 `
     )
-    return probe(
-        'csharp',
-        'dotnet',
-        (binary, database, reviewer, identifier, config, environment) =>
-            command(
-                [
-                    'dotnet',
-                    'run',
-                    '--project',
-                    directory,
-                    '--',
-                    binary,
-                    database,
-                    reviewer,
-                    identifier,
-                    config
-                ],
-                { env: environment }
-            )
+    return probe('csharp', 'dotnet', (binary, database, reviewer, identifier, config) =>
+        command([
+            'dotnet',
+            'run',
+            '--project',
+            directory,
+            '--',
+            binary,
+            database,
+            reviewer,
+            identifier,
+            config
+        ])
     )
 }
 
@@ -480,20 +431,17 @@ Future<void> main(List<String> args) async {
 }
 `
     )
-    return probe('dart', 'dart', (binary, database, reviewer, identifier, config, environment) =>
-        command(
-            [
-                'dart',
-                'run',
-                sourcePath(directory, 'probe.dart'),
-                binary,
-                database,
-                reviewer,
-                identifier,
-                config
-            ],
-            { env: environment }
-        )
+    return probe('dart', 'dart', (binary, database, reviewer, identifier, config) =>
+        command([
+            'dart',
+            'run',
+            sourcePath(directory, 'probe.dart'),
+            binary,
+            database,
+            reviewer,
+            identifier,
+            config
+        ])
     )
 }
 
