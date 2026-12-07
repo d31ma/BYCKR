@@ -275,9 +275,7 @@ fylo_disk_unmount() {
 }
 
 fylo_disk_publish() {
-  echo "BYCKR_TEST_DISK=$1"
-  [ -n "${GITHUB_ENV:-}" ] || return 0
-  echo "BYCKR_TEST_DISK=$1" >> "$GITHUB_ENV"
+  echo "test disk: $1"
 }
 
 fylo_disk_attach_new() {

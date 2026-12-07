@@ -58,20 +58,16 @@ the checksum file and signed provenance.
 ## Require provenance during installation
 
 The normal installer always verifies the release checksum. Operators that also
-require signed provenance can opt in. Download first so the environment flag
-is applied to the installer process rather than only to `curl`:
+require signed provenance can opt in with the installer's own flag:
 
 ```sh
-curl -fsSL https://fylo.del.ma/install.sh -o /tmp/fylo-install.sh
-BYCKR_VERIFY_PROVENANCE=1 sh /tmp/fylo-install.sh
-rm /tmp/fylo-install.sh
+curl -fsSL https://fylo.del.ma/install.sh | sh -s -- --verify-provenance
 ```
 
 On Windows:
 
 ```powershell
-$env:BYCKR_VERIFY_PROVENANCE = '1'
-irm https://fylo.del.ma/install.ps1 | iex
+& ([scriptblock]::Create((irm https://fylo.del.ma/install.ps1))) -VerifyProvenance
 ```
 
 Both installers require `gh` when the option is enabled and abort before
