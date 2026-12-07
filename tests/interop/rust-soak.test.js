@@ -48,7 +48,6 @@ class SoakRun {
             {
                 env: {
                     ...process.env,
-                    BYCKR_SKIP_RUST_BUILD: '1',
                     BYCKR_RUST_BINARY: run.binary,
                     TEST_SOAK_MODE: mode,
                     TEST_SOAK_EVENTS: run.eventsPath,

@@ -24,7 +24,7 @@ pub(crate) enum SystemDiskRefusal {
         folders: String,
         inner: Box<Self>,
     },
-    /// A setting is invalid, such as `YCKR_ALLOW_SYSTEM_DISK=yes`.
+    /// A setting is invalid, such as an app id that escapes its folder.
     Setting { reason: String },
 }
 

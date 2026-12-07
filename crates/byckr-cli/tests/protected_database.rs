@@ -2,6 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
+use byckr_test_support::TestProfile;
 use serde_json::Value;
 
 const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
@@ -23,19 +24,28 @@ impl Fixture {
     }
 
     fn run_with(&self, arguments: &[&str], environment: &[(&str, &str)]) -> Output {
-        Command::new(BINARY)
-            .current_dir(&self.0)
-            .args(arguments)
+        self.command(arguments)
+            .args(TestProfile::load().program_flags())
             .envs(environment.iter().copied())
             .output()
             .unwrap()
+    }
+
+    fn run_identity(&self, arguments: &[&str]) -> Output {
+        self.command(arguments).output().unwrap()
+    }
+
+    fn command(&self, arguments: &[&str]) -> Command {
+        let mut command = Command::new(BINARY);
+        command.current_dir(&self.0).args(arguments);
+        command
     }
 
     /// Make an identity in the key file `<name>.pem` and return its
     /// identifier.
     fn identity(&self, name: &str) -> String {
         let reference = format!("file:{name}.pem");
-        stdout(&self.run(&["identity", "create", "--store", &reference]))
+        stdout(&self.run_identity(&["identity", "create", "--store", &reference]))
     }
 
     /// Create `app.vdbx` with the identity `admin` as its admin, and return
@@ -280,7 +290,8 @@ fn create_admin_takes_no_unprotected() {
 }
 
 fn public_key(fixture: &Fixture, name: &str) -> String {
-    let shown = json(&fixture.run(&["identity", "show", &format!("file:{name}.pem"), "--json"]));
+    let shown =
+        json(&fixture.run_identity(&["identity", "show", &format!("file:{name}.pem"), "--json"]));
     shown["publicKey"].as_str().unwrap().to_owned()
 }
 
@@ -536,6 +547,7 @@ fn a_rekey_that_stops_before_the_rename_leaves_the_database_as_it_was() {
             "--trust-anchor",
             &admin,
         ])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()
@@ -686,6 +698,7 @@ fn a_sealed_pack_of_a_protected_database_that_stops_leaves_no_copy() {
             "--trust-anchor",
             &admin,
         ])
+        .args(TestProfile::load().program_flags())
         .env("YCKR_RUST_FAILPOINT", "after-pack-staging")
         .env("YCKR_RUST_FAILPOINT_ACTION", "abort")
         .output()
@@ -848,6 +861,7 @@ fn loop_handshake(fixture: &Fixture, anchor: &str) -> Value {
         .current_dir(&fixture.0)
         .args(["exec", "--loop", "--root", "app.vdbx"])
         .args(["--identity", "file:admin.pem", "--trust-anchor", anchor])
+        .args(TestProfile::load().program_flags())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

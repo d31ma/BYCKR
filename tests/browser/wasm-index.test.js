@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { BrowserCore } from '../../src/browser/core/engine.js'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
 import { FyloWasmError, WasmIndexScanner } from '../../src/browser/wasm/index-scanner.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 const DECODER = new TextDecoder()
 
@@ -58,7 +59,7 @@ describe('browser Wasm index integration', () => {
     test('executes the versioned compiled Wasm module against the golden query fixture', async () => {
         const wasmUrl = new URL('../../dist-web/fylo-index.wasm', import.meta.url)
         if (!existsSync(wasmUrl)) {
-            if (process.env.BYCKR_REQUIRE_WASM === '1') {
+            if (TestSettings.switch(['test', 'require', 'wasm'])) {
                 throw new Error('dist-web/fylo-index.wasm is required by this test run')
             }
             return

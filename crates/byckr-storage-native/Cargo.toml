@@ -25,6 +25,8 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 zeroize.workspace = true
+# The test profile, only under the `test-support` feature.
+byckr-test-support = { version = "0.1.0", path = "../byckr-test-support", optional = true }
 
 # Inode identity has no meaning on a host filesystem, which has no links.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
@@ -70,8 +72,10 @@ windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Securit
 
 [features]
 # Hooks tests use, such as a writer that keeps segment collections in a
-# `.vdbx` container before `.vdbx` roots exist.
-test-support = []
+# `.vdbx` container before `.vdbx` roots exist, and the test profile
+# (`application.test.json`) for a process that installs no root placement.
+# Release builds never turn it on (scripts/ci/verify-release-features.mjs).
+test-support = ["dep:byckr-test-support"]
 
 [dev-dependencies]
 # Checks the browser's zstd decoder reads what the native writer produces.

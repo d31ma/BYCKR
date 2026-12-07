@@ -1,11 +1,12 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
 import { Fylo } from '../../clients/node/fylo.mjs'
 import { createBrowserClient } from '../../src/browser/client.js'
 import { mockDirectoryHandle } from '../browser/helpers/fsa-mock.js'
-import { createTestRoot } from '../helpers/root.js'
+import { createTestRoot, testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 class NativeChangeFeedSamples {
     static collection = 'notes'
@@ -17,7 +18,8 @@ class NativeChangeFeedSamples {
 
     /** @param {string} root @param {(fylo: Fylo) => Promise<void>} body */
     static async withNative(root, body) {
-        const fylo = new Fylo(root, { binary: NativeChangeFeedSamples.binary, exclusiveRoot: true })
+        const binary = NativeChangeFeedSamples.binary
+        const fylo = new Fylo(root, { binary, config, exclusiveRoot: true })
         await fylo.ready
         try {
             await body(fylo)
@@ -50,10 +52,17 @@ class NativeChangeFeedSamples {
 }
 
 const root = await createTestRoot('fylo-native-feed-')
+const settings = await mkdtemp(path.join(testFolder(), 'byckr-settings-'))
+const config = path.join(settings, 'application.json')
+await writeFile(
+    config,
+    JSON.stringify({ byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } })
+)
 const collection = NativeChangeFeedSamples.collection
 
 afterAll(async () => {
     await rm(root, { recursive: true, force: true })
+    await rm(settings, { recursive: true, force: true })
 })
 
 describe('the JavaScript change feed over a root the native engine writes', () => {

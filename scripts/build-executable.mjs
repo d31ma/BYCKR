@@ -1,5 +1,6 @@
 import { BuildVersion } from './build-version.mjs'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ReleaseFeatures } from './ci/verify-release-features.mjs'
 import { chmod, copyFile, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -85,6 +86,8 @@ if (buildKind === 'release' && commit === 'unknown') {
     throw new Error('A release build requires BYCKR_BUILD_COMMIT or GITHUB_SHA')
 }
 const version = await BuildVersion.resolve(buildKind, commit)
+
+ReleaseFeatures.verify(['byckr-cli'])
 
 const cargo = [
     process.execPath,

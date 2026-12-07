@@ -35,6 +35,7 @@ mod scratch;
 mod system_disk_refusal;
 #[cfg(not(target_family = "wasm"))]
 mod system_disk_rule;
+mod test_profile_switch;
 #[cfg(any(target_os = "macos", all(test, unix)))]
 mod tool_runner;
 #[cfg(not(target_family = "wasm"))]

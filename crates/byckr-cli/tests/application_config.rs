@@ -4,6 +4,8 @@ use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use byckr_test_support::TestProfile;
+
 struct Fixture(PathBuf);
 impl Fixture {
     const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
@@ -47,6 +49,7 @@ impl Fixture {
             .env("YCKR_ROOT", self.0.join(Fixture::IGNORED_ROOT))
             .env("YCKR_SHARD_WIDTH", "invalid")
             .env("BYCKR_CONFIG_TEST_SECRET", Fixture::INJECTED_SECRET)
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
     }
@@ -305,6 +308,7 @@ impl Fixture {
             ])
             .arg(&root)
             .args([Fixture::SHARD_OPTION, Fixture::SHARD_WIDTH])
+            .args(TestProfile::load().program_flags())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         command

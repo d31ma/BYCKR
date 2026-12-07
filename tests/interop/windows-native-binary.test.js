@@ -2,8 +2,9 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { TestSettings } from '../setup/test-settings.js'
 
-const mustRunNatively = process.env.BYCKR_REQUIRE_WINDOWS_NATIVE === '1'
+const mustRunNatively = TestSettings.switch(['test', 'require', 'windowsNative'])
 const nativeWindows = process.platform === 'win32' && process.arch === 'x64'
 const binary = path.resolve(process.env.BYCKR_WINDOWS_BINARY ?? path.join('dist-bin', 'fylo.exe'))
 const roots = []
@@ -19,11 +20,14 @@ afterAll(async () => {
 })
 
 async function invoke(request) {
-    const child = Bun.spawn([binary, 'exec', '--request', JSON.stringify(request)], {
-        stdout: 'pipe',
-        stderr: 'pipe',
-        env: { ...process.env }
-    })
+    const child = Bun.spawn(
+        [binary, 'exec', '--request', JSON.stringify(request), ...TestSettings.programFlags()],
+        {
+            stdout: 'pipe',
+            stderr: 'pipe',
+            env: { ...process.env }
+        }
+    )
     const [stdout, stderr, exitCode] = await Promise.all([
         new Response(child.stdout).text(),
         new Response(child.stderr).text(),

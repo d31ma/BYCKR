@@ -23,20 +23,24 @@ import { writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { testFolder } from '../../helpers/root.js'
+import { TestSettings } from '../../setup/test-settings.js'
 
 export { expect }
 
 const REPOSITORY = fileURLToPath(new URL('../../../', import.meta.url))
-const TARGET = process.env.CARGO_TARGET_DIR
-    ? resolve(process.env.CARGO_TARGET_DIR)
-    : join(REPOSITORY, 'target')
+const TARGET = JSON.parse(
+    execFileSync('cargo', ['metadata', '--no-deps', '--format-version', '1'], {
+        cwd: REPOSITORY,
+        encoding: 'utf8'
+    })
+).target_directory
 const NATIVE = join(TARGET, 'release', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 
 let nativeBuilt = false
 
 /** The release `byckr`, built once per test process (a no-op when current). */
 export function nativeBinary() {
-    if (!nativeBuilt && process.env.BYCKR_E2E_SKIP_NATIVE_BUILD !== '1') {
+    if (!nativeBuilt && !TestSettings.switch(['test', 'e2e', 'skipNativeBuild'])) {
         execFileSync(
             'cargo',
             ['build', '--quiet', '--release', '--locked', '-p', 'byckr-cli', '--bin', 'byckr'],
@@ -66,12 +70,16 @@ export function nativeRoot(label) {
 export function nativeExec(root, requests, { env, config } = {}) {
     createMissingDatabase(root)
     const configured = config ? ['--config', config] : []
-    const outcome = spawnSync(nativeBinary(), [...configured, 'exec', '--loop', '--root', root], {
-        input: `${requests.map((request) => JSON.stringify({ root, ...request })).join('\n')}\n`,
-        encoding: 'utf8',
-        maxBuffer: 512 * 1024 * 1024,
-        env: { ...process.env, ...env }
-    })
+    const outcome = spawnSync(
+        nativeBinary(),
+        [...configured, 'exec', '--loop', '--root', root, ...TestSettings.programFlags()],
+        {
+            input: `${requests.map((request) => JSON.stringify({ root, ...request })).join('\n')}\n`,
+            encoding: 'utf8',
+            maxBuffer: 512 * 1024 * 1024,
+            env: { ...process.env, ...env }
+        }
+    )
     if (outcome.error) throw outcome.error
     const frames = outcome.stdout
         .split('\n')
@@ -88,9 +96,13 @@ export function nativeExec(root, requests, { env, config } = {}) {
 /** `fylo create <path> --unprotected` when `path` names a missing `.vdbx`. */
 function createMissingDatabase(path) {
     if (!path.endsWith('.vdbx') || existsSync(path)) return
-    execFileSync(nativeBinary(), ['create', path, '--unprotected'], {
-        stdio: ['ignore', 'ignore', 'inherit']
-    })
+    execFileSync(
+        nativeBinary(),
+        ['create', path, '--unprotected', ...TestSettings.programFlags()],
+        {
+            stdio: ['ignore', 'ignore', 'inherit']
+        }
+    )
 }
 
 /** A unique OPFS root path for one test. */

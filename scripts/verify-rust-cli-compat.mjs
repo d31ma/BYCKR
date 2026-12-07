@@ -2,13 +2,14 @@ import { CargoArtifacts } from './cargo-artifacts.mjs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { platform, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const workspace = await mkdtemp(join(tmpdir(), 'byckr-cli-'))
 const root = join(workspace, 'root')
 const schemaRoot = join(workspace, 'schema')
 
 try {
-    if (process.env.BYCKR_SKIP_RUST_BUILD !== '1') {
+    if (!process.env.BYCKR_RUST_BINARY && !TestSettings.switch(['test', 'skip', 'rustBuild'])) {
         await required([
             process.execPath,
             './scripts/run-rust.mjs',
@@ -27,6 +28,8 @@ try {
     const releasedBinary = process.env.BYCKR_RELEASED_BINARY
         ? resolve(process.env.BYCKR_RELEASED_BINARY)
         : null
+    const flags = TestSettings.programFlags()
+    const seedFlags = releasedBinary ? [] : flags
     await mkdir(root, { recursive: true })
 
     const help = (await required([binary, 'help'])).stdout
@@ -88,35 +91,57 @@ try {
     }
 
     const handshake = JSON.parse(
-        (await required([binary, 'exec', '--request', '-', '--root', root], '{"op":"handshake"}'))
-            .stdout
+        (
+            await required(
+                [binary, 'exec', '--request', '-', '--root', root, ...flags],
+                '{"op":"handshake"}'
+            )
+        ).stdout
     )
     assert(
         handshake.ok === true && handshake.result.runtimeVersion === expectedVersion,
         'one-shot exec drift'
     )
-    const failed = await run([binary, 'exec', '--request', '{"op":"unknown"}', '--root', root])
+    const failed = await run([
+        binary,
+        'exec',
+        '--request',
+        '{"op":"unknown"}',
+        '--root',
+        root,
+        ...flags
+    ])
     assert(
         failed.exitCode !== 0 && JSON.parse(failed.stdout).error.code === 'EUNSUPPORTEDOP',
         'one-shot exec failure drift'
     )
 
     const seedBinary = releasedBinary ?? binary
-    await machine(seedBinary, root, { op: 'createCollection', collection: 'posts' })
-    const id = await machine(seedBinary, root, {
-        op: 'putData',
-        collection: 'posts',
-        data: { title: 'Hello', published: true }
-    })
-    await machine(seedBinary, root, {
-        op: 'putData',
-        collection: 'posts',
-        data: { title: 'World', published: false }
-    })
+    await machine(seedBinary, root, { op: 'createCollection', collection: 'posts' }, seedFlags)
+    const id = await machine(
+        seedBinary,
+        root,
+        { op: 'putData', collection: 'posts', data: { title: 'Hello', published: true } },
+        seedFlags
+    )
+    await machine(
+        seedBinary,
+        root,
+        { op: 'putData', collection: 'posts', data: { title: 'World', published: false } },
+        seedFlags
+    )
 
-    const inspect = await jsonCommand([binary, 'inspect', 'posts', '--root', root, '--json'])
+    const inspect = await jsonCommand([
+        binary,
+        'inspect',
+        'posts',
+        '--root',
+        root,
+        '--json',
+        ...flags
+    ])
     assert(inspect.collection === 'posts' && inspect.docsStored === 2, 'positional inspect drift')
-    const get = await jsonCommand([binary, 'get', 'posts', id, '--root', root, '--json'])
+    const get = await jsonCommand([binary, 'get', 'posts', id, '--root', root, '--json', ...flags])
     assert(get[id].title === 'Hello', 'positional get drift')
     const latest = await jsonCommand([
         binary,
@@ -126,16 +151,26 @@ try {
         '--root',
         root,
         '--id-only',
-        '--json'
+        '--json',
+        ...flags
     ])
     assert(latest.id === id, 'latest --id-only JSON drift')
 
-    const status = await jsonCommand([binary, 'status', '--root', root, '--json'])
+    const status = await jsonCommand([binary, 'status', '--root', root, '--json', ...flags])
     assert(
         status.branch === 'main' && status.clean === false,
         'status did not initialize repository'
     )
-    const commit = await jsonCommand([binary, 'commit', '-m', 'initial', '--root', root, '--json'])
+    const commit = await jsonCommand([
+        binary,
+        'commit',
+        '-m',
+        'initial',
+        '--root',
+        root,
+        '--json',
+        ...flags
+    ])
     assert(commit.message === 'initial', 'commit command drift')
     const branch = await jsonCommand([
         binary,
@@ -144,10 +179,11 @@ try {
         'feature/cli',
         '--root',
         root,
-        '--json'
+        '--json',
+        ...flags
     ])
     assert(branch.branch === 'feature/cli', 'nested checkout command drift')
-    const branches = await jsonCommand([binary, 'branch', '--root', root, '--json'])
+    const branches = await jsonCommand([binary, 'branch', '--root', root, '--json', ...flags])
     assert(branches.current === 'feature/cli', 'branch command drift')
 
     // The released filesystem scanner does not promise row order, so compare
@@ -159,7 +195,7 @@ try {
         root,
         '--no-pager'
     ]
-    const sql = await required([binary, ...sqlArguments])
+    const sql = await required([binary, ...sqlArguments, ...flags])
     assert(sql.stdout.includes('Hello'), 'positional SQL did not return the row')
     if (releasedBinary) {
         const releasedSql = await required([releasedBinary, ...sqlArguments])
@@ -178,7 +214,7 @@ try {
             'left',
             '--no-pager'
         ]
-        const rustPaged = await required([binary, ...pagedArguments])
+        const rustPaged = await required([binary, ...pagedArguments, ...flags])
         const releasedPaged = await required([releasedBinary, ...pagedArguments])
         assert(
             rustPaged.stdout === releasedPaged.stdout,
@@ -190,17 +226,27 @@ try {
         'sql',
         "INSERT INTO posts (title) VALUES ('Second')",
         '--root',
-        root
+        root,
+        ...flags
     ])
     assert(inserted.stdout.trim().length > 0, 'positional SQL mutation returned no identifier')
 
-    const temporary = await machine(binary, root, {
-        op: 'putData',
-        collection: 'posts',
-        data: { title: 'Temporary' }
-    })
-    await machine(binary, root, { op: 'delDoc', collection: 'posts', id: temporary })
-    const deleted = await jsonCommand([binary, 'deleted', 'posts', '--root', root, '--json'])
+    const temporary = await machine(
+        binary,
+        root,
+        { op: 'putData', collection: 'posts', data: { title: 'Temporary' } },
+        flags
+    )
+    await machine(binary, root, { op: 'delDoc', collection: 'posts', id: temporary }, flags)
+    const deleted = await jsonCommand([
+        binary,
+        'deleted',
+        'posts',
+        '--root',
+        root,
+        '--json',
+        ...flags
+    ])
     assert(deleted[temporary].title === 'Temporary', 'deleted command drift')
     const restored = await jsonCommand([
         binary,
@@ -209,7 +255,8 @@ try {
         temporary,
         '--root',
         root,
-        '--json'
+        '--json',
+        ...flags
     ])
     assert(restored.restored === true && restored.id === temporary, 'restore command drift')
 
@@ -231,7 +278,8 @@ try {
         schemaRoot,
         '--root',
         root,
-        '--json'
+        '--json',
+        ...flags
     ])
     assert(schema.current === 'v1', 'schema inspect command drift')
     const validated = await jsonCommand([
@@ -244,7 +292,8 @@ try {
         schemaRoot,
         '--root',
         root,
-        '--json'
+        '--json',
+        ...flags
     ])
     assert(validated.valid === true, 'schema validate command drift')
 
@@ -253,11 +302,9 @@ try {
     await rm(workspace, { recursive: true, force: true })
 }
 
-async function machine(binary, root, request) {
-    const response = JSON.parse(
-        (await required([binary, 'exec', '--request', JSON.stringify(request), '--root', root]))
-            .stdout
-    )
+async function machine(binary, root, request, flags) {
+    const command = [binary, 'exec', '--request', JSON.stringify(request), '--root', root]
+    const response = JSON.parse((await required([...command, ...flags])).stdout)
     assert(response.ok === true, `machine operation failed: ${JSON.stringify(response.error)}`)
     return response.result
 }

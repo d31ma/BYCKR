@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 struct Fixture(PathBuf, bool);
@@ -44,6 +45,7 @@ impl Fixture {
             .args(["exec", "--invocation", "--root", &self.root()])
             .args(["--deadline-ms", deadline, "--cleanup-reserve-ms", reserve])
             .args(["--request", &request.to_string()])
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
     }
@@ -61,6 +63,7 @@ impl Fixture {
                 "--request",
                 &request.to_string(),
             ])
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
     }
@@ -117,6 +120,7 @@ impl Fixture {
     fn hold_root(&self) -> (Child, BufReader<ChildStdout>) {
         let mut child = Command::new(Self::BINARY)
             .args(["exec", "--loop", "--exclusive-root", "--root", &self.root()])
+            .args(TestProfile::load().program_flags())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -283,6 +287,7 @@ fn an_oversized_request_is_refused_with_the_frame_code() {
         .args(["exec", "--invocation", "--root", &fixture.root()])
         .args(["--deadline-ms", Fixture::LONG_DEADLINE])
         .args(["--cleanup-reserve-ms", Fixture::RESERVE, "--request", "-"])
+        .args(TestProfile::load().program_flags())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -340,6 +345,7 @@ fn host_configuration_errors_go_to_stderr() {
         let output = Command::new(Fixture::BINARY)
             .args(["exec", "--invocation", "--root", &fixture.root()])
             .args(arguments)
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap();
         assert!(!output.status.success());

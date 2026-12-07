@@ -18,8 +18,9 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync } from 'node:zlib'
+import { TestSettings } from '../../setup/test-settings.js'
 
-const PLAIN_ORIGIN = `http://127.0.0.1:${process.env.BYCKR_E2E_PLAIN_PORT ?? 4174}`
+const PLAIN_ORIGIN = `http://127.0.0.1:${TestSettings.number(['test', 'e2e', 'plainPort'])}`
 const FIXTURES = 'target/browser-fixtures/engine-vdbx'
 
 // A collection trains its zstd dictionary at its first checkpoint once its
@@ -821,7 +822,15 @@ function nativeEncrypted(paths, ids) {
     rmSync(database, { force: true })
     execFileSync(
         nativeBinary(),
-        ['create', database, '--unprotected', '--encrypt', '--config', keyConfig(paths)],
+        [
+            'create',
+            database,
+            '--unprotected',
+            '--encrypt',
+            '--config',
+            keyConfig(paths),
+            ...TestSettings.programFlags()
+        ],
         { env: { ...process.env, ...SECRET_ENV } }
     )
     expectOk(

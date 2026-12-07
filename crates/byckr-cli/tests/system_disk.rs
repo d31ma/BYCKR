@@ -2,9 +2,9 @@
 //! ADR 0033 section 5 adds that the root sits directly below a mount point
 //! (`ENOTVOLUMEROOT`); that rule ships switched off until slice L1-5
 //! (`VolumeRootRule::ENFORCED`), so a root in the OS temp folder is refused
-//! with `ESYSTEMDISK`. These tests start `byckr` with the opt-out cleared,
-//! because the repository's `.cargo/config.toml` (and CI, and the nightly
-//! run) turn it on for every test process.
+//! with `ESYSTEMDISK`. These tests start `byckr` without
+//! `--allow-system-disk`, while the repository's test profile
+//! (`application.test.json`) turns the opt-out on for in-process tests.
 
 use std::ffi::OsString;
 use std::fs;
@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 /// A throwaway folder in the OS temp folder, which is on the system disk.
@@ -20,7 +21,7 @@ struct Place(PathBuf);
 
 impl Place {
     const BINARY: &'static str = env!("CARGO_BIN_EXE_byckr");
-    const ALLOW: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
+    const OLD_VARIABLE: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
     const SYSTEM_DISK: &'static str = "ESYSTEMDISK";
     const NOT_VOLUME_ROOT: &'static str = "ENOTVOLUMEROOT";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
@@ -65,14 +66,13 @@ impl Place {
         path
     }
 
-    /// `byckr` with the opt-out and app mode cleared from its environment.
+    /// `byckr` with no opt-out and no app mode.
     fn command(&self, arguments: &[&str]) -> Command {
         let mut command = Command::new(Self::BINARY);
         command
             .args(arguments)
             .arg("--config")
-            .arg(self.config(&json!({})))
-            .env_remove(Self::ALLOW);
+            .arg(self.config(&json!({})));
         command
     }
 
@@ -167,10 +167,9 @@ impl Drop for Place {
 
 #[test]
 fn the_test_process_itself_has_the_opt_out_on() {
-    assert_eq!(
-        std::env::var(Place::ALLOW).as_deref(),
-        Ok("1"),
-        "the repository's .cargo/config.toml turns the opt-out on for tests"
+    assert!(
+        TestProfile::load().allow_system_disk(),
+        "the repository's application.test.json turns the opt-out on for tests"
     );
 }
 
@@ -198,7 +197,7 @@ fn a_plain_loop_answers_the_handshake_and_refuses_the_first_request() {
     );
     let message = frames[1]["error"]["message"].as_str().unwrap();
     assert!(message.contains("--allow-system-disk"), "{message}");
-    assert!(!message.contains("YCKR_ALLOW_SYSTEM_DISK"), "{message}");
+    assert!(!message.contains(Place::OLD_VARIABLE), "{message}");
     assert!(message.contains("byckr.allowSystemDisk"), "{message}");
     assert_eq!(place.entries(), vec![OsString::from("application.json")]);
 }
@@ -263,17 +262,20 @@ fn the_flag_admits_the_root_and_warns_on_stderr() {
 }
 
 #[test]
-fn the_environment_variable_admits_the_root_and_warns_on_stderr() {
+fn the_old_environment_variable_is_ignored() {
     let place = Place::temp();
     let root = place.path("root");
     let mut command = place.loop_command(&root, &[]);
-    command.env(Place::ALLOW, "1");
+    command.env(Place::OLD_VARIABLE, "1");
     let (frames, stderr) = Place::exec_loop(command, &[Place::create_collection()]);
-    assert_eq!(frames[0]["ok"], true, "{}", frames[0]);
-    assert!(
-        stderr.contains("disabled by YCKR_ALLOW_SYSTEM_DISK=1"),
-        "{stderr}"
+    assert_eq!(
+        Place::error_code(&frames[0]),
+        Place::SYSTEM_DISK,
+        "{}",
+        frames[0]
     );
+    assert!(!stderr.contains(Place::WARNING), "{stderr}");
+    assert_eq!(place.entries(), vec![OsString::from("application.json")]);
 }
 
 #[test]
@@ -286,8 +288,7 @@ fn the_config_key_admits_the_root_and_warns_on_stderr() {
         .args(["exec", "--loop", "--root"])
         .arg(&root)
         .arg("--config")
-        .arg(config)
-        .env_remove(Place::ALLOW);
+        .arg(config);
     let (frames, stderr) = Place::exec_loop(command, &[Place::create_collection()]);
     assert_eq!(frames[0]["ok"], true, "{}", frames[0]);
     assert!(
@@ -313,7 +314,7 @@ fn the_warning_is_never_written_to_standard_output() {
 
 #[test]
 fn the_refusal_holds_when_the_parent_has_the_opt_out_on() {
-    assert_eq!(std::env::var(Place::ALLOW).as_deref(), Ok("1"));
+    assert!(TestProfile::load().allow_system_disk());
     let place = Place::temp();
     let output = place.request(&place.path("root"), &Place::create_collection());
     let frame = Place::frame(&output);
@@ -322,16 +323,20 @@ fn the_refusal_holds_when_the_parent_has_the_opt_out_on() {
 }
 
 #[test]
-fn an_invalid_opt_out_value_stops_the_command() {
+fn an_invalid_old_variable_value_is_ignored() {
     let place = Place::temp();
-    let mut command = place.command(&["exec", "--request", &Place::handshake().to_string()]);
-    let output = command.env(Place::ALLOW, "yes").output().unwrap();
-    assert!(!output.status.success());
+    let mut command =
+        place.command(&["exec", "--request", &Place::create_collection().to_string()]);
+    let output = command
+        .arg("--root")
+        .arg(place.path("root"))
+        .env(Place::OLD_VARIABLE, "yes")
+        .output()
+        .unwrap();
+    let frame = Place::frame(&output);
+    assert_eq!(Place::error_code(&frame), Place::SYSTEM_DISK, "{frame}");
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(
-        stderr.contains("YCKR_ALLOW_SYSTEM_DISK must be 1, true, 0 or false"),
-        "{stderr}"
-    );
+    assert!(!stderr.contains(Place::OLD_VARIABLE), "{stderr}");
 }
 
 #[test]

@@ -120,7 +120,7 @@ timings are not comparable to the optimized benchmark below.
 The artifact is ignored at `benchmarks/tin-poc/results-soak-local-20260926.json`.
 Reproduction uses `scripts/run-rust-soak.mjs --profile smoke --duration-hours 0.034
 --restart-every 25 --checkpoint-every 25 --output <report.json>`, with
-`BYCKR_RUST_BINARY` pointing to the verified binary and `BYCKR_SKIP_RUST_BUILD=1`.
+`BYCKR_RUST_BINARY` pointing to the verified binary (the script then builds nothing).
 This bounded smoke pass is not the 72-hour release profile or a large dataset
 workload, and orderly restarts are separate from the crash matrix above.
 

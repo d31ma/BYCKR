@@ -19,9 +19,6 @@ concurrency:
 env:
     CARGO_TERM_COLOR: always
     RUST_BACKTRACE: '1'
-    # Tests open roots in the runner's temp folder, on the system disk
-    # (ADR 0032).
-    YCKR_ALLOW_SYSTEM_DISK: '1'
 
 jobs:
     quality:
@@ -304,18 +301,23 @@ jobs:
                   BYCKR_BUILD_KIND: native-rust-preview
               run: bun ./scripts/build-executable.mjs --outfile "target/native/$ASSET"
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.require.nativeBinary=true
+
             - name: Verify exact binary identity and root ownership
               env:
                   BYCKR_BINARY: target/native/${{ matrix.asset }}
-                  BYCKR_REQUIRE_NATIVE_BINARY: '1'
                   BYCKR_EXPECT_BUILD_KIND: native-rust-preview
                   BYCKR_EXPECT_COMMIT: ${{ github.sha }}
               run: bun test tests/interop/native-release-root-lease.test.js --timeout 120000 --parallel=1
 
+            - name: Write the test settings for the next step
+              if: runner.os == 'Windows'
+              run: bun ./scripts/ci/test-settings-local.mjs test.require.windowsNative=true
+
             - name: Verify native Windows filesystem behavior
               if: runner.os == 'Windows'
               env:
-                  BYCKR_REQUIRE_WINDOWS_NATIVE: '1'
                   BYCKR_WINDOWS_BINARY: target/native/${{ matrix.asset }}
                   BYCKR_BUILD_COMMIT: ${{ github.sha }}
                   BYCKR_EXPECT_BUILD_KIND: native-rust-preview
@@ -329,7 +331,6 @@ jobs:
               shell: bash
               env:
                   BYCKR_RUST_BINARY: target/native/${{ matrix.asset }}
-                  BYCKR_SKIP_RUST_BUILD: '1'
               run: >-
                   bun ./scripts/run-rust-soak.mjs --iterations 100
                   --output target/soak/${{ matrix.target }}.json
@@ -422,9 +423,10 @@ jobs:
             - name: Build the native CLI the browser corpus drives
               run: bun ./scripts/run-rust.mjs cargo build --release --locked -p byckr-cli --bin byckr
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.e2e.skipNativeBuild=true
+
             - name: Run real-browser OPFS, restart, and fallback corpus
-              env:
-                  BYCKR_E2E_SKIP_NATIVE_BUILD: '1'
               run: node ./node_modules/@playwright/test/cli.js test --project=${{ matrix.browser }}
 
             - name: Retain browser evidence
@@ -496,9 +498,11 @@ jobs:
                   BYCKR_BUILD_KIND: native-rust-preview
               run: bun run build:exe
 
+            - name: Write the test settings for the next step
+              run: bun ./scripts/ci/test-settings-local.mjs test.skip.binaryBuild=true
+
             - name: Run binary, client, installer, website, and Explorer interop
               env:
-                  BYCKR_SKIP_BINARY_BUILD: '1'
                   BYCKR_EXPECT_BUILD_KIND: native-rust-preview
                   BYCKR_EXPECT_COMMIT: ${{ github.sha }}
               run: bun run test:interop
@@ -506,7 +510,6 @@ jobs:
             - name: Run every published language client against Rust
               env:
                   BYCKR_RUST_BINARY: dist-bin/fylo
-                  BYCKR_SKIP_RUST_BUILD: '1'
               run: bun ./scripts/verify-rust-language-clients.mjs
 
     miri:

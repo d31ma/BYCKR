@@ -17,7 +17,7 @@ class FfiSmoke {
     }
 
     static async run() {
-        const scratch = mkdtempSync(join(tmpdir(), 'fylo-ffi-smoke-'))
+        const scratch = mkdtempSync(join(tmpdir(), 'byckr-ffi-smoke-'))
         try {
             await FfiSmoke.step('build', process.execPath, [
                 './scripts/run-rust.mjs',
@@ -25,7 +25,11 @@ class FfiSmoke {
                 'build',
                 '--locked',
                 '-p',
-                'byckr-ffi'
+                'byckr-ffi',
+                '-p',
+                'byckr-storage-native',
+                '--features',
+                'byckr-storage-native/test-support'
             ])
             const program = join(scratch, 'smoke')
             await FfiSmoke.step('link', '/usr/bin/cc', FfiSmoke.linkArguments(program))

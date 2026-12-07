@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use byckr_storage_native::{CollectionKind, NativeRoot, NativeWriteRoot};
+use byckr_test_support::TestProfile;
 use serde_json::{Value, json};
 
 const BINARY: &str = env!("CARGO_BIN_EXE_byckr");
@@ -61,6 +62,7 @@ impl Fixture {
         Command::new(BINARY)
             .current_dir(&self.0)
             .args(arguments)
+            .args(TestProfile::load().program_flags())
             .output()
             .unwrap()
     }

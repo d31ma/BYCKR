@@ -1,11 +1,12 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { readdir, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
 import { Fylo } from '../../clients/node/fylo.mjs'
 import { createBrowserClient } from '../../src/browser/client.js'
 import { mockDirectoryHandle } from './helpers/fsa-mock.js'
-import { createTestRoot } from '../helpers/root.js'
+import { createTestRoot, testFolder } from '../helpers/root.js'
+import { TestSettings } from '../setup/test-settings.js'
 
 async function snapshotTree(dir) {
     const entries = await readdir(dir, { recursive: true })
@@ -19,6 +20,12 @@ async function collect(cursor) {
 }
 
 const root = await createTestRoot('fylo-fsa-')
+const settings = await mkdtemp(path.join(testFolder(), 'byckr-settings-'))
+const config = path.join(settings, 'application.json')
+await writeFile(
+    config,
+    JSON.stringify({ byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } })
+)
 const binary = path.resolve(
     process.env.BYCKR_BINARY ??
         CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
@@ -26,12 +33,13 @@ const binary = path.resolve(
 
 afterAll(async () => {
     await rm(root, { recursive: true, force: true })
+    await rm(settings, { recursive: true, force: true })
 })
 
 describe('browser engine over a desktop-written root (FSA adapter)', () => {
     test('reads, queries, and stays strictly read-only through the overlay', async () => {
         // Write the root with the desktop engine.
-        const desktop = new Fylo(root, { binary, exclusiveRoot: true })
+        const desktop = new Fylo(root, { binary, config, exclusiveRoot: true })
         await desktop.ready
         await desktop.createCollection('users')
         const adaId = await desktop.putData('users', { name: 'Ada', role: 'admin', age: 45 })

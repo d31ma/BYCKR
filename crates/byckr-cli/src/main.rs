@@ -703,8 +703,8 @@ fn install_lease_timing(config: &ApplicationConfig) {
     config.lease_timing.unwrap_or_default().install();
 }
 
-/// `--allow-system-disk` and `--app-id <id>` over `byckr.allowSystemDisk`,
-/// `byckr.appId` and the environment: where this process's roots may live
+/// `--allow-system-disk` and `--app-id <id>` over `byckr.allowSystemDisk`
+/// and `byckr.appId`: where this process's roots may live
 /// (ADR 0032 section 3).
 fn install_root_placement(arguments: &[String], config: &ApplicationConfig) -> Result<(), String> {
     let settings = PlacementSettings {
@@ -715,7 +715,7 @@ fn install_root_placement(arguments: &[String], config: &ApplicationConfig) -> R
         app_id_flag: option(arguments, "--app-id").map(str::to_owned),
         app_id_config: config.app_id.clone(),
     };
-    RootPlacement::from_settings(&settings)?.install();
+    RootPlacement::resolve(&settings)?.install();
     Ok(())
 }
 

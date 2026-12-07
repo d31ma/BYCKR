@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { Fylo } from '../clients/node/fylo.mjs'
 import { SoakProcesses } from './rust-soak/processes.mjs'
+import { TestSettings } from '../tests/setup/test-settings.js'
 
 const options = parseArguments(process.argv.slice(2))
 const workspace = await mkdtemp(join(tmpdir(), 'byckr-soak-'))
@@ -56,7 +57,10 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 try {
     await buildBinary()
     await snapshotBinary()
-    await writeFile(configuration, '{"byckr":{}}\n')
+    await writeFile(
+        configuration,
+        `${JSON.stringify({ byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } })}\n`
+    )
     await seedRoot()
     initialBytes = await directoryBytes(root)
     client = await openClient()
@@ -198,12 +202,8 @@ function check(value, message) {
 }
 
 async function buildBinary() {
-    if (process.env.BYCKR_SKIP_RUST_BUILD === '1') return
-    if (process.env.BYCKR_RUST_BINARY) {
-        throw new Error(
-            'BYCKR_RUST_BINARY requires BYCKR_SKIP_RUST_BUILD=1 to qualify that exact binary'
-        )
-    }
+    if (process.env.BYCKR_RUST_BINARY) return
+    if (TestSettings.switch(['test', 'skip', 'rustBuild'])) return
     await processes.command(
         [
             process.execPath,

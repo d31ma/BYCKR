@@ -3,10 +3,11 @@
 pub enum OptOutSource {
     /// `--allow-system-disk` on the command line.
     Flag,
-    /// `YCKR_ALLOW_SYSTEM_DISK=1` (or `true`) in the environment.
-    Environment,
     /// `byckr.allowSystemDisk: true` in `application.json`.
     Config,
+    /// `byckr.allowSystemDisk: true` in `application.test.json`, read only
+    /// by a test build.
+    TestProfile,
 }
 
 impl OptOutSource {
@@ -15,8 +16,8 @@ impl OptOutSource {
     pub const fn describe(self) -> &'static str {
         match self {
             Self::Flag => "--allow-system-disk",
-            Self::Environment => "YCKR_ALLOW_SYSTEM_DISK=1",
             Self::Config => "byckr.allowSystemDisk",
+            Self::TestProfile => "byckr.allowSystemDisk in application.test.json",
         }
     }
 }

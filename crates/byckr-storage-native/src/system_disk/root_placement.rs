@@ -3,13 +3,16 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 use super::app_id::AppId;
 use super::opt_out_source::OptOutSource;
 use super::placement_settings::PlacementSettings;
+use super::test_profile_switch::TestProfileSwitch;
 
 /// Where a root may live in this process (ADR 0032 section 3).
 ///
-/// The CLI resolves it once from its flags, the environment and its
-/// configuration file, and installs it. A library host that installs
-/// nothing gets the environment alone: `YCKR_ALLOW_SYSTEM_DISK`. The app
-/// id comes only from a flag or `byckr.appId`.
+/// The CLI resolves it once from its flags and its configuration file, and
+/// installs it. A library host that installs nothing gets a data disk. No
+/// environment variable changes it. Only a test build (the `test-support`
+/// feature) also reads `byckr.allowSystemDisk` from the repository's
+/// `application.test.json` when nothing is installed. The app id comes only
+/// from a flag or `byckr.appId`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RootPlacement {
     /// The default: a local disk that is not the system disk.
@@ -21,37 +24,19 @@ pub enum RootPlacement {
 }
 
 impl RootPlacement {
-    /// The opt-out's environment variable.
-    pub const ALLOW_VARIABLE: &'static str = "YCKR_ALLOW_SYSTEM_DISK";
-
-    /// Resolve `settings` and the variables `environment` returns.
+    /// Resolve `settings`.
     ///
-    /// The opt-out is on when the flag, the environment variable or the
-    /// configuration key turns it on. The app id comes from the flag, else
-    /// the configuration key. The opt-out
-    /// wins over app mode.
+    /// The opt-out is on when the flag or the configuration key turns it
+    /// on. The app id comes from the flag, else the configuration key. The
+    /// opt-out wins over app mode.
     ///
     /// # Errors
     ///
-    /// Returns a message for a `YCKR_ALLOW_SYSTEM_DISK` value other than
-    /// `1`, `true`, `0` or `false`, and for an invalid app id.
-    pub fn resolve(
-        settings: &PlacementSettings,
-        environment: impl Fn(&str) -> Option<String>,
-    ) -> Result<Self, String> {
-        let allow_environment = Self::allow_value(environment(Self::ALLOW_VARIABLE).as_deref())?;
-        let source = Self::opt_out_source(settings, allow_environment);
+    /// Returns a message for an invalid app id.
+    pub fn resolve(settings: &PlacementSettings) -> Result<Self, String> {
+        let source = Self::opt_out_source(settings);
         let app_id = Self::app_id(settings)?;
         Ok(Self::choose(source, app_id))
-    }
-
-    /// Resolve `settings` with this process's environment.
-    ///
-    /// # Errors
-    ///
-    /// As [`Self::resolve`].
-    pub fn from_settings(settings: &PlacementSettings) -> Result<Self, String> {
-        Self::resolve(settings, |name| std::env::var(name).ok())
     }
 
     /// Make this the placement of every root this process opens.
@@ -59,17 +44,26 @@ impl RootPlacement {
         *Self::slot().lock().unwrap_or_else(PoisonError::into_inner) = Some(self);
     }
 
-    /// The installed placement, or the environment's when none is.
+    /// The installed placement, or the placement of a process that
+    /// installed none.
     ///
     /// # Errors
     ///
-    /// As [`Self::resolve`], for the environment.
+    /// None today; the signature keeps room for a setting that can fail.
     pub fn current() -> Result<Self, String> {
         let installed = Self::slot()
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
-        installed.map_or_else(|| Self::from_settings(&PlacementSettings::default()), Ok)
+        Ok(installed.unwrap_or_else(Self::uninstalled))
+    }
+
+    /// A process that installed nothing: a data disk, or in a test build the
+    /// test profile's opt-out.
+    #[must_use]
+    pub fn uninstalled() -> Self {
+        let source = TestProfileSwitch::allows_system_disk().then_some(OptOutSource::TestProfile);
+        Self::choose(source, None)
     }
 
     fn slot() -> &'static Mutex<Option<Self>> {
@@ -77,21 +71,9 @@ impl RootPlacement {
         SLOT.get_or_init(|| Mutex::new(None))
     }
 
-    fn allow_value(value: Option<&str>) -> Result<bool, String> {
-        match value {
-            None | Some("" | "0" | "false") => Ok(false),
-            Some("1" | "true") => Ok(true),
-            Some(other) => Err(format!(
-                "{} must be 1, true, 0 or false, not {other:?}",
-                Self::ALLOW_VARIABLE
-            )),
-        }
-    }
-
-    fn opt_out_source(settings: &PlacementSettings, environment: bool) -> Option<OptOutSource> {
+    fn opt_out_source(settings: &PlacementSettings) -> Option<OptOutSource> {
         [
             (settings.allow_flag, OptOutSource::Flag),
-            (environment, OptOutSource::Environment),
             (settings.allow_config, OptOutSource::Config),
         ]
         .into_iter()
@@ -118,27 +100,14 @@ impl RootPlacement {
 mod tests {
     use super::{AppId, OptOutSource, PlacementSettings, RootPlacement};
 
-    fn with(variables: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
-        let variables: Vec<(String, String)> = variables
-            .iter()
-            .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
-            .collect();
-        move |name| {
-            variables
-                .iter()
-                .find(|(key, _)| key == name)
-                .map(|(_, value)| value.clone())
-        }
-    }
-
-    fn resolve(settings: &PlacementSettings, variables: &[(&str, &str)]) -> RootPlacement {
-        RootPlacement::resolve(settings, with(variables)).unwrap()
+    fn resolve(settings: &PlacementSettings) -> RootPlacement {
+        RootPlacement::resolve(settings).unwrap()
     }
 
     #[test]
     fn nothing_set_means_a_data_disk() {
         assert_eq!(
-            resolve(&PlacementSettings::default(), &[]),
+            resolve(&PlacementSettings::default()),
             RootPlacement::DataDisk
         );
     }
@@ -154,78 +123,45 @@ mod tests {
             ..PlacementSettings::default()
         };
         assert_eq!(
-            resolve(&flag, &[]),
+            resolve(&flag),
             RootPlacement::AllowSystemDisk(OptOutSource::Flag)
         );
         assert_eq!(
-            resolve(&config, &[]),
+            resolve(&config),
             RootPlacement::AllowSystemDisk(OptOutSource::Config)
-        );
-        assert_eq!(
-            resolve(
-                &PlacementSettings::default(),
-                &[("YCKR_ALLOW_SYSTEM_DISK", "1")]
-            ),
-            RootPlacement::AllowSystemDisk(OptOutSource::Environment)
-        );
-        assert_eq!(
-            resolve(
-                &PlacementSettings::default(),
-                &[("YCKR_ALLOW_SYSTEM_DISK", "true")]
-            ),
-            RootPlacement::AllowSystemDisk(OptOutSource::Environment)
         );
     }
 
     #[test]
-    fn the_flag_is_named_before_the_environment_and_the_config() {
+    fn the_flag_is_named_before_the_config() {
         let all = PlacementSettings {
             allow_flag: true,
             allow_config: true,
             ..PlacementSettings::default()
         };
         assert_eq!(
-            resolve(&all, &[("YCKR_ALLOW_SYSTEM_DISK", "1")]),
+            resolve(&all),
             RootPlacement::AllowSystemDisk(OptOutSource::Flag)
         );
     }
 
     #[test]
-    fn off_values_leave_the_opt_out_off() {
-        let none = PlacementSettings::default();
+    fn a_test_build_reads_the_opt_out_from_the_test_profile() {
         assert_eq!(
-            resolve(&none, &[("YCKR_ALLOW_SYSTEM_DISK", "")]),
-            RootPlacement::DataDisk
-        );
-        assert_eq!(
-            resolve(&none, &[("YCKR_ALLOW_SYSTEM_DISK", "0")]),
-            RootPlacement::DataDisk
-        );
-        assert_eq!(
-            resolve(&none, &[("YCKR_ALLOW_SYSTEM_DISK", "false")]),
-            RootPlacement::DataDisk
+            RootPlacement::uninstalled(),
+            RootPlacement::AllowSystemDisk(OptOutSource::TestProfile)
         );
     }
 
     #[test]
-    fn another_environment_value_is_an_error() {
-        let error = RootPlacement::resolve(
-            &PlacementSettings::default(),
-            with(&[("YCKR_ALLOW_SYSTEM_DISK", "yes")]),
-        )
-        .unwrap_err();
-        assert!(error.contains("YCKR_ALLOW_SYSTEM_DISK must be 1, true, 0 or false"));
-    }
-
-    #[test]
-    fn the_app_id_flag_wins_over_the_config_and_the_environment_is_ignored() {
+    fn the_app_id_flag_wins_over_the_config() {
         let settings = PlacementSettings {
             app_id_flag: Some("com.example.flag".to_owned()),
             app_id_config: Some("com.example.config".to_owned()),
             ..PlacementSettings::default()
         };
         assert_eq!(
-            resolve(&settings, &[("YCKR_APP_ID", "com.example.environment")]),
+            resolve(&settings),
             RootPlacement::AppOwned(AppId::parse("com.example.flag").unwrap())
         );
         let config = PlacementSettings {
@@ -233,7 +169,7 @@ mod tests {
             ..PlacementSettings::default()
         };
         assert_eq!(
-            resolve(&config, &[("YCKR_APP_ID", "com.example.environment")]),
+            resolve(&config),
             RootPlacement::AppOwned(AppId::parse("com.example.config").unwrap())
         );
     }
@@ -246,7 +182,7 @@ mod tests {
             ..PlacementSettings::default()
         };
         assert_eq!(
-            resolve(&settings, &[]),
+            resolve(&settings),
             RootPlacement::AllowSystemDisk(OptOutSource::Flag)
         );
     }
@@ -257,7 +193,7 @@ mod tests {
             app_id_config: Some("../escape".to_owned()),
             ..PlacementSettings::default()
         };
-        let error = RootPlacement::resolve(&settings, with(&[])).unwrap_err();
+        let error = RootPlacement::resolve(&settings).unwrap_err();
         assert!(error.contains("app id"));
     }
 }

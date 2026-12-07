@@ -135,21 +135,27 @@ Logs go to `$LOG_ROOT/BYCKR/publish-<time>-<short sha>/`. The script's tests are
 BYCKR refuses a root on the system disk
 ([ADR 0032](docs/adr/0032-primary-root-on-a-data-disk.md)), and the tests open
 their roots in the temp folder, on the system disk. So the repository turns
-the opt-out on for its own commands. The test settings are
-`application.test.json` (committed, `"byckr": { "allowSystemDisk": true }`)
-and an optional `application.test.local.json` (ignored by git; its values
-win). `bunfig.toml` (through `tests/setup/allow-system-disk.js`) and
-`playwright.config.mjs` read them and pass the value to child processes as the
-test switch `YCKR_ALLOW_SYSTEM_DISK`. `.cargo/config.toml` and the GitHub
-workflows still set that switch directly. The switch is for tests only, not a
-product setting; it moves into the test settings in BY-SETTINGS2. This includes `cargo run` of the `byckr` server in a checkout, which then
-prints `BYCKR warning: system-disk check disabled by YCKR_ALLOW_SYSTEM_DISK=1`
-on stderr. Run a real server from a built release binary, not from
-`cargo run` in a checkout. Tests of the rule itself start `byckr` with the
-variable removed (`crates/byckr-cli/tests/system_disk.rs`). In Bun, a value the
-preload file sets does not reach `Bun.spawn` unless the call passes
-`env: { ...process.env }`, so a test that starts `byckr` (or a client that
-starts it) passes its environment that way.
+the opt-out on for its own tests, and only for tests. No environment variable
+turns it on. The test settings are `application.test.json` (committed,
+`"byckr": { "allowSystemDisk": true }`) and an optional
+`application.test.local.json` (ignored by git; its values win).
+
+- Rust tests: crates that open roots in their own process depend on
+  `byckr-storage-native` with the `test-support` feature. With that feature, a
+  process that installs no root placement reads `byckr.allowSystemDisk` from
+  the test settings (`byckr_test_support::TestProfile`). A release build never
+  has the feature: `scripts/ci/verify-release-features.mjs` checks it, and
+  `bun run build:exe` runs that check first.
+- Tests that start the `byckr` program pass `--allow-system-disk` from
+  `TestProfile::load().program_flags()` (Rust) or
+  `TestSettings.programFlags()` (`tests/setup/test-settings.js`). The `byckr`
+  program itself never reads the test settings.
+- Tests of the rule itself start `byckr` without the flag
+  (`crates/byckr-cli/tests/system_disk.rs`).
+
+`cargo run` of the `byckr` server in a checkout is refused on the system disk
+like a release binary; pass `--allow-system-disk` or set
+`byckr.allowSystemDisk` in its `application.json` when you want that.
 
 Browser/Wasm changes also run `bun run build:web:wasm` and the compiled-module
 browser corpus. Transaction, platform, backup, and release changes require
