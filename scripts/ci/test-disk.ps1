@@ -163,8 +163,7 @@ class FyloTestDisk {
 
   static [void] Publish([string]$letter) {
     $drive = [FyloTestDisk]::Drive($letter)
-    Write-Output "BYCKR_TEST_DISK=$drive"
-    if ($env:GITHUB_ENV) { Add-Content -LiteralPath $env:GITHUB_ENV -Value "BYCKR_TEST_DISK=$drive" }
+    Write-Output "test disk: $drive"
   }
 
   static [void] RequireWritable([string]$letter) {

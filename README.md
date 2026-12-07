@@ -68,7 +68,7 @@ nothing else to install:
 curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/install.sh | sh
 ```
 
-Set `BYCKR_VERIFY_PROVENANCE=1` before running the installer to require signed
+Pass `--verify-provenance` to the installer to require signed
 GitHub artifact provenance in addition to the release checksum. This opt-in
 requires an authenticated GitHub CLI and fails closed before installation; see
 the [release provenance runbook](docs/operations/release-provenance.md).

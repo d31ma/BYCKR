@@ -202,8 +202,8 @@ paths. Separate components such as an application and its embedded dependency
 can select separate JSON files and adjacent secret files without changing global
 environment state. See [native SDK examples](../clients/README.md).
 
-Installer, build, and release-tool variables such as `BYCKR_VERIFY_PROVENANCE`
-are not engine configuration and are unchanged by this migration.
+Installer and release-tool options such as `--verify-provenance` are
+command-line flags, not engine configuration.
 
 ## Application identities
 
