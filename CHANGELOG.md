@@ -12,6 +12,18 @@
 
 ### Breaking Changes
 
+- **The browser engine leaves out Store, transaction and queue operations.**
+  `fylo-browser.wasm` no longer contains `storeFindById`, `storeFindAll`,
+  `storeSave`, `storePatch`, `storeDeleteById`, `storeFind`, `storeCount`,
+  `storeExists`, `storeDelete`, `storeScroll`, `storeTransaction`,
+  `transactionBegin`, `transactionCommit`, `transactionRollback` or the seven
+  `queue*` operations, so it fits its size budget (2,510,848 bytes raw, 819,200
+  gzipped). A browser caller that sends one through `exec` gets
+  `EUNSUPPORTEDOP` ("machine operation <op> is not in the browser engine; the
+  native engine runs it"), and the handshake reports `capabilities.store` and
+  `capabilities.serverlessQueue` as `false`. The native `byckr` and the WASI
+  `fylo.wasm` keep every operation. No browser API in this repository used
+  them.
 - **FYLO is now BYCKR.** The repository is `d31ma/BYCKR`, the crates are
   `byckr-*` and the command is `byckr` (run it as `yckr --b <command>`
   through the Vyckr dispatcher, or call the `byckr` program directly).

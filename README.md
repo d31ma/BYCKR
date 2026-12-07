@@ -140,6 +140,15 @@ schemas, or field encryption (see [Browser access](#browser-access)). See the
 [artifact matrix](docs/releases/artifact-matrix.md) for what each artifact can
 and cannot do, and why.
 
+`fylo-browser.wasm` leaves out two groups of operations to stay within its
+size budget: the Store and transaction operations (`store*`,
+`storeTransaction`, `transaction*`) and the queue operations (`queue*`). A
+browser caller that sends one gets `EUNSUPPORTEDOP` with the message
+"machine operation <op> is not in the browser engine; the native engine runs
+it", and the handshake reports `capabilities.store` and
+`capabilities.serverlessQueue` as `false`. `byckr` and `fylo.wasm` keep both
+groups. Every other operation, SQL and joins included, is in the browser build.
+
 Document collections live under `.collections`; buckets (for raw files) live
 under `.buckets`. The two are structurally identical — only the top-level
 directory differs. Collections hold `Record` values; buckets hold `Blob`/`File`

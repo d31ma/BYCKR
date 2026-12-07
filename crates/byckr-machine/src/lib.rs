@@ -5,6 +5,7 @@
 //! permission, or transaction semantics.
 
 mod application;
+mod browser_operations;
 mod change_cursor;
 mod frame_access;
 mod frame_session;
@@ -15,6 +16,7 @@ mod namespace_separation;
 mod request_frame;
 mod request_namespace;
 mod session_temp_cache;
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 mod store;
 mod strict;
 
@@ -24,6 +26,7 @@ pub use invocation_options::InvocationOptions;
 pub use invocation_runtime::InvocationRuntime;
 pub use request_frame::RequestFrame;
 
+use browser_operations::BrowserOperations;
 use handshake_identity::HandshakeIdentity;
 use request_namespace::RequestNamespace;
 use std::io::{BufRead, Read, Write};
@@ -186,6 +189,7 @@ impl MachineError {
 
     /// The same error, naming the position of the failing write in a
     /// `storeTransaction` batch.
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn at_index(mut self, index: usize) -> Self {
         self.details = Some(Box::new(json!({ "index": index })));
         self
@@ -193,6 +197,7 @@ impl MachineError {
 
     /// The same error, naming the collection it is about (`api/store/v1`,
     /// "Error codes": `error.details.collection`).
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn naming_collection(mut self, collection: &str) -> Self {
         self.details = Some(Box::new(json!({ "collection": collection })));
         self
@@ -1032,18 +1037,21 @@ impl Session {
             "schemaPush" => self.schema_push(request),
             "schemaPull" => self.schema_pull(request),
             "importBulkData" => self.import_bulk_data(request),
-            "queuePublish" => self.queue_publish(request),
-            "queueClaim" => self.queue_claim(request),
-            "queueAck" => self.queue_ack(request),
-            "queueNack" => self.queue_nack(request),
-            "queueExtend" => self.queue_extend(request),
-            "queueStats" => self.queue_stats(request),
-            "queueDeadLetters" => self.queue_dead_letters(request),
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+            _ if SERVERLESS_QUEUE_OPERATIONS.contains(&operation) => {
+                self.queue_operation(operation, request)
+            }
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _ if store::StoreOperations::NAMES.contains(&operation) => {
                 self.store_operation(operation, request)
             }
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _ if store::StoreOperations::TRANSACTION_NAMES.contains(&operation) => {
                 self.store_transaction_operation(operation, request)
+            }
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+            _ if BrowserOperations::is_left_out(operation) => {
+                Err(BrowserOperations::refusal(operation))
             }
             _ if RETIRED_OPERATIONS.contains(&operation) => Err(MachineError::new(
                 "EUNSUPPORTEDOP",
@@ -1126,13 +1134,15 @@ impl Session {
             ("schemaValidation".into(), schema_validation_capability()),
             (
                 "serverlessQueue".into(),
-                if self.filesystem_profile == FilesystemProfile::Native {
+                if BrowserOperations::has_queue()
+                    && self.filesystem_profile == FilesystemProfile::Native
+                {
                     serverless_queue_capability()
                 } else {
                     Value::Bool(false)
                 },
             ),
-            ("store".into(), store::StoreOperations::capability()),
+            ("store".into(), BrowserOperations::store_capability()),
             ("sql".into(), Value::from(1u32)),
             ("hotSet".into(), self.hot_set_capability()),
             ("tempCache".into(), self.temp_cache.capability()),
@@ -2699,6 +2709,7 @@ impl Session {
         Ok(Value::from(count))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue(&self, request: &Value) -> Result<NativeQueue, MachineError> {
         let root = self.root(request)?;
         if self.filesystem_profile == FilesystemProfile::EfsSidecarV1 {
@@ -2716,6 +2727,20 @@ impl Session {
         NativeQueue::open_with_lease(lease).map_err(|error| storage_error(&error))
     }
 
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    fn queue_operation(&self, operation: &str, request: &Value) -> Result<Value, MachineError> {
+        match operation {
+            "queuePublish" => self.queue_publish(request),
+            "queueClaim" => self.queue_claim(request),
+            "queueAck" => self.queue_ack(request),
+            "queueNack" => self.queue_nack(request),
+            "queueExtend" => self.queue_extend(request),
+            "queueStats" => self.queue_stats(request),
+            _ => self.queue_dead_letters(request),
+        }
+    }
+
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_publish(&self, request: &Value) -> Result<Value, MachineError> {
         let topic = require_string(request, "topic")?;
         let payload = request.get("payload").cloned().ok_or_else(|| {
@@ -2737,6 +2762,7 @@ impl Session {
         serde_json::to_value(result).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_claim(&self, request: &Value) -> Result<Value, MachineError> {
         let topic = require_string(request, "topic")?;
         let group = require_string(request, "group")?;
@@ -2765,6 +2791,7 @@ impl Session {
         serde_json::to_value(deliveries).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_ack(&self, request: &Value) -> Result<Value, MachineError> {
         let result = self
             .queue(request)?
@@ -2778,6 +2805,7 @@ impl Session {
         serde_json::to_value(result).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_nack(&self, request: &Value) -> Result<Value, MachineError> {
         let reason = optional_typed_string(request, "reason")?.unwrap_or_default();
         let result = self
@@ -2794,6 +2822,7 @@ impl Session {
         serde_json::to_value(result).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_extend(&self, request: &Value) -> Result<Value, MachineError> {
         let expires = self
             .queue(request)?
@@ -2808,6 +2837,7 @@ impl Session {
         Ok(json!({ "leaseExpiresAt": expires }))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_stats(&self, request: &Value) -> Result<Value, MachineError> {
         let stats = self
             .queue(request)?
@@ -2819,6 +2849,7 @@ impl Session {
         serde_json::to_value(stats).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_dead_letters(&self, request: &Value) -> Result<Value, MachineError> {
         let limit =
             usize::try_from(optional_u64(request, "limit")?.unwrap_or(100)).map_err(|_| {
@@ -2839,6 +2870,7 @@ impl Session {
         serde_json::to_value(records).map_err(|error| serialization_error(&error))
     }
 
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn queue_response_budget(&self, request: &Value) -> usize {
         // Measure the actual echoed request id and operation before storage
         // leases anything. A maximum-width duration and 1,000 separators keep
@@ -4485,6 +4517,7 @@ fn is_scalar_parameter(value: &Value) -> bool {
     }
 }
 
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn optional_typed_string(request: &Value, field: &str) -> Result<Option<String>, MachineError> {
     match request.get(field) {
         None => Ok(None),
@@ -4496,6 +4529,7 @@ fn optional_typed_string(request: &Value, field: &str) -> Result<Option<String>,
     }
 }
 
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn optional_u64(request: &Value, field: &str) -> Result<Option<u64>, MachineError> {
     match request.get(field) {
         None => Ok(None),
