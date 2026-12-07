@@ -32,13 +32,15 @@ bun run rust:deny
 bun run typecheck
 bun run test
 bun run build:exe
-BYCKR_SKIP_BINARY_BUILD=1 bun run test:interop
+bun ./scripts/ci/test-settings-local.mjs test.skip.binaryBuild=true
+bun run test:interop
+rm application.test.local.json
 ```
 
 Use the Bun that `.bun-version` pins. `test:interop` runs against the
-executable that `bun run build:exe` made, as CI does; without
-`BYCKR_SKIP_BINARY_BUILD=1` each interop file builds it again first, which
-can pass the 120-second hook limit on a cold build.
+executable that `bun run build:exe` made, as CI does. Without
+`test.skip.binaryBuild` in `application.test.local.json`, each interop file
+builds it again first (up to 15 minutes on a cold build).
 
 ### Targeted merges: only the affected crates
 
