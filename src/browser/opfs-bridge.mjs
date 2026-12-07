@@ -33,6 +33,12 @@ export const STATE_CLOSED = 3
 export const BRIDGE_BYTES = 64 * 1024 * 1024
 /** The most file bytes one call carries, leaving room for the request JSON. */
 const CHUNK_BYTES = 16 * 1024 * 1024
+/**
+ * The root lease's files beside the root `<name>`, after `.<name>.`: the
+ * kernel lock, the record, and one claim file per generation (ADR 0033
+ * section 4). They live in the root's own OPFS folder.
+ */
+const LEASE_FILE_SUFFIX = /^fylo-root-owner\.(?:lock|lock\.json|claim\.\d+)$/
 
 export function createBridgeBuffer() {
     return new SharedArrayBuffer(CONTROL_SLOTS * 4 + BRIDGE_BYTES)
@@ -67,6 +73,7 @@ export function createBridgeBackend(buffer, rootPath) {
     const decoder = new TextDecoder()
 
     const relative = (path) => relativeBridgePath(path, rootPath)
+    const readable = (path) => readableBridgePath(path, rootPath)
 
     /**
      * Send one call and block until the bridge answers.
@@ -112,7 +119,7 @@ export function createBridgeBackend(buffer, rootPath) {
 
     return {
         open(path, flags) {
-            return call({ op: 'open', path: relative(path), flags }).result
+            return call({ op: 'open', path: readable(path), flags }).result
         },
         close(handle) {
             call({ op: 'close', handle })
@@ -152,7 +159,7 @@ export function createBridgeBackend(buffer, rootPath) {
             call({ op: 'flush', handle })
         },
         stat(path) {
-            const { payload } = call({ op: 'stat', path: relative(path) })
+            const { payload } = call({ op: 'stat', path: readable(path) })
             return JSON.parse(decoder.decode(payload))
         },
         mkdir(path, recursive) {
@@ -168,7 +175,7 @@ export function createBridgeBackend(buffer, rootPath) {
             call({ op: 'rename', from: relative(from), to: relative(to) })
         },
         readDir(path) {
-            const { payload } = call({ op: 'readDir', path: relative(path) })
+            const { payload } = call({ op: 'readDir', path: readable(path) })
             return JSON.parse(decoder.decode(payload))
         },
         readAttrs(path) {
@@ -206,8 +213,8 @@ export function relativeBridgePath(path, rootPath) {
     const rootParts = root.split('/').filter(Boolean)
     const basename = rootParts.at(-1) ?? 'root'
     const parent = root === '/' ? '/' : root.slice(0, root.lastIndexOf('/')) || '/'
-    const leasePrefix = `${parent === '/' ? '' : parent}/.${basename}.fylo-root-owner.lock`
-    if (path === leasePrefix || path === `${leasePrefix}.json`) {
+    const leasePrefix = `${parent === '/' ? '' : parent}/.${basename}.`
+    if (path.startsWith(leasePrefix) && LEASE_FILE_SUFFIX.test(path.slice(leasePrefix.length))) {
         return path.slice(path.lastIndexOf('/') + 1)
     }
     const contained =
@@ -225,4 +232,22 @@ export function relativeBridgePath(path, rootPath) {
         throw error
     }
     return parts.join('/')
+}
+
+/**
+ * As `relativeBridgePath`, and the root's parent folder, where the engine
+ * lists and flushes the lease files beside the root, reads as the root's own
+ * folder, which holds them. Only for open, stat and readDir: a change to the
+ * parent never reaches the root.
+ */
+export function readableBridgePath(path, rootPath) {
+    if (path === rootParent(rootPath)) return ''
+    return relativeBridgePath(path, rootPath)
+}
+
+/** The folder that holds `rootPath`, or `null` for `/` and paths that are not absolute. */
+function rootParent(rootPath) {
+    const root = String(rootPath).replace(/\/+$/, '')
+    if (!root.startsWith('/')) return null
+    return root.slice(0, root.lastIndexOf('/')) || '/'
 }

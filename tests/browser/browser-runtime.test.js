@@ -9,7 +9,7 @@ import fylo, {
 } from '../../src/browser/index.js'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
 import { runBrowserRequest } from '../../src/browser/core/protocol.js'
-import { relativeBridgePath } from '../../src/browser/opfs-bridge.mjs'
+import { readableBridgePath, relativeBridgePath } from '../../src/browser/opfs-bridge.mjs'
 import { runBrowserConformance } from './helpers/conformance.js'
 
 describe('browser runtime', () => {
@@ -21,11 +21,34 @@ describe('browser runtime', () => {
         expect(relativeBridgePath('/fylo/.root.fylo-root-owner.lock.json', '/fylo/root')).toBe(
             '.root.fylo-root-owner.lock.json'
         )
+        expect(relativeBridgePath('/fylo/.root.fylo-root-owner.lock', '/fylo/root')).toBe(
+            '.root.fylo-root-owner.lock'
+        )
+        expect(relativeBridgePath('/fylo/.root.fylo-root-owner.claim.12', '/fylo/root')).toBe(
+            '.root.fylo-root-owner.claim.12'
+        )
+        expect(() =>
+            relativeBridgePath('/fylo/.root.fylo-root-owner.claim.x', '/fylo/root')
+        ).toThrow('escapes the granted root')
+        expect(() => relativeBridgePath('/fylo/.other.fylo-root-owner.lock', '/fylo/root')).toThrow(
+            'escapes the granted root'
+        )
+        expect(() => relativeBridgePath('/fylo', '/fylo/root')).toThrow('escapes the granted root')
         expect(() => relativeBridgePath('/fylo/root-other/record.json', '/fylo/root')).toThrow(
             'escapes the granted root'
         )
         expect(() => relativeBridgePath('/fylo/root/../other', '/fylo/root')).toThrow(
             'traversal component'
+        )
+    })
+
+    test('the root lease folder reads as the root, for open, stat and readDir only', () => {
+        expect(readableBridgePath('/fylo', '/fylo/root')).toBe('')
+        expect(readableBridgePath('/', '/fylo')).toBe('')
+        expect(readableBridgePath('/fylo/root/docs', '/fylo/root')).toBe('docs')
+        expect(readableBridgePath('/', '/')).toBe('')
+        expect(() => readableBridgePath('/fylo/other', '/fylo/root')).toThrow(
+            'escapes the granted root'
         )
     })
 

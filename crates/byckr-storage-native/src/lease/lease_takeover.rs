@@ -18,6 +18,12 @@ use std::time::{Duration, Instant};
 /// machine, whose kernel lock this machine cannot see: the record must then
 /// stay exactly the same for the whole takeover time, measured on this
 /// process's own clock, before it is claimed.
+///
+/// A browser module (`wasm32-unknown-unknown`) never waits: the root's Web
+/// Lock, held by the host for the whole session, keeps a second live session
+/// out, so a record left behind belongs to a session that has ended. The
+/// module also has no clock to wait with: `Instant::now` and
+/// `std::thread::sleep` panic there.
 pub(super) struct LeaseTakeover<'a> {
     pub(super) record_path: &'a Path,
     pub(super) claims: &'a LeaseClaims,
@@ -31,6 +37,7 @@ pub(super) struct LeaseTakeover<'a> {
 impl LeaseTakeover<'_> {
     const LONGEST_POLL: Duration = Duration::from_millis(250);
     const POLLS_PER_TAKEOVER: u32 = 8;
+    const HOST_KEEPS_ONE_OWNER: bool = cfg!(all(target_arch = "wasm32", target_os = "unknown"));
 
     /// # Errors
     ///
@@ -57,7 +64,7 @@ impl LeaseTakeover<'_> {
         let base = Self::base_generation(first, stale);
         let claim_pending = stale.range(base.saturating_add(1)..).next().is_some();
         let free = first.free_now() || first.owner_died_here();
-        claim_pending || !free
+        !Self::HOST_KEEPS_ONE_OWNER && (claim_pending || !free)
     }
 
     fn base_generation(first: &LeaseObservation, stale: &BTreeSet<u64>) -> u64 {
