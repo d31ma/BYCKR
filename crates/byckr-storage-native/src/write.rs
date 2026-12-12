@@ -3662,10 +3662,10 @@ impl Drop for LockFile {
 
 /// Claim `path` atomically with `record`.
 ///
-/// A native lock is one exclusive create, which a local filesystem makes
-/// atomic, and it is not flushed: it lives no longer than its process.
-/// `durable` keeps the link-then-check claim and its flushes, which the EFS
-/// profile needs because exclusive create is unreliable over NFS and a remote
+/// The record is written in full to a scratch file and then linked into
+/// place, so no reader and no copy of the root ever sees the lock without its
+/// record. A native lock is not flushed: it lives no longer than its process.
+/// `durable` adds the flushes, which the EFS profile needs because a remote
 /// owner reads the record.
 fn try_create_lock(
     path: &Path,
@@ -3673,33 +3673,61 @@ fn try_create_lock(
     durable: bool,
 ) -> Result<bool, NativeStorageError> {
     let encoded = serde_json::to_vec(record).map_err(|error| json_error(&error))?;
-    if !durable {
-        return try_create_exclusive(path, &encoded);
-    }
     let scratch = sibling_scratch(path);
-    write_new_synced(&scratch, &encoded)?;
-    let result = match fs::hard_link(&scratch, path) {
-        Ok(()) => {
-            sync_parent(path)?;
-            true
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
-        // A host filesystem has no links, and Android refuses an app's
-        // links. Link-then-check exists because exclusive create is
-        // unreliable over NFS, and neither of these is NFS — so the exclusive
-        // create they do offer is the atomic primitive here.
-        Err(error) if links_unavailable(&error) => match write_new_synced(path, &encoded) {
-            Ok(()) => {
-                sync_parent(path)?;
-                true
-            }
-            Err(error) if error.code() == NativeStorageErrorCode::Io => false,
-            Err(error) => return Err(error),
-        },
-        Err(error) => return Err(NativeStorageError::io(error)),
-    };
+    write_lock_scratch(&scratch, &encoded, durable)?;
+    let claimed = link_lock(&scratch, path, &encoded, durable);
     fs::remove_file(scratch).map_err(NativeStorageError::io)?;
-    Ok(result)
+    claimed
+}
+
+fn write_lock_scratch(
+    scratch: &Path,
+    encoded: &[u8],
+    durable: bool,
+) -> Result<(), NativeStorageError> {
+    if durable {
+        return write_new_synced(scratch, encoded);
+    }
+    write_new(scratch, encoded)
+}
+
+fn link_lock(
+    scratch: &Path,
+    path: &Path,
+    encoded: &[u8],
+    durable: bool,
+) -> Result<bool, NativeStorageError> {
+    match fs::hard_link(scratch, path) {
+        Ok(()) => sync_claimed_lock(path, durable),
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
+        // A host filesystem has no links, and Android refuses an app's
+        // links. Neither is NFS, so the exclusive create they do offer is
+        // the atomic primitive here.
+        Err(error) if links_unavailable(&error) => create_without_link(path, encoded, durable),
+        Err(error) => Err(NativeStorageError::io(error)),
+    }
+}
+
+fn sync_claimed_lock(path: &Path, durable: bool) -> Result<bool, NativeStorageError> {
+    if durable {
+        sync_parent(path)?;
+    }
+    Ok(true)
+}
+
+fn create_without_link(
+    path: &Path,
+    encoded: &[u8],
+    durable: bool,
+) -> Result<bool, NativeStorageError> {
+    if !durable {
+        return try_create_exclusive(path, encoded);
+    }
+    match write_new_synced(path, encoded) {
+        Ok(()) => sync_claimed_lock(path, durable),
+        Err(error) if error.code() == NativeStorageErrorCode::Io => Ok(false),
+        Err(error) => Err(error),
+    }
 }
 
 /// Whether `link(2)` failed because links are not available here, rather
@@ -3764,7 +3792,8 @@ fn reclaim_stale_lock(path: &Path, contender: &LockRecord) -> Result<(), NativeS
 }
 
 /// A native lock record is written in full before it is linked into place,
-/// so only power loss can leave one unreadable. Once such a record is older
+/// so only power loss, or a filesystem without links, can leave one
+/// unreadable. Once such a record is older
 /// than the lock TTL its owner cannot still be running, so it reads as a dead
 /// owner; a fresh unreadable record is still refused.
 fn unreadable_lock_record(path: &Path) -> Result<LockRecord, NativeStorageError> {
@@ -5032,6 +5061,15 @@ fn append_synced(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
         .map_err(NativeStorageError::io)?;
     file.write_all(bytes).map_err(NativeStorageError::io)?;
     crate::sync_handle(&file).map_err(NativeStorageError::io)
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
+    let mut file = OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(path)
+        .map_err(NativeStorageError::io)?;
+    file.write_all(bytes).map_err(NativeStorageError::io)
 }
 
 fn write_new_synced(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
@@ -6947,5 +6985,34 @@ mod tests {
                 .unwrap(),
             Some(super::super::ValidationMode::Off)
         );
+    }
+
+    #[test]
+    fn a_reader_never_sees_a_native_lock_without_its_record() {
+        let root = TestRoot::create();
+        let path = root.0.join("watched.lock");
+        let record = LockRecord {
+            owner: "owner".to_string(),
+            root_owner: None,
+            pid: 1,
+            process_identity: None,
+            ts: 1,
+        };
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let reader_stop = std::sync::Arc::clone(&stop);
+        let reader_path = path.clone();
+        let reader = std::thread::spawn(move || {
+            let mut empty_reads = 0_u32;
+            while !reader_stop.load(Ordering::Relaxed) {
+                empty_reads += u32::from(fs::read(&reader_path).is_ok_and(|bytes| bytes.is_empty()));
+            }
+            empty_reads
+        });
+        for _ in 0..20_000 {
+            assert!(try_create_lock(&path, &record, false).unwrap());
+            fs::remove_file(&path).unwrap();
+        }
+        stop.store(true, Ordering::Relaxed);
+        assert_eq!(reader.join().unwrap(), 0);
     }
 }
