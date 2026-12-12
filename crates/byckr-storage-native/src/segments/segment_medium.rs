@@ -171,6 +171,16 @@ pub(crate) trait SegmentMedium: Debug + Send + Sync {
         Ok(())
     }
 
+    /// Whether the storage's format flag proves the collection holds no
+    /// schema record, so its registry is empty without a read of its
+    /// records: a `.vdbx` file whose superblock lacks
+    /// `READ_ONLY_COMPAT_SCHEMAS`, which [`Self::mark_schemas`] sets before
+    /// the first schema record anywhere in the file. A collection directory
+    /// has no such flag and proves nothing.
+    fn proves_no_schema_records(&self) -> Result<bool, NativeStorageError> {
+        Ok(false)
+    }
+
     /// Before a compaction copies records, under the collection lock:
     /// train a newer compression dictionary when it stores the newest
     /// records enough smaller, so that the copy and every later record use

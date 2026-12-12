@@ -452,3 +452,55 @@ fn compaction_moves_schema_records_and_the_snapshot_follows() {
     assert_eq!(root.schema_registry_head("items").unwrap(), Some(2));
     assert_eq!(fixture.bodies()[&identifier(7)]["round"], 1);
 }
+
+/// A collection in a file that never held a schema record loads its empty
+/// registry from the superblock's schemas feature, without reading its
+/// records: a checkpoint loads the registry, and reading every record there
+/// made each checkpoint slower as the collection grew, while the writer
+/// held the collection's writer byte. Once any collection holds a schema
+/// version, the feature is set and the registry is read from the records
+/// again.
+#[test]
+fn a_file_without_schema_records_loads_an_empty_registry_without_reading_records() {
+    let database = Database::create("vdbx-schemas-none");
+    put(&database.writer(), 1);
+    let first_segment = database
+        .file()
+        .allocator()
+        .owned(ContainerExtentKind::Segment, items_id(&database))[0]
+        .0;
+    database.reopen();
+    let file = ContainerFile::open_unchecked(&database.path()).unwrap();
+    file.write_payload(first_segment, 0, b"damage").unwrap();
+    file.sync().unwrap();
+    drop(file);
+
+    let medium = database.medium();
+    assert_eq!(
+        database.read_only_compat() & ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS,
+        0
+    );
+    assert_eq!(SegmentSchemas::load(&*medium, None).unwrap().head(), None);
+
+    database
+        .writer()
+        .commit_schema_version("plain", 1, version(1).as_bytes(), |_| Ok(()))
+        .unwrap();
+    assert_ne!(
+        database.read_only_compat() & ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS,
+        0
+    );
+    let error = SegmentSchemas::load(&*database.medium(), None).unwrap_err();
+    assert_eq!(error.code(), NativeStorageErrorCode::CorruptDocument);
+}
+
+fn items_id(database: &Database) -> u32 {
+    database
+        .file()
+        .collections()
+        .iter()
+        .find(|held| held.header.name == "items")
+        .unwrap()
+        .header
+        .id
+}

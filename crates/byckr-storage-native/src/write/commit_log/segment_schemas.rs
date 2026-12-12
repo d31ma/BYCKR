@@ -294,7 +294,10 @@ impl SegmentSchemas {
 
     /// The registry a writer works from, under the collection lock: the
     /// snapshot when every version it lists is still the record at its
-    /// location, otherwise a rebuild from the records. `descriptor_head` is
+    /// location, the empty registry when there is no snapshot and the
+    /// storage proves there is no schema record (a `.vdbx` file keeps the
+    /// empty registry as no snapshot, and every checkpoint loads it),
+    /// otherwise a rebuild from the records. `descriptor_head` is
     /// the head the catalog descriptor names, which follows the records and
     /// can lag them but never lead them.
     pub(crate) fn load(
@@ -304,6 +307,9 @@ impl SegmentSchemas {
         match Self::read(medium)? {
             Some(Some(snapshot)) if snapshot.confirmed(medium) => {
                 snapshot.reconciled(medium, descriptor_head)
+            }
+            None if medium.proves_no_schema_records()? => {
+                Self::empty().require_at_least(descriptor_head)
             }
             _ => Self::rebuild_from(medium)?.require_at_least(descriptor_head),
         }

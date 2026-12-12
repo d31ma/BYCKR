@@ -1070,6 +1070,13 @@ impl SegmentMedium for ContainerMedium {
         open.change_map(|open| open.add_read_only_feature(feature))
     }
 
+    /// Whether the superblock, read afresh, lacks `READ_ONLY_COMPAT_SCHEMAS`.
+    fn proves_no_schema_records(&self) -> Result<bool, NativeStorageError> {
+        let feature = ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS;
+        let mut open = self.shared.writable()?;
+        open.change_map(|open| Ok(open.superblock().read_only_compat & feature == 0))
+    }
+
     /// Train a newer dictionary when it stores the newest records at
     /// least 10% smaller ([`dictionaries`]).
     fn retrain_dictionary(&self) -> Result<bool, NativeStorageError> {
