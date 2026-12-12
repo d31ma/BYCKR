@@ -1181,6 +1181,15 @@ impl SegmentMedium for ContainerMedium {
         Ok(())
     }
 
+    /// Hold the collection's checkpoint byte without waiting. Only the
+    /// holder of the writer byte checkpoints, so nobody else holds it; a
+    /// filesystem that refuses it leaves waiting writers as before.
+    #[cfg(not(target_family = "wasm"))]
+    fn mark_checkpoint(&self) -> super::CheckpointMark {
+        let byte = crate::LockByte::collection_checkpoint(self.shared.block);
+        super::CheckpointMark::holding(self.shared.file.try_lock_byte(byte).ok().flatten())
+    }
+
     /// The index snapshot is a run the checkpoint slot names, and the keys
     /// past it are replayed from the records.
     fn keeps_index(&self) -> bool {

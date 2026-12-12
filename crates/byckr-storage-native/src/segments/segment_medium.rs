@@ -5,7 +5,7 @@ use std::sync::{Arc, LazyLock};
 
 use byckr_format::{LogBodyCodec, LogRecord, PlainBody};
 
-use super::{LayoutId, RecordPosition, SlotRecord};
+use super::{CheckpointMark, LayoutId, RecordPosition, SlotRecord};
 use crate::{Durability, NativeRoot, NativeStorageError, NativeStorageErrorCode};
 
 /// Where one segment collection keeps its segments, generation slots and
@@ -240,6 +240,13 @@ pub(crate) trait SegmentMedium: Debug + Send + Sync {
 
     /// Flush the location log, if there is one.
     fn sync_location_log(&self) -> Result<(), NativeStorageError>;
+
+    /// Tell writers waiting for the collection that a checkpoint runs,
+    /// until the mark is dropped. A medium no other process writes has no
+    /// one to tell.
+    fn mark_checkpoint(&self) -> CheckpointMark {
+        CheckpointMark::none()
+    }
 
     /// Whether the medium keeps the collection's prefix index itself, as a
     /// `.vdbx` container does: a snapshot beside the location snapshot, and

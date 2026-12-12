@@ -1,6 +1,7 @@
 //! Append-only document segments (ADR 0015): the read side, and the formats
 //! the write side shares with it.
 
+mod checkpoint_mark;
 mod container_frames;
 mod container_medium;
 mod decoded_record;
@@ -28,6 +29,7 @@ mod slot_record;
 mod table_cache;
 mod table_reach;
 
+pub(crate) use checkpoint_mark::CheckpointMark;
 pub(crate) use container_frames::{ContainerFrames, DictionarySource};
 pub(crate) use container_medium::{ContainerMedium, ContainerOpen, ContainerOpenFile, SlotWriter};
 pub(crate) use decoded_record::DecodedRecord;

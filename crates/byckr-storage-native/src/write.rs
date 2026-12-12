@@ -5649,6 +5649,12 @@ pub(crate) fn failpoint(name: &str) -> Result<(), NativeStorageError> {
     match std::env::var("YCKR_RUST_FAILPOINT_ACTION").ok().as_deref() {
         Some("abort") => std::process::abort(),
         Some("panic") => panic!("BYCKR Rust failpoint: {name}"),
+        // A test holds the operation here, as a slow disk would, until it
+        // releases it: no sleep has to guess how fast the machine is.
+        Some("hold") => {
+            hold_failpoint(name);
+            Ok(())
+        }
         // A full volume is the failure a durable writer is most likely to meet
         // and least likely to be tested against, and it is an ordinary I/O
         // error rather than a lost process: the writer must roll back in place
@@ -5667,6 +5673,21 @@ pub(crate) fn failpoint(name: &str) -> Result<(), NativeStorageError> {
             NativeStorageErrorCode::Io,
             format!("injected BYCKR Rust failpoint: {name}"),
         )),
+    }
+}
+
+/// Write `<name>.held` into the folder `YCKR_RUST_FAILPOINT_HOLD` names,
+/// then wait until `<name>.release` appears there, for at most a minute.
+fn hold_failpoint(name: &str) {
+    let Ok(folder) = std::env::var("YCKR_RUST_FAILPOINT_HOLD") else {
+        return;
+    };
+    let folder = PathBuf::from(folder);
+    let _ = fs::write(folder.join(format!("{name}.held")), b"");
+    let release = folder.join(format!("{name}.release"));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(1);
+    while !release.exists() && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(5));
     }
 }
 
