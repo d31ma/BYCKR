@@ -61,6 +61,15 @@ pub enum ContainerError {
     Sealed,
     /// Other writers kept the file past the busy timeout (`EBUSY`).
     Busy,
+    /// Another writer still held a lock byte when the busy timeout ran
+    /// out (`EBUSY`): the byte, and how long this caller waited for it.
+    #[cfg(not(target_family = "wasm"))]
+    BusyByte {
+        /// The byte that was still held.
+        byte: crate::LockByte,
+        /// How long this caller waited before it gave up.
+        waited: std::time::Duration,
+    },
     /// The file is encrypted and has not been unlocked with its key
     /// (`EKEY`).
     Locked,
@@ -88,6 +97,11 @@ impl std::fmt::Display for ContainerError {
                  unpack it, or pack it again without --sealed, to write to it",
             ),
             Self::Busy => formatter.write_str("container is busy with other writers"),
+            #[cfg(not(target_family = "wasm"))]
+            Self::BusyByte { byte, waited } => write!(
+                formatter,
+                "container is busy with other writers: lock byte {byte} was still held after a wait of {waited:.3?}"
+            ),
             Self::Locked => formatter.write_str("container is encrypted and needs its key"),
             Self::Cipher(error) => write!(formatter, "container encryption: {error}"),
             Self::Access(error) => write!(formatter, "{error}"),
@@ -116,6 +130,8 @@ impl ContainerError {
             Self::DirectoryFull => "EVDBX_FULL",
             Self::ReadOnly | Self::Sealed => "EROFS",
             Self::Busy => "EBUSY",
+            #[cfg(not(target_family = "wasm"))]
+            Self::BusyByte { .. } => "EBUSY",
             Self::Locked | Self::Cipher(ContainerCipherError::WrongKey) => "EKEY",
             Self::Cipher(ContainerCipherError::Unauthenticated) => "EVDBX_CORRUPT",
             Self::Cipher(ContainerCipherError::Random) => "ENATIVE_IO",
@@ -584,7 +600,7 @@ impl ContainerFile {
     ///
     /// # Errors
     ///
-    /// Returns `Busy` when another writer keeps it past `wait`, `ReadOnly`
+    /// Returns `BusyByte` when another writer keeps it past `wait`, `ReadOnly`
     /// for a reader, or the lock failure.
     #[cfg(not(target_family = "wasm"))]
     pub fn lock_collection_writer(
@@ -608,7 +624,7 @@ impl ContainerFile {
     ///
     /// # Errors
     ///
-    /// Returns `Busy` when another writer keeps it past `wait`, `ReadOnly`
+    /// Returns `BusyByte` when another writer keeps it past `wait`, `ReadOnly`
     /// for a reader, or the lock failure.
     #[cfg(not(target_family = "wasm"))]
     pub fn lock_allocation(
@@ -1790,26 +1806,35 @@ impl ContainerFile {
 }
 
 /// Take `byte` exclusive through `handle`, waiting up to `wait`; a wait
-/// that runs out is `Busy`.
+/// that runs out is `BusyByte`, naming the byte and the time waited.
 ///
 /// # Errors
 ///
-/// Returns `Busy`, or the lock failure.
+/// Returns `BusyByte`, or the lock failure.
 #[cfg(not(target_family = "wasm"))]
 pub(crate) fn lock_byte(
     handle: &crate::ByteRangeLockFile,
     byte: crate::LockByte,
     wait: std::time::Duration,
 ) -> Result<crate::ByteLockGuard, ContainerError> {
+    let started = std::time::Instant::now();
     handle
         .lock(byte, crate::LockMode::Exclusive, wait)
-        .map_err(|error| {
-            if error.kind() == io::ErrorKind::TimedOut {
-                ContainerError::Busy
-            } else {
-                ContainerError::Io(error)
-            }
-        })
+        .map_err(|error| lock_failure(error, byte, started.elapsed()))
+}
+
+/// A failed [`lock_byte`] as a container error: a timeout names the byte
+/// still held and how long the caller waited for it.
+#[cfg(not(target_family = "wasm"))]
+fn lock_failure(
+    error: io::Error,
+    byte: crate::LockByte,
+    waited: std::time::Duration,
+) -> ContainerError {
+    if error.kind() != io::ErrorKind::TimedOut {
+        return ContainerError::Io(error);
+    }
+    ContainerError::BusyByte { byte, waited }
 }
 
 /// Map pages describing a file of `extent_count` extents; extent 0 has none.

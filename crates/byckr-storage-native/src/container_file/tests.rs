@@ -832,3 +832,32 @@ fn a_writer_refreshes_to_the_map_another_writer_checkpointed() {
         Some((next.index, SEGMENT, 1))
     );
 }
+
+#[test]
+fn a_lock_byte_kept_past_the_wait_is_named_with_the_time_waited() {
+    let (_guard, path) = created("vdbx-busy-byte");
+    let holder = ContainerFile::open_unchecked(&path).expect("open holder");
+    let waiter = ContainerFile::open_unchecked(&path).expect("open waiter");
+    let _held = holder
+        .lock_allocation(std::time::Duration::from_secs(1))
+        .expect("hold the allocation byte");
+    let error = waiter
+        .lock_allocation(std::time::Duration::from_millis(50))
+        .expect_err("the byte is held");
+    assert!(
+        matches!(
+            error,
+            ContainerError::BusyByte { byte, waited }
+                if byte == crate::LockByte::ALLOCATION
+                    && waited >= std::time::Duration::from_millis(50)
+        ),
+        "{error:?}"
+    );
+    assert_eq!(error.code(), "EBUSY");
+    assert!(
+        error.to_string().starts_with(
+            "container is busy with other writers: lock byte allocation was still held after a wait of "
+        ),
+        "{error}"
+    );
+}

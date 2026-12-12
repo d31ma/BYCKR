@@ -254,6 +254,8 @@ impl ContainerMedium {
         let code = match &error {
             ContainerError::Busy => NativeStorageErrorCode::RootLocked,
             #[cfg(not(target_family = "wasm"))]
+            ContainerError::BusyByte { .. } => NativeStorageErrorCode::RootLocked,
+            #[cfg(not(target_family = "wasm"))]
             ContainerError::Lease(_) => NativeStorageErrorCode::RootLeaseLost,
             ContainerError::CollectionExists => NativeStorageErrorCode::InvalidCollection,
             ContainerError::ReadOnly | ContainerError::Sealed => {
