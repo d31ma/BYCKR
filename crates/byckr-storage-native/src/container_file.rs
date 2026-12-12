@@ -788,6 +788,32 @@ impl ContainerFile {
         &self.superblock
     }
 
+    /// The read-only-compatible features of the newest superblock the file
+    /// holds now, which another process may have set since this one read
+    /// it, without changing what this handle has in force.
+    ///
+    /// # Errors
+    ///
+    /// Returns the read failure, or `Corrupt` when neither copy checks.
+    pub fn stored_read_only_compat(&self) -> Result<u32, ContainerError> {
+        Ok(self.stored_superblock()?.read_only_compat)
+    }
+
+    /// The newest superblock on disk; a sealed file never changes, so its
+    /// superblock in force is that one.
+    fn stored_superblock(&self) -> Result<ContainerSuperblock, ContainerError> {
+        if self.image.is_some() {
+            return Ok(self.superblock.clone());
+        }
+        let mut copies = vec![0_u8; 2 * ContainerSuperblock::ENCODED_BYTES];
+        read_exact_at(self.file(), &mut copies, 0)?;
+        let (newest, _) = ContainerSuperblock::newest(
+            &copies[..ContainerSuperblock::ENCODED_BYTES],
+            &copies[ContainerSuperblock::ENCODED_BYTES..],
+        )?;
+        Ok(newest)
+    }
+
     /// Whether `path` still names this file, as far as `byckr rekey` can
     /// have changed it: a rekey replaces the file with another whose key
     /// salt differs, since at least one of the two is encrypted under a salt

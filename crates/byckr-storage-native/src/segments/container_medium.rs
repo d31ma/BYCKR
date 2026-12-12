@@ -1070,11 +1070,17 @@ impl SegmentMedium for ContainerMedium {
         open.change_map(|open| open.add_read_only_feature(feature))
     }
 
-    /// Whether the superblock, read afresh, lacks `READ_ONLY_COMPAT_SCHEMAS`.
+    /// Whether the newest superblock on disk lacks
+    /// `READ_ONLY_COMPAT_SCHEMAS`. It is read without the right to write,
+    /// so a sealed file and a reader answer too.
     fn proves_no_schema_records(&self) -> Result<bool, NativeStorageError> {
         let feature = ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS;
-        let mut open = self.shared.writable()?;
-        open.change_map(|open| Ok(open.superblock().read_only_compat & feature == 0))
+        let stored = self
+            .shared
+            .file()
+            .stored_read_only_compat()
+            .map_err(Self::error)?;
+        Ok(stored & feature == 0)
     }
 
     /// Train a newer dictionary when it stores the newest records at
