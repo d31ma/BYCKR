@@ -7004,7 +7004,8 @@ mod tests {
         let reader = std::thread::spawn(move || {
             let mut empty_reads = 0_u32;
             while !reader_stop.load(Ordering::Relaxed) {
-                empty_reads += u32::from(fs::read(&reader_path).is_ok_and(|bytes| bytes.is_empty()));
+                empty_reads +=
+                    u32::from(fs::read(&reader_path).is_ok_and(|bytes| bytes.is_empty()));
             }
             empty_reads
         });
