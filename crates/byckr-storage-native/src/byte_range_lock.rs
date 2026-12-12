@@ -2,9 +2,10 @@
 //!
 //! Local processes sharing one `.vdbx` coordinate through OS locks on single
 //! bytes in a range reserved far beyond any data offset, starting at 2⁶²: one
-//! byte for the database lease, one for extent allocation, and two bytes per
-//! collection, indexed by its directory block: its writer byte and its
-//! compactor byte. A lock beyond the end of the file does not extend it.
+//! byte for the database lease, one for extent allocation, and three bytes
+//! per collection, indexed by its directory block: its writer byte, its
+//! compactor byte and its checkpoint byte. A wait for a writer byte goes on
+//! while the holder is inside a checkpoint, up to a ceiling. A lock beyond the end of the file does not extend it.
 //! Readers take no lock.
 //!
 //! The OS decides between processes. Inside one process a registry decides,
@@ -66,6 +67,12 @@ pub const COLLECTION_WRITER_START: u64 = 4096;
 /// Offset of collection compactor bytes from [`LOCK_RANGE_START`], past
 /// every writer byte a directory block number can name.
 pub const COLLECTION_COMPACTOR_START: u64 = COLLECTION_WRITER_START + (1 << 32);
+/// Offset of collection checkpoint bytes from [`LOCK_RANGE_START`], past
+/// every compactor byte.
+pub(crate) const COLLECTION_CHECKPOINT_START: u64 = COLLECTION_COMPACTOR_START + (1 << 32);
+/// How many busy timeouts a wait for a writer byte may last in all while
+/// its holder runs a checkpoint ([`LockByte::collection_checkpoint`]).
+pub(crate) const CHECKPOINT_WAIT_FACTOR: u32 = 12;
 /// How many turn bytes each byte has ([`LockByte::turn`]).
 pub const TURN_LEVELS: u64 = 3;
 /// Offset from a byte to its turn byte of level 1, and from each level to
@@ -104,6 +111,25 @@ impl LockByte {
         Self(LOCK_RANGE_START + COLLECTION_COMPACTOR_START + u64::from(directory_block))
     }
 
+    /// The checkpoint byte of the collection in directory block
+    /// `directory_block`: the holder of its writer byte holds it while a
+    /// checkpoint flushes, and a writer waiting for the writer byte waits
+    /// on while it is held (ADR 0016 section 7).
+    #[must_use]
+    pub fn collection_checkpoint(directory_block: u32) -> Self {
+        Self(LOCK_RANGE_START + COLLECTION_CHECKPOINT_START + u64::from(directory_block))
+    }
+
+    /// The checkpoint byte that belongs to this byte, when this is a
+    /// collection's writer byte.
+    fn checkpoint(self) -> Option<Self> {
+        let offset = self.0 - LOCK_RANGE_START;
+        let writers = COLLECTION_WRITER_START..COLLECTION_COMPACTOR_START;
+        writers
+            .contains(&offset)
+            .then(|| Self(self.0 + COLLECTION_CHECKPOINT_START - COLLECTION_WRITER_START))
+    }
+
     /// The turn byte of this byte at `level`, from 1 to [`TURN_LEVELS`]: a
     /// process waiting for this byte holds one of them exclusive, so the
     /// next process to ask waits behind it.
@@ -130,6 +156,9 @@ impl fmt::Display for LockByte {
             ),
             0 => f.write_str("lease"),
             1 => f.write_str("allocation"),
+            n if n >= COLLECTION_CHECKPOINT_START => {
+                write!(f, "checkpoint {}", n - COLLECTION_CHECKPOINT_START)
+            }
             n if n >= COLLECTION_COMPACTOR_START => {
                 write!(f, "compactor {}", n - COLLECTION_COMPACTOR_START)
             }
@@ -383,9 +412,9 @@ impl ByteRangeLockFile {
         timeout: Duration,
     ) -> io::Result<ByteLockGuard> {
         self.check_access(byte, mode)?;
-        let deadline = Deadline::after(timeout);
-        let turn = self.queue_for(byte, deadline)?;
-        let guard = self.wait_for(byte, mode, deadline, FIRST_POLL_INTERVAL);
+        let mut deadline = Deadline::after(timeout, byte.checkpoint());
+        let turn = self.queue_for(byte, &mut deadline)?;
+        let guard = self.wait_for(byte, mode, &mut deadline, FIRST_POLL_INTERVAL);
         drop(turn);
         guard
     }
@@ -395,7 +424,11 @@ impl ByteRangeLockFile {
     /// the right to take `byte` next. `None` takes no turn: a read-only
     /// handle can take no exclusive byte and only ever asks for the lease
     /// shared, and a filesystem that refuses a turn byte waits without.
-    fn queue_for(&self, byte: LockByte, deadline: Deadline) -> io::Result<Option<ByteLockGuard>> {
+    fn queue_for(
+        &self,
+        byte: LockByte,
+        deadline: &mut Deadline,
+    ) -> io::Result<Option<ByteLockGuard>> {
         if !self.writable {
             return Ok(None);
         }
@@ -427,7 +460,7 @@ impl ByteRangeLockFile {
     fn take_turn(
         &self,
         turn: LockByte,
-        deadline: Deadline,
+        deadline: &mut Deadline,
         first_interval: Duration,
     ) -> io::Result<Option<ByteLockGuard>> {
         match self.wait_for(turn, LockMode::Exclusive, deadline, first_interval) {
@@ -444,7 +477,7 @@ impl ByteRangeLockFile {
         &self,
         byte: LockByte,
         mode: LockMode,
-        deadline: Deadline,
+        deadline: &mut Deadline,
         first_interval: Duration,
     ) -> io::Result<ByteLockGuard> {
         let mut interval = first_interval;
@@ -461,7 +494,13 @@ impl ByteRangeLockFile {
                     held: true,
                 });
             }
-            let now = Instant::now();
+            let mut now = Instant::now();
+            if now >= deadline.at {
+                drop(state);
+                self.extend_for_checkpoint(deadline);
+                state = shared.state();
+                now = Instant::now();
+            }
             if now >= deadline.at {
                 return Err(io::Error::new(
                     io::ErrorKind::TimedOut,
@@ -478,6 +517,17 @@ impl ByteRangeLockFile {
                 .0;
             interval = (interval * 2).min(MAX_POLL_INTERVAL);
         }
+    }
+
+    /// Move `deadline` one busy timeout past now while another holder, in
+    /// this process or another, holds the checkpoint byte of the byte
+    /// waited for, but never past the deadline's ceiling.
+    fn extend_for_checkpoint(&self, deadline: &mut Deadline) {
+        let Some(checkpoint) = deadline.checkpoint else {
+            return;
+        };
+        let held = matches!(self.try_lock(checkpoint, LockMode::Shared), Ok(None));
+        deadline.extend(held);
     }
 
     fn try_lock_in(
@@ -692,13 +742,27 @@ impl Drop for ByteLockGuard {
 struct Deadline {
     at: Instant,
     after: Duration,
+    checkpoint: Option<LockByte>,
+    ceiling: Instant,
 }
 
 impl Deadline {
-    fn after(timeout: Duration) -> Self {
+    fn after(timeout: Duration, checkpoint: Option<LockByte>) -> Self {
+        let now = Instant::now();
         Self {
-            at: Instant::now() + timeout,
+            at: now + timeout,
             after: timeout,
+            checkpoint,
+            ceiling: now + timeout * CHECKPOINT_WAIT_FACTOR,
         }
+    }
+
+    /// One busy timeout more from now, up to the ceiling, when the holder
+    /// was seen inside a checkpoint.
+    fn extend(&mut self, checkpointing: bool) {
+        if !checkpointing {
+            return;
+        }
+        self.at = (Instant::now() + self.after).min(self.ceiling);
     }
 }

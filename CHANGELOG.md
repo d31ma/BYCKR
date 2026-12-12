@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+
+- **A `.vdbx` writer no longer fails with `EBUSY` while another writer of the
+  same collection runs a slow checkpoint.** The checkpoint holds a new
+  checkpoint lock byte, and a waiting writer counts its busy timeout from the
+  end of the checkpoint, up to 12 busy timeouts (60 s by default) in all. Seen
+  on Windows under load, where one checkpoint's flushes took 4 to 5 s (ADR
+  0016 section 7). The file format does not change.
+
 ### Build
 
 - **The browser engine `fylo-browser.wasm` is smaller.** The `wasm-opt` step

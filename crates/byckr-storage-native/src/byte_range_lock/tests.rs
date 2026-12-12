@@ -8,9 +8,10 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
+mod checkpoint_wait;
 mod turns;
 
-struct Database(PathBuf);
+pub(super) struct Database(PathBuf);
 
 impl Drop for Database {
     fn drop(&mut self) {
@@ -18,7 +19,7 @@ impl Drop for Database {
     }
 }
 
-fn database(name: &str) -> (Database, PathBuf) {
+pub(super) fn database(name: &str) -> (Database, PathBuf) {
     let dir = byckr_test_support::TestFolder::path().join(crate::write::unique_name(name));
     std::fs::create_dir_all(&dir).expect("create directory");
     let path = dir.join("test.vdbx");

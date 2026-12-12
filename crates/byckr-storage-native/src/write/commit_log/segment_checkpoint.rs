@@ -85,6 +85,7 @@ impl SegmentCheckpoint {
         (generation, seal): (u64, bool),
     ) -> Result<LogSegment, NativeStorageError> {
         let medium = collection.segment_medium()?;
+        let _mark = medium.mark_checkpoint();
         let epoch = medium.require_slot()?.table_epoch;
         if !Self::folds(&*medium)? {
             let segment =

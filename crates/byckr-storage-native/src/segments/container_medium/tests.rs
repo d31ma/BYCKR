@@ -18,6 +18,7 @@ use crate::{
 };
 
 mod batches;
+mod checkpoint_wait;
 mod database_compaction;
 mod dictionaries;
 mod encryption;

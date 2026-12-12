@@ -516,6 +516,44 @@ drifts toward the front of the file. Space is returned to the disk two ways:
     put took and the lock bytes held at that moment, so a repeat, also in
     the nightly run, explains itself.
 
+- **A waiter waits out a checkpoint (2026-12-12, BY-FLUSH1).** A writer of a
+  segment collection checkpoints at the end of a busy period, still holding
+  the collection's writer byte, because the checkpoint folds the location
+  log and appends its record to the active segment. It flushes about 8 to 11
+  times. On Windows under load each flush took 0.1 to 0.5 s, the checkpoint
+  4 to 5 s, and a second writer of the collection reached its 5 s busy
+  timeout: 1 `EBUSY` in 70 runs of the two-writer `vdbx_root` test, and a
+  near miss at 5.04 s.
+  - **Checkpoint byte.** Every collection has a checkpoint byte at
+    `LOCK_RANGE_START + 4096 + 2·2³² + block`, past every compactor byte
+    (`LockByte::collection_checkpoint`). Its last turn byte is still below
+    2⁶³. The holder of the writer byte takes it exclusive, without waiting,
+    for the whole checkpoint, and lets it go when the checkpoint ends. Only
+    the holder of the writer byte checkpoints, so nobody else ever holds it.
+  - **Waiting.** A wait for a collection's writer byte (and its turn bytes)
+    that reaches its deadline tries the checkpoint byte shared. When another
+    holder has it, the deadline moves to one busy timeout from now. So the
+    busy timeout counts from the end of the checkpoint, not from the start
+    of the wait. The whole wait never passes `CHECKPOINT_WAIT_FACTOR` (12)
+    busy timeouts, 60 s by default, so a checkpoint that never ends, or a
+    writer byte that is never released, still ends in `EBUSY`.
+  - **What does not change.** The checkpoint still runs completely under the
+    writer byte, with the same flushes in the same order, so durability,
+    crash recovery and the file format are as before. Nothing is written for
+    the byte. A crashed holder loses it with its other locks. An older BYCKR
+    neither takes nor reads it: it waits as before, and a newer waiter
+    behind an older holder waits as before.
+  - **Tests.** `byte_range_lock::tests::checkpoint_wait` (the deadline moves
+    only while the byte is held, ends at the ceiling, and ignores another
+    collection's byte), and
+    `segments::container_medium::tests::checkpoint_wait::a_writer_waits_for_a_writer_inside_a_slow_checkpoint`:
+    a writer process is held inside its checkpoint at the
+    `after-checkpoint-flush` failpoint (action `hold`) for five busy
+    timeouts, and a second writer's put waits and succeeds. Before the
+    change it failed with `EBUSY` after one busy timeout. The `vdbx_root`
+    test keeps the default 5 s: a slow checkpoint no longer counts against
+    it.
+
 **Filesystem requirements.** A `.vdbx` database needs only positional reads
 and writes, resizing the file, flushing the file, and exclusive create for the
 fallback lease. It does not need atomic rename, directory flushes after

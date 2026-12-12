@@ -583,8 +583,9 @@ fn put_or_explain(writer: &NativeWriteRoot, database: &Path, collection: &str, n
     );
 }
 
-/// The allocation byte, the writer bytes of the first directory blocks and
-/// their turn bytes that a holder, this process or another, has now.
+/// The allocation byte, the writer bytes of the first directory blocks,
+/// their turn bytes and their checkpoint bytes that a holder, this process
+/// or another, has now.
 fn held_lock_bytes(database: &Path) -> Vec<String> {
     let file = ByteRangeLockFile::open(database).unwrap();
     std::iter::once(LockByte::ALLOCATION)
@@ -592,6 +593,7 @@ fn held_lock_bytes(database: &Path) -> Vec<String> {
         .flat_map(|byte| {
             std::iter::once(byte).chain((1..=TURN_LEVELS).map(move |level| byte.turn(level)))
         })
+        .chain((0..8).map(LockByte::collection_checkpoint))
         .filter(|byte| file.try_lock(*byte, LockMode::Exclusive).unwrap().is_none())
         .map(|byte| byte.to_string())
         .collect()
