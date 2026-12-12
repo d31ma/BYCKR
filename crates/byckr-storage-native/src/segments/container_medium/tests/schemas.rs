@@ -494,6 +494,75 @@ fn a_file_without_schema_records_loads_an_empty_registry_without_reading_records
     assert_eq!(error.code(), NativeStorageErrorCode::CorruptDocument);
 }
 
+/// A file the code before the schemas feature check wrote holds its schema
+/// records with the feature set, as that code set it before the first
+/// record. With no schemas run, the registry is read from the records.
+#[test]
+fn a_file_with_schema_records_and_no_schemas_run_reads_them_from_the_records() {
+    let database = Database::create("vdbx-schemas-old-file");
+    database.commit(1).unwrap();
+    database.commit(2).unwrap();
+    database.medium().restore_schemas_snapshot(None).unwrap();
+    database.reopen();
+
+    let medium = database.medium();
+    assert_eq!(medium.read_schemas_snapshot().unwrap(), None);
+    assert!(!medium.proves_no_schema_records().unwrap());
+    let loaded = SegmentSchemas::load(&*medium, None).unwrap();
+    assert_eq!(loaded.head(), Some(2));
+    assert!(loaded.write_if_changed(&*medium).unwrap());
+    assert_eq!(database.head("items"), Some(2));
+    assert_eq!(
+        database.root().read_schema_version("items", 1).unwrap(),
+        version(1).as_bytes()
+    );
+    database.commit(3).unwrap();
+    assert_eq!(database.head("items"), Some(3));
+}
+
+/// The schemas feature is the fence a schema record needs: a file that
+/// holds one without the feature is damaged, and verify reports it.
+#[test]
+fn a_schema_record_in_a_file_without_the_schemas_feature_is_a_defect() {
+    let database = Database::create("vdbx-schemas-no-feature");
+    database.commit(1).unwrap();
+    database.medium().restore_schemas_snapshot(None).unwrap();
+    database.reopen();
+    clear_schemas_feature(&database.path());
+
+    assert_eq!(
+        database.read_only_compat() & ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS,
+        0
+    );
+    let report = database.writer().verify_segments("items").unwrap();
+    assert_eq!(
+        report.defects,
+        vec!["schemas snapshot is missing".to_owned()]
+    );
+}
+
+/// Write the superblock copy not in force again, one generation newer and
+/// without `READ_ONLY_COMPAT_SCHEMAS`.
+fn clear_schemas_feature(path: &Path) {
+    use std::io::{Read, Seek, SeekFrom, Write};
+    let size = ContainerSuperblock::ENCODED_BYTES;
+    let mut file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .unwrap();
+    let mut copies = vec![0_u8; 2 * size];
+    file.read_exact(&mut copies).unwrap();
+    let (mut superblock, in_a) =
+        ContainerSuperblock::newest(&copies[..size], &copies[size..]).unwrap();
+    superblock.read_only_compat &= !ContainerSuperblock::READ_ONLY_COMPAT_SCHEMAS;
+    superblock.generation += 1;
+    let offset = u64::from(in_a) * u64::try_from(size).unwrap();
+    file.seek(SeekFrom::Start(offset)).unwrap();
+    file.write_all(&superblock.encode()).unwrap();
+    file.sync_all().unwrap();
+}
+
 fn items_id(database: &Database) -> u32 {
     database
         .file()
