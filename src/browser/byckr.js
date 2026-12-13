@@ -145,7 +145,7 @@ export class ByckrBrowser {
 
     /** @returns {Record<string, BrowserCollectionFacade>} */
     createCollectionProxy() {
-        const fylo = this
+        const byckr = this
         const reserved = new Set([
             'then',
             'db',
@@ -155,7 +155,7 @@ export class ByckrBrowser {
             'valueOf',
             ...Object.getOwnPropertyNames(Object.prototype),
             ...Object.getOwnPropertyNames(ByckrBrowser.prototype),
-            ...Object.getOwnPropertyNames(fylo)
+            ...Object.getOwnPropertyNames(byckr)
         ])
         return /** @type {Record<string, BrowserCollectionFacade>} */ (
             new Proxy(
@@ -168,7 +168,7 @@ export class ByckrBrowser {
                                 `Collection name collides with reserved db property: ${prop}`
                             )
                         }
-                        return new BrowserCollectionFacade(fylo, prop)
+                        return new BrowserCollectionFacade(byckr, prop)
                     },
                     has(_target, prop) {
                         return typeof prop === 'string' && !reserved.has(prop)
@@ -267,7 +267,7 @@ export class ByckrBrowser {
 
     /** @param {string} collection @param {string} id @param {boolean} [onlyId] */
     getDoc(collection, id, onlyId = false) {
-        const fylo = this
+        const byckr = this
         if (!this.worker && this.core) return this.core.getDoc(collection, id, onlyId)
         return {
             async *[Symbol.asyncIterator]() {
@@ -275,7 +275,7 @@ export class ByckrBrowser {
                 if (doc && (typeof doc === 'string' || Object.keys(doc).length > 0)) yield doc
             },
             async once() {
-                return await fylo.dispatch({ op: 'getDoc', collection, id, onlyId })
+                return await byckr.dispatch({ op: 'getDoc', collection, id, onlyId })
             },
             async *onDelete() {}
         }
@@ -298,14 +298,14 @@ export class ByckrBrowser {
 
     /** @param {string} collection @param {Record<string, any>} [query] */
     findDocs(collection, query = {}) {
-        const fylo = this
+        const byckr = this
         if (!this.worker && this.core) return this.core.findDocs(collection, query)
         return {
             async *[Symbol.asyncIterator]() {
                 yield* this.collect()
             },
             async *collect() {
-                const docs = await fylo.dispatch({ op: 'findDocs', collection, query })
+                const docs = await byckr.dispatch({ op: 'findDocs', collection, query })
                 if (Array.isArray(docs)) {
                     for (const id of docs) yield id
                     return
@@ -333,14 +333,14 @@ export class ByckrBrowser {
 
     /** @param {string} collection @param {Record<string, any>} [query] */
     findDeletedDocs(collection, query = {}) {
-        const fylo = this
+        const byckr = this
         if (!this.worker && this.core) return this.core.findDeletedDocs(collection, query)
         return {
             async *[Symbol.asyncIterator]() {
                 yield* this.collect()
             },
             async *collect() {
-                const docs = await fylo.dispatch({ op: 'findDeletedDocs', collection, query })
+                const docs = await byckr.dispatch({ op: 'findDeletedDocs', collection, query })
                 if (Array.isArray(docs)) {
                     for (const id of docs) yield id
                     return
@@ -435,7 +435,7 @@ export class ByckrBrowser {
 
 export class BrowserCollectionFacade {
     /** @type {ByckrBrowser} */
-    fylo
+    byckr
     /** @type {string} */
     collection
     /** @type {BrowserCollectionPut} */
@@ -447,9 +447,9 @@ export class BrowserCollectionFacade {
     /** @type {BrowserCollectionFind} */
     find
 
-    /** @param {ByckrBrowser} fylo @param {string} collection */
-    constructor(fylo, collection) {
-        this.fylo = fylo
+    /** @param {ByckrBrowser} byckr @param {string} collection */
+    constructor(byckr, collection) {
+        this.byckr = byckr
         this.collection = collection
         const self = this
         const put = /** @type {BrowserCollectionPut} */ (
@@ -463,24 +463,24 @@ export class BrowserCollectionFacade {
                         if (arguments.length === 1) {
                             return {
                                 metadata: async (/** @type {Record<string, any>} */ record) =>
-                                    await self.fylo.setDocMetaRecord(self.collection, id, record)
+                                    await self.byckr.setDocMetaRecord(self.collection, id, record)
                             }
                         }
                         return browserMetadataPutOperation(
                             async (record, present) =>
-                                await self.fylo.putData(
+                                await self.byckr.putData(
                                     self.collection,
                                     { [id]: data },
                                     record,
                                     present
                                 ),
                             async (record) =>
-                                await self.fylo
+                                await self.byckr
                                     .setDocMetaRecord(self.collection, id, record)
                                     .then(() => id)
                         )
                     }
-                    return self.fylo.putData(
+                    return self.byckr.putData(
                         self.collection,
                         /** @type {Record<string, any>} */ (dataOrId)
                     )
@@ -488,7 +488,7 @@ export class BrowserCollectionFacade {
             )
         )
         put.batch = async (batch) => {
-            return await self.fylo.batchPutData(self.collection, batch)
+            return await self.byckr.batchPutData(self.collection, batch)
         }
         this.put = put
 
@@ -499,87 +499,87 @@ export class BrowserCollectionFacade {
                     /** @type {Record<string, any>} */ patchData,
                     oldDoc = {}
                 ) {
-                    return self.fylo.patchDoc(self.collection, { [id]: patchData }, oldDoc)
+                    return self.byckr.patchDoc(self.collection, { [id]: patchData }, oldDoc)
                 }
             )
         )
         patch.many = async (update) => {
-            return await self.fylo.patchDocs(self.collection, update)
+            return await self.byckr.patchDocs(self.collection, update)
         }
         this.patch = patch
 
         const del = /** @type {BrowserCollectionDelete} */ (
             async (id) => {
-                await self.fylo.delDoc(self.collection, id)
+                await self.byckr.delDoc(self.collection, id)
             }
         )
         del.many = async (query) => {
-            return await self.fylo.delDocs(self.collection, query)
+            return await self.byckr.delDocs(self.collection, query)
         }
         this.delete = del
 
         const find = /** @type {BrowserCollectionFind} */ (
             (query = {}) => {
-                return self.fylo.findDocs(self.collection, query)
+                return self.byckr.findDocs(self.collection, query)
             }
         )
         find.deleted = (query = {}) => {
-            return self.fylo.findDeletedDocs(self.collection, query)
+            return self.byckr.findDeletedDocs(self.collection, query)
         }
         this.find = find
     }
 
     /** @param {string | null} [after] @param {number} [limit] */
     changes(after = null, limit = undefined) {
-        return this.fylo.changes(this.collection, after, limit)
+        return this.byckr.changes(this.collection, after, limit)
     }
 
     /** @param {string} id @param {boolean} [onlyId] */
     get(id, onlyId = false) {
         return {
-            ...this.fylo.getDoc(this.collection, id, onlyId),
-            metadata: async () => await this.fylo.getDocMeta(this.collection, id)
+            ...this.byckr.getDoc(this.collection, id, onlyId),
+            metadata: async () => await this.byckr.getDocMeta(this.collection, id)
         }
     }
     /** @param {string} id @param {boolean} [onlyId] */
     async latest(id, onlyId = false) {
-        return await this.fylo.getLatest(this.collection, id, onlyId)
+        return await this.byckr.getLatest(this.collection, id, onlyId)
     }
     /** @param {string} id */
     async restore(id) {
-        return await this.fylo.restoreDoc(this.collection, id)
+        return await this.byckr.restoreDoc(this.collection, id)
     }
 
     async inspect() {
-        return await this.fylo.inspectCollection(this.collection)
+        return await this.byckr.inspectCollection(this.collection)
     }
 
     async rebuild() {
-        return await this.fylo.rebuildCollection(this.collection)
+        return await this.byckr.rebuildCollection(this.collection)
     }
 
     /** @param {string[]} fields */
     async words(fields) {
-        return await this.fylo.setWordFields(this.collection, fields)
+        return await this.byckr.setWordFields(this.collection, fields)
     }
 
     /** @param {Record<string, any>} [query] */
     async page(query = {}) {
-        return await this.fylo.findPage(this.collection, query)
+        return await this.byckr.findPage(this.collection, query)
     }
 
     /** @param {Record<string, any>} [options] */
     async create(options = {}) {
-        await this.fylo.createCollection(this.collection, options)
+        await this.byckr.createCollection(this.collection, options)
     }
 
     async drop() {
-        await this.fylo.dropCollection(this.collection)
+        await this.byckr.dropCollection(this.collection)
     }
 
     /** @param {(event: import('./core/types.js').BrowserEvent) => void} listener */
     subscribe(listener) {
-        return this.fylo.subscribe(this.collection, listener)
+        return this.byckr.subscribe(this.collection, listener)
     }
 }
 

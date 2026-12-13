@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { shardOf } from '../../src/core/shard.js'
 import path from 'node:path'
 import TTID from '../../src/browser/vendor/ttid.mjs'
-import fylo, {
+import byckr, {
     CollectionNotFoundError,
     createBrowserClient,
     createBrowserByckr
@@ -77,24 +77,24 @@ describe('browser runtime', () => {
     })
 
     test('strict WORM mode remains write-once in the browser runtime', async () => {
-        const fylo = createBrowserByckr({ worker: false, worm: { mode: 'strict' } })
-        await fylo['worm-docs'].create()
-        const id = await fylo['worm-docs'].put({ title: 'Immutable' })
+        const byckr = createBrowserByckr({ worker: false, worm: { mode: 'strict' } })
+        await byckr['worm-docs'].create()
+        const id = await byckr['worm-docs'].put({ title: 'Immutable' })
 
-        await expect(fylo['worm-docs'].patch(id, { title: 'Changed' })).rejects.toThrow(
+        await expect(byckr['worm-docs'].patch(id, { title: 'Changed' })).rejects.toThrow(
             'Update is not allowed in WORM mode'
         )
-        await expect(fylo['worm-docs'].delete(id)).rejects.toThrow(
+        await expect(byckr['worm-docs'].delete(id)).rejects.toThrow(
             'Delete is not allowed in WORM mode'
         )
-        expect((await fylo['worm-docs'].latest(id))[id].title).toBe('Immutable')
+        expect((await byckr['worm-docs'].latest(id))[id].title).toBe('Immutable')
     })
 
     test('browser facade can use an injected per-document filesystem', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = createBrowserByckr({ worker: false, fs })
-        await fylo.users.create()
-        const id = await fylo.users.put({ name: 'Lin' })
+        const byckr = createBrowserByckr({ worker: false, fs })
+        await byckr.users.create()
+        const id = await byckr.users.put({ name: 'Lin' })
 
         expect(await fs.exists(`/.collections/users/docs/${shardOf(id)}/${id}.json`)).toBe(true)
         expect(await fs.exists('/.collections/users/collection.json')).toBe(false)
@@ -124,21 +124,21 @@ describe('browser runtime', () => {
     })
 
     test('browser collection facades fail closed when the collection does not exist', async () => {
-        const fylo = createBrowserByckr({ worker: false })
+        const byckr = createBrowserByckr({ worker: false })
         const missing = `missing${Date.now()}`
         const id = TTID.generate()
 
-        expect((await fylo[missing].inspect()).exists).toBe(false)
-        await expect(fylo[missing].put({ name: 'No collection' })).rejects.toBeInstanceOf(
+        expect((await byckr[missing].inspect()).exists).toBe(false)
+        await expect(byckr[missing].put({ name: 'No collection' })).rejects.toBeInstanceOf(
             CollectionNotFoundError
         )
-        await expect(fylo[missing].get(id).once()).rejects.toBeInstanceOf(CollectionNotFoundError)
-        await expect(Array.fromAsync(fylo[missing].find({}).collect())).rejects.toBeInstanceOf(
+        await expect(byckr[missing].get(id).once()).rejects.toBeInstanceOf(CollectionNotFoundError)
+        await expect(Array.fromAsync(byckr[missing].find({}).collect())).rejects.toBeInstanceOf(
             CollectionNotFoundError
         )
-        await expect(fylo[missing].delete(id)).rejects.toBeInstanceOf(CollectionNotFoundError)
-        await fylo[missing].create()
-        expect((await fylo[missing].inspect()).exists).toBe(true)
+        await expect(byckr[missing].delete(id)).rejects.toBeInstanceOf(CollectionNotFoundError)
+        await byckr[missing].create()
+        expect((await byckr[missing].inspect()).exists).toBe(true)
     })
 
     test('worker protocol rejects present non-object initial metadata atomically', async () => {
@@ -168,12 +168,12 @@ describe('browser runtime', () => {
     })
 
     test('direct browser runtime exposes collection subscriptions', async () => {
-        const fylo = createBrowserByckr({ worker: false })
-        await fylo.users.create()
+        const byckr = createBrowserByckr({ worker: false })
+        await byckr.users.create()
         const events = []
-        const unsubscribe = fylo.users.subscribe((event) => events.push(event))
+        const unsubscribe = byckr.users.subscribe((event) => events.push(event))
 
-        const id = await fylo.users.put({ name: 'Sub' })
+        const id = await byckr.users.put({ name: 'Sub' })
         unsubscribe()
 
         expect(events).toHaveLength(1)
@@ -182,10 +182,10 @@ describe('browser runtime', () => {
 
     test('top-level browser default exposes direct collection facades', async () => {
         const collection = `users${Date.now()}`
-        await fylo.collection(collection).create()
-        const id = await fylo[collection].put({ name: 'Default browser import' })
+        await byckr.collection(collection).create()
+        const id = await byckr[collection].put({ name: 'Default browser import' })
 
-        const found = await fylo[collection].get(id).once()
+        const found = await byckr[collection].get(id).once()
         expect(found[id].name).toBe('Default browser import')
     })
 
