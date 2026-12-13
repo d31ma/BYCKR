@@ -61,13 +61,13 @@ The normal installer always verifies the release checksum. Operators that also
 require signed provenance can opt in with the installer's own flag:
 
 ```sh
-curl -fsSL https://fylo.del.ma/install.sh | sh -s -- --verify-provenance
+curl -fsSL https://b.yckr.dev/install.sh | sh -s -- --verify-provenance
 ```
 
 On Windows:
 
 ```powershell
-& ([scriptblock]::Create((irm https://fylo.del.ma/install.ps1))) -VerifyProvenance
+& ([scriptblock]::Create((irm https://b.yckr.dev/install.ps1))) -VerifyProvenance
 ```
 
 Both installers require `gh` when the option is enabled and abort before

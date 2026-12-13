@@ -1,5 +1,5 @@
 # Sample SELinux policy module for an application that uses a protected
-# FYLO database (ADR 0021, docs/hardening/README.md). Not tested by FYLO's
+# BYCKR database (ADR 0021, docs/hardening/README.md). Not tested by BYCKR's
 # CI.
 #
 # It gives the application its own domain, example_app_t, entered from its
@@ -61,5 +61,5 @@ allow example_app_t example_app_key_t:file { getattr open read };
 allow example_app_t urandom_device_t:chr_file { getattr open read };
 
 # No rule lets any domain ptrace example_app_t (SELinux denies what it
-# does not allow). FYLO opens no network socket; grant none unless the
+# does not allow). BYCKR opens no network socket; grant none unless the
 # application itself needs one.

@@ -1,5 +1,5 @@
-# Sample AppArmor profile for an application that uses a protected FYLO
-# database (ADR 0021, docs/hardening/README.md). Not tested by FYLO's CI.
+# Sample AppArmor profile for an application that uses a protected BYCKR
+# database (ADR 0021, docs/hardening/README.md). Not tested by BYCKR's CI.
 #
 # CHANGE: the executable path, the database directory, the key path or
 # systemd credential name, and anything else the application itself needs
@@ -21,7 +21,7 @@ profile example-app /usr/local/bin/example-app {
   # The executable itself, and the shared libraries it maps.
   /usr/local/bin/example-app mr,
 
-  # The database directory: FYLO opens the .vdbx file read-write, takes
+  # The database directory: BYCKR opens the .vdbx file read-write, takes
   # byte-range locks on it (k), syncs the directory after a rename, and
   # during `rekey` or `pack` writes a staging file beside it that it
   # renames over the database. CHANGE: the directory.
@@ -48,7 +48,7 @@ profile example-app /usr/local/bin/example-app {
   deny ptrace (read, trace),
   deny @{PROC}/@{pid}/mem rw,
 
-  # FYLO opens no listener and no connection. Remove these lines if the
+  # BYCKR opens no listener and no connection. Remove these lines if the
   # application itself needs the network.
   deny network inet,
   deny network inet6,

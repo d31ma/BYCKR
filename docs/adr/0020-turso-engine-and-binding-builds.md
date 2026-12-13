@@ -6,7 +6,7 @@
 - Amends: ADR 0004 (unsafe code and dependencies). Follows ADR 0019
   (proposed), "BYCKR through Turso's engine".
 - Background: the design note
-  ["Using Turso SDKs with BYCKR"](../turso-sdk-integration.md).
+  ["Using Turso SDKs with BYCKR"](history/turso-sdk-integration.md).
 
 ## Context
 

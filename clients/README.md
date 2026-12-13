@@ -42,18 +42,18 @@ See [Browser](#browser-fylo-webmjs) and [Mobile](#mobile-ios--android) below.
 
 ```sh
 # macOS / Linux
-curl -fsSL https://fylo.del.ma/install.sh | sh
+curl -fsSL https://b.yckr.dev/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://fylo.del.ma/install.ps1 | iex
+irm https://b.yckr.dev/install.ps1 | iex
 ```
 
 The installer grabs the right binary for your OS/arch from the latest
 [GitHub release](https://github.com/d31ma/BYCKR/releases), verifies its checksum,
 and puts `byckr` on your PATH. Or pick a build from the
-[download page](https://fylo.del.ma/download). Then verify: `byckr --help`.
+[download page](https://b.yckr.dev/download). Then verify: `byckr --help`.
 
 ## Get the client for your language
 

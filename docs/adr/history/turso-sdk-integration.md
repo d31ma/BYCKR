@@ -1,15 +1,15 @@
 # Using Turso SDKs with BYCKR
 
 > **History, kept as written.** This is the design study behind
-> [ADR 0019](adr/0019-fylo-through-tursos-engine.md) and
-> [ADR 0020](adr/0020-turso-engine-and-binding-builds.md); where they differ,
+> [ADR 0019](../0019-fylo-through-tursos-engine.md) and
+> [ADR 0020](../0020-turso-engine-and-binding-builds.md); where they differ,
 > the ADRs are authoritative. It was written on 2026-11-01 and is kept as the
 > record of the study (revisions 1-6). Paths and machine names in it are from
 > that day: `/Volumes/HAVEN/Developer` is now `/Volumes/HAVEN/Repositories`,
 > worktrees moved from `~/Developer/Worktrees` to `/Volumes/ANVIL/Worktrees`,
 > WIN11-VM is now HANGAR and UBUNTU-VM is now ANVIL.
 >
-> **Superseded (2026-11-21).** [ADR 0035](adr/0035-fylos-own-sdk-in-the-store-shape.md)
+> **Superseded (2026-11-21).** [ADR 0035](../0035-fylos-own-sdk-in-the-store-shape.md)
 > replaced this design: Turso's engine, the `byckr` crate's `sql` feature,
 > `byckr link` and the Turso SDK builds (`bindings/turso`) are removed
 > (BYCKR-SDK1). Nothing in this note describes current BYCKR.
@@ -166,11 +166,11 @@ What `origin/develop` ships:
   protocol.
   - Native languages spawn `byckr exec --loop` and speak NDJSON machine
     protocol v1: about 50 ops, stable `error.code`s and a `handshake`.
-  - [ADR 0007](adr/0007-filesystem-only-native-storage.md): BYCKR uses the
+  - [ADR 0007](../0007-filesystem-only-native-storage.md): BYCKR uses the
     filesystem only.
-  - [ADR 0012](adr/0012-opt-in-network-server.md), a network server, was
+  - [ADR 0012](../0012-opt-in-network-server.md), a network server, was
     withdrawn on 2026-10-29.
-- **Artifacts** ([ADR 0008](adr/0008-fylo-wasm-browser-and-mobile-engine.md)):
+- **Artifacts** ([ADR 0008](../0008-fylo-wasm-browser-and-mobile-engine.md)):
   `byckr`, `fylo.wasm` (WASI), and `fylo-browser.wasm` over a `HostVfs` table.
 - **Crates.** Every crate is `publish = false`. `byckr-engine`,
   `byckr-storage-native` and `byckr-query` already form an in-process engine
@@ -190,8 +190,8 @@ What `origin/develop` ships:
 - **IDs.** TTIDs, sorting as text. `putData` takes a caller's `id`, and
   `allocate_identifier()` exists.
 - **Transactions.** Atomic per collection
-  ([ADR 0013](adr/0013-collection-write-ahead-log.md)). Cross-collection
-  transactions come only with `.vdbx` ([ADR 0016](adr/0016-single-file-vdbx-database.md) §6).
+  ([ADR 0013](../0013-collection-write-ahead-log.md)). Cross-collection
+  transactions come only with `.vdbx` ([ADR 0016](../0016-single-file-vdbx-database.md) §6).
 - **Root paths.** The root path must be canonical, and **BYCKR refuses a root
   reached through a symlink**, as documented in TACHYON's `MANAGED_STORAGE.md`.
 
@@ -243,7 +243,7 @@ Both layers use it. It lives in the `byckr` crate, behind its `sql` feature, as 
 - `id` (the TTID)
 - `doc` (JSON)
 - one column per head-schema field
-  ([ADR 0017](adr/0017-schemas-in-the-database.md))
+  ([ADR 0017](../0017-schemas-in-the-database.md))
 - hidden `meta`, `created_at` and `updated_at`
 - the rowid is the TTID's creation segment in base 36. Uniqueness must be
   verified.
@@ -293,7 +293,7 @@ Both layers use it. It lives in the `byckr` crate, behind its `sql` feature, as 
 - The engine runs in-process.
 - Several processes on one root use BYCKR's root locks.
 - An exclusive owner gets the hot set
-  ([ADR 0014](adr/0014-in-memory-hot-set.md)).
+  ([ADR 0014](../0014-in-memory-hot-set.md)).
 
 ## 5. Routes considered (revisions 1–3, in brief)
 

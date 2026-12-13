@@ -4,7 +4,7 @@ BYCKR has two independently deployed web surfaces:
 
 | Surface                     | Build output                      | Production target                                              |
 | --------------------------- | --------------------------------- | -------------------------------------------------------------- |
-| Marketing and documentation | `website/dist/web`                | Amplify app `BYCKR`, branch `production`, `https://fylo.del.ma` |
+| Marketing and documentation | `website/dist/web`                | Amplify app `BYCKR`, branch `production`, `https://b.yckr.dev` |
 | Browser loader and engine   | `dist-web` plus `clients/browser` | GitHub Pages, `https://d31ma.github.io/BYCKR`                   |
 
 The GitHub release also publishes the Explorer build as
@@ -18,7 +18,7 @@ Do not upload a mutable `dist/web` directory directly. The Amplify release comma
 file modes and timestamps, creates a deterministic ZIP, names it by its SHA-256 checksum, and
 archives it before deployment. A deployment is recorded as current only after Amplify succeeds
 and every configured production probe passes. These probes fetch the HTML routes plus required
-CSS, JavaScript, Tachyon component, web-component, worker, and Wasm files. Each asset must return
+CSS, JavaScript, KWYCKR component, web-component, worker, and Wasm files. Each asset must return
 the configured media type and content or binary marker, so an SPA fallback or stripped static
 directory triggers automatic rollback instead of being promoted as current.
 
@@ -33,22 +33,22 @@ The marketing/docs site is built with the KWYCKR frontend binary `kwyckr` (run a
 (`scripts/install-vendor-bins.sh`, and its PowerShell peer on Windows) builds that commit with
 `cargo install --locked` and refuses a binary that reports another version (`BYCKR_VENDOR_BIN_DIR`
 picks the folder). `scripts/run-site.mjs` uses `KWYCKR_BIN` when it is set, for example a local KWYCKR build; otherwise it runs the `kwyckr` on `PATH` and
-refuses it unless it reports the pinned version. Nothing downloads from the old TACHYON repository.
+refuses it unless it reports the pinned version. Nothing downloads from the old repository of the site tool.
 When KWYCKR publishes releases, the installer should download a verified release asset instead of
 compiling.
 
-The site's configuration is `website/client/manifest.json` (TACHYON ADR 0052). Its bundle step
+The site's configuration is `website/client/manifest.json` (KWYCKR ADR 0052). Its bundle step
 fingerprints `/shared/assets/` URLs. Then `scripts/patch-tachyon-runtime.mjs` checks that the
 service worker is the verified, network-first worker (the `tac.cache` rule in the manifest),
 rewrites the worker's file hashes for the final bytes, and rewrites any `.br` or `.gz` copy whose
-file changed. It refuses an unfamiliar worker. The site's Content Security Policy allows TACHYON's
+file changed. It refuses an unfamiliar worker. The site's Content Security Policy allows KWYCKR's
 two inline runtime scripts (view-transition error handling and speculation rules) by their SHA-256
-hashes. A TACHYON change to either script changes its hash; the release tests then fail until the
+hashes. A KWYCKR change to either script changes its hash; the release tests then fail until the
 policy is updated. Explorer stays on its commit-pinned JavaScript compatibility compiler.
 
 ## One-time AWS setup
 
-For `fylo.del.ma`, d31ma/PaaS (`infra/fylo/amplify`) already provides all of this: the Amplify app
+For `b.yckr.dev`, d31ma/PaaS (`infra/fylo/amplify`) already provides all of this: the Amplify app
 `dhq9jgfyq7uv2` with its `production` branch, the response headers, the release bucket
 `fylo-web-releases-117469679339`, and the deploy roles. The steps below describe what that stack
 provides, for a review or a new host.
@@ -136,7 +136,7 @@ before using the break-glass role.
 `ops/web-release.json` currently selects the checked-in transitional policy
 `ops/fylo-amplify-custom-headers-transition-v1.yml`. It applies HSTS, MIME sniffing protection, a
 restrictive referrer and permissions policy, and a hash-only CSP that works with both the two
-verified legacy rollback artifacts and the newly generated Tachyon pages. It permits no
+verified legacy rollback artifacts and the newly generated KWYCKR pages. It permits no
 `unsafe-inline`. It temporarily permits `unsafe-eval` because both immutable legacy archives use
 `AsyncFunction` and one uses direct `eval`; script hashes cannot authorize either form of dynamic
 compilation. This exception is limited to the rollback migration window. The narrower final policy
@@ -243,7 +243,7 @@ bun scripts/web-smoke.mjs byckr
 
 ## Automatic deployment from a release
 
-A release deploys the website by itself. Staging (`staging.fylo.del.ma`) is hosted on Floci on
+A release deploys the website by itself. Staging (`staging.b.yckr.dev`) is hosted on Floci on
 kestrel and is reachable only on the tailnet and the CITADEL LAN; production is the Amplify app.
 
 1. `Release`'s `release-assets` job builds the website once and adds `fylo-site-<version>.zip`

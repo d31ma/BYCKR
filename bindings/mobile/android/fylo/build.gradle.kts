@@ -73,13 +73,13 @@ afterEvaluate {
                 artifactId = "fylo-android"
                 version = fyloVersion
                 pom {
-                    name.set("FYLO for Android")
-                    description.set("FYLO's native engine for Android apps: a Kotlin wrapper over its C ABI")
-                    url.set("https://github.com/d31ma/Fylo")
+                    name.set("BYCKR for Android")
+                    description.set("BYCKR's native engine for Android apps: a Kotlin wrapper over its C ABI")
+                    url.set("https://github.com/d31ma/BYCKR")
                     licenses {
                         license {
                             name.set("MIT")
-                            url.set("https://github.com/d31ma/Fylo/blob/main/LICENSE")
+                            url.set("https://github.com/d31ma/BYCKR/blob/main/LICENSE")
                         }
                     }
                 }

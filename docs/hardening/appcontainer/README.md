@@ -23,7 +23,7 @@ cannot say. Not tested by BYCKR's CI.
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
   public static extern bool ConvertSidToStringSid(IntPtr sid, out string text);
   '@
-  $family = (Get-AppxPackage Example.FyloApp).PackageFamilyName
+  $family = (Get-AppxPackage Example.ByckrApp).PackageFamilyName
   $pointer = [IntPtr]::Zero
   [Win32.AppContainer]::DeriveAppContainerSidFromAppContainerName($family, [ref]$pointer) | Out-Null
   $sid = $null
