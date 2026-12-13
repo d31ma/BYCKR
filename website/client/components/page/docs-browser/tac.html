@@ -15,7 +15,7 @@
         <pre class="code-block"><code>{documentationBrowser.useCode}</code></pre>
         <p>
             Use the <code>version/latest/</code> path to track the newest successful release. Direct
-            ESM consumers can import <code>fylo-web.mjs</code> from the same pinned directory
+            ESM consumers can import <code>byckr-web.mjs</code> from the same pinned directory
             instead.
         </p>
         <div class="doc-note doc-note--warn">
@@ -35,8 +35,8 @@
         </div>
         <div class="doc-note doc-note--warn">
             <p>
-                In this release the browser loader (<code>fylo.js</code> /
-                <code>fylo-web.mjs</code>) does not support schemas, field encryption, or raw-file
+                In this release the browser loader (<code>byckr.js</code> /
+                <code>byckr-web.mjs</code>) does not support schemas, field encryption, or raw-file
                 buckets (<code>kind: 'file'</code>). Such requests fail with an error instead of
                 being ignored; use the native <code>byckr</code> binary through a binary-backed
                 client for them. Create a collection before its first <code>put</code>.
@@ -49,7 +49,7 @@
         <p>
             The JavaScript host below reimplements BYCKR's logical model, which is why the browser
             has lagged the native engine on version control, schema, and encryption.
-            <code>fylo-browser.wasm</code> replaces it with the engine itself: the same Rust that
+            <code>byckr-browser.wasm</code> replaces it with the engine itself: the same Rust that
             runs natively, owning browser storage through a table of plain C functions the embedder
             fills — filesystem, entropy, clock, and a diagnostic channel. It imports no
             binding-generator glue, so any embedder fills the same slots.

@@ -1,8 +1,8 @@
 @Service
 export default class DocumentationBucketsService {
-    basicCode = `import { Fylo } from './fylo.mjs'
+    basicCode = `import { Byckr } from './byckr.mjs'
 
-const db = new Fylo('/mnt/fylo')
+const db = new Byckr('/Volumes/Data/byckr')
 
 await db.assets.create('file')
 
@@ -29,7 +29,7 @@ const reports = await db.assets.find({
 //   corrupt: [{ id, namespace, expected, actual }] }`
 
     cronCode = `# Weekly integrity audit, Sunday 03:00 — the alert fires on a non-zero exit
-0 3 * * 0  byckr verify assets --root /mnt/fylo --json || notify "byckr: corruption detected"`
+0 3 * * 0  byckr verify assets --root /Volumes/Data/byckr --json || notify "byckr: corruption detected"`
 
     metaCode = `await db.setMeta('assets', id, { rating: 4, starred: null }) // update + remove
 await db.getMeta('assets', id)
@@ -43,7 +43,7 @@ await db.assets.find({ $ops: [{ ['meta/rating']: { $gte: 4 } }] })`
 
     machineCode = `{
     "op": "putData",
-    "root": "/mnt/fylo",
+    "root": "/Volumes/Data/byckr",
     "collection": "assets",
     "file": {
         "path": "/uploads/greeting.txt",

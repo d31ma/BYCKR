@@ -1,19 +1,19 @@
 :root {
-    /* DuVay 26.27+ ships square corners by default — FYLO uses soft radii. */
+    /* DuVay 26.27+ ships square corners by default — BYCKR uses soft radii. */
     --w-radius-sm: 6px;
     --w-radius: 10px;
     --w-radius-md: 12px;
     --w-radius-lg: 14px;
     --w-radius-xl: 20px;
-    --fylo-stat-top: #ffc48a;
-    --fylo-key-kind: #4caf82;
-    --fylo-key-value: #7ab0ff;
+    --byckr-stat-top: #ffc48a;
+    --byckr-key-kind: #4caf82;
+    --byckr-key-value: #7ab0ff;
 }
 
 html[w-theme='light'] {
-    --fylo-stat-top: #e07b1a;
-    --fylo-key-kind: #1f7a53;
-    --fylo-key-value: #1f5aa8;
+    --byckr-stat-top: #e07b1a;
+    --byckr-key-kind: #1f7a53;
+    --byckr-key-value: #1f5aa8;
 }
 
 body {

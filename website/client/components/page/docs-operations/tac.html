@@ -58,6 +58,18 @@
         </div>
     </div>
 
+    <div class="doc-section" id="format-names">
+        <h2>Fixed format names</h2>
+        <p>
+            Some names on disk still say <code>fylo</code>: the default root
+            <code>./.fylo-data</code>, the folders <code>.fylo-catalog</code>,
+            <code>.fylo-transactions</code>, <code>.fylo-queue</code>, <code>.fylo-vcs</code> and
+            <code>.fylo-schemas</code>, and the extended attributes <code>user.fylo.*</code>. These
+            are fixed format names. BYCKR reads and writes them as they are, so data made by older
+            releases keeps working. Do not rename them.
+        </p>
+    </div>
+
     <div class="doc-section">
         <h2>Process model</h2>
         <p>
@@ -87,7 +99,7 @@
             <code>--config /path/to/application.json</code>. Paths inside JSON resolve relative to
             that file. An absent default file uses defaults; an explicitly selected missing file,
             malformed JSON, invalid setting, or unresolved secret reference fails initialization.
-            The former <code>FYLO_*</code> environment settings are no longer implicit overrides.
+            The former environment settings are no longer implicit overrides.
         </p>
     </div>
 

@@ -7,6 +7,6 @@ age/nr/3fc1ffffffffffff/4UUB… # reversed numeric
 role/eq/admin/4UUB32VGUDW     # exact match
 bio/g3/eng/4UUB32VGUDW        # trigram          — LIKE '%eng%'`
 
-    generationCode = `const status = await fylo.recoveryStatus('posts')
+    generationCode = `const status = await db.recoveryStatus('posts')
 // { collection: 'posts', generation: 7, state: 'stable', activity: { ... } }`
 }

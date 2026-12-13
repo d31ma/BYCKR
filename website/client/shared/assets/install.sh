@@ -1,6 +1,6 @@
 #!/bin/sh
 # BYCKR installer for macOS and Linux.
-#   curl -fsSL https://fylo.del.ma/install.sh | sh
+#   curl -fsSL https://b.yckr.dev/install.sh | sh
 # Downloads the right binary from the latest GitHub release, verifies its
 # checksum, and installs it to a directory on your PATH as `byckr`, with
 # `fylo` beside it as a link for scripts that still call the old name.
@@ -14,7 +14,7 @@ BASE="https://github.com/${REPO}/releases/latest/download"
 INSTALL_DIR=""
 VERIFY_PROVENANCE="0"
 
-# Options: curl -fsSL https://fylo.del.ma/install.sh | sh -s -- [options]
+# Options: curl -fsSL https://b.yckr.dev/install.sh | sh -s -- [options]
 #   --dir <folder>          install into this folder
 #   --base-url <url>        download the release from this address
 #   --verify-provenance     check the signed GitHub provenance with gh
@@ -53,7 +53,7 @@ else
 fi
 
 mkdir -p "$dest"
-tmp=$(mktemp -d "$dest/.fylo-install.XXXXXX")
+tmp=$(mktemp -d "$dest/.byckr-install.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
 if command -v sha256sum >/dev/null 2>&1; then

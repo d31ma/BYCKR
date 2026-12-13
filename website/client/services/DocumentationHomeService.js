@@ -1,10 +1,10 @@
 @Service
 export default class DocumentationHomeService {
     installCode = `# macOS / Linux
-curl -fsSL https://fylo.del.ma/install.sh | sh
+curl -fsSL https://b.yckr.dev/install.sh | sh
 
 # Windows (PowerShell)
-irm https://fylo.del.ma/install.ps1 | iex
+irm https://b.yckr.dev/install.ps1 | iex
 
 byckr --version`
 

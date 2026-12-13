@@ -1,6 +1,6 @@
 @Service
 export default class DocumentationReplicationService {
-    hooksCode = `const byckr = new Fylo('/mnt/fylo', {
+    hooksCode = `const byckr = new Byckr('/Volumes/Data/byckr', {
     syncMode: 'fire-and-forget',
     sync: {
         async onWrite(event) {
@@ -27,9 +27,9 @@ export default class DocumentationReplicationService {
 # Stop the BYCKR writer first when the source is not an atomic snapshot.
 
 # macOS / POSIX metadata-preserving copy
-cp -a /mnt/fylo /backups/fylo-$(date +%Y%m%d%H%M%S)
+cp -a /Volumes/Data/byckr /backups/byckr-$(date +%Y%m%d%H%M%S)
 
 # Restore into a new directory, then verify each collection
-byckr verify users --root /mnt/fylo-restored
-byckr verify files --root /mnt/fylo-restored`
+byckr verify users --root /Volumes/Data/byckr-restored
+byckr verify files --root /Volumes/Data/byckr-restored`
 }

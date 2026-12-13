@@ -1,9 +1,9 @@
 @Service
 export default class DocumentationBrowserService {
     loaderCode =
-        `<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></` + `script>`
+        `<script src="https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js"></` + `script>`
 
-    useCode = `const db = await Fylo.open()
+    useCode = `const db = await Byckr.open()
 
 await db.users.create()
 const id = await db.users.put({ name: 'Ada', role: 'admin' })

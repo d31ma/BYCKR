@@ -1467,7 +1467,7 @@ describe('web release operations', () => {
         const runbook = await Bun.file('docs/operations/web-release.md').text()
         expect(config.sites.fylo).toMatchObject({
             appId: 'dhq9jgfyq7uv2',
-            origin: 'https://fylo.del.ma',
+            origin: 'https://b.yckr.dev',
             headersPolicy: 'ops/fylo-amplify-custom-headers-transition-v1.yml',
             finalHeadersPolicy: 'ops/fylo-amplify-custom-headers-v1.yml'
         })

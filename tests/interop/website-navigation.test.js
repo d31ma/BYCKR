@@ -20,7 +20,7 @@ describe('website primary navigation', () => {
             expect(anchor).not.toMatch(/\bhidden(?:\s|=|>)/)
         }
         expect(markup).toContain('aria-label="BYCKR home"')
-        expect(markup).toContain('src="/shared/assets/fylo-mark.svg"')
+        expect(markup).toContain('src="/shared/assets/logo.svg"')
         expect(markup).toContain('aria-label="Switch color theme"')
         expect(markup).toContain('aria-label="BYCKR on GitHub"')
         expect(markup).not.toContain('href="/explorer"')
@@ -44,7 +44,7 @@ describe('website primary navigation', () => {
         ])
 
         expect(header).toContain('src="/shared/assets/github.svg"')
-        expect(footer).toContain('src="/shared/assets/fylo-mark.svg"')
+        expect(footer).toContain('src="/shared/assets/logo.svg"')
         expect(header).not.toContain('<svg')
         expect(footer).not.toContain('<svg')
         expect(github).toContain('xmlns="http://www.w3.org/2000/svg"')

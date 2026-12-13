@@ -1,11 +1,11 @@
 # BYCKR installer for Windows.
-#   irm https://fylo.del.ma/install.ps1 | iex
+#   irm https://b.yckr.dev/install.ps1 | iex
 # Downloads the latest Windows binary from GitHub releases, verifies its
 # checksum, and installs it under %LOCALAPPDATA%\Fylo (added to your user PATH)
 # as byckr.exe, with a fylo.exe copy for scripts that still call the old name.
 # A release from before the rename has only fylo-* assets; then the fylo asset
 # is installed under both names.
-# Options: & ([scriptblock]::Create((irm https://fylo.del.ma/install.ps1))) -BaseUrl <url> -VerifyProvenance
+# Options: & ([scriptblock]::Create((irm https://b.yckr.dev/install.ps1))) -BaseUrl <url> -VerifyProvenance
 param(
     [string]$BaseUrl,
     [switch]$VerifyProvenance

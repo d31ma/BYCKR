@@ -1,8 +1,8 @@
 @Service
 export default class DocumentationRecoveryService {
-    rebuildCliCode = `byckr rebuild posts --root /mnt/fylo --json`
+    rebuildCliCode = `byckr rebuild posts --root /Volumes/Data/byckr --json`
 
-    statusCode = `const status = await fylo.recoveryStatus('posts')
+    statusCode = `const status = await db.recoveryStatus('posts')
 // {
 //   collection: 'posts',
 //   generation: 7,

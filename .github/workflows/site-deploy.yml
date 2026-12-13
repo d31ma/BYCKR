@@ -98,7 +98,7 @@ jobs:
         timeout-minutes: 110
         environment:
             name: site-production
-            url: https://fylo.del.ma
+            url: https://b.yckr.dev
         permissions:
             contents: read
             id-token: write

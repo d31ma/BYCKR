@@ -1,14 +1,14 @@
 @Service
 export default class DocumentationVersioningService {
-    cliCode = `byckr checkout -b feature/docs --root /mnt/fylo
-byckr commit -m "snapshot feature docs" --root /mnt/fylo
-byckr branch --root /mnt/fylo
-byckr log    --root /mnt/fylo
-byckr status --root /mnt/fylo
-byckr diff   --root /mnt/fylo
-byckr restore-commit 4UUB32VGUDW --root /mnt/fylo --force
-byckr merge feature/docs -m "merge feature docs" --root /mnt/fylo
-byckr checkout main --root /mnt/fylo`
+    cliCode = `byckr checkout -b feature/docs --root /Volumes/Data/byckr
+byckr commit -m "snapshot feature docs" --root /Volumes/Data/byckr
+byckr branch --root /Volumes/Data/byckr
+byckr log    --root /Volumes/Data/byckr
+byckr status --root /Volumes/Data/byckr
+byckr diff   --root /Volumes/Data/byckr
+byckr restore-commit 4UUB32VGUDW --root /Volumes/Data/byckr --force
+byckr merge feature/docs -m "merge feature docs" --root /Volumes/Data/byckr
+byckr checkout main --root /Volumes/Data/byckr`
 
     layoutCode = `<root>/.fylo-vcs/
   HEAD                      # active branch ref

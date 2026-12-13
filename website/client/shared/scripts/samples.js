@@ -12,7 +12,7 @@ const LANGS = [
     { key: 'web', label: 'JS (Browser)', dir: 'web', cmt: '//' }
 ]
 
-const BYCKR_BROWSER_LOADER = 'https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js'
+const BYCKR_BROWSER_LOADER = 'https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js'
 
 // Native object/array literal syntax, one row per language: quote, list open and close,
 // object open and close, and the text before each value ("%k" is the key). Object
@@ -171,30 +171,30 @@ function call(lang, requested) {
 // scope the connection in a block (Python `with`, Ruby block, Java try).
 const SCAFFOLD = {
     python: {
-        open: ['from fylo import Fylo', '', 'with Fylo("/mnt/fylo") as db:'],
+        open: ['from byckr import Byckr', '', 'with Byckr("/Volumes/Data/byckr") as db:'],
         indent: '    ',
         close: []
     },
     ruby: {
-        open: ['require_relative "fylo"', '', 'Fylo.open("/mnt/fylo") do |db|'],
+        open: ['require_relative "byckr"', '', 'Byckr.open("/Volumes/Data/byckr") do |db|'],
         indent: '  ',
         close: ['end']
     },
     node: {
-        open: ["import { Fylo } from './fylo.mjs'", '', "const db = new Fylo('/mnt/fylo')"],
+        open: ["import { Byckr } from './byckr.mjs'", '', "const db = new Byckr('/Volumes/Data/byckr')"],
         indent: '',
         close: []
     },
     php: {
-        open: ["require 'fylo.php';", '', '$db = new Fylo("/mnt/fylo");'],
+        open: ["require 'byckr.php';", '', '$db = new Byckr("/Volumes/Data/byckr");'],
         indent: '',
         close: []
     },
     go: {
         open: [
-            'import fylo "yourapp/fylo"',
+            'import fylo "yourapp/byckr"',
             '',
-            'db, _ := fylo.Open("/mnt/fylo", "fylo")',
+            'db, _ := fylo.OpenByckr("/Volumes/Data/byckr")',
             'defer db.Close()'
         ],
         indent: '',
@@ -204,7 +204,7 @@ const SCAFFOLD = {
         open: [
             'using System.Collections.Generic;',
             '',
-            'using var db = new Fylo.Fylo("/mnt/fylo");'
+            'using var db = Fylo.Byckr.Open("/Volumes/Data/byckr");'
         ],
         indent: '',
         close: []
@@ -214,17 +214,17 @@ const SCAFFOLD = {
             'import java.util.Map;',
             'import java.util.List;',
             '',
-            'try (Fylo db = new Fylo("/mnt/fylo")) {'
+            'try (var db = Byckr.open("/Volumes/Data/byckr")) {'
         ],
         indent: '    ',
         close: ['}']
     },
     dart: {
         open: [
-            "import 'fylo.dart';",
+            "import 'byckr.dart';",
             '',
             'Future<void> main() async {',
-            "  final db = await Fylo.open('/mnt/fylo');"
+            "  final db = await Byckr.open('/Volumes/Data/byckr');"
         ],
         indent: '  ',
         close: ['}']
@@ -233,7 +233,7 @@ const SCAFFOLD = {
         open: [
             `<script src="${BYCKR_BROWSER_LOADER}"></script>`,
             '<script type="module">',
-            '  const db = await Fylo.open()'
+            '  const db = await Byckr.open()'
         ],
         indent: '  ',
         close: ['</script>']
@@ -245,70 +245,70 @@ const SCAFFOLD = {
 // browser client embeds the portable engine and therefore has no child
 // process configuration file to select.
 const CONFIGURATION_SAMPLES = {
-    python: `from fylo import Fylo
+    python: `from byckr import Byckr
 
-with Fylo(
-    "/mnt/fylo",
-    binary="/opt/fylo/bin/fylo",
+with Byckr(
+    "/Volumes/Data/byckr",
+    binary="/opt/byckr/bin/byckr",
     config="./config/application.json",
 ) as db:
     db.create_collection("users")`,
-    ruby: `require_relative "fylo"
+    ruby: `require_relative "byckr"
 
-Fylo.open(
-  "/mnt/fylo",
-  binary: "/opt/fylo/bin/fylo",
+Byckr.open(
+  "/Volumes/Data/byckr",
+  binary: "/opt/byckr/bin/byckr",
   config: "./config/application.json"
 ) do |db|
   db.create_collection("users")
 end`,
-    node: `import { Fylo } from './fylo.mjs'
+    node: `import { Byckr } from './byckr.mjs'
 
-const db = new Fylo('/mnt/fylo', {
-    binary: '/opt/fylo/bin/fylo',
+const db = new Byckr('/Volumes/Data/byckr', {
+    binary: '/opt/byckr/bin/byckr',
     config: './config/application.json'
 })`,
-    php: `require 'fylo.php';
+    php: `require 'byckr.php';
 
-$db = new Fylo(
-    '/mnt/fylo',
-    '/opt/fylo/bin/fylo',
+$db = new Byckr(
+    '/Volumes/Data/byckr',
+    '/opt/byckr/bin/byckr',
     './config/application.json'
 );`,
-    go: `import fylo "yourapp/fylo"
+    go: `import fylo "yourapp/byckr"
 
-db, err := fylo.OpenWithOptions("/mnt/fylo", fylo.Options{
-    Binary: "/opt/fylo/bin/fylo",
+db, err := fylo.OpenWithOptions("/Volumes/Data/byckr", fylo.Options{
+    Binary: "/opt/byckr/bin/byckr",
     Config: "./config/application.json",
 })
 if err != nil { return err }
 defer db.Close()`,
     csharp: `using var db = new Fylo.Fylo(
-    "/mnt/fylo",
+    "/Volumes/Data/byckr",
     new Fylo.Fylo.Options {
-        Binary = "/opt/fylo/bin/fylo",
+        Binary = "/opt/byckr/bin/byckr",
         Config = "./config/application.json"
     }
 );`,
     java: `Fylo.Options options = new Fylo.Options();
-options.binary = "/opt/fylo/bin/fylo";
+options.binary = "/opt/byckr/bin/byckr";
 options.config = "./config/application.json";
 
-try (Fylo db = new Fylo("/mnt/fylo", options)) {
+try (Fylo db = new Fylo("/Volumes/Data/byckr", options)) {
     db.createCollection("users");
 }`,
-    dart: `import 'fylo.dart';
+    dart: `import 'byckr.dart';
 
 Future<void> main() async {
-  final db = await Fylo.open(
-    '/mnt/fylo',
-    binary: '/opt/fylo/bin/fylo',
+  final db = await Byckr.open(
+    '/Volumes/Data/byckr',
+    binary: '/opt/byckr/bin/byckr',
     config: './config/application.json',
   );
 }`,
     web: `<script src="${BYCKR_BROWSER_LOADER}"></script>
 <script type="module">
-  const db = await Fylo.open({
+  const db = await Byckr.open({
     storage: 'opfs',
     worker: true,
     wasm: true

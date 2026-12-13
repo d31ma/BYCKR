@@ -7,20 +7,36 @@
     "display": "standalone",
     "icons": [
         {
-            "src": "/shared/assets/favicon.svg",
+            "src": "/shared/assets/logo.svg",
             "sizes": "any",
             "type": "image/svg+xml"
+        },
+        {
+            "src": "/shared/assets/logo-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/shared/assets/logo-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "/shared/assets/logo-1024.png",
+            "sizes": "1024x1024",
+            "type": "image/png",
+            "purpose": "maskable"
         }
     ],
     "tac": {
-        "origin": "https://fylo.del.ma",
+        "origin": "https://b.yckr.dev",
         "names": {
             "words": [
                 "postgrest"
             ]
         },
         "application": {
-            "id": "ma.del.fylo.website",
+            "id": "dev.yckr.b.website",
             "version": "26.45.7"
         },
         "scripts": [
@@ -57,7 +73,7 @@
             "defaults": {
                 "siteName": "BYCKR",
                 "description": "BYCKR is a document store that ships as a single self-contained binary with language shims for Python, Ruby, Node, Go, C#, Java, PHP, and Dart, plus a local-only browser client. One canonical JSON file per document, zero-payload prefix indexes, git-like version control, and SQL — no server, no network protocol.",
-                "image": "/shared/assets/favicon.svg"
+                "image": "/shared/assets/social.png"
             },
             "routes": {
                 "/": {

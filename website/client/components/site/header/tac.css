@@ -79,7 +79,7 @@
     min-width: 0;
 }
 
-.fylo-brand {
+.site-brand {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
@@ -93,12 +93,18 @@
     text-decoration: none;
 }
 
-.fylo-logo {
+.site-logo {
     display: block;
     flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--w-radius-sm);
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.site-role {
+    color: var(--w-text-soft);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0;
 }
 
 .site-nav {
@@ -154,8 +160,14 @@
     flex-shrink: 0;
 }
 
+@media (max-width: 640px) {
+    .site-nav a[href='/'] {
+        display: none;
+    }
+}
+
 @media (max-width: 760px) {
-    .fylo-brand,
+    .site-brand,
     .site-nav .w-btn {
         min-width: 44px;
         min-height: 44px;
@@ -167,7 +179,7 @@
 }
 
 @media (max-width: 479.98px) {
-    .fylo-wordmark {
+    .site-role {
         display: none;
     }
 

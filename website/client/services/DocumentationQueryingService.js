@@ -5,7 +5,7 @@ export default class DocumentationQueryingService {
 )
 // { operation: 'SELECT', collection: 'posts', access: [...], executed: false }`
 
-    cliSqlCode = `byckr sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /mnt/fylo`
+    cliSqlCode = `byckr sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /Volumes/Data/byckr`
 
     pageCode = `{"op":"findDocs","collection":"posts","query":{"$ops":[]},"page":{"limit":256}}
 {"op":"findDocs","collection":"posts","query":{"$ops":[]},"page":{"limit":256,"cursor":"<opaque>"}}`

@@ -9,7 +9,7 @@ for await (const doc of db.users.find
 
 await db.users.restore(id)`
 
-    metaCode = `const id = await Fylo.uniqueTTID()
+    metaCode = `const id = await Byckr.uniqueTTID()
 
 // write bytes and metadata together
 await db.assets

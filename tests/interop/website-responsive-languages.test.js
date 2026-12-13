@@ -275,7 +275,7 @@ describe('website DuVay-derived structure', () => {
         expect(page).toContain('<home-main />')
         expect(siteLayout).toContain('<site-header />')
         expect(siteLayout).toContain('<site-footer />')
-        expect(header).toContain('src="/shared/assets/fylo-mark.svg"')
+        expect(header).toContain('src="/shared/assets/logo.svg"')
         expect(header).not.toContain('aria-hidden="true">F</span>')
         expect(home).toContain('<home-hero hydrate="load" />')
         expect(home).toContain('<features-grid />')

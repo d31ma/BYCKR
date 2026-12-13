@@ -9,7 +9,7 @@ export default class InstallCommandService {
     lifecycle
 
     /** @type {string} */
-    command = 'curl -fsSL https://fylo.del.ma/install.sh | sh'
+    command = 'curl -fsSL https://b.yckr.dev/install.sh | sh'
 
     /** @type {string} */
     status = 'Copy'

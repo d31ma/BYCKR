@@ -6,7 +6,7 @@
             "appId": "dhq9jgfyq7uv2",
             "branch": "production",
             "sourceDir": "website/dist/web",
-            "origin": "https://fylo.del.ma",
+            "origin": "https://b.yckr.dev",
             "headersPolicy": "ops/fylo-amplify-custom-headers-transition-v1.yml",
             "finalHeadersPolicy": "ops/fylo-amplify-custom-headers-v1.yml",
             "requiredHeaders": {
@@ -45,7 +45,7 @@
                         },
                         {
                             "path": "/components/hero/tac.js",
-                            "contains": "https://fylo.del.ma/install.sh",
+                            "contains": "https://b.yckr.dev/install.sh",
                             "contentTypes": ["application/javascript", "text/javascript"]
                         },
                         {
@@ -82,7 +82,7 @@
                         },
                         {
                             "path": "/components/hero/tac.js",
-                            "contains": "https://fylo.del.ma/install.sh",
+                            "contains": "https://b.yckr.dev/install.sh",
                             "contentTypes": ["application/javascript", "text/javascript"]
                         },
                         {
@@ -121,7 +121,7 @@
                 },
                 {
                     "path": "/.tachyon/services/InstallCommandService.js",
-                    "contains": "https://fylo.del.ma/install.sh",
+                    "contains": "https://b.yckr.dev/install.sh",
                     "contentTypes": ["application/javascript", "text/javascript"]
                 },
                 {
