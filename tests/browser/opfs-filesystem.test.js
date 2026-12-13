@@ -120,7 +120,7 @@ afterEach(() => {
 
 describe('OpfsFilesystem', () => {
     test('writes into a directory recreated after a recursive remove', async () => {
-        const fs = new OpfsFilesystem({ namespace: 'fylo' })
+        const fs = new OpfsFilesystem({ namespace: 'byckr' })
         await fs.mkdir('/c/index', { recursive: true })
         await fs.writeText('/c/index/manifest.json', '{"a":1}')
 
@@ -132,7 +132,7 @@ describe('OpfsFilesystem', () => {
     })
 
     test('forgets cached child directories of a removed directory', async () => {
-        const fs = new OpfsFilesystem({ namespace: 'fylo' })
+        const fs = new OpfsFilesystem({ namespace: 'byckr' })
         await fs.writeText('/c/docs/A/one.json', '{}')
 
         await fs.rmdir('/c', { recursive: true })
@@ -143,7 +143,7 @@ describe('OpfsFilesystem', () => {
     })
 
     test('keeps a sibling directory whose name shares the removed prefix', async () => {
-        const fs = new OpfsFilesystem({ namespace: 'fylo' })
+        const fs = new OpfsFilesystem({ namespace: 'byckr' })
         await fs.writeText('/c/index/a.json', '1')
         await fs.writeText('/c/index-old/b.json', '2')
 
@@ -155,26 +155,26 @@ describe('OpfsFilesystem', () => {
 
 describe('browser engine on OPFS', () => {
     test('rebuilds a collection index', async () => {
-        const fylo = createBrowserClient({ storage: 'opfs', worker: false })
-        await fylo.collection('users').create()
-        const id = await fylo.collection('users').put({ name: 'Ada', role: 'admin' })
+        const byckr = createBrowserClient({ storage: 'opfs', worker: false })
+        await byckr.collection('users').create()
+        const id = await byckr.collection('users').put({ name: 'Ada', role: 'admin' })
 
-        const rebuilt = await fylo.collection('users').rebuild()
-        const latest = await fylo.collection('users').latest(id)
+        const rebuilt = await byckr.collection('users').rebuild()
+        const latest = await byckr.collection('users').latest(id)
 
         expect(rebuilt).toMatchObject({ collection: 'users', docsScanned: 1, indexedDocs: 1 })
         expect(latest).toEqual({ [id]: { name: 'Ada', role: 'admin' } })
     })
 
     test('recreates a dropped collection with the same name', async () => {
-        const fylo = createBrowserClient({ storage: 'opfs', worker: false })
-        await fylo.collection('users').create()
-        await fylo.collection('users').put({ name: 'Ada' })
+        const byckr = createBrowserClient({ storage: 'opfs', worker: false })
+        await byckr.collection('users').create()
+        await byckr.collection('users').put({ name: 'Ada' })
 
-        await fylo.collection('users').drop()
-        await fylo.collection('users').create()
-        const id = await fylo.collection('users').put({ name: 'Grace' })
+        await byckr.collection('users').drop()
+        await byckr.collection('users').create()
+        const id = await byckr.collection('users').put({ name: 'Grace' })
 
-        expect(await fylo.collection('users').latest(id)).toEqual({ [id]: { name: 'Grace' } })
+        expect(await byckr.collection('users').latest(id)).toEqual({ [id]: { name: 'Grace' } })
     })
 })

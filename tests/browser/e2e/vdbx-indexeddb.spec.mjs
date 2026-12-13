@@ -25,7 +25,7 @@ import { TestSettings } from '../../setup/test-settings.js'
 
 const PLAIN_PORT = TestSettings.number(['test', 'e2e', 'plainPort'])
 const PLAIN_ORIGIN = `http://127.0.0.1:${PLAIN_PORT}`
-const INSECURE_HOST = 'fylo-insecure.test'
+const INSECURE_HOST = 'byckr-insecure.test'
 const INSECURE_ORIGIN = `http://${INSECURE_HOST}:${PLAIN_PORT}`
 const HARNESS = '/tests/browser/fixtures/vdbx-harness.html'
 const FIXTURES = 'target/browser-fixtures/vdbx-indexeddb'
@@ -59,7 +59,7 @@ test.afterAll(async () => {
     await new Promise((resolve) => (proxy ? proxy.close(resolve) : resolve()))
 })
 
-/** A proxy that sends `fylo-insecure.test:4174` to the plain test server. */
+/** A proxy that sends `byckr-insecure.test:4174` to the plain test server. */
 function startProxy() {
     const server = createServer((incoming, answer) => {
         let target

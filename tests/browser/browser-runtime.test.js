@@ -14,40 +14,40 @@ import { runBrowserConformance } from './helpers/conformance.js'
 
 describe('browser runtime', () => {
     test('browser engine host paths stay inside the granted root', () => {
-        expect(relativeBridgePath('/fylo/root/docs/record.json', '/fylo/root')).toBe(
+        expect(relativeBridgePath('/byckr/root/docs/record.json', '/byckr/root')).toBe(
             'docs/record.json'
         )
-        expect(relativeBridgePath('/fylo/root', '/fylo/root')).toBe('')
-        expect(relativeBridgePath('/fylo/.root.fylo-root-owner.lock.json', '/fylo/root')).toBe(
+        expect(relativeBridgePath('/byckr/root', '/byckr/root')).toBe('')
+        expect(relativeBridgePath('/byckr/.root.fylo-root-owner.lock.json', '/byckr/root')).toBe(
             '.root.fylo-root-owner.lock.json'
         )
-        expect(relativeBridgePath('/fylo/.root.fylo-root-owner.lock', '/fylo/root')).toBe(
+        expect(relativeBridgePath('/byckr/.root.fylo-root-owner.lock', '/byckr/root')).toBe(
             '.root.fylo-root-owner.lock'
         )
-        expect(relativeBridgePath('/fylo/.root.fylo-root-owner.claim.12', '/fylo/root')).toBe(
+        expect(relativeBridgePath('/byckr/.root.fylo-root-owner.claim.12', '/byckr/root')).toBe(
             '.root.fylo-root-owner.claim.12'
         )
         expect(() =>
-            relativeBridgePath('/fylo/.root.fylo-root-owner.claim.x', '/fylo/root')
+            relativeBridgePath('/byckr/.root.fylo-root-owner.claim.x', '/byckr/root')
         ).toThrow('escapes the granted root')
-        expect(() => relativeBridgePath('/fylo/.other.fylo-root-owner.lock', '/fylo/root')).toThrow(
+        expect(() => relativeBridgePath('/byckr/.other.fylo-root-owner.lock', '/byckr/root')).toThrow(
             'escapes the granted root'
         )
-        expect(() => relativeBridgePath('/fylo', '/fylo/root')).toThrow('escapes the granted root')
-        expect(() => relativeBridgePath('/fylo/root-other/record.json', '/fylo/root')).toThrow(
+        expect(() => relativeBridgePath('/byckr', '/byckr/root')).toThrow('escapes the granted root')
+        expect(() => relativeBridgePath('/byckr/root-other/record.json', '/byckr/root')).toThrow(
             'escapes the granted root'
         )
-        expect(() => relativeBridgePath('/fylo/root/../other', '/fylo/root')).toThrow(
+        expect(() => relativeBridgePath('/byckr/root/../other', '/byckr/root')).toThrow(
             'traversal component'
         )
     })
 
     test('the root lease folder reads as the root, for open, stat and readDir only', () => {
-        expect(readableBridgePath('/fylo', '/fylo/root')).toBe('')
-        expect(readableBridgePath('/', '/fylo')).toBe('')
-        expect(readableBridgePath('/fylo/root/docs', '/fylo/root')).toBe('docs')
+        expect(readableBridgePath('/byckr', '/byckr/root')).toBe('')
+        expect(readableBridgePath('/', '/byckr')).toBe('')
+        expect(readableBridgePath('/byckr/root/docs', '/byckr/root')).toBe('docs')
         expect(readableBridgePath('/', '/')).toBe('')
-        expect(() => readableBridgePath('/fylo/other', '/fylo/root')).toThrow(
+        expect(() => readableBridgePath('/byckr/other', '/byckr/root')).toThrow(
             'escapes the granted root'
         )
     })

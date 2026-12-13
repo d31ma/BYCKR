@@ -4,7 +4,7 @@ import { VdbxKey } from '../../src/browser/vdbx-key.mjs'
 import { KIND_FILE, KIND_MISSING } from '../../src/browser/host-vfs.mjs'
 
 class KeySamples {
-    static secret = 'a-test-secret-that-is-long-enough-for-fylo-0001'
+    static secret = 'a-test-secret-that-is-long-enough-for-byckr-0001'
     static path = '/database.vdbx'
 
     /** An encrypted superblock: magic, the encrypted flag and a salt. */

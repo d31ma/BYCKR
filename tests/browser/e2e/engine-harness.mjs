@@ -1,4 +1,4 @@
-// The Node half of the engine harness: a `fylo` fixture that drives
+// The Node half of the engine harness: a `byckr` fixture that drives
 // `byckr-browser.wasm` in the page, and the native binary that every browser
 // answer is held against.
 //
@@ -56,7 +56,7 @@ export function nativeBinary() {
 export function nativeRoot(label) {
     // The real path: macOS hands out /var/folders/..., which the engine
     // reports as /private/var/folders/..., so a scrubbed root would differ.
-    return realpathSync(mkdtempSync(join(testFolder(), `fylo-e2e-${label}-`)))
+    return realpathSync(mkdtempSync(join(testFolder(), `byckr-e2e-${label}-`)))
 }
 
 /**
@@ -93,7 +93,7 @@ export function nativeExec(root, requests, { env, config } = {}) {
     return frames
 }
 
-/** `fylo create <path> --unprotected` when `path` names a missing `.vdbx`. */
+/** `byckr create <path> --unprotected` when `path` names a missing `.vdbx`. */
 function createMissingDatabase(path) {
     if (!path.endsWith('.vdbx') || existsSync(path)) return
     execFileSync(
@@ -223,12 +223,12 @@ export function expectOk(frames, label = 'batch') {
  * over OPFS skips with its reason; everything else must work.
  */
 export const test = browserTest.extend({
-    fylo: async ({ page }, use, testInfo) => {
+    byckr: async ({ page }, use, testInfo) => {
         await page.goto('/tests/browser/fixtures/engine-harness.html', {
             waitUntil: 'domcontentloaded'
         })
         await expect(page.locator('[data-status="ready"]')).toBeVisible()
-        const unsupported = await page.evaluate(() => globalThis.fylo.supported())
+        const unsupported = await page.evaluate(() => globalThis.byckr.supported())
         testInfo.skip(unsupported !== '', unsupported)
         await use(new BrowserEngine(page))
     }
@@ -242,13 +242,13 @@ export class BrowserEngine {
 
     /** Open `root` in a new session (bridge + engine Worker). */
     open(root) {
-        return this.page.evaluate((root) => globalThis.fylo.open(root), root)
+        return this.page.evaluate((root) => globalThis.byckr.open(root), root)
     }
 
     /** Run a batch; throws on a Worker-level failure, returns the frames. */
     async exec(session, requests) {
         const answer = await this.page.evaluate(
-            ([session, requests]) => globalThis.fylo.exec(session, requests),
+            ([session, requests]) => globalThis.byckr.exec(session, requests),
             [session, requests]
         )
         if (answer.error) {
@@ -274,52 +274,52 @@ export class BrowserEngine {
 
     start(session, requests) {
         return this.page.evaluate(
-            ([session, requests]) => globalThis.fylo.start(session, requests),
+            ([session, requests]) => globalThis.byckr.start(session, requests),
             [session, requests]
         )
     }
 
     settled(ticket) {
-        return this.page.evaluate((ticket) => globalThis.fylo.settled(ticket), ticket)
+        return this.page.evaluate((ticket) => globalThis.byckr.settled(ticket), ticket)
     }
 
     wait(ticket, ms) {
-        return this.page.evaluate(([ticket, ms]) => globalThis.fylo.wait(ticket, ms), [ticket, ms])
+        return this.page.evaluate(([ticket, ms]) => globalThis.byckr.wait(ticket, ms), [ticket, ms])
     }
 
     trace(session) {
-        return this.page.evaluate((session) => globalThis.fylo.trace(session), session)
+        return this.page.evaluate((session) => globalThis.byckr.trace(session), session)
     }
 
     kill(session) {
-        return this.page.evaluate((session) => globalThis.fylo.kill(session), session)
+        return this.page.evaluate((session) => globalThis.byckr.kill(session), session)
     }
 
     close(session) {
-        return this.page.evaluate((session) => globalThis.fylo.close(session), session)
+        return this.page.evaluate((session) => globalThis.byckr.close(session), session)
     }
 
     dump(root) {
-        return this.page.evaluate((root) => globalThis.fylo.dump(root), root)
+        return this.page.evaluate((root) => globalThis.byckr.dump(root), root)
     }
 
     seed(root, files) {
         return this.page.evaluate(
-            ([root, files]) => globalThis.fylo.seed(root, files),
+            ([root, files]) => globalThis.byckr.seed(root, files),
             [root, files]
         )
     }
 
     remove(root) {
-        return this.page.evaluate((root) => globalThis.fylo.remove(root), root)
+        return this.page.evaluate((root) => globalThis.byckr.remove(root), root)
     }
 
     moduleCost() {
-        return this.page.evaluate(() => globalThis.fylo.moduleCost())
+        return this.page.evaluate(() => globalThis.byckr.moduleCost())
     }
 
     estimate() {
-        return this.page.evaluate(() => globalThis.fylo.estimate())
+        return this.page.evaluate(() => globalThis.byckr.estimate())
     }
 }
 

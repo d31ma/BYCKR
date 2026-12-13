@@ -38,7 +38,7 @@ const test = harnessTest.extend({
             const watch = (page) =>
                 page.on('worker', (worker) =>
                     worker.on('console', (message) => {
-                        if (message.text().includes('FYLO panic')) panics.push(message.text())
+                        if (message.text().includes('BYCKR panic')) panics.push(message.text())
                     })
                 )
             context.pages().forEach(watch)
@@ -73,7 +73,7 @@ function bodies(from, count) {
     return Array.from({ length: count }, (_, offset) => body(from + offset))
 }
 
-/** The bytes `fylo.writeFile` generates for `size` and `seed`. */
+/** The bytes `byckr.writeFile` generates for `size` and `seed`. */
 function pattern(size, seed = 0) {
     const bytes = Buffer.alloc(size)
     for (let index = 0; index < size; index++) bytes[index] = (index * 31 + seed) & 255
@@ -94,13 +94,13 @@ async function harnessReady(page) {
 
 function writeHarnessFile(engine, root, path, options) {
     return engine.page.evaluate(
-        ([root, path, options]) => globalThis.fylo.writeFile(root, path, options),
+        ([root, path, options]) => globalThis.byckr.writeFile(root, path, options),
         [root, path, options]
     )
 }
 
 function digest(engine, root, path) {
-    return engine.page.evaluate(([root, path]) => globalThis.fylo.digest(root, path), [root, path])
+    return engine.page.evaluate(([root, path]) => globalThis.byckr.digest(root, path), [root, path])
 }
 
 /**
@@ -109,9 +109,9 @@ function digest(engine, root, path) {
  * the harness page).
  */
 async function openSession(engine, root) {
-    const before = await engine.page.evaluate(() => globalThis.fylo.bridgeRestarts())
+    const before = await engine.page.evaluate(() => globalThis.byckr.bridgeRestarts())
     const session = await engine.open(root)
-    const restarts = (await engine.page.evaluate(() => globalThis.fylo.bridgeRestarts())) - before
+    const restarts = (await engine.page.evaluate(() => globalThis.byckr.bridgeRestarts())) - before
     if (restarts > 0) {
         test.info().annotations.push({
             type: 'bridge-start-retry',
@@ -122,7 +122,7 @@ async function openSession(engine, root) {
 }
 
 function locks(engine) {
-    return engine.page.evaluate(() => globalThis.fylo.locks())
+    return engine.page.evaluate(() => globalThis.byckr.locks())
 }
 
 /** Every document and the inspection of `collection`, both of which must succeed. */
@@ -353,24 +353,24 @@ test.describe('persistence', () => {
     }
 
     test('keeps every write across a closed session, a closed page and a new tab', async ({
-        fylo,
+        byckr,
         context
     }) => {
         test.setTimeout(240_000)
         const root = browserRoot('persist-tab')
-        const written = await writeEverything(fylo, root)
-        await fylo.page.close()
+        const written = await writeEverything(byckr, root)
+        await byckr.page.close()
         const tab = await openTab(context)
         await expectEverything(tab, root, written)
     })
 
-    test('keeps every write across a full page reload', async ({ fylo }) => {
+    test('keeps every write across a full page reload', async ({ byckr }) => {
         test.setTimeout(240_000)
         const root = browserRoot('persist-reload')
-        const written = await writeEverything(fylo, root)
-        await fylo.page.reload({ waitUntil: 'domcontentloaded' })
-        await harnessReady(fylo.page)
-        await expectEverything(fylo, root, written)
+        const written = await writeEverything(byckr, root)
+        await byckr.page.reload({ waitUntil: 'domcontentloaded' })
+        await harnessReady(byckr.page)
+        await expectEverything(byckr, root, written)
     })
 })
 
@@ -417,120 +417,120 @@ test.describe('root lock', () => {
     }
 
     test('a second worker on the same root waits for the first, then sees its writes', async ({
-        fylo
+        byckr
     }) => {
         test.setTimeout(180_000)
         const root = browserRoot('lock-worker')
-        const first = await holder(fylo, root)
-        const second = await openSession(fylo, root)
-        const ticket = await fylo.start(second, [
+        const first = await holder(byckr, root)
+        const second = await openSession(byckr, root)
+        const ticket = await byckr.start(second, [
             { op: 'findDocs', collection: 'notes', query: {} },
             { op: 'putData', collection: 'notes', data: body(3) }
         ])
-        await expectParked(fylo, second, ticket, root)
+        await expectParked(byckr, second, ticket, root)
         // The first session can still write while the second waits.
-        expectOk(await fylo.exec(first, [{ op: 'putData', collection: 'notes', data: body(4) }]))
-        await fylo.close(first)
-        const frames = await expectProceeds(fylo, ticket, 'second worker')
+        expectOk(await byckr.exec(first, [{ op: 'putData', collection: 'notes', data: body(4) }]))
+        await byckr.close(first)
+        const frames = await expectProceeds(byckr, ticket, 'second worker')
         expect(
             Object.values(frames[0].result)
                 .map((doc) => doc.i)
                 .sort()
         ).toEqual([0, 1, 2, 4])
-        await fylo.close(second)
+        await byckr.close(second)
         await expect
-            .poll(async () => (await locks(fylo)).held, { timeout: 10_000 })
+            .poll(async () => (await locks(byckr)).held, { timeout: 10_000 })
             .not.toContain(`fylo-root:${root}`)
     })
 
     test('a second tab waits for the first tab, then proceeds once that tab closes', async ({
-        fylo,
+        byckr,
         context
     }) => {
         test.setTimeout(180_000)
         const root = browserRoot('lock-tab')
         const other = await openTab(context)
         await holder(other, root)
-        const session = await openSession(fylo, root)
-        const ticket = await fylo.start(session, [
+        const session = await openSession(byckr, root)
+        const ticket = await byckr.start(session, [
             { op: 'findDocs', collection: 'notes', query: {} }
         ])
-        await expectParked(fylo, session, ticket, root)
+        await expectParked(byckr, session, ticket, root)
         await other.page.close()
-        const frames = await expectProceeds(fylo, ticket, 'second tab')
+        const frames = await expectProceeds(byckr, ticket, 'second tab')
         expect(Object.keys(frames[0].result)).toHaveLength(3)
-        await fylo.close(session)
+        await byckr.close(session)
     })
 
-    test('sessions on different roots run concurrently', async ({ fylo }) => {
+    test('sessions on different roots run concurrently', async ({ byckr }) => {
         test.setTimeout(180_000)
         const busy = browserRoot('lock-busy')
         const free = browserRoot('lock-free')
-        const first = await holder(fylo, busy)
-        const second = await openSession(fylo, free)
+        const first = await holder(byckr, busy)
+        const second = await openSession(byckr, free)
         // A short batch on one root finishes while a long one on another root
         // is still running: neither waits for the other's lock.
-        const mark = (await fylo.trace(first)).length
-        const busyTicket = await fylo.start(first, [
+        const mark = (await byckr.trace(first)).length
+        const busyTicket = await byckr.start(first, [
             { op: 'batchPutData', collection: 'notes', batch: bodies(3, 12) }
         ])
-        await waitForStep(fylo, first, 'executing', mark)
-        const freeTicket = await fylo.start(second, [
+        await waitForStep(byckr, first, 'executing', mark)
+        const freeTicket = await byckr.start(second, [
             { op: 'createCollection', collection: 'notes' },
             { op: 'putData', collection: 'notes', data: body(0) }
         ])
-        const freeAnswer = await fylo.wait(freeTicket, 60_000)
+        const freeAnswer = await byckr.wait(freeTicket, 60_000)
         expect(freeAnswer.timedOut, 'the free root waited').toBeUndefined()
         expectOk(freeAnswer.frames, 'free root')
         expect(
-            (await fylo.settled(busyTicket)).done,
+            (await byckr.settled(busyTicket)).done,
             'the busy batch finished first, so this proves nothing'
         ).toBe(false)
-        const held = (await locks(fylo)).held
+        const held = (await locks(byckr)).held
         expect(held).toContain(`fylo-root:${busy}`)
         expect(held).toContain(`fylo-root:${free}`)
-        expectOk((await fylo.wait(busyTicket, 120_000)).frames, 'busy root')
-        await fylo.close(first)
-        await fylo.close(second)
+        expectOk((await byckr.wait(busyTicket, 120_000)).frames, 'busy root')
+        await byckr.close(first)
+        await byckr.close(second)
     })
 
     test('killing the holder mid-batch releases the lock and leaves nothing stale', async ({
-        fylo
+        byckr
     }) => {
         test.setTimeout(240_000)
         const root = browserRoot('lock-kill')
-        const first = await holder(fylo, root)
-        const mark = (await fylo.trace(first)).length
-        await fylo.start(first, [{ op: 'batchPutData', collection: 'notes', batch: bodies(3, 40) }])
-        await waitForStep(fylo, first, 'executing', mark)
-        const second = await openSession(fylo, root)
+        const first = await holder(byckr, root)
+        const mark = (await byckr.trace(first)).length
+        await byckr.start(first, [{ op: 'batchPutData', collection: 'notes', batch: bodies(3, 40) }])
+        await waitForStep(byckr, first, 'executing', mark)
+        const second = await openSession(byckr, root)
         // Only collections the crash never touched: this is about the root's
         // lock; what the crash left in `notes` is the crash suite's subject.
-        const ticket = await fylo.start(second, [
+        const ticket = await byckr.start(second, [
             { op: 'createCollection', collection: 'after' },
             { op: 'putData', collection: 'after', data: body(0) },
             { op: 'findDocs', collection: 'after', query: {} }
         ])
-        await expectParked(fylo, second, ticket, root)
-        await fylo.kill(first)
-        const answer = await fylo.wait(ticket, 60_000)
+        await expectParked(byckr, second, ticket, root)
+        await byckr.kill(first)
+        const answer = await byckr.wait(ticket, 60_000)
         expect(answer.timedOut, 'the lock outlived the crashed holder').toBeUndefined()
         expect(answer.error, 'the engine Worker failed the batch').toBeUndefined()
         const frames = expectOk(answer.frames, 'after kill')
         expect(Object.values(frames[2].result)).toEqual([body(0)])
-        await fylo.close(second)
+        await byckr.close(second)
         await expect
-            .poll(async () => (await locks(fylo)).held, { timeout: 10_000 })
+            .poll(async () => (await locks(byckr)).held, { timeout: 10_000 })
             .not.toContain(`fylo-root:${root}`)
         // A third session, after both are gone, takes the lock at once.
-        const third = await openSession(fylo, root)
+        const third = await openSession(byckr, root)
         const started = Date.now()
         const [found] = expectOk(
-            await fylo.exec(third, [{ op: 'findDocs', collection: 'after', query: {} }])
+            await byckr.exec(third, [{ op: 'findDocs', collection: 'after', query: {} }])
         )
         expect(Object.values(found.result)).toEqual([body(0)])
         expect(Date.now() - started).toBeLessThan(30_000)
-        await fylo.close(third)
+        await byckr.close(third)
     })
 })
 
@@ -540,7 +540,7 @@ test.describe('crash recovery', () => {
     const SEEDED = 2
 
     test('recovers from a worker killed mid-batch at ten different points', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(1_200_000)
         const root = browserRoot('crash-kill')
@@ -550,23 +550,23 @@ test.describe('crash recovery', () => {
         const iterations = []
         for (const [index, delay] of delays.entries()) {
             const collection = `crash${index}`
-            await prepareCrashRoot(fylo, root, collection, SEEDED)
-            const session = await openSession(fylo, root)
+            await prepareCrashRoot(byckr, root, collection, SEEDED)
+            const session = await openSession(byckr, root)
             // Take the lock and compile the module first, so the delay is
             // measured from the writes rather than from start-up.
-            expectOk(await fylo.exec(session, [{ op: 'inspectCollection', collection }]))
-            const mark = (await fylo.trace(session)).length
-            const ticket = await fylo.start(
+            expectOk(await byckr.exec(session, [{ op: 'inspectCollection', collection }]))
+            const mark = (await byckr.trace(session)).length
+            const ticket = await byckr.start(
                 session,
                 crashBatch(root, collection, SEEDED, CHUNKS, CHUNK)
             )
-            await waitForStep(fylo, session, 'executing', mark)
-            await fylo.page.waitForTimeout(delay)
-            const finished = (await fylo.settled(ticket)).done
-            await fylo.kill(session)
+            await waitForStep(byckr, session, 'executing', mark)
+            await byckr.page.waitForTimeout(delay)
+            const finished = (await byckr.settled(ticket)).done
+            await byckr.kill(session)
             await attempt(iterations, { delay, finished }, () =>
                 expectRecovered(
-                    fylo,
+                    byckr,
                     root,
                     collection,
                     SEEDED,
@@ -584,24 +584,24 @@ test.describe('crash recovery', () => {
         ).toBe(true)
     })
 
-    test('recovers from a page reload mid-batch', async ({ fylo }, testInfo) => {
+    test('recovers from a page reload mid-batch', async ({ byckr }, testInfo) => {
         test.setTimeout(600_000)
         const root = browserRoot('crash-reload')
         const iterations = []
         for (const [index, delay] of [300, 2_500, 7_000].entries()) {
             const collection = `reload${index}`
-            await prepareCrashRoot(fylo, root, collection, SEEDED)
-            const session = await openSession(fylo, root)
-            expectOk(await fylo.exec(session, [{ op: 'inspectCollection', collection }]))
-            const mark = (await fylo.trace(session)).length
-            await fylo.start(session, crashBatch(root, collection, SEEDED, CHUNKS, CHUNK))
-            await waitForStep(fylo, session, 'executing', mark)
-            await fylo.page.waitForTimeout(delay)
-            await fylo.page.reload({ waitUntil: 'domcontentloaded' })
-            await harnessReady(fylo.page)
+            await prepareCrashRoot(byckr, root, collection, SEEDED)
+            const session = await openSession(byckr, root)
+            expectOk(await byckr.exec(session, [{ op: 'inspectCollection', collection }]))
+            const mark = (await byckr.trace(session)).length
+            await byckr.start(session, crashBatch(root, collection, SEEDED, CHUNKS, CHUNK))
+            await waitForStep(byckr, session, 'executing', mark)
+            await byckr.page.waitForTimeout(delay)
+            await byckr.page.reload({ waitUntil: 'domcontentloaded' })
+            await harnessReady(byckr.page)
             await attempt(iterations, { delay }, () =>
                 expectRecovered(
-                    fylo,
+                    byckr,
                     root,
                     collection,
                     SEEDED,
@@ -614,13 +614,13 @@ test.describe('crash recovery', () => {
         expectNoFailures(iterations)
     })
 
-    test('recovers from a tab closed mid-batch', async ({ fylo, context }, testInfo) => {
+    test('recovers from a tab closed mid-batch', async ({ byckr, context }, testInfo) => {
         test.setTimeout(600_000)
         const root = browserRoot('crash-tab')
         const iterations = []
         for (const [index, delay] of [1_000, 5_000].entries()) {
             const collection = `tab${index}`
-            await prepareCrashRoot(fylo, root, collection, SEEDED)
+            await prepareCrashRoot(byckr, root, collection, SEEDED)
             const tab = await openTab(context)
             const session = await openSession(tab, root)
             expectOk(await tab.exec(session, [{ op: 'inspectCollection', collection }]))
@@ -631,7 +631,7 @@ test.describe('crash recovery', () => {
             await tab.page.close()
             await attempt(iterations, { delay }, () =>
                 expectRecovered(
-                    fylo,
+                    byckr,
                     root,
                     collection,
                     SEEDED,
@@ -645,22 +645,22 @@ test.describe('crash recovery', () => {
     })
 
     test('a crashed browser root copied to disk recovers to the same documents natively', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(600_000)
         const root = browserRoot('crash-native')
         const collection = 'crashed'
-        await prepareCrashRoot(fylo, root, collection, SEEDED)
-        const session = await openSession(fylo, root)
-        expectOk(await fylo.exec(session, [{ op: 'inspectCollection', collection }]))
-        const mark = (await fylo.trace(session)).length
-        await fylo.start(session, crashBatch(root, collection, SEEDED, CHUNKS, CHUNK))
-        await waitForStep(fylo, session, 'executing', mark)
-        await fylo.page.waitForTimeout(4_000)
-        await fylo.kill(session)
+        await prepareCrashRoot(byckr, root, collection, SEEDED)
+        const session = await openSession(byckr, root)
+        expectOk(await byckr.exec(session, [{ op: 'inspectCollection', collection }]))
+        const mark = (await byckr.trace(session)).length
+        await byckr.start(session, crashBatch(root, collection, SEEDED, CHUNKS, CHUNK))
+        await waitForStep(byckr, session, 'executing', mark)
+        await byckr.page.waitForTimeout(4_000)
+        await byckr.kill(session)
 
         // The crashed bytes, before any browser session has recovered them.
-        const crashed = await dumpAfterCrash(fylo, root)
+        const crashed = await dumpAfterCrash(byckr, root)
         const directory = nativeRoot('crashed')
         try {
             const disk = join(directory, 'root')
@@ -678,9 +678,9 @@ test.describe('crash recovery', () => {
             expect(inspected.result).toMatchObject({ docsStored: visible, indexedDocs: visible })
             expect(verified.result.corrupt).toEqual([])
 
-            const browser = await openSession(fylo, root)
-            const recovered = await readCollection(fylo, browser, collection)
-            await fylo.close(browser)
+            const browser = await openSession(byckr, root)
+            const recovered = await readCollection(byckr, browser, collection)
+            await byckr.close(browser)
             // Same bytes, same recovery: the two engines must agree exactly.
             expect(recovered.docs).toEqual(found.result)
             expect(recovered.inspection).toEqual(inspected.result)
@@ -693,22 +693,22 @@ test.describe('crash recovery', () => {
         } finally {
             rmSync(directory, { recursive: true, force: true })
         }
-        await expectRecovered(fylo, root, collection, SEEDED, SEEDED + CHUNKS * CHUNK, 'browser')
+        await expectRecovered(byckr, root, collection, SEEDED, SEEDED + CHUNKS * CHUNK, 'browser')
     })
 })
 
 test.describe('large data', () => {
     test('answers range and equality queries exactly over a browser-written collection', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(900_000)
         const root = browserRoot('large-queries')
         const COUNT = 120
         const CHUNK = 40
         const phases = {}
-        const session = await openSession(fylo, root)
+        const session = await openSession(byckr, root)
         let started = Date.now()
-        expectOk(await fylo.exec(session, [{ op: 'createCollection', collection: 'rows' }]))
+        expectOk(await byckr.exec(session, [{ op: 'createCollection', collection: 'rows' }]))
         const ids = []
         for (let from = 0; from < COUNT; from += CHUNK) {
             const batch = bodies(from, CHUNK).map((doc) => ({
@@ -717,7 +717,7 @@ test.describe('large data', () => {
                 bucket: `b${doc.i % 7}`
             }))
             const [frame] = expectOk(
-                await fylo.exec(session, [{ op: 'batchPutData', collection: 'rows', batch }]),
+                await byckr.exec(session, [{ op: 'batchPutData', collection: 'rows', batch }]),
                 `chunk ${from}`
             )
             ids.push(...frame.result)
@@ -744,7 +744,7 @@ test.describe('large data', () => {
         ]
         started = Date.now()
         const frames = expectOk(
-            await fylo.exec(
+            await byckr.exec(
                 session,
                 queries.map(([, operation]) => ({
                     op: 'findDocs',
@@ -761,7 +761,7 @@ test.describe('large data', () => {
 
         // Disjunction: either side of `$ops` matches.
         const [either] = expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 {
                     op: 'findDocs',
                     collection: 'rows',
@@ -776,18 +776,18 @@ test.describe('large data', () => {
         }
 
         started = Date.now()
-        const { docs, inspection } = await readCollection(fylo, session, 'rows')
+        const { docs, inspection } = await readCollection(byckr, session, 'rows')
         phases.fullScanMs = Date.now() - started
         expect(Object.keys(docs).sort()).toEqual([...ids].sort())
         expect(inspection).toMatchObject({ docsStored: COUNT, indexedDocs: COUNT })
-        await fylo.close(session)
+        await byckr.close(session)
         await recordEvidence(testInfo, 'large-queries-evidence.json', { count: COUNT, phases })
         // Sanity only: a write slower than this is a hang, not a slow disk.
         expect(phases.writeMsPerDocument).toBeLessThan(10_000)
     })
 
     test('queries a 5,000-document root written natively and keeps writing to it', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(900_000)
         const COUNT = 5_000
@@ -817,14 +817,14 @@ test.describe('large data', () => {
             const root = browserRoot('large-seeded')
             started = Date.now()
             const tree = readTree(disk)
-            await fylo.seed(root, tree)
+            await byckr.seed(root, tree)
             phases.seedMs = Date.now() - started
             phases.files = Object.keys(tree).length
 
-            const session = await openSession(fylo, root)
+            const session = await openSession(byckr, root)
             started = Date.now()
             const [unique, bucket, empty] = expectOk(
-                await fylo.exec(session, [
+                await byckr.exec(session, [
                     { op: 'findDocs', collection: 'rows', query: { $ops: [{ n: { $eq: 4321 } }] } },
                     {
                         op: 'findDocs',
@@ -847,7 +847,7 @@ test.describe('large data', () => {
 
             started = Date.now()
             const [added] = expectOk(
-                await fylo.exec(session, [
+                await byckr.exec(session, [
                     {
                         op: 'batchPutData',
                         collection: 'rows',
@@ -861,7 +861,7 @@ test.describe('large data', () => {
             )
             phases.browserWriteMs = Date.now() - started
             const [after] = expectOk(
-                await fylo.exec(session, [
+                await byckr.exec(session, [
                     {
                         op: 'findDocs',
                         collection: 'rows',
@@ -871,12 +871,12 @@ test.describe('large data', () => {
             )
             const b17After = [...b17, ...added.result].sort()
             expect([...after.result].sort()).toEqual(b17After)
-            await fylo.close(session)
+            await byckr.close(session)
 
             // Back to disk: native must count every document and answer alike.
             started = Date.now()
             const back = join(directory, 'back')
-            writeTree(back, await fylo.dump(root))
+            writeTree(back, await byckr.dump(root))
             phases.dumpMs = Date.now() - started
             const [inspected, nativeBucket] = expectOk(
                 nativeExec(back, [
@@ -894,7 +894,7 @@ test.describe('large data', () => {
                 indexedDocs: COUNT + 20
             })
             expect([...nativeBucket.result].sort()).toEqual(b17After)
-            await fylo.remove(root)
+            await byckr.remove(root)
         } finally {
             rmSync(directory, { recursive: true, force: true })
             await recordEvidence(testInfo, 'large-seeded-evidence.json', { count: COUNT, phases })
@@ -902,7 +902,7 @@ test.describe('large data', () => {
     })
 
     test('round-trips a ~1 MB document and a deeply nested one byte-exact', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(300_000)
         const root = browserRoot('large-document')
@@ -921,10 +921,10 @@ test.describe('large data', () => {
         expect(Buffer.byteLength(request)).toBeLessThan(1024 * 1024)
 
         const phases = {}
-        const session = await openSession(fylo, root)
+        const session = await openSession(byckr, root)
         let started = Date.now()
         const [, bigId, deepId, wideId] = expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 { op: 'createCollection', collection: 'blobs' },
                 { op: 'putData', collection: 'blobs', data: big },
                 { op: 'putData', collection: 'blobs', data: deep },
@@ -933,12 +933,12 @@ test.describe('large data', () => {
             'write'
         )
         phases.writeMs = Date.now() - started
-        await fylo.close(session)
+        await byckr.close(session)
 
-        const reader = await openSession(fylo, root)
+        const reader = await openSession(byckr, root)
         started = Date.now()
         const [bigDoc, deepDoc, wideDoc, found] = expectOk(
-            await fylo.exec(reader, [
+            await byckr.exec(reader, [
                 { op: 'getDoc', collection: 'blobs', id: bigId.result },
                 { op: 'getDoc', collection: 'blobs', id: deepId.result },
                 { op: 'getDoc', collection: 'blobs', id: wideId.result },
@@ -951,7 +951,7 @@ test.describe('large data', () => {
             'read'
         )
         phases.readMs = Date.now() - started
-        await fylo.close(reader)
+        await byckr.close(reader)
         const readBig = bigDoc.result[bigId.result]
         expect(readBig.text === text, 'the large string changed').toBe(true)
         expect(Buffer.byteLength(JSON.stringify(readBig))).toBe(
@@ -969,15 +969,15 @@ test.describe('large data', () => {
     })
 
     test('keeps many collections apart, and drops some without touching the rest', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(600_000)
         const root = browserRoot('large-collections')
         const names = Array.from({ length: 24 }, (_, k) => `shelf${String(k).padStart(2, '0')}`)
         let started = Date.now()
-        const session = await openSession(fylo, root)
+        const session = await openSession(byckr, root)
         expectOk(
-            await fylo.exec(
+            await byckr.exec(
                 session,
                 names.flatMap((collection, k) => [
                     { op: 'createCollection', collection },
@@ -987,12 +987,12 @@ test.describe('large data', () => {
             'write'
         )
         const writeMs = Date.now() - started
-        await fylo.close(session)
+        await byckr.close(session)
 
-        const reader = await openSession(fylo, root)
+        const reader = await openSession(byckr, root)
         started = Date.now()
         const reads = expectOk(
-            await fylo.exec(
+            await byckr.exec(
                 reader,
                 names.map((collection) => ({ op: 'findDocs', collection, query: {} }))
             ),
@@ -1004,13 +1004,13 @@ test.describe('large data', () => {
         }
         const dropped = names.filter((_, k) => k % 3 === 0)
         expectOk(
-            await fylo.exec(
+            await byckr.exec(
                 reader,
                 dropped.map((collection) => ({ op: 'dropCollection', collection }))
             ),
             'drop'
         )
-        const afterDrop = await fylo.exec(
+        const afterDrop = await byckr.exec(
             reader,
             names.map((collection) => ({ op: 'findDocs', collection, query: {} }))
         )
@@ -1022,7 +1022,7 @@ test.describe('large data', () => {
                 expect(Object.values(frame.result)).toEqual([body(k)])
             }
         }
-        await fylo.close(reader)
+        await byckr.close(reader)
         await recordEvidence(testInfo, 'large-collections-evidence.json', {
             collections: names.length,
             writeMs,
@@ -1030,21 +1030,21 @@ test.describe('large data', () => {
         })
     })
 
-    test('pages through a query result inside one batch', async ({ fylo }) => {
+    test('pages through a query result inside one batch', async ({ byckr }) => {
         test.setTimeout(180_000)
         const root = browserRoot('large-page')
-        const session = await openSession(fylo, root)
+        const session = await openSession(byckr, root)
         expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 { op: 'createCollection', collection: 'rows' },
                 { op: 'batchPutData', collection: 'rows', batch: bodies(0, 7) }
             ])
         )
         // The handshake advertises `queryPagination`, so a first page must
         // come back, not trap the module.
-        const answer = await fylo.page.evaluate(
+        const answer = await byckr.page.evaluate(
             ([session]) =>
-                globalThis.fylo.exec(session, [
+                globalThis.byckr.exec(session, [
                     { op: 'findDocs', collection: 'rows', query: {}, page: { limit: 3 } }
                 ]),
             [session]
@@ -1056,25 +1056,25 @@ test.describe('large data', () => {
         expect(typeof page.result.nextCursor).toBe('string')
         // And the session is still usable afterwards.
         const [all] = expectOk(
-            await fylo.exec(session, [{ op: 'findDocs', collection: 'rows', query: {} }])
+            await byckr.exec(session, [{ op: 'findDocs', collection: 'rows', query: {} }])
         )
         expect(Object.keys(all.result)).toHaveLength(7)
-        await fylo.close(session)
+        await byckr.close(session)
     })
 
     test('refuses an oversized frame cleanly and stores a file larger than the bridge area', async ({
-        fylo
+        byckr
     }, testInfo) => {
         test.setTimeout(600_000)
         const root = browserRoot('large-limits')
         const UNDER = 16 * 1024 * 1024
         const OVER = 66 * 1024 * 1024
-        await writeHarnessFile(fylo, root, 'incoming/under.bin', { size: UNDER, seed: 11 })
-        await writeHarnessFile(fylo, root, 'incoming/over.bin', { size: OVER, seed: 13 })
-        await writeHarnessFile(fylo, root, SOURCE, { size: SOURCE_BYTES, seed: 7 })
-        const session = await openSession(fylo, root)
+        await writeHarnessFile(byckr, root, 'incoming/under.bin', { size: UNDER, seed: 11 })
+        await writeHarnessFile(byckr, root, 'incoming/over.bin', { size: OVER, seed: 13 })
+        await writeHarnessFile(byckr, root, SOURCE, { size: SOURCE_BYTES, seed: 7 })
+        const session = await openSession(byckr, root)
         const [, , kept] = expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 { op: 'createCollection', collection: 'notes' },
                 { op: 'createCollection', collection: 'blobs', kind: 'file' },
                 {
@@ -1089,12 +1089,12 @@ test.describe('large data', () => {
 
         // Frames past the request limit, built in the page: 2 MiB and 65 MiB.
         // Each must fail alone, and the frame after it must still run.
-        const frames = await fylo.page.evaluate(
+        const frames = await byckr.page.evaluate(
             async ([session]) => {
                 const answers = []
                 for (const size of [2 * 1024 * 1024, 65 * 1024 * 1024]) {
                     const started = performance.now()
-                    const answer = await globalThis.fylo.exec(session, [
+                    const answer = await globalThis.byckr.exec(session, [
                         { op: 'putData', collection: 'notes', data: { blob: 'x'.repeat(size) } },
                         { op: 'putData', collection: 'notes', data: { i: 1, after: size } }
                     ])
@@ -1121,9 +1121,9 @@ test.describe('large data', () => {
 
         // A raw file past the bridge's 64 MiB shared area crosses in slices.
         let started = Date.now()
-        const over = await fylo.page.evaluate(
+        const over = await byckr.page.evaluate(
             ([session, root]) =>
-                globalThis.fylo.exec(session, [
+                globalThis.byckr.exec(session, [
                     {
                         op: 'putData',
                         collection: 'blobs',
@@ -1140,7 +1140,7 @@ test.describe('large data', () => {
         // Both files verify and read back exactly.
         started = Date.now()
         const [verified, ids, out, overOut, notes, more, reverified] = expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 { op: 'verifyCollection', collection: 'blobs' },
                 { op: 'findDocs', collection: 'blobs', query: { $onlyIds: true } },
                 {
@@ -1168,18 +1168,18 @@ test.describe('large data', () => {
         expect(reverified.result).toMatchObject({ filesScanned: 3, verified: 3, corrupt: [] })
         const expected = sha256(pattern(UNDER, 11))
         expect(out.result).toMatchObject({ contentLength: UNDER, checksumSHA256: expected })
-        expect(await digest(fylo, root, 'outgoing/under.bin')).toEqual({
+        expect(await digest(byckr, root, 'outgoing/under.bin')).toEqual({
             size: UNDER,
             sha256: expected
         })
         const overExpected = sha256(pattern(OVER, 13))
         expect(overOut.result).toMatchObject({ contentLength: OVER, checksumSHA256: overExpected })
-        expect(await digest(fylo, root, 'outgoing/over.bin')).toEqual({
+        expect(await digest(byckr, root, 'outgoing/over.bin')).toEqual({
             size: OVER,
             sha256: overExpected
         })
         expect(Object.values(notes.result)).toEqual([body(0)])
-        await fylo.close(session)
+        await byckr.close(session)
         await recordEvidence(testInfo, 'large-limits-evidence.json', {
             oversizedFrames: frames,
             overFile: {
@@ -1194,34 +1194,34 @@ test.describe('large data', () => {
 
 test.describe('storage', () => {
     test('the storage estimate grows with writes and shrinks after dropCollection', async ({
-        fylo,
+        byckr,
         browserName
     }, testInfo) => {
         test.setTimeout(300_000)
         const root = browserRoot('storage')
         const BYTES = 8 * 1024 * 1024
         const MEANINGFUL = BYTES / 2
-        const usage = async () => (await fylo.estimate()).usage
+        const usage = async () => (await byckr.estimate()).usage
         // Estimates are refreshed lazily; read until the number settles.
         const settledUsage = async (predicate) => {
             let value = await usage()
             for (let attempt = 0; attempt < 25 && !predicate(value); attempt++) {
-                await fylo.page.waitForTimeout(200)
+                await byckr.page.waitForTimeout(200)
                 value = await usage()
             }
             return value
         }
 
-        await writeHarnessFile(fylo, root, 'incoming/payload.bin', { size: BYTES, seed: 5 })
-        const session = await openSession(fylo, root)
+        await writeHarnessFile(byckr, root, 'incoming/payload.bin', { size: BYTES, seed: 5 })
+        const session = await openSession(byckr, root)
         expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 { op: 'createCollection', collection: 'blobs', kind: 'file' }
             ])
         )
         const before = await usage()
         expectOk(
-            await fylo.exec(session, [
+            await byckr.exec(session, [
                 {
                     op: 'putData',
                     collection: 'blobs',
@@ -1230,8 +1230,8 @@ test.describe('storage', () => {
             ])
         )
         const written = await settledUsage((value) => value - before >= MEANINGFUL)
-        expectOk(await fylo.exec(session, [{ op: 'dropCollection', collection: 'blobs' }]))
-        await fylo.close(session)
+        expectOk(await byckr.exec(session, [{ op: 'dropCollection', collection: 'blobs' }]))
+        await byckr.close(session)
         const dropped = await settledUsage((value) => written - value >= MEANINGFUL)
         const evidence = { before, written, dropped, bytes: BYTES }
         await recordEvidence(testInfo, 'storage-evidence.json', evidence)
@@ -1244,7 +1244,7 @@ test.describe('storage', () => {
             return
         }
         // The bytes themselves must be gone from the root, in every browser.
-        const left = Object.values(await fylo.dump(root)).reduce(
+        const left = Object.values(await byckr.dump(root)).reduce(
             (sum, content) => sum + Buffer.from(content, 'base64').length,
             0
         )
@@ -1260,6 +1260,6 @@ test.describe('storage', () => {
         } else {
             expect(written - dropped, JSON.stringify(evidence)).toBeGreaterThanOrEqual(MEANINGFUL)
         }
-        await fylo.remove(root)
+        await byckr.remove(root)
     })
 })

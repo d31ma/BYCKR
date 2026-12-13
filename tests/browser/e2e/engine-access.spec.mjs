@@ -24,15 +24,15 @@ const ISOLATED_ORIGIN = `http://127.0.0.1:${TestSettings.number(['test', 'e2e', 
 const FIXTURES = 'target/browser-fixtures/engine-access'
 const CANARY = 'WOMBAT-CANARY'
 
-/** The fylo CLI in `directory`. */
-function fylo(directory, args) {
+/** The byckr CLI in `directory`. */
+function byckr(directory, args) {
     const env = { ...process.env }
     return execFileSync(nativeBinary(), args, { cwd: directory, env, encoding: 'utf8' }).trim()
 }
 
-/** `fylo` run as the database's admin. */
+/** `byckr` run as the database's admin. */
 function asAdmin(fixture, args) {
-    return fylo(fixture.directory, [
+    return byckr(fixture.directory, [
         ...args,
         '--identity',
         'file:admin.pem',
@@ -47,8 +47,8 @@ function protectedDatabase(worker) {
     const directory = resolve(FIXTURES, worker)
     rmSync(directory, { recursive: true, force: true })
     mkdirSync(directory, { recursive: true })
-    const admin = fylo(directory, ['identity', 'create', '--store', 'file:admin.pem'])
-    fylo(directory, [
+    const admin = byckr(directory, ['identity', 'create', '--store', 'file:admin.pem'])
+    byckr(directory, [
         'create',
         'app.vdbx',
         '--admin',
@@ -151,7 +151,7 @@ test('a webcrypto: identity keeps non-extractable keys and opens its own HPKE wr
     const again = await harness.call('createIdentity', name)
     expect(again.code).toBe('EIDENTITY_EXISTS')
     const secret = Buffer.alloc(32, 7).toString('base64')
-    const info = Buffer.from('fylo test info').toString('base64')
+    const info = Buffer.from('byckr test info').toString('base64')
     expect(await harness.call('hpkeRoundTrip', name, secret, info)).toBe(secret)
 })
 

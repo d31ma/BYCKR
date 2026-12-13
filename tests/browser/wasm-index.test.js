@@ -141,28 +141,28 @@ describe('browser Wasm index integration', () => {
     test('reuses a warm snapshot, reconciles WAL changes, and reloads after compaction', async () => {
         const fs = createMemoryFilesystem()
         const factory = new TestIndexScannerFactory()
-        const fylo = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
-        await fylo.ready()
-        await fylo.users.create()
-        const low = await fylo.users.put({ name: 'Low', score: 10 })
-        const high = await fylo.users.put({ name: 'High', score: 20 })
-        await fylo.index.compact('users')
+        const byckr = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
+        await byckr.ready()
+        await byckr.users.create()
+        const low = await byckr.users.put({ name: 'Low', score: 10 })
+        const high = await byckr.users.put({ name: 'High', score: 20 })
+        await byckr.index.compact('users')
 
-        expect(Object.keys(await collect(fylo, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([
+        expect(Object.keys(await collect(byckr, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([
             high
         ])
         expect(factory.scanners).toHaveLength(1)
         expect(factory.scanners[0].loads).toBe(1)
 
-        await fylo.users.patch(high, { score: -5 })
-        await fylo.users.patch(low, { score: 30 })
-        expect(Object.keys(await collect(fylo, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([low])
+        await byckr.users.patch(high, { score: -5 })
+        await byckr.users.patch(low, { score: 30 })
+        expect(Object.keys(await collect(byckr, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([low])
         expect(factory.scanners[0].loads).toBe(1)
 
-        await fylo.index.compact('users')
-        expect(Object.keys(await collect(fylo, { $ops: [{ score: { $lt: 0 } }] }))).toEqual([high])
+        await byckr.index.compact('users')
+        expect(Object.keys(await collect(byckr, { $ops: [{ score: { $lt: 0 } }] }))).toEqual([high])
         expect(factory.scanners[0].loads).toBe(2)
-        expect(fylo.index.accelerationStatus()).toMatchObject({
+        expect(byckr.index.accelerationStatus()).toMatchObject({
             mode: 'wasm',
             state: 'active',
             metrics: {
@@ -195,16 +195,16 @@ describe('browser Wasm index integration', () => {
     test('falls back to the JavaScript scanner when Wasm initialization fails', async () => {
         const fs = createMemoryFilesystem()
         const factory = new TestIndexScannerFactory(new Error('Wasm unavailable'))
-        const fylo = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
-        await fylo.ready()
-        await fylo.users.create()
-        const id = await fylo.users.put({ name: 'Fallback', score: 7 })
-        await fylo.index.compact('users')
+        const byckr = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
+        await byckr.ready()
+        await byckr.users.create()
+        const id = await byckr.users.put({ name: 'Fallback', score: 7 })
+        await byckr.index.compact('users')
 
         expect(
-            Object.keys(await collect(fylo, { $ops: [{ name: { $like: 'Fallback' } }] }))
+            Object.keys(await collect(byckr, { $ops: [{ name: { $like: 'Fallback' } }] }))
         ).toEqual([id])
-        expect(fylo.index.accelerationStatus()).toMatchObject({
+        expect(byckr.index.accelerationStatus()).toMatchObject({
             mode: 'wasm',
             state: 'fallback',
             reasonCode: 'EWASM_INSTANTIATE',
@@ -223,15 +223,15 @@ describe('browser Wasm index integration', () => {
                 return []
             }
         })
-        const fylo = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
-        await fylo.users.create()
-        const id = await fylo.users.put({ name: 'Fallback', score: 7 })
-        await fylo.index.compact('users')
+        const byckr = new BrowserCore({ fs, root: '/', indexScannerFactory: factory })
+        await byckr.users.create()
+        const id = await byckr.users.put({ name: 'Fallback', score: 7 })
+        await byckr.index.compact('users')
 
         expect(
-            Object.keys(await collect(fylo, { $ops: [{ name: { $like: 'Fallback' } }] }))
+            Object.keys(await collect(byckr, { $ops: [{ name: { $like: 'Fallback' } }] }))
         ).toEqual([id])
-        expect(fylo.index.accelerationStatus()).toMatchObject({
+        expect(byckr.index.accelerationStatus()).toMatchObject({
             mode: 'wasm',
             state: 'fallback',
             reasonCode: 'EWASM_MEMORY'
@@ -249,8 +249,8 @@ function includeRange(key, range) {
     return false
 }
 
-async function collect(fylo, query) {
+async function collect(byckr, query) {
     const docs = {}
-    for await (const doc of fylo.users.find(query).collect()) Object.assign(docs, doc)
+    for await (const doc of byckr.users.find(query).collect()) Object.assign(docs, doc)
     return docs
 }

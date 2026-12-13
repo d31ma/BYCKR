@@ -11,11 +11,11 @@ function expectLeftOut(frame, operation) {
 }
 
 test('the browser engine answers store and transaction operations with a clear error', async ({
-    fylo
+    byckr
 }) => {
     const root = browserRoot('left-out-store')
     try {
-        const frames = await fylo.once(root, [
+        const frames = await byckr.once(root, [
             { op: 'handshake' },
             { op: 'createCollection', collection: 'people' },
             { op: 'storeSave', collection: 'people', entity: { name: 'Ada' } },
@@ -30,14 +30,14 @@ test('the browser engine answers store and transaction operations with a clear e
         expectLeftOut(frames[4], 'transactionBegin')
         expectLeftOut(frames[5], 'storeTransaction')
     } finally {
-        await fylo.remove(root)
+        await byckr.remove(root)
     }
 })
 
-test('the browser engine answers queue operations with a clear error', async ({ fylo }) => {
+test('the browser engine answers queue operations with a clear error', async ({ byckr }) => {
     const root = browserRoot('left-out-queue')
     try {
-        const frames = await fylo.once(root, [
+        const frames = await byckr.once(root, [
             { op: 'handshake' },
             { op: 'queuePublish', queue: 'jobs', message: { task: 'one' } },
             { op: 'queueClaim', queue: 'jobs', consumer: 'worker' },
@@ -52,6 +52,6 @@ test('the browser engine answers queue operations with a clear error', async ({ 
         expect(frames[4].ok, JSON.stringify(frames[4]).slice(0, 300)).toBe(true)
         expect(frames[5].ok, JSON.stringify(frames[5]).slice(0, 300)).toBe(true)
     } finally {
-        await fylo.remove(root)
+        await byckr.remove(root)
     }
 })

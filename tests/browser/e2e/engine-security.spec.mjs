@@ -3,7 +3,7 @@
 //
 // The browser module is built with `RootConfig::default()` and takes no
 // configuration (crates/byckr-wasm/src/boundary.rs), so it has no way to hold
-// `byckr.encryption.key` or `fylo.cipher.salt`. Field encryption is declared by
+// `byckr.encryption.key` or `byckr.cipher.salt`. Field encryption is declared by
 // a schema's `$encrypted` list, natively, with keys. Whatever the browser is
 // handed, an encrypted field must fail closed: no plaintext, no ciphertext
 // passed off as data, and no plaintext written where ciphertext belongs.
@@ -166,13 +166,13 @@ function expectNoSecretInTree(files, label) {
 }
 
 /** Run the same frames through the harness page and through keyless native. */
-async function browserAndNative(fylo, fixture, requests) {
+async function browserAndNative(byckr, fixture, requests) {
     const root = browserRoot('security')
     const files = readTree(fixture.root)
-    await fylo.seed(root, files)
+    await byckr.seed(root, files)
     try {
-        const browser = await fylo.once(root, requests)
-        const dump = await fylo.dump(root)
+        const browser = await byckr.once(root, requests)
+        const dump = await byckr.dump(root)
         const copy = nativeRoot('security-keyless')
         cpSync(fixture.root, copy, { recursive: true })
         try {
@@ -181,7 +181,7 @@ async function browserAndNative(fylo, fixture, requests) {
             rmSync(copy, { recursive: true, force: true })
         }
     } finally {
-        await fylo.remove(root)
+        await byckr.remove(root)
     }
 }
 
@@ -220,7 +220,7 @@ test.afterAll(() => {
 
 test.describe('encrypted directory roots', () => {
     test('a registry-declared encrypted collection fails closed for every read and write', async ({
-        fylo
+        byckr
     }, testInfo) => {
         const fixture = registryFixture
         const reads = readsOf(fixture)
@@ -230,7 +230,7 @@ test.describe('encrypted directory roots', () => {
             { op: 'findDocs', collection: 'public', query: {} }
         ]
         const requests = [...reads, ...writes, ...publicReads]
-        const { browser, native, seeded, dump } = await browserAndNative(fylo, fixture, requests)
+        const { browser, native, seeded, dump } = await browserAndNative(byckr, fixture, requests)
         await testInfo.attach('encrypted-registry-root', {
             body: JSON.stringify(browser, null, 2),
             contentType: 'application/json'
@@ -267,11 +267,11 @@ test.describe('encrypted directory roots', () => {
     })
 
     test('a folder-declared encrypted collection refuses reads without leaking', async ({
-        fylo
+        byckr
     }) => {
         const fixture = folderFixture
         const reads = readsOf(fixture)
-        const { browser, native } = await browserAndNative(fylo, fixture, reads)
+        const { browser, native } = await browserAndNative(byckr, fixture, reads)
         expectSameOutcomes(browser, native, 'browser and keyless native')
         // Without the folder the browser knows the fields only from the
         // collection's encrypted-fields record, and without the key it
@@ -288,14 +288,14 @@ test.describe('encrypted directory roots', () => {
     })
 
     test('a folder-declared encrypted collection gets no plaintext secrets from the browser', async ({
-        fylo
+        byckr
     }, testInfo) => {
         // Without `autoPush` a collection made after the folder's one-time
         // import has no registry, so only its encrypted-fields record, which
         // the keyed native writer kept, tells the browser it holds secrets.
         const fixture = folderFixture
         const writes = writesOf(fixture)
-        const { browser, dump } = await browserAndNative(fylo, fixture, writes)
+        const { browser, dump } = await browserAndNative(byckr, fixture, writes)
         await testInfo.attach('encrypted-folder-writes', {
             body: JSON.stringify(browser, null, 2),
             contentType: 'application/json'
@@ -320,7 +320,7 @@ test.describe('encrypted .vdbx databases', () => {
 
     test.beforeAll(() => {
         mkdirSync(FIXTURES, { recursive: true })
-        // `fylo pack` carries the schema registry and the ciphertext into a
+        // `byckr pack` carries the schema registry and the ciphertext into a
         // database file as they are.
         packed = join(FIXTURES, 'encrypted-fields.vdbx')
         rmSync(packed, { force: true })
@@ -332,7 +332,7 @@ test.describe('encrypted .vdbx databases', () => {
             }
         )
         expect(pack.status, pack.stderr).toBe(0)
-        // A whole-file encrypted database, sealed by `fylo pack --encrypt`
+        // A whole-file encrypted database, sealed by `byckr pack --encrypt`
         // from a plain root: every record frame is sealed with the key.
         const plain = join(nativeRoot('security-sealed'), 'root')
         expectOk(
@@ -490,19 +490,19 @@ test('encryption is off unless configured: native roots and databases carry no m
     }
 })
 
-test('a root the browser writes is plain', async ({ fylo }) => {
+test('a root the browser writes is plain', async ({ byckr }) => {
     const root = browserRoot('plain')
     try {
         expectOk(
-            await fylo.once(root, [
+            await byckr.once(root, [
                 { op: 'createCollection', collection: 'people' },
                 ...PEOPLE.map((data) => ({ op: 'putData', collection: 'people', data }))
             ]),
             'browser writes'
         )
-        expectPlainTree(await fylo.dump(root), 'browser root')
+        expectPlainTree(await byckr.dump(root), 'browser root')
     } finally {
-        await fylo.remove(root)
+        await byckr.remove(root)
     }
 })
 
@@ -558,7 +558,7 @@ test('the engine module stays within its size and startup budgets', async ({
         waitUntil: 'domcontentloaded'
     })
     await expect(page.locator('[data-status="ready"]')).toBeVisible()
-    const cost = await page.evaluate(() => globalThis.fylo.moduleCost())
+    const cost = await page.evaluate(() => globalThis.byckr.moduleCost())
     expect(cost.bytes).toBe(onDisk.byteLength)
     expect(cost.contentType).toBe('application/wasm')
 

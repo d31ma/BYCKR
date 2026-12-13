@@ -19,7 +19,7 @@ async function collect(cursor) {
     return out
 }
 
-const root = await createTestRoot('fylo-fsa-')
+const root = await createTestRoot('byckr-fsa-')
 const settings = await mkdtemp(path.join(testFolder(), 'byckr-settings-'))
 const config = path.join(settings, 'application.json')
 await writeFile(

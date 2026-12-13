@@ -1,7 +1,7 @@
 // A remote control for `byckr-browser.wasm` in a real browser.
 //
 // The other fixtures each run one scripted scenario. This page runs none: it
-// exposes `globalThis.fylo`, and the specs drive it with `page.evaluate`, so a
+// exposes `globalThis.byckr`, and the specs drive it with `page.evaluate`, so a
 // spec can open the same OPFS root in several Workers, kill one mid-batch,
 // reload the page, or copy the root out to the native engine and back.
 //
@@ -186,7 +186,7 @@ addEventListener('pagehide', () => {
     for (const session of sessions.values()) closeBridge(session.buffer)
 })
 
-globalThis.fylo = {
+globalThis.byckr = {
     surface() {
         return {
             crossOriginIsolated: globalThis.crossOriginIsolated === true,

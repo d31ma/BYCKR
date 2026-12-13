@@ -11,7 +11,7 @@ export const test = base.extend({
             await use(context)
             return
         }
-        const profile = await mkdtemp(join(tmpdir(), 'fylo-webkit-e2e-'))
+        const profile = await mkdtemp(join(tmpdir(), 'byckr-webkit-e2e-'))
         let persistentContext
         try {
             persistentContext = await playwright.webkit.launchPersistentContext(profile, {

@@ -173,13 +173,13 @@ function deepMap(value, mapString) {
 
 /** The same root, open in both engines at once. */
 class Pair {
-    static async open(fylo, label, { nativeDir, opfsRoot } = {}) {
+    static async open(byckr, label, { nativeDir, opfsRoot } = {}) {
         const pair = new Pair()
-        pair.fylo = fylo
+        pair.byckr = byckr
         pair.native = new Side('native', nativeDir ?? nativeRoot(label))
         pair.browser = new Side('browser', opfsRoot ?? browserRoot(label))
         pair.nativeSession = new NativeSession(pair.native.root)
-        pair.browserSession = await fylo.open(pair.browser.root)
+        pair.browserSession = await byckr.open(pair.browser.root)
         return pair
     }
 
@@ -192,7 +192,7 @@ class Pair {
         const nativeRequests = requests.map((request) => this.native.resolve(request))
         const browserRequests = requests.map((request) => this.browser.resolve(request))
         const native = await this.nativeSession.exec(nativeRequests)
-        const browser = await this.fylo.exec(this.browserSession, browserRequests)
+        const browser = await this.byckr.exec(this.browserSession, browserRequests)
         // A frame claimed as a documented difference may allocate on one side
         // only, so it is kept out of the aliasing that lines the sides up.
         const claimed = requests.map((_, index) =>
@@ -214,9 +214,9 @@ class Pair {
     }
 
     async close() {
-        await this.fylo.close(this.browserSession)
+        await this.byckr.close(this.browserSession)
         await this.nativeSession.close()
-        await this.fylo.remove(this.browser.root)
+        await this.byckr.remove(this.browser.root)
         rmSync(this.native.root, { recursive: true, force: true })
     }
 }
@@ -228,9 +228,9 @@ function expectNoMismatch() {
 
 test.describe.configure({ timeout: 600_000 })
 
-test('CRUD and metadata answer exactly as native', async ({ fylo }) => {
+test('CRUD and metadata answer exactly as native', async ({ byckr }) => {
     const id = mintIds(6)
-    const pair = await Pair.open(fylo, 'parity-crud')
+    const pair = await Pair.open(byckr, 'parity-crud')
     try {
         const setup = await pair.step([
             { op: 'createCollection', collection: 'people' },
@@ -326,9 +326,9 @@ test('CRUD and metadata answer exactly as native', async ({ fylo }) => {
     }
 })
 
-test('error frames carry the native code and message', async ({ fylo }) => {
+test('error frames carry the native code and message', async ({ byckr }) => {
     const id = mintIds(4)
-    const pair = await Pair.open(fylo, 'parity-errors')
+    const pair = await Pair.open(byckr, 'parity-errors')
     try {
         await pair.step([
             { op: 'createCollection', collection: 'people' },
@@ -399,7 +399,7 @@ test('error frames carry the native code and message', async ({ fylo }) => {
 // Every bridge call costs the browser about a millisecond, and a document a
 // query has to read costs some sixty of them, so the operator matrix runs over
 // a small collection and the volume test below over a native-built one.
-test('findDocs agrees on every operator and edge value', async ({ fylo }) => {
+test('findDocs agrees on every operator and edge value', async ({ byckr }) => {
     test.setTimeout(1_200_000)
     // The loose comparisons over one field of every awkward value, and the
     // remaining operators over ordinary rows, each in its own collection so a
@@ -424,7 +424,7 @@ test('findDocs agrees on every operator and edge value', async ({ fylo }) => {
         edges: id.slice(0, collections.edges.length),
         rows: id.slice(collections.edges.length)
     }
-    const pair = await Pair.open(fylo, 'parity-query')
+    const pair = await Pair.open(byckr, 'parity-query')
     try {
         const writes = Object.entries(collections).flatMap(([collection, documents]) => [
             { op: 'createCollection', collection },
@@ -486,7 +486,7 @@ test('findDocs agrees on every operator and edge value', async ({ fylo }) => {
 
 // ADR 0023: word fields, $match and sorted, cursor-paged queries answer the
 // same in the browser engine as natively, and come from the index.
-test('word index and sorted pages agree with the native engine', async ({ fylo }) => {
+test('word index and sorted pages agree with the native engine', async ({ byckr }) => {
     test.setTimeout(600_000)
     const bodies = [
         'Meeting with Tomás on Monday',
@@ -497,7 +497,7 @@ test('word index and sorted pages agree with the native engine', async ({ fylo }
         'Tom says hello'
     ]
     const id = mintIds(bodies.length + 1)
-    const pair = await Pair.open(fylo, 'parity-words')
+    const pair = await Pair.open(byckr, 'parity-words')
     try {
         const loaded = await pair.step([
             { op: 'createCollection', collection: 'messages' },
@@ -567,7 +567,7 @@ test('word index and sorted pages agree with the native engine', async ({ fylo }
     }
 })
 
-test('findDocs agrees over a few hundred documents', async ({ fylo }) => {
+test('findDocs agrees over a few hundred documents', async ({ byckr }) => {
     test.setTimeout(900_000)
     const id = mintIds(320)
     // Built natively and copied into both roots: three hundred browser writes
@@ -589,8 +589,8 @@ test('findDocs agrees over a few hundred documents', async ({ fylo }) => {
             'native seed'
         )
         cpSync(seedDir, nativeDir, { recursive: true })
-        await fylo.seed(opfsRoot, readTree(seedDir))
-        const pair = await Pair.open(fylo, 'parity-volume', { nativeDir, opfsRoot })
+        await byckr.seed(opfsRoot, readTree(seedDir))
+        const pair = await Pair.open(byckr, 'parity-volume', { nativeDir, opfsRoot })
         try {
             const queries = [
                 {},
@@ -629,14 +629,14 @@ test('findDocs agrees over a few hundred documents', async ({ fylo }) => {
             await pair.close()
         }
     } finally {
-        await fylo.remove(opfsRoot)
+        await byckr.remove(opfsRoot)
         for (const dir of [seedDir, nativeDir]) rmSync(dir, { recursive: true, force: true })
     }
 })
 
-test('paged queries page through the same snapshot as native', async ({ fylo }) => {
+test('paged queries page through the same snapshot as native', async ({ byckr }) => {
     const id = mintIds(40)
-    const pair = await Pair.open(fylo, 'parity-pages')
+    const pair = await Pair.open(byckr, 'parity-pages')
     try {
         await pair.step(
             [
@@ -673,8 +673,8 @@ test('paged queries page through the same snapshot as native', async ({ fylo }) 
                     .toBe('a frame')
                 // A trap leaves the session's OPFS handles behind, and every
                 // later batch on it fails with EIO: start a fresh one.
-                await fylo.close(pair.browserSession)
-                pair.browserSession = await fylo.open(pair.browser.root)
+                await byckr.close(pair.browserSession)
+                pair.browserSession = await byckr.open(pair.browser.root)
                 return undefined
             }
         }
@@ -705,7 +705,7 @@ test('paged queries page through the same snapshot as native', async ({ fylo }) 
         while (native.result.nextCursor) {
             const next = (cursor) => ({ ...request, page: { ...request.page, cursor } })
             ;[native] = await pair.nativeSession.exec([next(native.result.nextCursor)])
-            ;[browser] = await fylo.exec(pair.browserSession, [next(browser.result.nextCursor)])
+            ;[browser] = await byckr.exec(pair.browserSession, [next(browser.result.nextCursor)])
             pages += 1
             expect(pair.browser.view(browser), `page ${pages}`).toEqual(pair.native.view(native))
         }
@@ -715,9 +715,9 @@ test('paged queries page through the same snapshot as native', async ({ fylo }) 
     }
 })
 
-test('executeSQL reads and writes like native', async ({ fylo }) => {
+test('executeSQL reads and writes like native', async ({ byckr }) => {
     const id = mintIds(12)
-    const pair = await Pair.open(fylo, 'parity-sql')
+    const pair = await Pair.open(byckr, 'parity-sql')
     try {
         const people = [
             { name: 'Ada', score: 91, team: 'red', active: true, profile: { city: 'London' } },
@@ -803,9 +803,9 @@ test('executeSQL reads and writes like native', async ({ fylo }) => {
     }
 })
 
-test('joinDocs matches native in every mode', async ({ fylo }) => {
+test('joinDocs matches native in every mode', async ({ byckr }) => {
     const id = mintIds(10)
-    const pair = await Pair.open(fylo, 'parity-join')
+    const pair = await Pair.open(byckr, 'parity-join')
     try {
         const users = [
             { name: 'Ada', score: 5, team: 'red' },
@@ -874,10 +874,10 @@ test('joinDocs matches native in every mode', async ({ fylo }) => {
 })
 
 test('history: commit, log, status, diff, branch, checkout, merge, restoreCommit', async ({
-    fylo
+    byckr
 }) => {
     const id = mintIds(4)
-    const pair = await Pair.open(fylo, 'parity-history')
+    const pair = await Pair.open(byckr, 'parity-history')
     try {
         const steps = [
             [
@@ -946,7 +946,7 @@ test('history: commit, log, status, diff, branch, checkout, merge, restoreCommit
     }
 })
 
-test('history a native engine wrote reads the same in the browser', async ({ fylo }) => {
+test('history a native engine wrote reads the same in the browser', async ({ byckr }) => {
     const id = mintIds(3)
     const nativeDir = nativeRoot('parity-history-seed')
     const opfsRoot = browserRoot('parity-history-seed')
@@ -972,8 +972,8 @@ test('history a native engine wrote reads the same in the browser', async ({ fyl
             { op: 'findDocs', collection: 'notes', query: {} }
         ]
         const expected = nativeExec(nativeDir, reads)
-        await fylo.seed(opfsRoot, readTree(nativeDir))
-        const answered = await fylo.once(opfsRoot, reads)
+        await byckr.seed(opfsRoot, readTree(nativeDir))
+        const answered = await byckr.once(opfsRoot, reads)
         reads.forEach((request, index) => {
             expect
                 .soft(rootView(answered[index], opfsRoot), JSON.stringify(request))
@@ -987,12 +987,12 @@ test('history a native engine wrote reads the same in the browser', async ({ fyl
         ])
         expectNoMismatch()
     } finally {
-        await fylo.remove(opfsRoot)
+        await byckr.remove(opfsRoot)
         rmSync(nativeDir, { recursive: true, force: true })
     }
 })
 
-test('schema validation in the browser refuses exactly what native refuses', async ({ fylo }) => {
+test('schema validation in the browser refuses exactly what native refuses', async ({ byckr }) => {
     // The browser has no regex compiler (ADR 0017 section 4): native pushes
     // the schemas, both engines then get the same root and the same writes.
     const seedDir = nativeRoot('parity-schema-seed')
@@ -1039,8 +1039,8 @@ test('schema validation in the browser refuses exactly what native refuses', asy
     const nativeDir = nativeRoot('parity-schema')
     cpSync(seedDir, nativeDir, { recursive: true })
     const opfsRoot = browserRoot('parity-schema')
-    await fylo.seed(opfsRoot, readTree(seedDir))
-    const pair = await Pair.open(fylo, 'parity-schema', { nativeDir, opfsRoot })
+    await byckr.seed(opfsRoot, readTree(seedDir))
+    const pair = await Pair.open(byckr, 'parity-schema', { nativeDir, opfsRoot })
     const invalid = { name: 'ada', city: 'Zürich' }
     try {
         // `words` and `legacy` are where the engines part: native compiles the
@@ -1137,7 +1137,7 @@ test('schema validation in the browser refuses exactly what native refuses', asy
     }
 })
 
-test('a browser-written root reads the same natively, and comes back', async ({ fylo }) => {
+test('a browser-written root reads the same natively, and comes back', async ({ byckr }) => {
     const id = mintIds(12)
     const opfsRoot = browserRoot('parity-interop')
     const write = [
@@ -1176,12 +1176,12 @@ test('a browser-written root reads the same natively, and comes back', async ({ 
     ]
     const nativeDir = nativeRoot('parity-interop')
     try {
-        const written = await fylo.once(opfsRoot, write)
+        const written = await byckr.once(opfsRoot, write)
         expectOk(written, 'browser writes')
-        const browserReads = await fylo.once(opfsRoot, reads)
+        const browserReads = await byckr.once(opfsRoot, reads)
         expectOk(browserReads, 'browser reads')
 
-        const files = await fylo.dump(opfsRoot)
+        const files = await byckr.dump(opfsRoot)
         // Developer metadata has no xattrs to live in here: the bridge keeps
         // one manifest at the root, and the engine never lists it.
         const attributes = files['.fylo-attributes.json']
@@ -1217,8 +1217,8 @@ test('a browser-written root reads the same natively, and comes back', async ({ 
         const finalReads = reads
         const expected = nativeExec(nativeDir, finalReads)
         const backRoot = browserRoot('parity-interop-back')
-        await fylo.seed(backRoot, readTree(nativeDir))
-        const back = await fylo.once(backRoot, finalReads)
+        await byckr.seed(backRoot, readTree(nativeDir))
+        const back = await byckr.once(backRoot, finalReads)
         finalReads.forEach((request, index) => {
             expect
                 .soft(
@@ -1229,14 +1229,14 @@ test('a browser-written root reads the same natively, and comes back', async ({ 
         })
         expect(Object.keys(expected[0].result)).toHaveLength(5)
         expectNoMismatch()
-        await fylo.remove(backRoot)
+        await byckr.remove(backRoot)
     } finally {
-        await fylo.remove(opfsRoot)
+        await byckr.remove(opfsRoot)
         rmSync(nativeDir, { recursive: true, force: true })
     }
 })
 
-test('a native-built root seeded into OPFS reads the same in the browser', async ({ fylo }) => {
+test('a native-built root seeded into OPFS reads the same in the browser', async ({ byckr }) => {
     const id = mintIds(50)
     const nativeDir = nativeRoot('parity-seeded')
     const opfsRoot = browserRoot('parity-seeded')
@@ -1279,8 +1279,8 @@ test('a native-built root seeded into OPFS reads the same in the browser', async
             { op: 'inspectCollection', collection: 'tags' }
         ]
         const expected = nativeExec(nativeDir, reads)
-        await fylo.seed(opfsRoot, readTree(nativeDir))
-        const answered = await fylo.once(opfsRoot, reads)
+        await byckr.seed(opfsRoot, readTree(nativeDir))
+        const answered = await byckr.once(opfsRoot, reads)
         reads.forEach((request, index) => {
             expect
                 .soft(rootView(answered[index], opfsRoot), JSON.stringify(request).slice(0, 160))
@@ -1289,13 +1289,13 @@ test('a native-built root seeded into OPFS reads the same in the browser', async
         expect(Object.keys(expected[0].result)).toHaveLength(30)
         expectNoMismatch()
     } finally {
-        await fylo.remove(opfsRoot)
+        await byckr.remove(opfsRoot)
         rmSync(nativeDir, { recursive: true, force: true })
     }
 })
 
 test('a plain copy between the engines drops attributes, and file reads fail closed', async ({
-    fylo
+    byckr
 }) => {
     // Developer metadata and a raw file's logical key, checksum and access
     // are attributes. Natively they are xattrs (or, on EFS, a sidecar bound to
@@ -1329,7 +1329,7 @@ test('a plain copy between the engines drops attributes, and file reads fail clo
     }
     try {
         // Browser to native.
-        await fylo.seed(opfsRoot, {
+        await byckr.seed(opfsRoot, {
             'source.bin': Buffer.from('hello bucket').toString('base64')
         })
         const writes = [
@@ -1350,14 +1350,14 @@ test('a plain copy between the engines drops attributes, and file reads fail clo
                 meta: { source: 'browser' }
             }
         ]
-        const written = await fylo.once(opfsRoot, [...writes, ...reads(id[0], id[1])])
+        const written = await byckr.once(opfsRoot, [...writes, ...reads(id[0], id[1])])
         expectOk(written, 'browser writes')
         const browserAnswers = written.slice(writes.length)
         expect(browserAnswers[0].result[id[0]]).toMatchObject({
             key: '/source.bin',
             meta: { reviewed: true }
         })
-        const files = await fylo.dump(opfsRoot)
+        const files = await byckr.dump(opfsRoot)
         const manifest = JSON.parse(
             Buffer.from(files['.fylo-attributes.json'] ?? '', 'base64').toString('utf8') || '{}'
         )
@@ -1396,17 +1396,17 @@ test('a plain copy between the engines drops attributes, and file reads fail clo
         ]).slice(4)
         expectOk(nativeAnswers, 'native attributes')
         const backRoot = browserRoot('parity-attrs-back')
-        await fylo.seed(backRoot, readTree(nativeDir))
+        await byckr.seed(backRoot, readTree(nativeDir))
         expectMoved(
             'browser reading the native root',
-            await fylo.once(backRoot, reads(id[2], id[3])),
+            await byckr.once(backRoot, reads(id[2], id[3])),
             nativeAnswers,
             id[3],
             'native'
         )
-        await fylo.remove(backRoot)
+        await byckr.remove(backRoot)
     } finally {
-        await fylo.remove(opfsRoot)
+        await byckr.remove(opfsRoot)
         for (const dir of [nativeDir, sourceDir]) rmSync(dir, { recursive: true, force: true })
     }
 })

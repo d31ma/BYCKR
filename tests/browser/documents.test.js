@@ -7,9 +7,9 @@ import { BrowserCore } from '../../src/browser/core/engine.js'
 describe('BrowserDocuments through BrowserCore', () => {
     test('uses BYCKR per-document layout and keeps active document bodies pure', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
-        await fylo['users'].create()
-        const id = await fylo['users'].put({ name: 'Ada', role: 'admin' })
+        const byckr = new BrowserCore({ fs, root: '/' })
+        await byckr['users'].create()
+        const id = await byckr['users'].put({ name: 'Ada', role: 'admin' })
         const path = `/.collections/users/docs/${shardOf(id)}/${id}.json`
 
         expect(await fs.readText(path)).toBe('{"name":"Ada","role":"admin"}')
@@ -18,12 +18,12 @@ describe('BrowserDocuments through BrowserCore', () => {
 
     test('soft delete writes hidden tombstone with deletion metadata and restores the same TTID', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
+        const byckr = new BrowserCore({ fs, root: '/' })
         const id = /** @type {string} */ (TTID.generate())
 
-        await fylo['users'].create()
-        await fylo['users'].put({ [id]: { name: 'Grace' } })
-        await fylo['users'].delete(id)
+        await byckr['users'].create()
+        await byckr['users'].put({ [id]: { name: 'Grace' } })
+        await byckr['users'].delete(id)
 
         const livePath = `/.collections/users/docs/${shardOf(id)}/${id}.json`
         const deletedPath = `/.collections/users/.deleted/${shardOf(id)}/${id}.json`
@@ -32,46 +32,46 @@ describe('BrowserDocuments through BrowserCore', () => {
         expect(tombstone).toMatchObject({ name: 'Grace' })
         expect(tombstone._deletedAt).toBeNumber()
 
-        await fylo['users'].restore(id)
+        await byckr['users'].restore(id)
         expect(await fs.exists(deletedPath)).toBe(false)
         expect(await fs.readText(livePath)).toBe('{"name":"Grace"}')
     })
 
     test('rejects malformed JSON document text on read', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
-        await fylo['users'].create()
-        const id = await fylo['users'].put({ name: 'Ada' })
+        const byckr = new BrowserCore({ fs, root: '/' })
+        await byckr['users'].create()
+        const id = await byckr['users'].put({ name: 'Ada' })
         const path = `/.collections/users/docs/${shardOf(id)}/${id}.json`
 
         await fs.writeText(path, '{"name":@}')
 
-        await expect(fylo['users'].get(id).once()).rejects.toThrow()
+        await expect(byckr['users'].get(id).once()).rejects.toThrow()
     })
 
     test('rejects non-object JSON document bodies', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
-        await fylo['users'].create()
-        const id = await fylo['users'].put({ name: 'Ada' })
+        const byckr = new BrowserCore({ fs, root: '/' })
+        await byckr['users'].create()
+        const id = await byckr['users'].put({ name: 'Ada' })
         const path = `/.collections/users/docs/${shardOf(id)}/${id}.json`
 
         await fs.writeText(path, '["not","a","document"]')
 
-        await expect(fylo['users'].get(id).once()).rejects.toThrow(
+        await expect(byckr['users'].get(id).once()).rejects.toThrow(
             'BYCKR document body must be a JSON object'
         )
     })
 
     test('reads released leading shards and converges documents and metadata on mutation', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
+        const byckr = new BrowserCore({ fs, root: '/' })
         const id = '4VRNF52JPCO'
         const legacy = legacyShardOf(id)
         const canonical = shardOf(id)
         expect(legacy).not.toBe(canonical)
 
-        await fylo['users'].create()
+        await byckr['users'].create()
         await fs.mkdir(`/.collections/users/docs/${legacy}`, { recursive: true })
         await fs.mkdir(`/.collections/users/.metadata/${legacy}`, { recursive: true })
         const legacyDocument = `/.collections/users/docs/${legacy}/${id}.json`
@@ -84,32 +84,32 @@ describe('BrowserDocuments through BrowserCore', () => {
             JSON.stringify({ values: { source: 'v26.30.06' }, updatedAt: 1 })
         )
 
-        expect(await fylo['users'].get(id).once()).toEqual({ [id]: { name: 'Released' } })
-        expect((await fylo.getDocMeta('users', id)).source).toBe('v26.30.06')
+        expect(await byckr['users'].get(id).once()).toEqual({ [id]: { name: 'Released' } })
+        expect((await byckr.getDocMeta('users', id)).source).toBe('v26.30.06')
 
-        await fylo['users'].patch(id, { migrated: true })
-        await fylo.setDocMetaRecord('users', id, { reviewed: true })
+        await byckr['users'].patch(id, { migrated: true })
+        await byckr.setDocMetaRecord('users', id, { reviewed: true })
         expect(await fs.exists(legacyDocument)).toBe(false)
         expect(await fs.exists(canonicalDocument)).toBe(true)
         expect(await fs.exists(legacyMetadata)).toBe(false)
         expect(await fs.exists(canonicalMetadata)).toBe(true)
-        expect(await fylo['users'].get(id).once()).toEqual({
+        expect(await byckr['users'].get(id).once()).toEqual({
             [id]: { name: 'Released', migrated: true }
         })
     })
 
     test('restores a released leading-shard tombstone into the trailing shard', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = new BrowserCore({ fs, root: '/' })
+        const byckr = new BrowserCore({ fs, root: '/' })
         const id = '4VRNF52JPCO'
         const legacyTombstone = `/.collections/users/.deleted/${legacyShardOf(id)}/${id}.json`
         const canonicalDocument = `/.collections/users/docs/${shardOf(id)}/${id}.json`
 
-        await fylo['users'].create()
+        await byckr['users'].create()
         await fs.mkdir(`/.collections/users/.deleted/${legacyShardOf(id)}`, { recursive: true })
         await fs.writeText(legacyTombstone, '{"name":"Released","_deletedAt":1}')
 
-        await fylo['users'].restore(id)
+        await byckr['users'].restore(id)
         expect(await fs.exists(legacyTombstone)).toBe(false)
         expect(await fs.readText(canonicalDocument)).toBe('{"name":"Released"}')
     })

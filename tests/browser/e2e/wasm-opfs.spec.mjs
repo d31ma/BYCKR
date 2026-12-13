@@ -69,7 +69,7 @@ test('falls back with an observable reason when Wasm fetch fails', async ({ page
 })
 
 function uniqueNamespace(label) {
-    return `fylo-${label}-${Date.now().toString(36)}`
+    return `byckr-${label}-${Date.now().toString(36)}`
 }
 
 async function recordEvidence(testInfo, name, evidence) {

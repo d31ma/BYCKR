@@ -8,7 +8,7 @@ import { mockDirectoryHandle } from './helpers/fsa-mock.js'
 import { createTestRoot, testFolder } from '../helpers/root.js'
 import { TestSettings } from '../setup/test-settings.js'
 
-const root = await createTestRoot('fylo-fsa-write-')
+const root = await createTestRoot('byckr-fsa-write-')
 const settings = await mkdtemp(path.join(testFolder(), 'byckr-settings-'))
 const config = path.join(settings, 'application.json')
 await writeFile(

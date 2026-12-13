@@ -34,7 +34,7 @@ try {
     // the engine blocks on it. Neither can do both.
     const { createBridgeBuffer } = await import('/src/browser/opfs-bridge.mjs')
     const buffer = createBridgeBuffer()
-    const root = `/fylo-${Date.now()}`
+    const root = `/byckr-${Date.now()}`
     const bridge = new Worker('/src/browser/opfs-bridge-worker.mjs', { type: 'module' })
     await new Promise((ready, failed) => {
         bridge.onmessage = (event) => {

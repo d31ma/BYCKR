@@ -7,17 +7,17 @@ class ChangeFeedSamples {
     static collection = 'notes'
 
     static async core() {
-        const fylo = new BrowserCore({ fs: createMemoryFilesystem(), root: '/' })
-        await fylo.ready()
-        await fylo.createCollection(ChangeFeedSamples.collection)
-        return fylo
+        const byckr = new BrowserCore({ fs: createMemoryFilesystem(), root: '/' })
+        await byckr.ready()
+        await byckr.createCollection(ChangeFeedSamples.collection)
+        return byckr
     }
 
-    /** @param {BrowserCore} fylo @param {number} count */
-    static async put(fylo, count) {
+    /** @param {BrowserCore} byckr @param {number} count */
+    static async put(byckr, count) {
         const ids = []
         for (let number = 0; number < count; number += 1) {
-            ids.push(await fylo.putData(ChangeFeedSamples.collection, { number }))
+            ids.push(await byckr.putData(ChangeFeedSamples.collection, { number }))
         }
         return ids
     }
@@ -27,9 +27,9 @@ class ChangeFeedSamples {
         return { id, kind: 'put' }
     }
 
-    /** @param {BrowserCore} fylo @param {string} id */
-    static async patch(fylo, id) {
-        await fylo.patchDoc(ChangeFeedSamples.collection, { [id]: { number: -1 } })
+    /** @param {BrowserCore} byckr @param {string} id */
+    static async patch(byckr, id) {
+        await byckr.patchDoc(ChangeFeedSamples.collection, { [id]: { number: -1 } })
     }
 
     /** @param {unknown} action */
@@ -45,51 +45,51 @@ class ChangeFeedSamples {
 
 describe('browser change feed', () => {
     test('pages follow the cursor and say whether more follow', async () => {
-        const fylo = await ChangeFeedSamples.core()
-        const ids = await ChangeFeedSamples.put(fylo, 3)
-        const first = await fylo.changes(ChangeFeedSamples.collection, null, 2)
+        const byckr = await ChangeFeedSamples.core()
+        const ids = await ChangeFeedSamples.put(byckr, 3)
+        const first = await byckr.changes(ChangeFeedSamples.collection, null, 2)
         expect(first.changes).toEqual([ids[0], ids[1]].map(ChangeFeedSamples.putChange))
         expect(first.more).toBe(true)
-        const second = await fylo.changes(ChangeFeedSamples.collection, first.cursor, 2)
+        const second = await byckr.changes(ChangeFeedSamples.collection, first.cursor, 2)
         expect(second.changes).toEqual([ChangeFeedSamples.putChange(ids[2])])
         expect(second.more).toBe(false)
-        const empty = await fylo.changes(ChangeFeedSamples.collection, second.cursor, 2)
+        const empty = await byckr.changes(ChangeFeedSamples.collection, second.cursor, 2)
         expect(empty.changes).toEqual([])
         expect(empty.cursor).toBe(second.cursor)
     })
 
     test('a document appears once, at its newest change, with its newest kind', async () => {
-        const fylo = await ChangeFeedSamples.core()
-        const ids = await ChangeFeedSamples.put(fylo, 3)
-        const start = await fylo.changes(ChangeFeedSamples.collection)
-        await ChangeFeedSamples.patch(fylo, ids[0])
-        await fylo.delDoc(ChangeFeedSamples.collection, ids[1])
-        const later = await fylo.changes(ChangeFeedSamples.collection, start.cursor)
+        const byckr = await ChangeFeedSamples.core()
+        const ids = await ChangeFeedSamples.put(byckr, 3)
+        const start = await byckr.changes(ChangeFeedSamples.collection)
+        await ChangeFeedSamples.patch(byckr, ids[0])
+        await byckr.delDoc(ChangeFeedSamples.collection, ids[1])
+        const later = await byckr.changes(ChangeFeedSamples.collection, start.cursor)
         expect(later.changes.map((change) => change.kind)).toEqual(['put', 'delete'])
         expect(later.changes[1].id).toBe(ids[1])
-        const everything = await fylo.changes(ChangeFeedSamples.collection)
+        const everything = await byckr.changes(ChangeFeedSamples.collection)
         expect(everything.changes.map((change) => change.id).sort()).toEqual(
             [...new Set(everything.changes.map((change) => change.id))].sort()
         )
     })
 
     test('a cursor from an empty collection stays valid after the first write', async () => {
-        const fylo = await ChangeFeedSamples.core()
-        const empty = await fylo.changes(ChangeFeedSamples.collection)
-        const ids = await ChangeFeedSamples.put(fylo, 1)
-        const later = await fylo.changes(ChangeFeedSamples.collection, empty.cursor)
+        const byckr = await ChangeFeedSamples.core()
+        const empty = await byckr.changes(ChangeFeedSamples.collection)
+        const ids = await ChangeFeedSamples.put(byckr, 1)
+        const later = await byckr.changes(ChangeFeedSamples.collection, empty.cursor)
         expect(later.changes).toEqual([ChangeFeedSamples.putChange(ids[0])])
     })
 
     test('a collection created again expires old cursors', async () => {
-        const fylo = await ChangeFeedSamples.core()
-        await ChangeFeedSamples.put(fylo, 2)
-        const start = await fylo.changes(ChangeFeedSamples.collection)
-        await fylo.dropCollection(ChangeFeedSamples.collection)
-        await fylo.createCollection(ChangeFeedSamples.collection)
-        await ChangeFeedSamples.put(fylo, 3)
+        const byckr = await ChangeFeedSamples.core()
+        await ChangeFeedSamples.put(byckr, 2)
+        const start = await byckr.changes(ChangeFeedSamples.collection)
+        await byckr.dropCollection(ChangeFeedSamples.collection)
+        await byckr.createCollection(ChangeFeedSamples.collection)
+        await ChangeFeedSamples.put(byckr, 3)
         const code = await ChangeFeedSamples.errorCode(() =>
-            fylo.changes(ChangeFeedSamples.collection, start.cursor)
+            byckr.changes(ChangeFeedSamples.collection, start.cursor)
         )
         expect(code).toBe('ECURSOR_EXPIRED')
     })

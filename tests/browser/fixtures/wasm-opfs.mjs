@@ -6,7 +6,7 @@ import {
 
 const output = document.querySelector('output')
 const parameters = new URLSearchParams(location.search)
-const namespace = parameters.get('namespace') ?? `fylo-wasm-${Date.now()}`
+const namespace = parameters.get('namespace') ?? `byckr-wasm-${Date.now()}`
 const fallback = parameters.get('fallback') === '1'
 let qualificationStep = 'feature-detection'
 let storageOperation = null
