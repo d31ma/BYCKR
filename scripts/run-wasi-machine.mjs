@@ -3,7 +3,7 @@
 // A shim spawns `fylo exec --loop --root <path>` and speaks NDJSON over stdio.
 // This gives the Wasm module the same shape: same argv, same stdin, same
 // stdout, so the shim's own code needs no branch. Any WASI runtime works —
-// `wasmtime --dir <root> fylo.wasm exec --loop --root <root>` is the same
+// `wasmtime --dir <root> byckr.wasm exec --loop --root <root>` is the same
 // invocation; Node is used here only because it ships one.
 //
 // Usage: node scripts/run-wasi-machine.mjs <module.wasm> [...arguments]

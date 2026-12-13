@@ -4,7 +4,7 @@ BYCKR ships one engine as three artifacts. They share the source, the on-disk
 format, and the NDJSON machine protocol; they differ only where a platform
 cannot supply something.
 
-| | `byckr` | `fylo.wasm` | `byckr-browser.wasm` |
+| | `byckr` | `byckr.wasm` | `byckr-browser.wasm` |
 | --- | --- | --- | --- |
 | Target | native triples | `wasm32-wasip1` | `wasm32-unknown-unknown` |
 | Storage | `std::fs` | `std::fs` over WASI preopens | host `HostVfs` table |
@@ -12,7 +12,7 @@ cannot supply something.
 | Release build (develop, 2026-10-10) | ~7.97 MiB (macOS arm64) | ~2.04 MiB | ~2.23 MiB, ~735 KiB gzip with the CHEX validator and `.vdbx` databases with their record codecs and dictionaries, built at `opt-level = "z"` (2026-10-29; 2.38 MiB / 800 KiB budget) |
 | Verified by | crash matrix, soak, interchange | native/WASI interchange | `browser:wasm:e2e` (Chromium, Firefox, WebKit on macOS), `.vdbx` kill matrix and soak on OPFS and IndexedDB, host-table corpus |
 
-`byckr` and `fylo.wasm` are **interchangeable**. A shim spawns one or the other,
+`byckr` and `byckr.wasm` are **interchangeable**. A shim spawns one or the other,
 writes NDJSON to stdin, reads NDJSON from stdout, and cannot tell which it got.
 `bun run rust:interchange` drives 25 frames through both — CRUD, query, SQL,
 buckets, version control, and five deliberate failures — and fails on any
@@ -176,7 +176,7 @@ once its lease runs out (6 seconds).
 
 ## What differs, and why
 
-| Capability | `byckr` | `fylo.wasm` | `byckr-browser.wasm` | Cause |
+| Capability | `byckr` | `byckr.wasm` | `byckr-browser.wasm` | Cause |
 | --- | --- | --- | --- | --- |
 | Kernel-enforced single writer (`exclusiveRoot`) | yes | **no** | **no** | WASI preview 1 has no advisory locking. The lease still records its owner, so a supervisor can see who holds the root, but nothing refuses a second writer. |
 | Store and transaction operations (`storeFindById` ... `storeScroll`, `storeTransaction`, `transactionBegin`, `transactionCommit`, `transactionRollback`; `capabilities.store`) | yes | yes | **no** | Left out of the browser build to keep it within its size budget (BY-WASM1). A browser caller that sends one gets `EUNSUPPORTEDOP` with the message "machine operation <op> is not in the browser engine; the native engine runs it", and the handshake reports `capabilities.store` as `false`. |
@@ -217,7 +217,7 @@ Everything else is a swap.
 ## Running the WASI artifact
 
 ```bash
-wasmtime --dir "$ROOT" fylo.wasm exec --loop --root "$ROOT"
+wasmtime --dir "$ROOT" byckr.wasm exec --loop --root "$ROOT"
 ```
 
 The guest sees only what is preopened, so the root must be granted explicitly.

@@ -249,7 +249,7 @@ bun scripts/web-smoke.mjs byckr
 A release deploys the website by itself. Staging (`staging.b.yckr.dev`) is hosted on Floci on
 kestrel and is reachable only on the tailnet and the CITADEL LAN; production is the Amplify app.
 
-1. `Release`'s `release-assets` job builds the website once and adds `fylo-site-<version>.zip`
+1. `Release`'s `release-assets` job builds the website once and adds `byckr-site-<version>.zip`
    (with `site-version.json` = `{"version", "commit"}` at its root) and its `.sha256` to the
    release assets. Both are listed in `SHA256SUMS` and covered by the release attestation, like
    every other asset.

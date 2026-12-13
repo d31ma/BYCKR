@@ -123,10 +123,10 @@ something — the handshake capabilities report which.
 | Artifact             | Target                   | Storage                         | Driven by                         |
 | -------------------- | ------------------------ | ------------------------------- | --------------------------------- |
 | `byckr`              | native                   | `std::fs`                       | a spawned process                 |
-| `fylo.wasm`          | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
+| `byckr.wasm`          | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
 | `byckr-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
 
-`byckr` and `fylo.wasm` are **interchangeable**: a shim spawns either, writes
+`byckr` and `byckr.wasm` are **interchangeable**: a shim spawns either, writes
 NDJSON to stdin, reads NDJSON from stdout, and cannot tell which it got.
 WebAssembly is not a browser technology — `wasm32-wasip1` has real files and
 real stdio, so the same engine runs under any WASI runtime on a server.
@@ -146,7 +146,7 @@ size budget: the Store and transaction operations (`store*`,
 browser caller that sends one gets `EUNSUPPORTEDOP` with the message
 "machine operation <op> is not in the browser engine; the native engine runs
 it", and the handshake reports `capabilities.store` and
-`capabilities.serverlessQueue` as `false`. `byckr` and `fylo.wasm` keep both
+`capabilities.serverlessQueue` as `false`. `byckr` and `byckr.wasm` keep both
 groups. Every other operation, SQL and joins included, is in the browser build.
 
 Document collections live under `.collections`; buckets (for raw files) live
@@ -427,15 +427,15 @@ cd explorer && bun run bundle   # production bundle at explorer/dist/web
 ```
 
 Every GitHub release also includes a versioned, checksum-covered
-`fylo-explorer-<CalVer>.zip` containing the contents of `explorer/dist/web`.
+`byckr-explorer-<CalVer>.zip` containing the contents of `explorer/dist/web`.
 Extract it directly into the root of a static host:
 
 ```bash
 VERSION=26.45.07
-curl -fLO "https://github.com/d31ma/BYCKR/releases/download/v${VERSION}/fylo-explorer-${VERSION}.zip"
-mkdir "fylo-explorer-${VERSION}"
-unzip "fylo-explorer-${VERSION}.zip" -d "fylo-explorer-${VERSION}"
-python3 -m http.server 8080 --directory "fylo-explorer-${VERSION}"
+curl -fLO "https://github.com/d31ma/BYCKR/releases/download/v${VERSION}/byckr-explorer-${VERSION}.zip"
+mkdir "byckr-explorer-${VERSION}"
+unzip "byckr-explorer-${VERSION}.zip" -d "byckr-explorer-${VERSION}"
+python3 -m http.server 8080 --directory "byckr-explorer-${VERSION}"
 ```
 
 `index.html` is at the ZIP root. Production hosts should use a dedicated HTTPS
@@ -1175,7 +1175,7 @@ byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the 
   `schemaDoctor` read it, whether or not `byckr.schema` is configured, and edits
   to the folder take effect at the next push. A collection without one keeps
   reading the folder, as before.
-- The WebAssembly builds (`fylo.wasm`, `byckr-browser.wasm`) have no regex
+- The WebAssembly builds (`byckr.wasm`, `byckr-browser.wasm`) have no regex
   compiler. They validate with the compiled validator a native push stored in
   the registry, which gives the same results and messages as the native
   binary. Where they cannot validate (a head version that is not portable, a

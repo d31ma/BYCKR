@@ -82,7 +82,7 @@ jobs:
                   BYCKR_BUILD_KIND: release
               run: |
                   New-Item -ItemType Directory -Force dist-bin | Out-Null
-                  bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe
+                  bun ./scripts/build-executable.mjs --outfile ./dist-bin/byckr-windows-x64.exe
 
             - name: Write the test settings for the next step
               shell: pwsh
@@ -91,8 +91,8 @@ jobs:
             - name: Verify compiled Windows executable behavior
               shell: pwsh
               env:
-                  BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe
-                  BYCKR_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_WINDOWS_BINARY: dist-bin/byckr-windows-x64.exe
+                  BYCKR_BINARY: dist-bin/byckr-windows-x64.exe
                   BYCKR_EXPECT_TARGET: windows-x64
               run: |
                   bun test tests/interop/windows-native-binary.test.js --timeout 120000 --parallel=1
@@ -102,7 +102,7 @@ jobs:
             - name: Verify exact Rust CLI and model-checked soak behavior
               shell: pwsh
               env:
-                  BYCKR_RUST_BINARY: dist-bin/fylo-windows-x64.exe
+                  BYCKR_RUST_BINARY: dist-bin/byckr-windows-x64.exe
               run: |
                   bun run rust:interop:cli
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -113,7 +113,7 @@ jobs:
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
               with:
                   name: windows-release-${{ github.sha }}
-                  path: dist-bin/fylo-windows-x64.exe
+                  path: dist-bin/byckr-windows-x64.exe
                   if-no-files-found: error
                   compression-level: 0
                   retention-days: 1
@@ -128,10 +128,10 @@ jobs:
                 include:
                     - os: macos-15
                       target: macos-arm64
-                      asset: fylo-macos-arm64
+                      asset: byckr-macos-arm64
                     - os: macos-15-intel
                       target: macos-x64
-                      asset: fylo-macos-x64
+                      asset: byckr-macos-x64
 
         steps:
             - name: Checkout
@@ -223,11 +223,11 @@ jobs:
                     - os: ubuntu-24.04
                       target: linux-x64
                       architecture: x64
-                      asset: fylo-linux-x64
+                      asset: byckr-linux-x64
                     - os: ubuntu-24.04-arm
                       target: linux-arm64
                       architecture: arm64
-                      asset: fylo-linux-arm64
+                      asset: byckr-linux-arm64
 
         steps:
             - name: Checkout
@@ -440,7 +440,7 @@ jobs:
             ANDROID_PLATFORM: android-35
             ANDROID_BUILD_TOOLS: 35.0.0
             ANDROID_SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
-            BYCKR_ANDROID_AVD: fylo-ci
+            BYCKR_ANDROID_AVD: byckr-ci
             BYCKR_GRADLE: ${{ github.workspace }}/bindings/mobile/android/gradlew
 
         steps:
@@ -725,12 +725,12 @@ jobs:
             - name: Verify portable release artifacts
               run: |
                   set -euo pipefail
-                  chmod +x release-assets/fylo-linux-x64
+                  chmod +x release-assets/byckr-linux-x64
                   bun ./scripts/verify-artifact-interchange.mjs \
-                    --binary release-assets/fylo-linux-x64 \
+                    --binary release-assets/byckr-linux-x64 \
                     --wasm target/wasm32-wasip1/release/byckr.wasm
                   bun ./scripts/verify-browser-wasm-host.mjs \
-                    --binary release-assets/fylo-linux-x64
+                    --binary release-assets/byckr-linux-x64
                   bun ./scripts/verify-browser-wasm-budgets.mjs \
                     --output target/wasm-budget-release.json
 
@@ -772,7 +772,7 @@ jobs:
                   cp dist-web/dedicated.js release-assets/dedicated.js
                   cp dist-web/byckr-index.wasm release-assets/byckr-index.wasm
                   cp dist-web/byckr-browser.wasm release-assets/byckr-browser.wasm
-                  cp target/wasm32-wasip1/release/byckr.wasm release-assets/fylo.wasm
+                  cp target/wasm32-wasip1/release/byckr.wasm release-assets/byckr.wasm
                   cp website/client/shared/assets/install.sh release-assets/install.sh
                   cp website/client/shared/assets/install.ps1 release-assets/install.ps1
 
@@ -785,7 +785,7 @@ jobs:
                   printf '{"version":"%s","commit":"%s"}\n' "$VERSION" "$GITHUB_SHA" > website/dist/web/site-version.json
                   mkdir -p "$RUNNER_TEMP/site"
                   checksum=$(bun scripts/web-artifact.mjs website/dist/web "$RUNNER_TEMP/site" | jq -r .checksum)
-                  zip_name="fylo-site-${VERSION}.zip"
+                  zip_name="byckr-site-${VERSION}.zip"
                   mv "$RUNNER_TEMP/site/$checksum.zip" "release-assets/$zip_name"
                   echo "$checksum  $zip_name" > "release-assets/$zip_name.sha256"
                   echo "$zip_name $checksum"
@@ -795,29 +795,17 @@ jobs:
               with:
                   path: .
                   format: spdx-json
-                  output-file: release-assets/fylo-${{ needs.version.outputs.version }}.spdx.json
-                  artifact-name: fylo-${{ needs.version.outputs.version }}.spdx.json
+                  output-file: release-assets/byckr-${{ needs.version.outputs.version }}.spdx.json
+                  artifact-name: byckr-${{ needs.version.outputs.version }}.spdx.json
                   upload-artifact: false
                   upload-release-assets: false
                   dependency-snapshot: false
                   syft-version: v1.49.0
 
-            - name: Add BYCKR-named copies of the release assets
+            - name: Write the checksum files the yckr dispatcher reads
               working-directory: release-assets
-              env:
-                  VERSION: ${{ needs.version.outputs.version }}
               run: |
                   set -euo pipefail
-                  # FYLO is now BYCKR. For the transition every fylo* asset is
-                  # also published under its byckr name, with the same bytes.
-                  for asset in fylo-* fylo.wasm; do
-                    case "$asset" in
-                      *.sha256) continue ;;
-                    esac
-                    cp "$asset" "byckr${asset#fylo}"
-                  done
-                  checksum=$(awk '{print $1}' "fylo-site-${VERSION}.zip.sha256")
-                  echo "$checksum  byckr-site-${VERSION}.zip" > "byckr-site-${VERSION}.zip.sha256"
                   # The yckr dispatcher downloads <asset>.sha256 beside each binary
                   # and compares the whole file, trimmed, with the SHA-256 in hex.
                   for binary in byckr-linux-arm64 byckr-linux-x64 byckr-macos-arm64 byckr-macos-x64 byckr-windows-x64.exe; do
@@ -853,19 +841,6 @@ jobs:
                   byckr-windows-x64.exe.sha256
                   byckr.wasm
                   dedicated.js
-                  fylo-${VERSION}.spdx.json
-                  byckr-browser.wasm
-                  byckr-explorer-${VERSION}.zip
-                  byckr-index.wasm
-                  fylo-linux-arm64
-                  fylo-linux-x64
-                  fylo-macos-arm64
-                  fylo-macos-x64
-                  fylo-site-${VERSION}.zip
-                  fylo-site-${VERSION}.zip.sha256
-                  byckr-web.mjs
-                  fylo-windows-x64.exe
-                  fylo.wasm
                   install.ps1
                   install.sh
                   shared.js
@@ -887,7 +862,7 @@ jobs:
               uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4.2.0
               with:
                   subject-path: release-assets/*
-                  sbom-path: release-assets/fylo-${{ needs.version.outputs.version }}.spdx.json
+                  sbom-path: release-assets/byckr-${{ needs.version.outputs.version }}.spdx.json
 
             - name: Verify generated attestations
               env:
@@ -974,7 +949,7 @@ jobs:
               run: |
                   set -euo pipefail
 
-                  marker="<!-- fylo-release-workflow:${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT} -->"
+                  marker="<!-- byckr-release-workflow:${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT} -->"
                   published=false
                   draft_requested=false
                   release_id=''

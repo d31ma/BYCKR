@@ -15,12 +15,12 @@ executes a remote installer or trusts a checksum fetched beside the binary. The 
 - NTFS junction and reparse-point rejection at document and recovery boundaries;
 - Windows metadata, durability, filesystem, collection-lock, raw-file, and version-recovery
   regressions;
-- a freshly compiled `fylo.exe` persisting and reading a document through the public machine
+- a freshly compiled `byckr.exe` persisting and reading a document through the public machine
   protocol.
 
 Do not skip or replace this job with a Linux result. A Windows artifact is releasable only after
 both native Windows matrix entries succeed. The Release workflow gives the executable its final
-`fylo-windows-x64.exe` name before testing, uploads the exact Windows Server 2022-tested bytes, and
+`byckr-windows-x64.exe` name before testing, uploads the exact Windows Server 2022-tested bytes, and
 packages that artifact without rebuilding it on Linux. Windows Server 2025 independently builds
 and tests the same source and final executable path as an additional compatibility gate.
 

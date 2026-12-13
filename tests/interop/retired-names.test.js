@@ -35,23 +35,20 @@ class RetiredNames {
     ]
 
     static STILL_TO_REMOVE = [
-        { prefix: '.github/', slice: 'N7', lines: 86 },
+        { prefix: '.github/', slice: 'N7', lines: 19 },
         { prefix: '.gitignore', slice: 'N4', lines: 1 },
         { prefix: 'CONTRIBUTING.md', slice: 'N2', lines: 20 },
-        { prefix: 'README.md', slice: 'N2', lines: 71 },
-        { prefix: 'api/', slice: 'N6', lines: 82 },
-        { prefix: 'bindings/', slice: 'N9', lines: 176 },
-        { prefix: 'clients/README.md', slice: 'N2', lines: 72 },
-        { prefix: 'clients/', slice: 'N9', lines: 291 },
-        { prefix: 'crates/', slice: 'N10', lines: 195 },
-        { prefix: 'docs/', slice: 'N2', lines: 68 },
-        { prefix: 'explorer/', slice: 'N7', lines: 175 },
+        { prefix: 'README.md', slice: 'N2', lines: 37 },
+        { prefix: 'api/', slice: 'N6', lines: 70 },
+        { prefix: 'crates/', slice: 'N10', lines: 160 },
+        { prefix: 'docs/', slice: 'N2', lines: 43 },
+        { prefix: 'explorer/', slice: 'N7', lines: 89 },
         { prefix: 'fuzz/', slice: 'N10', lines: 11 },
         { prefix: 'ops/', slice: 'N7', lines: 15 },
-        { prefix: 'scripts/', slice: 'N4', lines: 299 },
-        { prefix: 'src/', slice: 'N4', lines: 158 },
-        { prefix: 'tests/', slice: 'N4', lines: 1150 },
-        { prefix: 'website/', slice: 'N3', lines: 46 }
+        { prefix: 'scripts/', slice: 'N4', lines: 198 },
+        { prefix: 'src/', slice: 'N4', lines: 80 },
+        { prefix: 'tests/', slice: 'N4', lines: 783 },
+        { prefix: 'website/', slice: 'N3', lines: 33 }
     ]
 
     static hits() {

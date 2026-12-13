@@ -73,7 +73,7 @@ function awsFailure(action, bucket, key, result) {
 }
 
 async function readJsonObject(bucket, key, description, run = command) {
-    const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-s3-json-'))
+    const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-s3-json-'))
     try {
         const file = path.join(temporary, 'object.json')
         const result = await run(
@@ -104,7 +104,7 @@ async function readJsonObject(bucket, key, description, run = command) {
 }
 
 async function putJsonObject(bucket, key, value, condition, run = command) {
-    const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-s3-json-'))
+    const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-s3-json-'))
     try {
         const file = path.join(temporary, 'object.json')
         await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
@@ -866,7 +866,7 @@ async function main() {
     await assertConditionalS3Support()
     await verifyAmplifyHeaderPolicy(site)
     const currentKey = objectKey(config, siteName, 'state/current.json')
-    const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-amplify-release-'))
+    const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-amplify-release-'))
     let lease
     let operationError
     try {

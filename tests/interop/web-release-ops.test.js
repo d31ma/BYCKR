@@ -93,7 +93,7 @@ function memoryS3() {
 
 describe('web release operations', () => {
     test('creates checksum-addressed deterministic artifacts', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-artifact-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-test-'))
         try {
             const source = path.join(temporary, 'web')
             await mkdir(path.join(source, 'assets'), { recursive: true })
@@ -111,7 +111,7 @@ describe('web release operations', () => {
     })
 
     test('refuses symlinks in deployment artifacts', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-artifact-link-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-link-test-'))
         try {
             await writeFile(path.join(temporary, 'index.html'), 'Fylo')
             await symlink(path.join(temporary, 'index.html'), path.join(temporary, 'alias.html'))
@@ -124,7 +124,7 @@ describe('web release operations', () => {
     })
 
     test('refuses Dropbox conflict files in deployment artifacts', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-artifact-conflict-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-conflict-test-'))
         try {
             await writeFile(path.join(temporary, 'index.html'), 'Fylo')
             await writeFile(
@@ -140,7 +140,7 @@ describe('web release operations', () => {
     })
 
     test('web artifacts place the hostable site at the ZIP root', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-artifact-root-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-root-test-'))
         try {
             const source = path.join(temporary, 'web')
             await mkdir(path.join(source, 'shared', 'assets'), { recursive: true })
@@ -159,7 +159,7 @@ describe('web release operations', () => {
     })
 
     test('web artifacts exclude Tachyon build metadata but retain its runtime files', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-artifact-tachyon-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-tachyon-test-'))
         try {
             const source = path.join(temporary, 'web')
             await mkdir(path.join(source, '.tachyon', 'source-maps', 'nested'), {
@@ -767,7 +767,7 @@ describe('web release operations', () => {
     })
 
     test('fails before deployment when Amplify custom headers drift', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-amplify-policy-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-amplify-policy-test-'))
         try {
             const policy = path.join(temporary, 'headers.yml')
             const expected = "customHeaders:\n  - pattern: '**'\n"
@@ -802,7 +802,7 @@ describe('web release operations', () => {
     })
 
     test('accepts the same headers stored by Amplify as compact JSON', async () => {
-        const temporary = await mkdtemp(path.join(os.tmpdir(), 'fylo-amplify-policy-test-'))
+        const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-amplify-policy-test-'))
         try {
             const policy = path.join(temporary, 'headers.yml')
             await writeFile(
@@ -1065,7 +1065,7 @@ describe('web release operations', () => {
     })
 
     test('fails a site smoke check when the marker is absent', async () => {
-        const site = { origin: 'https://fylo.example', probes: [{ path: '/', contains: 'BYCKR' }] }
+        const site = { origin: 'https://byckr.example', probes: [{ path: '/', contains: 'BYCKR' }] }
         await expect(smokeSite(site, async () => new Response('wrong'))).rejects.toThrow(
             'expected marker'
         )
@@ -1073,7 +1073,7 @@ describe('web release operations', () => {
 
     test('fails a site smoke check when a required response header is absent or changed', async () => {
         const site = {
-            origin: 'https://fylo.example',
+            origin: 'https://byckr.example',
             requiredHeaders: {
                 'strict-transport-security': 'max-age=31536000',
                 'cache-control': 'no-cache, must-revalidate'
@@ -1318,8 +1318,8 @@ describe('web release operations', () => {
             delete: async (request) => stored.delete(keyFor(request)),
             keys: async () => [...stored.keys()].map((url) => new Request(url))
         }
-        const pageUrl = 'https://fylo.example/'
-        const runtimeUrl = 'https://fylo.example/shared/scripts/imports.js'
+        const pageUrl = 'https://byckr.example/'
+        const runtimeUrl = 'https://byckr.example/shared/scripts/imports.js'
         const networkBodies = new Map([
             [pageUrl, await Bun.file(path.join(root, 'website/dist/web/index.html')).text()],
             [
@@ -1350,7 +1350,7 @@ describe('web release operations', () => {
                 return new Response(networkBodies.get(keyFor(request)))
             },
             self: {
-                location: { origin: 'https://fylo.example' },
+                location: { origin: 'https://byckr.example' },
                 clients: { claim: async () => {} },
                 skipWaiting: async () => {},
                 addEventListener: (type, listener) => listeners.set(type, listener)

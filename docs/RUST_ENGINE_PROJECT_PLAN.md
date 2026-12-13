@@ -1012,7 +1012,7 @@ fylo-macos-arm64
 fylo-macos-x64
 fylo-windows-x64.exe
 fylo-browser-<CalVer>.tar.gz
-fylo-explorer-<CalVer>.zip
+byckr-explorer-<CalVer>.zip
 fylo-clients-<CalVer>.tar.gz
 byckr-<CalVer>.spdx.json
 byckr-<CalVer>.release-manifest.json
