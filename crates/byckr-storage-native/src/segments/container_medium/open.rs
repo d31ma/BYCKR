@@ -275,6 +275,26 @@ impl ContainerOpen {
         crate::container_file::lock_byte(&handle, byte, wait).map_err(ContainerMedium::error)
     }
 
+    /// Take `byte` exclusive through the writable open's lock handle,
+    /// waiting up to `wait`.
+    ///
+    /// # Errors
+    ///
+    /// Returns `EBUSY` when another holder keeps it past `wait`, or what
+    /// [`Self::writable`] returns.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn lock_byte_within(
+        &self,
+        byte: crate::LockByte,
+        wait: std::time::Duration,
+    ) -> Result<crate::ByteLockGuard, NativeStorageError> {
+        let handle = self
+            .writable()?
+            .lock_handle()
+            .map_err(ContainerMedium::error)?;
+        crate::container_file::lock_byte(&handle, byte, wait).map_err(ContainerMedium::error)
+    }
+
     /// Take `byte` exclusive without waiting, or `None` when another holder,
     /// in this process or another, has it.
     ///

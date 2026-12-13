@@ -529,28 +529,54 @@ drifts toward the front of the file. Space is returned to the disk two ways:
     (`LockByte::collection_checkpoint`). Its last turn byte is still below
     2⁶³. The holder of the writer byte takes it exclusive, without waiting,
     for the whole checkpoint, and lets it go when the checkpoint ends. Only
-    the holder of the writer byte checkpoints, so nobody else ever holds it.
+    the holder of the writer byte checkpoints, so nobody else ever holds it
+    exclusive. It waits up to 50 ms for it, because a waiter's probe may
+    hold it shared for a moment.
+  - **No collision.** A block number is a `u32`, so writer bytes fill
+    `4096` to `4096 + 2³² - 1`, compactor bytes the next 2³², and checkpoint
+    bytes the next 2³², up to `4096 + 3·2³² - 1` above `LOCK_RANGE_START`.
+    That is far below the first turn byte (2⁶⁰ above), and the lease,
+    allocation and probe bytes sit below 4096. No reserved byte is shared.
   - **Waiting.** A wait for a collection's writer byte (and its turn bytes)
-    that reaches its deadline tries the checkpoint byte shared. When another
+    that reaches its deadline probes the checkpoint byte: it tries it shared
+    without waiting and lets it go at once. Shared probes never conflict
+    with each other, so a probe never looks like a checkpoint to another
+    waiter, and the probe never stays held. On Windows the locks are
+    mandatory, but only for I/O on the locked range, and nothing reads or
+    writes these offsets, far past the end of the file. When another
     holder has it, the deadline moves to one busy timeout from now. So the
     busy timeout counts from the end of the checkpoint, not from the start
     of the wait. The whole wait never passes `CHECKPOINT_WAIT_FACTOR` (12)
     busy timeouts, 60 s by default, so a checkpoint that never ends, or a
-    writer byte that is never released, still ends in `EBUSY`.
+    writer byte that is never released, still ends in `EBUSY`. The `EBUSY`
+    text still names the lock byte and the whole time waited, extension
+    included. A disk that stalls longer (on 2026-12-12 ANVIL flushed for up
+    to 9 s before it dropped off USB) still gets an answer within the
+    ceiling.
   - **What does not change.** The checkpoint still runs completely under the
     writer byte, with the same flushes in the same order, so durability,
     crash recovery and the file format are as before. Nothing is written for
-    the byte. A crashed holder loses it with its other locks. An older BYCKR
-    neither takes nor reads it: it waits as before, and a newer waiter
-    behind an older holder waits as before.
+    the byte. A crashed holder loses it with its other locks.
+  - **Mixed versions.** An older BYCKR neither takes nor reads the byte. An
+    older waiter behind a newer holder waits exactly as before: its busy
+    timeout runs from the start of its wait, and it may still get `EBUSY`
+    during a slow checkpoint. A newer waiter behind an older holder never
+    sees the byte held, so it also waits as before. Only a newer waiter
+    behind a newer holder waits out the checkpoint.
   - **Tests.** `byte_range_lock::tests::checkpoint_wait` (the deadline moves
     only while the byte is held, ends at the ceiling, and ignores another
-    collection's byte), and
+    collection's byte, two waiters' probes do not extend each other and
+    leave nothing held, and a probe does not keep the holder from the byte),
+    and
     `segments::container_medium::tests::checkpoint_wait::a_writer_waits_for_a_writer_inside_a_slow_checkpoint`:
     a writer process is held inside its checkpoint at the
     `after-checkpoint-flush` failpoint (action `hold`) for five busy
     timeouts, and a second writer's put waits and succeeds. Before the
-    change it failed with `EBUSY` after one busy timeout. The `vdbx_root`
+    change it failed with `EBUSY` after one busy timeout.
+    `a_checkpoint_that_never_ends_still_ends_the_wait_with_ebusy` holds the
+    checkpoint past the ceiling with the same hook: the put fails with
+    `EBUSY` after at least 12 busy timeouts (3.6 s), and the text names
+    writer 0 and that wait. The `vdbx_root`
     test keeps the default 5 s: a slow checkpoint no longer counts against
     it.
 
