@@ -27,6 +27,11 @@ fn checkpoint_bytes_sit_past_every_compactor_byte() {
         LockByte::collection_checkpoint(u32::MAX).turn(3).offset() < 1 << 63,
         "the last turn byte still fits a signed 64-bit offset"
     );
+    assert!(
+        LockByte::collection_checkpoint(u32::MAX).offset()
+            < LockByte::collection_writer(0).turn(1).offset(),
+        "every checkpoint byte sits below every turn byte"
+    );
     assert_eq!(
         LockByte::collection_checkpoint(7).to_string(),
         "checkpoint 7"
@@ -50,9 +55,9 @@ fn a_waiter_keeps_waiting_while_the_holder_checkpoints() {
         drop(checkpoint);
         drop(writer);
     });
-    let waiter = ByteRangeLockFile::open(&path).expect("open");
+    let second = ByteRangeLockFile::open(&path).expect("open");
     let started = Instant::now();
-    let guard = waiter.lock(
+    let guard = second.lock(
         LockByte::collection_writer(BLOCK),
         LockMode::Exclusive,
         TIMEOUT,
@@ -109,6 +114,63 @@ fn a_held_writer_byte_without_a_checkpoint_times_out_on_time() {
     let waited = started.elapsed();
     assert_eq!(error.kind(), ErrorKind::TimedOut);
     assert!(waited < TIMEOUT * CHECKPOINT_WAIT_FACTOR, "{waited:?}");
+}
+
+#[test]
+fn probes_of_two_waiters_neither_extend_each_other_nor_stay_held() {
+    let (_dir, path) = database("brl-checkpoint-probes");
+    let holder = ByteRangeLockFile::open(&path).expect("open");
+    let _writer = holder
+        .try_lock(LockByte::collection_writer(BLOCK), LockMode::Exclusive)
+        .expect("lock")
+        .expect("free");
+    let waiters: Vec<_> = (0..2)
+        .map(|_| {
+            let path = path.clone();
+            thread::spawn(move || {
+                let file = ByteRangeLockFile::open(&path).expect("open");
+                let started = Instant::now();
+                let outcome = file.lock(
+                    LockByte::collection_writer(BLOCK),
+                    LockMode::Exclusive,
+                    TIMEOUT,
+                );
+                (outcome.map(drop), started.elapsed())
+            })
+        })
+        .collect();
+    for waiter in waiters {
+        let (outcome, waited) = waiter.join().expect("waiter");
+        assert_eq!(outcome.expect_err("held byte").kind(), ErrorKind::TimedOut);
+        assert!(waited < TIMEOUT * CHECKPOINT_WAIT_FACTOR, "{waited:?}");
+    }
+    let checkpoint = holder.try_lock(LockByte::collection_checkpoint(BLOCK), LockMode::Exclusive);
+    assert!(
+        checkpoint.expect("lock").is_some(),
+        "a probe left the byte held"
+    );
+}
+
+#[test]
+fn a_probe_holding_the_checkpoint_byte_does_not_keep_the_holder_from_it() {
+    let (_dir, path) = database("brl-checkpoint-probe-holder");
+    let probe = ByteRangeLockFile::open(&path)
+        .expect("open")
+        .try_lock(LockByte::collection_checkpoint(BLOCK), LockMode::Shared)
+        .expect("lock")
+        .expect("free");
+    let releaser = thread::spawn(move || {
+        thread::sleep(Duration::from_millis(5));
+        drop(probe);
+    });
+    let holder = ByteRangeLockFile::open(&path).expect("open");
+    let checkpoint = holder.lock(
+        LockByte::collection_checkpoint(BLOCK),
+        LockMode::Exclusive,
+        TIMEOUT,
+    );
+    releaser.join().expect("releaser");
+    assert!(checkpoint.is_ok(), "{checkpoint:?}");
 }
 
 #[test]

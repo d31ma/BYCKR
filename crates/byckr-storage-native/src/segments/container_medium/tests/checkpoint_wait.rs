@@ -8,9 +8,10 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use super::{ContainerMedium, put_into};
+use crate::byte_range_lock::CHECKPOINT_WAIT_FACTOR;
 use crate::{
     CollectionKind, ContainerFile, ContainerLeaseTiming, ContainerWriteOptions, FilesystemInfo,
-    NativeRoot, NativeWriteRoot,
+    NativeRoot, NativeStorageErrorCode, NativeWriteRoot,
 };
 
 const ROLE: &str = "BYCKR_CHECKPOINT_WAIT_ROLE";
@@ -96,6 +97,39 @@ fn a_writer_waits_for_a_writer_inside_a_slow_checkpoint() {
     passed(child);
     assert!(outcome.is_ok(), "after {waited:?}: {outcome:?}");
     assert!(waited >= BUSY_TIMEOUT, "{waited:?}");
+}
+
+#[test]
+fn a_checkpoint_that_never_ends_still_ends_the_wait_with_ebusy() {
+    let database = Database::create();
+    if !locks_qualified(&database.path()) {
+        return;
+    }
+    let mut child = spawn(&database);
+    wait_until_held(&database.0, &mut child);
+
+    set_options();
+    let writer = NativeWriteRoot::open(database.path()).unwrap();
+    let started = Instant::now();
+    let outcome = put_into(&writer, "items", 9_000);
+    let waited = started.elapsed();
+    std::fs::write(database.0.join(format!("{FAILPOINT}.release")), b"").unwrap();
+    passed(child);
+    let error = outcome.expect_err("the checkpoint never ended");
+    let ceiling = BUSY_TIMEOUT * CHECKPOINT_WAIT_FACTOR;
+    let text = error.to_string();
+    assert_eq!(error.code(), NativeStorageErrorCode::RootLocked, "{text}");
+    assert!(text.contains("lock byte writer 0"), "{text}");
+    assert!(reported_wait(&text) >= ceiling, "{text}");
+    assert!(waited >= ceiling, "{waited:?}");
+}
+
+/// The wait an `EBUSY` text reports, as in "after a wait of 3.6s".
+fn reported_wait(text: &str) -> Duration {
+    let after = text.split("after a wait of ").nth(1).unwrap();
+    let number = after.split(' ').next().unwrap();
+    let seconds = number.strip_suffix('s').unwrap();
+    Duration::from_secs_f64(seconds.parse().unwrap())
 }
 
 fn set_options() {
