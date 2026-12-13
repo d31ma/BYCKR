@@ -2,13 +2,13 @@ import { BrowserPath } from './browser-path.js'
 import { BrowserEventStream } from './browser-event-stream.js'
 
 /**
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {import('./types.js').BrowserEvent} BrowserEvent
  */
 
 export class BrowserEventBus {
     /**
-     * @param {FyloFilesystem} filesystem
+     * @param {ByckrFilesystem} filesystem
      * @param {(collection: string) => string} rootForCollection
      */
     constructor(filesystem, rootForCollection) {

@@ -1,6 +1,6 @@
-import { FyloWorkerRuntime, handleWorkerMessage } from './runtime.js'
+import { ByckrWorkerRuntime, handleWorkerMessage } from './runtime.js'
 
-const runtime = new FyloWorkerRuntime()
+const runtime = new ByckrWorkerRuntime()
 const sharedScope =
     /** @type {{ onconnect: ((event: MessageEvent & { ports: MessagePort[] }) => void) | null }} */ (
         /** @type {unknown} */ (globalThis)

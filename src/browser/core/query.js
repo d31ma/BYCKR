@@ -33,7 +33,7 @@ function numericValue(value) {
 }
 
 /**
- * FYLO's loose equality. Mirrors `loose_equal` in `crates/byckr-query/src/lib.rs`:
+ * BYCKR's loose equality. Mirrors `loose_equal` in `crates/byckr-query/src/lib.rs`:
  * arrays and objects never equal anything, a missing field equals only null,
  * and mixed scalars compare as numbers.
  * @param {unknown} actual
@@ -50,7 +50,7 @@ function looseEqual(actual, expected) {
 }
 
 /**
- * Browser-safe query evaluator for the FYLO browser core.
+ * Browser-safe query evaluator for the BYCKR browser core.
  *
  * This mirrors `FilesystemQueryEngine` without importing the server Cipher
  * module. Browser encryption is intentionally not wired here yet; exact-match

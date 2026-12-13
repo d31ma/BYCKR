@@ -2,7 +2,7 @@ import TTID from '../vendor/ttid.mjs'
 import { shardOf } from '../../core/shard.js'
 import { copySafeJson, safeRecord } from '../../query/safe-record.js'
 import { CollectionNotFoundError, validateCollectionName } from '../../core/collection.js'
-import { FyloQueryPlanner } from '../../query/planner.js'
+import { ByckrQueryPlanner } from '../../query/planner.js'
 import { runInLane } from './filesystem.js'
 import { BrowserDocuments } from './documents.js'
 import { MetadataRecord } from './metadata-record.js'
@@ -115,7 +115,7 @@ function groupJoinedDocs(join, docs) {
 
 /**
  * @typedef {import('./types.js').TTID} TTIDValue
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {import('./types.js').BrowserCoreOptions} BrowserCoreOptions
  * @typedef {import('./types.js').BrowserEvent} BrowserEvent
  * @typedef {import('../../query/types.js').StoreJoin<Record<string, any>, Record<string, any>>} StoreJoin
@@ -170,7 +170,7 @@ function explicitDocumentEntry(value) {
 }
 
 /**
- * FYLO's browser-targeted core. It preserves the server storage layout over a
+ * BYCKR's browser-targeted core. It preserves the server storage layout over a
  * host-agnostic filesystem:
  *
  * `.collections/<collection>/docs/<bucket>/<id>.json`
@@ -183,7 +183,7 @@ function explicitDocumentEntry(value) {
  */
 export class BrowserCore {
     static MAX_WORD_FIELDS = 16
-    planner = new FyloQueryPlanner()
+    planner = new ByckrQueryPlanner()
     /**
      * @param {BrowserCoreOptions} options
      */
@@ -1041,7 +1041,7 @@ export class BrowserCore {
         }
     }
 
-    /** @param {ReturnType<FyloQueryPlanner['prepare']>} plan */
+    /** @param {ReturnType<ByckrQueryPlanner['prepare']>} plan */
     async executeSqlPlan(plan) {
         const operation = plan.operation
         const parsed = /** @type {any} */ (structuredClone(plan.ast))

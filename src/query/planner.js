@@ -34,7 +34,7 @@ function accessPaths(query) {
  * prepared statement to be reused even when legacy execution paths remove
  * collection routing fields from their working copy.
  */
-export class FyloQueryPlanner {
+export class ByckrQueryPlanner {
     /** @param {string} input */
     prepare(input) {
         if (typeof input !== 'string' || input.trim().length === 0) {
@@ -65,7 +65,7 @@ export class FyloQueryPlanner {
         })
     }
 
-    /** @param {ReturnType<FyloQueryPlanner['prepare']>} plan */
+    /** @param {ReturnType<ByckrQueryPlanner['prepare']>} plan */
     describe(plan) {
         return {
             operation: plan.operation,
@@ -76,11 +76,11 @@ export class FyloQueryPlanner {
     }
 }
 
-export class FyloPreparedStatement {
+export class ByckrPreparedStatement {
     /**
-     * @param {FyloQueryPlanner} planner
-     * @param {ReturnType<FyloQueryPlanner['prepare']>} plan
-     * @param {(plan: ReturnType<FyloQueryPlanner['prepare']>) => Promise<unknown>} execute
+     * @param {ByckrQueryPlanner} planner
+     * @param {ReturnType<ByckrQueryPlanner['prepare']>} plan
+     * @param {(plan: ReturnType<ByckrQueryPlanner['prepare']>) => Promise<unknown>} execute
      */
     constructor(planner, plan, execute) {
         this.planner = planner

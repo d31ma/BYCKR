@@ -4,11 +4,11 @@ import { copySafeJson, safeRecord } from '../../query/safe-record.js'
 import { BrowserPath } from './browser-path.js'
 import { MetadataRecord } from './metadata-record.js'
 
-/** @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem */
+/** @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem */
 
 export class BrowserMetadataStore {
     /**
-     * @param {FyloFilesystem} fs
+     * @param {ByckrFilesystem} fs
      * @param {(collection: string) => string} collectionRoot
      */
     constructor(fs, collectionRoot) {

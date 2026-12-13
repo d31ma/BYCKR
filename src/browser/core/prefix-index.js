@@ -14,7 +14,7 @@ import { WordText } from './word-text.js'
  *
  * @typedef {import('../../types/vendor.js').TTID} TTIDValue
  * @typedef {import('../../query/types.js').Operand} Operand
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  */
 
 const LOCAL_FS_FORMAT = 'fylo.local-fs.index.v1'
@@ -487,7 +487,7 @@ function parseWalMutation(line) {
 }
 
 /**
- * @param {FyloFilesystem} fs
+ * @param {ByckrFilesystem} fs
  * @param {string} path
  * @returns {Promise<string>}
  */
@@ -497,7 +497,7 @@ async function readTextIfExists(fs, path) {
 }
 
 /**
- * @param {FyloFilesystem} fs
+ * @param {ByckrFilesystem} fs
  * @param {string} path
  * @param {string} data
  * @returns {Promise<void>}
@@ -508,16 +508,16 @@ async function writeIfMissing(fs, path, data) {
 }
 
 /**
- * Browser/browser port of FYLO's local-filesystem prefix index. Stores the same
+ * Browser/browser port of BYCKR's local-filesystem prefix index. Stores the same
  * compact zero-payload key format on disk so a future migration tool can move
  * collections between server and browser deployments unchanged.
  *
- * Composes over any `FyloFilesystem`. Used by `BrowserCore` to satisfy the
+ * Composes over any `ByckrFilesystem`. Used by `BrowserCore` to satisfy the
  * prefix-index shape that `BrowserQueryEngine` calls into.
  */
 export class BrowserPrefixIndex {
     /**
-     * @param {FyloFilesystem} fs
+     * @param {ByckrFilesystem} fs
      * @param {(collection: string) => string} rootForCollection
      * @param {{ indexScannerFactory?: { ready(): Promise<void>, create(): Promise<{ loadSnapshot(snapshot: Uint8Array): void | Promise<void>, scanQueries(queries: Array<{ prefix: string, range?: { op: '$gt' | '$gte' | '$lt' | '$lte', value: string } }>): string[] | Promise<string[]>, close?(): void | Promise<void> }> } }} [options]
      */

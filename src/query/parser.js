@@ -64,7 +64,7 @@ const TokenType = {
  * @typedef {StoreQuery} StoreDelete
  */
 /**
- * Tokenizes the supported FYLO SQL subset into parser tokens.
+ * Tokenizes the supported BYCKR SQL subset into parser tokens.
  */
 /**
  * Punctuation and single-character operators, keyed by their character.
@@ -234,7 +234,7 @@ class SQLLexer {
     }
 
     /**
-     * Reads an identifier, folding dot notation for nested fields into FYLO's
+     * Reads an identifier, folding dot notation for nested fields into BYCKR's
      * slash paths (`address.city` → `address/city`).
      * @param {number} position
      * @returns {Token}
@@ -279,7 +279,7 @@ class SQLLexer {
 }
 // SQL Parser
 /**
- * Recursive-descent parser for FYLO's SQL subset.
+ * Recursive-descent parser for BYCKR's SQL subset.
  */
 class SQLParser {
     /** @type {Token[]} */
@@ -648,12 +648,12 @@ class SQLParser {
     }
 }
 /**
- * Converts supported SQL statements into FYLO's structured query objects and
+ * Converts supported SQL statements into BYCKR's structured query objects and
  * exposes fluent builders for query construction.
  */
 export class Parser {
     /**
-     * Parses a SQL statement into FYLO's structured query AST.
+     * Parses a SQL statement into BYCKR's structured query AST.
      * @param {string} sql
      * @returns {StoreQuery | StoreJoin | StoreInsert | StoreUpdate | StoreDelete | { $collection: string }}
      */
@@ -699,7 +699,7 @@ export class Parser {
     }
 }
 /**
- * Fluent builder for FYLO SELECT-style query objects.
+ * Fluent builder for BYCKR SELECT-style query objects.
  */
 export class QueryBuilder {
     /** @type {string} */
@@ -813,7 +813,7 @@ export class QueryBuilder {
     }
 }
 /**
- * Fluent builder for FYLO join query objects.
+ * Fluent builder for BYCKR join query objects.
  */
 export class JoinBuilder {
     /** @type {Partial<StoreJoin>} */

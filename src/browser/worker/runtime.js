@@ -11,10 +11,10 @@ import { createWasmIndexScannerFactory } from '../wasm/index-scanner.js'
  */
 
 /**
- * Worker-side multiplexer. One browser worker can host many FYLO namespaces,
+ * Worker-side multiplexer. One browser worker can host many BYCKR namespaces,
  * each with its own filesystem/core instance.
  */
-export class FyloWorkerRuntime {
+export class ByckrWorkerRuntime {
     constructor() {
         /** @type {Map<string, BrowserCore>} */
         this.cores = new Map()
@@ -90,7 +90,7 @@ export class FyloWorkerRuntime {
             return
         }
         const request = envelope.request
-        if (!request) throw new Error('FYLO worker request envelope is missing request')
+        if (!request) throw new Error('BYCKR worker request envelope is missing request')
         const response = await runBrowserRequest(await this.readyCore(envelope), request)
         this.post(port, { id: envelope.id, ...response })
     }
@@ -116,7 +116,7 @@ export class FyloWorkerRuntime {
      */
     async subscribe(port, envelope) {
         const collection = envelope.collection
-        if (!collection) throw new Error('FYLO worker subscribe requires collection')
+        if (!collection) throw new Error('BYCKR worker subscribe requires collection')
         const key = `${this.coreKey(envelope)}:${collection}`
         let ports = this.subscriptions.get(key)
         if (!ports) {
@@ -184,7 +184,7 @@ export class FyloWorkerRuntime {
 }
 
 /**
- * @param {FyloWorkerRuntime} runtime
+ * @param {ByckrWorkerRuntime} runtime
  * @param {MessagePort | { postMessage: (message: any) => void }} port
  * @param {unknown} message
  * @returns {Promise<void>}

@@ -8,13 +8,13 @@ import { Cipher } from '../security/cipher.js'
 const ENCRYPTED_FIELD_OPS = ['$ne', '$gt', '$gte', '$lt', '$lte', '$like', '$contains']
 
 /**
- * Utility helpers for explaining which prefix-index expressions a FYLO query
+ * Utility helpers for explaining which prefix-index expressions a BYCKR query
  * can use. This is primarily diagnostic/admin-facing; execution happens in
  * the storage query engine.
  */
 export class Query {
     /**
-     * Builds diagnostic prefix-index expressions that can satisfy a structured FYLO query.
+     * Builds diagnostic prefix-index expressions that can satisfy a structured BYCKR query.
      * @param {string} collection
      * @param {StoreQuery} query
      * @returns {Promise<string[]>}

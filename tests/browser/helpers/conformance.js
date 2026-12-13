@@ -40,7 +40,7 @@ async function collectDeleted(fylo, collection, query = {}) {
 }
 
 /**
- * Runs the browser runtime contract against any FYLO-compatible runtime.
+ * Runs the browser runtime contract against any BYCKR-compatible runtime.
  *
  * The suite intentionally verifies public behavior only. It does not assume a
  * specific storage layout, index strategy, or concrete browser implementation.

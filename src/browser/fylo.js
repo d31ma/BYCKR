@@ -7,7 +7,7 @@ import { BrowserFeatureGuard } from './core/browser-feature-guard.js'
 import { BrowserProtocolError } from './core/browser-protocol-error.js'
 
 /**
- * @typedef {import('./core/filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./core/filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {import('./core/types.js').BrowserRequest} BrowserRequest
  * @typedef {import('./core/types.js').BrowserCoreOptions} BrowserCoreOptions
  * @typedef {import('./worker/client.js').FyloWorkerClient} FyloWorkerClient
@@ -62,7 +62,7 @@ function browserMetadataPutOperation(write, writeMetadata) {
 }
 
 /**
- * Browser-facing FYLO runtime backed by OPFS or an injected VFS.
+ * Browser-facing BYCKR runtime backed by OPFS or an injected VFS.
  */
 export class FyloBrowser {
     /** @type {BrowserCore | null} */
@@ -70,7 +70,7 @@ export class FyloBrowser {
     /** @type {FyloWorkerClient | null} */
     worker
     /**
-     * @param {{ fs?: FyloFilesystem, storage?: import('./storage.js').BrowserStorage, namespace?: string, root?: string, worker?: boolean, worm?: BrowserCoreOptions['worm'], wasm?: true | { url?: string | URL, module?: WebAssembly.Module } }=} options
+     * @param {{ fs?: ByckrFilesystem, storage?: import('./storage.js').BrowserStorage, namespace?: string, root?: string, worker?: boolean, worm?: BrowserCoreOptions['worm'], wasm?: true | { url?: string | URL, module?: WebAssembly.Module } }=} options
      */
     constructor(options = {}) {
         BrowserFeatureGuard.requirePlainClientOptions(options)
@@ -217,7 +217,7 @@ export class FyloBrowser {
      */
     async dispatch(request) {
         if (this.worker) return await this.worker.request(request)
-        if (!this.core) throw new Error('FYLO browser runtime is not initialised')
+        if (!this.core) throw new Error('BYCKR browser runtime is not initialised')
         const response = await runBrowserRequest(this.core, request)
         if (!response.ok) throw BrowserProtocolError.from(response.error)
         return response.result
@@ -428,7 +428,7 @@ export class FyloBrowser {
      */
     subscribe(collection, listener) {
         if (this.worker) return this.worker.subscribe(collection, listener)
-        if (!this.core) throw new Error('FYLO browser runtime is not initialised')
+        if (!this.core) throw new Error('BYCKR browser runtime is not initialised')
         return this.core.subscribe(collection, listener)
     }
 }

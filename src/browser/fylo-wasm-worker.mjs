@@ -1,4 +1,4 @@
-// The Worker that owns a FYLO root in a browser.
+// The Worker that owns a BYCKR root in a browser.
 //
 // Two things have to be true before the engine may touch storage, and both are
 // the host's job rather than the module's:

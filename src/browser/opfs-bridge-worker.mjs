@@ -310,7 +310,7 @@ async function renameFile(context, source, from, to) {
         return
     }
     // No `move`: copy then unlink. Not atomic, which is why an interrupted
-    // write is recovered by FYLO's transaction journal rather than by the
+    // write is recovered by BYCKR's transaction journal rather than by the
     // filesystem.
     const bytes = new Uint8Array(await (await source.getFile()).arrayBuffer())
     const target = await parent.getFileHandle(name, { create: true })
@@ -330,7 +330,7 @@ async function renameFile(context, source, from, to) {
  * Rename a directory the way POSIX `rename(2)` does: onto nothing, or onto an
  * empty directory it replaces. Not every engine can `move` a directory
  * handle, so the fallback copies the tree and removes the source, which is
- * not atomic; FYLO's journals recover an interrupted one, as for files.
+ * not atomic; BYCKR's journals recover an interrupted one, as for files.
  */
 async function renameDirectory(context, origin, to) {
     const source = await origin.parent.getDirectoryHandle(origin.name)

@@ -1,5 +1,5 @@
 /**
- * Runtime-neutral contracts for FYLO's browser-targeted browser seam.
+ * Runtime-neutral contracts for BYCKR's browser-targeted browser seam.
  *
  * The current implementation is a JavaScript reference core. Its public shape
  * is intentionally narrow so a future browser module can replace the
@@ -53,7 +53,7 @@
 
 /**
  * @typedef {object} BrowserCoreOptions
- * @property {import('./filesystem.js').FyloFilesystem} fs
+ * @property {import('./filesystem.js').ByckrFilesystem} fs
  * @property {string=} root
  * @property {{ mode?: BrowserWormMode }=} worm
  * @property {{ ready(): Promise<void>, create(): Promise<{ loadSnapshot(snapshot: Uint8Array): void | Promise<void>, scanQueries(queries: Array<{ prefix: string, range?: { op: '$gt' | '$gte' | '$lt' | '$lte', value: string } }>): string[] | Promise<string[]>, close?(): void | Promise<void> }> }=} indexScannerFactory

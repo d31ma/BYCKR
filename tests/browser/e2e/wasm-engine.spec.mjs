@@ -2,7 +2,7 @@ import { expect, test } from './browser-test.mjs'
 import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
-test('runs the FYLO engine over real OPFS in a worker', async ({ page }, testInfo) => {
+test('runs the BYCKR engine over real OPFS in a worker', async ({ page }, testInfo) => {
     await page.goto('/tests/browser/fixtures/wasm-engine.html', { waitUntil: 'domcontentloaded' })
     await expect(
         page.locator('[data-status="passed"], [data-status="failed"], [data-status="unsupported"]')

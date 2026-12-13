@@ -1,7 +1,7 @@
 import { BrowserPath } from './core/browser-path.js'
 
 /**
- * @typedef {import('./core/filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./core/filesystem.js').ByckrFilesystem} ByckrFilesystem
  */
 
 const ENCODER = new TextEncoder()
@@ -32,9 +32,9 @@ function isNotFound(error) {
 }
 
 /**
- * OPFS-backed implementation of `FyloFilesystem`.
+ * OPFS-backed implementation of `ByckrFilesystem`.
  *
- * The layout is one OPFS file per FYLO document/index/journal file. It does not
+ * The layout is one OPFS file per BYCKR document/index/journal file. It does not
  * serialize a whole collection into one blob.
  */
 export class OpfsFilesystem {

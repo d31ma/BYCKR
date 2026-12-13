@@ -907,7 +907,7 @@ test.describe('large data', () => {
         test.setTimeout(300_000)
         const root = browserRoot('large-document')
         // Multi-byte text, so a byte-level truncation or re-encoding shows.
-        const unit = 'FYLO ✓ ünïcødé — 🚀 durable\n'
+        const unit = 'BYCKR ✓ ünïcødé — 🚀 durable\n'
         const text = unit.repeat(Math.floor(960_000 / Buffer.byteLength(unit)))
         const big = { kind: 'big', text, tail: 'end' }
         let nested = { leaf: 'bottom', values: [1, 2.5, -3, true, null, 'x'] }

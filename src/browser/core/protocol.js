@@ -2,7 +2,6 @@ import '../../core/extensions.js'
 import { safeRecord } from '../../query/safe-record.js'
 
 export const BYCKR_BROWSER_PROTOCOL_VERSION = 1
-export const FYLO_BROWSER_PROTOCOL_VERSION = BYCKR_BROWSER_PROTOCOL_VERSION
 
 /**
  * @typedef {import('./types.js').BrowserRequest} BrowserRequest
@@ -27,7 +26,7 @@ export function isRecord(value) {
 export function requireString(request, field) {
     const value = request[field]
     if (typeof value !== 'string' || value.trim().length === 0) {
-        throw new Error(`FYLO browser request field "${String(field)}" must be a non-empty string`)
+        throw new Error(`BYCKR browser request field "${String(field)}" must be a non-empty string`)
     }
     return value
 }
@@ -40,7 +39,7 @@ export function requireString(request, field) {
 export function requireObject(request, field) {
     const value = request[field]
     if (!isRecord(value)) {
-        throw new Error(`FYLO browser request field "${String(field)}" must be an object`)
+        throw new Error(`BYCKR browser request field "${String(field)}" must be an object`)
     }
     return value
 }
@@ -53,7 +52,7 @@ export function requireObject(request, field) {
 export function requireObjectArray(request, field) {
     const value = request[field]
     if (!Array.isArray(value) || value.some((item) => !isRecord(item))) {
-        throw new Error(`FYLO browser request field "${String(field)}" must be an array of objects`)
+        throw new Error(`BYCKR browser request field "${String(field)}" must be an array of objects`)
     }
     return /** @type {Record<string, any>[]} */ (value)
 }
@@ -221,7 +220,7 @@ const BROWSER_OPERATIONS = {
 }
 
 /**
- * Executes one protocol operation against any object implementing FYLO's
+ * Executes one protocol operation against any object implementing BYCKR's
  * browser-safe method surface.
  *
  * @param {any} fylo
@@ -229,9 +228,9 @@ const BROWSER_OPERATIONS = {
  * @returns {Promise<unknown>}
  */
 export async function executeBrowserOperation(fylo, request) {
-    if (!isBrowserRequest(request)) throw new Error('FYLO browser request body must be an object')
+    if (!isBrowserRequest(request)) throw new Error('BYCKR browser request body must be an object')
     const operation = BROWSER_OPERATIONS[request.op]
-    if (!operation) throw new Error(`Unsupported FYLO browser operation: ${request.op}`)
+    if (!operation) throw new Error(`Unsupported BYCKR browser operation: ${request.op}`)
     return await operation(fylo, request)
 }
 

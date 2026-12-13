@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
 import { BrowserCore } from '../../src/browser/core/engine.js'
 
-// FYLO's loose equality, which the native engine defines: a missing field
+// BYCKR's loose equality, which the native engine defines: a missing field
 // equals only null, arrays and objects never equal a scalar, and mixed scalars
 // compare as finite numbers.
 const scalarNumber = (value) => {

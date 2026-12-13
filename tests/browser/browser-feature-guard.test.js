@@ -43,7 +43,7 @@ describe('browser engine fails closed on features it does not implement', () => 
         const creating = fylo.collection('vault').create({ $encrypted: ['ssn'] })
 
         await expect(creating).rejects.toThrow(
-            'The FYLO browser engine does not support encryption ($encrypted); nothing was stored'
+            'The BYCKR browser engine does not support encryption ($encrypted); nothing was stored'
         )
     })
 

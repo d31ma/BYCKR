@@ -5,7 +5,7 @@ import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem
 import { BrowserCore } from '../../src/browser/core/engine.js'
 
 describe('BrowserDocuments through BrowserCore', () => {
-    test('uses FYLO per-document layout and keeps active document bodies pure', async () => {
+    test('uses BYCKR per-document layout and keeps active document bodies pure', async () => {
         const fs = createMemoryFilesystem()
         const fylo = new BrowserCore({ fs, root: '/' })
         await fylo['users'].create()
@@ -59,7 +59,7 @@ describe('BrowserDocuments through BrowserCore', () => {
         await fs.writeText(path, '["not","a","document"]')
 
         await expect(fylo['users'].get(id).once()).rejects.toThrow(
-            'FYLO document body must be a JSON object'
+            'BYCKR document body must be a JSON object'
         )
     })
 

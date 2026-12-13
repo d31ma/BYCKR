@@ -1,6 +1,6 @@
-import { FyloWorkerRuntime, handleWorkerMessage } from './runtime.js'
+import { ByckrWorkerRuntime, handleWorkerMessage } from './runtime.js'
 
-const runtime = new FyloWorkerRuntime()
+const runtime = new ByckrWorkerRuntime()
 const workerScope =
     /** @type {{ onmessage: ((message: MessageEvent) => void) | null, postMessage: (message: any) => void }} */ (
         /** @type {unknown} */ (globalThis)

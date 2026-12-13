@@ -3,7 +3,7 @@ import { BrowserPrefixIndexCodec } from '../../src/browser/core/prefix-index.js'
 
 const id = '4UUB1111111'
 
-describe('FYLO browser parity guardrails', () => {
+describe('BYCKR browser parity guardrails', () => {
     test('prefix-index entries are deterministic across supported document shapes', async () => {
         const docs = [
             {

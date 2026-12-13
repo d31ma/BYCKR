@@ -30,7 +30,7 @@ export function normalizeBrowserStorage(storage) {
 /**
  * @param {NormalizedBrowserStorage} storage
  * @param {string} namespace
- * @returns {import('./core/filesystem.js').FyloFilesystem}
+ * @returns {import('./core/filesystem.js').ByckrFilesystem}
  */
 export function createBrowserFilesystem(storage, namespace) {
     if (storage.type === 'memory') return createMemoryFilesystem()

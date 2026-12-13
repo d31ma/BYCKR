@@ -1,7 +1,7 @@
 import { BrowserPath } from './browser-path.js'
 
 /**
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {import('./types.js').BrowserEvent} BrowserEvent
  * @typedef {import('./browser-event-bus.js').BrowserEventBus} BrowserEventBus
  * @typedef {import('./documents.js').BrowserDocuments} BrowserDocuments
@@ -29,7 +29,7 @@ export class BrowserNativeChangeSync {
     static BUSY_CODE = 'ENATIVE_CONCURRENT_WRITE'
 
     /**
-     * @param {FyloFilesystem} filesystem
+     * @param {ByckrFilesystem} filesystem
      * @param {string} root
      * @param {BrowserEventBus} events
      * @param {BrowserDocuments} documents

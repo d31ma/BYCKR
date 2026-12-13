@@ -41,7 +41,7 @@ function normalizeOptions(options = {}) {
 }
 
 /**
- * Root-level ergonomic FYLO browser client. Collection names are exposed directly
+ * Root-level ergonomic BYCKR browser client. Collection names are exposed directly
  * on the instance (`fylo.users.put(...)`) while reserved helper names remain
  * available on the root.
  */

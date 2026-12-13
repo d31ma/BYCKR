@@ -111,7 +111,7 @@ try {
     if (answer.error) {
         // A page that is not cross-origin isolated cannot build the
         // synchronous directory bridge OPFS requires. That is a browser
-        // constraint, not a FYLO defect, so it is reported rather than failed.
+        // constraint, not a BYCKR defect, so it is reported rather than failed.
         evidence.status = /directory bridge/.test(answer.error) ? 'unsupported' : 'failed'
         evidence.reason = answer.error
     } else {

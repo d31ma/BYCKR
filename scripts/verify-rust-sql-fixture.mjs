@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { Parser } from '../src/query/parser.js'
-import { FyloQueryPlanner } from '../src/query/planner.js'
+import { ByckrQueryPlanner } from '../src/query/planner.js'
 
 const fixture = JSON.parse(
     await readFile(new URL('../tests/fixtures/rust-sql-v1.json', import.meta.url), 'utf8')
@@ -14,7 +14,7 @@ if (
     throw new Error('Unsupported Rust SQL compatibility fixture')
 }
 
-const planner = new FyloQueryPlanner()
+const planner = new ByckrQueryPlanner()
 for (const testCase of fixture.astCases) {
     const actual = Parser.parse(testCase.sql)
     if (JSON.stringify(actual) !== JSON.stringify(testCase.expected)) {

@@ -3,7 +3,7 @@ import path from 'node:path'
 
 // node:fs-backed stand-in for the W3C FileSystemDirectoryHandle surface the
 // FSA adapter uses, so the real FsaFilesystem can be exercised against a real
-// on-disk FYLO root without a browser. Error semantics mirror the spec:
+// on-disk BYCKR root without a browser. Error semantics mirror the spec:
 // missing entry → NotFoundError, wrong kind → TypeMismatchError.
 function notFound() {
     const error = new Error('A requested file or directory could not be found')

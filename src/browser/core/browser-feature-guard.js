@@ -61,7 +61,7 @@ export class BrowserFeatureGuard {
     static #rejectOtherKind(kind) {
         if (kind === undefined || kind === BrowserFeatureGuard.DOCUMENT_KIND) return
         throw BrowserFeatureGuard.#unsupported(
-            `The FYLO browser engine stores document collections only; kind "${String(kind)}" (file buckets) needs the native engine`
+            `The BYCKR browser engine stores document collections only; kind "${String(kind)}" (file buckets) needs the native engine`
         )
     }
 
@@ -69,7 +69,7 @@ export class BrowserFeatureGuard {
     static #rejectSchema(record) {
         if (!Object.hasOwn(record, 'schema')) return
         throw BrowserFeatureGuard.#unsupported(
-            'The FYLO browser engine does not support collection schemas; use the native engine for schema validation'
+            'The BYCKR browser engine does not support collection schemas; use the native engine for schema validation'
         )
     }
 
@@ -80,7 +80,7 @@ export class BrowserFeatureGuard {
         )
         if (requested.length === 0) return
         throw BrowserFeatureGuard.#unsupported(
-            `The FYLO browser engine does not support encryption (${requested.join(', ')}); nothing was stored`
+            `The BYCKR browser engine does not support encryption (${requested.join(', ')}); nothing was stored`
         )
     }
 
@@ -98,7 +98,7 @@ export class BrowserFeatureGuard {
     static #rejectBinary(value) {
         if (!BrowserFeatureGuard.#isBinary(value)) return
         throw BrowserFeatureGuard.#unsupported(
-            'The FYLO browser engine does not store Blob, File, or URL values; document collections take plain objects'
+            'The BYCKR browser engine does not store Blob, File, or URL values; document collections take plain objects'
         )
     }
 

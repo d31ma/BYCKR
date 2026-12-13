@@ -1,7 +1,7 @@
 import { safeRecord } from './safe-record.js'
 
 /**
- * PostgREST-style filter grammar → FYLO query translation.
+ * PostgREST-style filter grammar → BYCKR query translation.
  *
  * Parses the `field=op.value` search syntax (`role=eq.admin&age=gte.30`) into
  * a `findDocs`-shaped query. Operators: `eq ne gt gte lt lte like contains`,
@@ -17,7 +17,7 @@ import { safeRecord } from './safe-record.js'
 export function queryFromSearch(search) {
     /** @type {Record<string, any>} */
     const query = {}
-    // PostgREST semantics: every filter must hold (AND). FYLO ORs the entries
+    // PostgREST semantics: every filter must hold (AND). BYCKR ORs the entries
     // of $ops and ANDs the keys within one entry, so all filters merge into a
     // single entry; repeating a field merges its operators (age=gte.18&age=lt.30).
     /** @type {Record<string, any>} */

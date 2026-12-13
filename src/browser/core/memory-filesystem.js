@@ -1,7 +1,7 @@
 import { BrowserPath } from './browser-path.js'
 
 /**
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  */
 
 const ENCODER = new TextEncoder()
@@ -40,7 +40,7 @@ function notDirectory(path) {
 }
 
 /**
- * In-memory `FyloFilesystem` implementation used by tests, SSR, and the
+ * In-memory `ByckrFilesystem` implementation used by tests, SSR, and the
  * worker-less fallback path. Mirrors the POSIX semantics the browser core relies
  * on without leaking any node:fs or Bun-specific surface.
  *
@@ -48,7 +48,7 @@ function notDirectory(path) {
  * absolute-style path. Directories are tracked in a separate Set so empty
  * directories and parent traversal work.
  *
- * @implements {FyloFilesystem}
+ * @implements {ByckrFilesystem}
  */
 export class MemoryFilesystem {
     constructor() {

@@ -8,7 +8,7 @@ import { BrowserProtocolError } from '../core/browser-protocol-error.js'
  */
 
 /**
- * @typedef {object} FyloWorkerClientOptions
+ * @typedef {object} ByckrWorkerClientOptions
  * @property {string} namespace
  * @property {import('../storage.js').BrowserStorage} storage
  * @property {string=} instanceId
@@ -20,7 +20,7 @@ import { BrowserProtocolError } from '../core/browser-protocol-error.js'
 export class FyloWorkerClient {
     /**
      * @param {MessagePort | Worker} port
-     * @param {FyloWorkerClientOptions} options
+     * @param {ByckrWorkerClientOptions} options
      */
     constructor(port, options) {
         this.port = port
@@ -54,7 +54,7 @@ export class FyloWorkerClient {
         if (envelope.ok === false) {
             pending.reject(
                 BrowserProtocolError.from(
-                    envelope.error ?? { message: 'FYLO worker request failed' }
+                    envelope.error ?? { message: 'BYCKR worker request failed' }
                 )
             )
             return
@@ -150,7 +150,7 @@ export class FyloWorkerClient {
 }
 
 /**
- * @param {FyloWorkerClientOptions} options
+ * @param {ByckrWorkerClientOptions} options
  * @returns {FyloWorkerClient}
  */
 export function createWorkerClient(options) {
@@ -165,7 +165,7 @@ export function createWorkerClient(options) {
         const worker = new Worker(siblingAssetUrl('./dedicated.js'), { type: 'module' })
         return new FyloWorkerClient(worker, options)
     }
-    throw new Error('FYLO browser workers are not available in this runtime')
+    throw new Error('BYCKR browser workers are not available in this runtime')
 }
 
 /** @param {string} path @returns {URL} */

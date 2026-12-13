@@ -1,8 +1,8 @@
 /**
- * Host-agnostic filesystem contract for FYLO's browser-targeted runtime.
+ * Host-agnostic filesystem contract for BYCKR's browser-targeted runtime.
  *
  * Every browser-core module that touches storage (documents, prefix index, event
- * journal) composes over a `FyloFilesystem`. The same code runs against an
+ * journal) composes over a `ByckrFilesystem`. The same code runs against an
  * in-memory implementation in tests and Node, against OPFS in the browser, and
  * (later) against any other persistence the browser core might be wired into.
  *
@@ -16,11 +16,11 @@
  *
  * Paths are POSIX strings rooted at the host's namespace. Hosts MUST treat
  * paths case-sensitively, even on platforms that don't natively (the browser core
- * controls all path generation and matches FYLO's existing layout).
+ * controls all path generation and matches BYCKR's existing layout).
  */
 
 /**
- * @typedef {object} FyloFilesystem
+ * @typedef {object} ByckrFilesystem
  * @property {(path: string) => Promise<boolean>} exists
  * @property {(path: string) => Promise<boolean>} isDirectory
  * @property {(path: string) => Promise<number>} mtimeMs

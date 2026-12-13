@@ -96,7 +96,7 @@ describe('browser Wasm index integration', () => {
                         }
                     })
                 )
-        ).toThrow('Unsupported FYLO Wasm index ABI 2; expected 1')
+        ).toThrow('Unsupported BYCKR Wasm index ABI 2; expected 1')
     })
 
     test('rejects an invalid snapshot with a stable fallback reason', async () => {

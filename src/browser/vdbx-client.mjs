@@ -16,7 +16,7 @@ export { WORKING_COPY_DIRECTORY, isWorkingCopyName }
 export const VDBX_MAGIC = Object.freeze([0x89, 0x56, 0x44, 0x42, 0x58, 0x0d, 0x0a, 0x1a])
 export const VDBX_MEDIA_TYPE = 'application/vnd.d31ma.vdbx'
 
-const PICKER_TYPES = [{ description: 'FYLO database', accept: { [VDBX_MEDIA_TYPE]: ['.vdbx'] } }]
+const PICKER_TYPES = [{ description: 'BYCKR database', accept: { [VDBX_MEDIA_TYPE]: ['.vdbx'] } }]
 
 /**
  * File System Access members the DOM typings leave out.

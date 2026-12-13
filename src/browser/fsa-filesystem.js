@@ -3,11 +3,11 @@ import { createMemoryFilesystem } from './core/memory-filesystem.js'
 import { BrowserPath } from './core/browser-path.js'
 
 /**
- * @typedef {import('./core/filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./core/filesystem.js').ByckrFilesystem} ByckrFilesystem
  */
 
 /**
- * `FyloFilesystem` over a real directory picked with the File System Access
+ * `ByckrFilesystem` over a real directory picked with the File System Access
  * API. A picked `FileSystemDirectoryHandle` exposes the same interface OPFS
  * roots do, so all traversal/read/write mechanics are inherited — only the
  * root differs. Chromium-only (Firefox/Safari implement just the OPFS half).
@@ -29,14 +29,14 @@ export class FsaFilesystem extends OpfsFilesystem {
  * Copy-on-write overlay: reads fall through to `base`, every write lands in
  * memory. Lets the engine "write" index files and journals against a
  * read-only real root (indexes are accelerators — rebuilding them into RAM
- * is the browser-side expression of FYLO's rebuildability principle).
+ * is the browser-side expression of BYCKR's rebuildability principle).
  *
  * ponytail: removals are tracked per exact path, not per subtree — rmdir of a
  * base directory hides the directory itself but not deep base descendants
  * looked up directly. The engine never does that against a read-only root.
  *
- * @param {FyloFilesystem} base
- * @returns {FyloFilesystem}
+ * @param {ByckrFilesystem} base
+ * @returns {ByckrFilesystem}
  */
 export function createOverlayFilesystem(base) {
     const layer = createMemoryFilesystem()

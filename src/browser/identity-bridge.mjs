@@ -244,7 +244,7 @@ function base64url(bytes) {
 }
 
 /**
- * The text forms FYLO names an identity by: its public key
+ * The text forms BYCKR names an identity by: its public key
  * (`fpk1:p256:...`, what an admin grants) and its identifier
  * (`fid1:p256:...`, what a trust anchor pins).
  *

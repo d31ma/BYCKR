@@ -4,7 +4,7 @@ import { BrowserPath } from './browser-path.js'
 
 /**
  * @typedef {string} TTIDValue
- * @typedef {import('./filesystem.js').FyloFilesystem} FyloFilesystem
+ * @typedef {import('./filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {{ id: TTIDValue, path: string }} BucketedFile
  * @typedef {object} StoredDocRecord
  * @property {TTIDValue} id
@@ -23,7 +23,7 @@ import { BrowserPath } from './browser-path.js'
  * disk layout (`docs/<bucket>/<id>.json`, `.deleted/<bucket>/<id>.json`) but
  * stores `deletedAt` inside the tombstone JSON body rather than setting file
  * `mtime` — OPFS exposes `lastModified` but cannot set it explicitly.
- * Active document bodies stay pure user JSON to preserve FYLO's normal
+ * Active document bodies stay pure user JSON to preserve BYCKR's normal
  * per-document storage format.
  *
  * `move()` is best-effort. If a host (e.g. Firefox OPFS without
@@ -34,7 +34,7 @@ import { BrowserPath } from './browser-path.js'
  */
 export class BrowserDocuments {
     /**
-     * @param {FyloFilesystem} fs
+     * @param {ByckrFilesystem} fs
      * @param {(collection: string) => string} docsRoot
      * @param {(collection: string, docId: TTIDValue) => string} docPath
      * @param {(collection: string) => string} deletedRoot
@@ -235,7 +235,7 @@ export class BrowserDocuments {
     assertJsonDocumentText(text) {
         const raw = JSON.parse(text)
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-            throw new Error('FYLO document body must be a JSON object')
+            throw new Error('BYCKR document body must be a JSON object')
         }
     }
 
@@ -246,7 +246,7 @@ export class BrowserDocuments {
     parseJsonDocumentText(text) {
         const raw = JSON.parse(text)
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-            throw new Error('FYLO document body must be a JSON object')
+            throw new Error('BYCKR document body must be a JSON object')
         }
         return /** @type {Record<string, any>} */ (raw)
     }
@@ -303,7 +303,7 @@ function stripInternalFields(raw) {
  * Missing roots yield an empty array (matches the server behaviour where
  * `listDocIds` of an unknown collection returns `[]`).
  *
- * @param {FyloFilesystem} fs
+ * @param {ByckrFilesystem} fs
  * @param {string} root
  * @returns {Promise<BucketedFile[]>}
  */

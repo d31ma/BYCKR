@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { FyloWorkerClient } from '../../src/browser/worker/client.js'
-import { FyloWorkerRuntime, handleWorkerMessage } from '../../src/browser/worker/runtime.js'
+import { ByckrWorkerRuntime, handleWorkerMessage } from '../../src/browser/worker/runtime.js'
 
 /**
- * @param {FyloWorkerRuntime} runtime
+ * @param {ByckrWorkerRuntime} runtime
  * @param {Partial<ConstructorParameters<typeof FyloWorkerClient>[1]>} [options]
  * @returns {FyloWorkerClient}
  */
@@ -22,7 +22,7 @@ function createClient(runtime, options = {}) {
     })
 }
 
-describe('FYLO worker client/runtime', () => {
+describe('BYCKR worker client/runtime', () => {
     test('propagates the browser build token to the worker module URL', async () => {
         const original = globalThis.SharedWorker
         let workerUrl
@@ -49,7 +49,7 @@ describe('FYLO worker client/runtime', () => {
     })
 
     test('correlates request/response envelopes', async () => {
-        const runtime = new FyloWorkerRuntime()
+        const runtime = new ByckrWorkerRuntime()
         const client = createClient(runtime)
 
         const response = await client.envelope({
@@ -62,7 +62,7 @@ describe('FYLO worker client/runtime', () => {
     })
 
     test('waits for worker core initialization', async () => {
-        const runtime = new FyloWorkerRuntime()
+        const runtime = new ByckrWorkerRuntime()
         const client = createClient(runtime)
 
         await expect(client.ready()).resolves.toBeUndefined()
@@ -73,7 +73,7 @@ describe('FYLO worker client/runtime', () => {
     })
 
     test('releases isolated File System Access worker cores on close', async () => {
-        const runtime = new FyloWorkerRuntime()
+        const runtime = new ByckrWorkerRuntime()
         const client = createClient(runtime, { instanceId: 'fsa-test' })
 
         await client.ready()
@@ -83,7 +83,7 @@ describe('FYLO worker client/runtime', () => {
     })
 
     test('fans collection events out to every subscribed port in the namespace', async () => {
-        const runtime = new FyloWorkerRuntime()
+        const runtime = new ByckrWorkerRuntime()
         const a = createClient(runtime)
         const b = createClient(runtime)
         const eventsA = []
