@@ -124,23 +124,23 @@ something — the handshake capabilities report which.
 | ------------------- | ------------------------ | ------------------------------- | --------------------------------- |
 | `byckr`             | native                   | `std::fs`                       | a spawned process                 |
 | `fylo.wasm`         | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
-| `fylo-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
+| `byckr-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
 
 `byckr` and `fylo.wasm` are **interchangeable**: a shim spawns either, writes
 NDJSON to stdin, reads NDJSON from stdout, and cannot tell which it got.
 WebAssembly is not a browser technology — `wasm32-wasip1` has real files and
 real stdio, so the same engine runs under any WASI runtime on a server.
 
-The `fylo-browser.wasm` build owns its storage rather than delegating to a
+The `byckr-browser.wasm` build owns its storage rather than delegating to a
 JavaScript engine, which is why an embedder can carry version control, schema,
 and encryption into a browser with it. The browser loader that apps use today
-(`fylo.js` / `fylo-web.mjs`) and the mobile clients that host it are a separate
+(`byckr.js` / `byckr-web.mjs`) and the mobile clients that host it are a separate
 JavaScript engine: in this release they do not support raw-file buckets,
 schemas, or field encryption (see [Browser access](#browser-access)). See the
 [artifact matrix](docs/releases/artifact-matrix.md) for what each artifact can
 and cannot do, and why.
 
-`fylo-browser.wasm` leaves out two groups of operations to stay within its
+`byckr-browser.wasm` leaves out two groups of operations to stay within its
 size budget: the Store and transaction operations (`store*`,
 `storeTransaction`, `transaction*`) and the queue operations (`queue*`). A
 browser caller that sends one gets `EUNSUPPORTEDOP` with the message
@@ -168,13 +168,13 @@ values:
     keys.snapshot          ← sorted index keys, mmap'd for O(log n) lookup
     keys.wal               ← append-only mutation log (compacted once it outgrows the snapshot, or 16 MiB)
                              (the two together hold at most 240 MiB of keys; see Limitations)
-  events/                  ← written only by the browser engine (fylo-web.mjs)
+  events/                  ← written only by the browser engine (byckr-web.mjs)
     <collection>.ndjson    ← its change journal; the native engine never writes it
   locks/                   ← advisory file locks
 ```
 
 `events/` belongs to the JavaScript browser engine. The native engine and
-`fylo-browser.wasm` neither write nor read it: their change feed comes from
+`byckr-browser.wasm` neither write nor read it: their change feed comes from
 the segments layout's location table (see [Change feed](#change-feed)). When
 the browser engine opens a root the native engine also writes, it adds the
 native writes to its journal before it answers `changes`.
@@ -286,7 +286,7 @@ the query or transaction path.
 
 ## Browser access
 
-The browser client is **local-only**: a bundled OPFS engine (`fylo-web.mjs`,
+The browser client is **local-only**: a bundled OPFS engine (`byckr-web.mjs`,
 released as an asset) that reads and writes a browser-local store directly.
 There is no network access and no backend — each browser owns its own
 database.
@@ -294,11 +294,11 @@ database.
 Add the version-pinned loader to the document head:
 
 ```html
-<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></script>
+<script src="https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js"></script>
 ```
 
 ```ts
-const db = await Fylo.open()
+const db = await Byckr.open()
 
 await db.users.create()
 const id = await db.users.put({ name: 'Ada', role: 'admin' })
@@ -312,13 +312,13 @@ not exist fails with `Collection not found`.
 
 **Not supported in the browser in this release:** raw-file buckets
 (`kind: 'file'`), schemas, and field encryption. The browser loader
-(`fylo.js` / `fylo-web.mjs`) fails such requests with an error instead of
+(`byckr.js` / `byckr-web.mjs`) fails such requests with an error instead of
 ignoring them. Use the
 native `byckr` binary, through any binary-backed client, for those features.
 
 ### An encrypted `.vdbx` in the browser, with a key from the page
 
-The single-file engine (`fylo-browser.wasm` with `dist-web/vdbx-worker.js`)
+The single-file engine (`byckr-browser.wasm` with `dist-web/vdbx-worker.js`)
 opens and writes an encrypted `.vdbx` database with a key the page supplies
 ([ADR 0025](docs/adr/0025-browser-vdbx-encryption-with-a-host-key.md)). It
 needs no cross-origin isolation (no COOP or COEP headers).
@@ -351,12 +351,12 @@ const db = await SingleFileDatabase.open(
 - `encryption` together with `identity` is refused; a protected database uses
   its identity's keys.
 - Keep the key away from the device's storage. A key kept in `localStorage`
-  or beside the file protects nothing. The folder engine (`fylo.js`) still
+  or beside the file protects nothing. The folder engine (`byckr.js`) still
   refuses encryption.
 
-Use `https://d31ma.github.io/BYCKR/version/latest/fylo.js` to track the newest
+Use `https://d31ma.github.io/BYCKR/version/latest/byckr.js` to track the newest
 successful release. Direct ESM consumers can import
-`https://d31ma.github.io/BYCKR/version/26.45.07/fylo-web.mjs` instead.
+`https://d31ma.github.io/BYCKR/version/26.45.07/byckr-web.mjs` instead.
 
 Treat the loader as executable supply-chain input: it runs with the embedding
 origin's authority, including access to that origin's BYCKR data. Production
@@ -365,7 +365,7 @@ applications should use the immutable version URL, not the mutable
 and every adjacent module, worker, and Wasm asset from the matching release,
 verify them against `SHA256SUMS`, and serve them from your own origin. Restrict
 the permitted script, module, worker, and asset origins with CSP; integrity on
-`fylo.js` alone does not cover the modules it imports dynamically.
+`byckr.js` alone does not cover the modules it imports dynamically.
 
 The browser index scanner also has an opt-in Wasm prototype. It keeps the
 existing OPFS snapshot + WAL format: Wasm scans the immutable snapshot inside
@@ -376,14 +376,14 @@ automatically if the module cannot load. Build all adjacent browser assets with:
 bun run build:web:wasm
 ```
 
-The build re-encodes `fylo-browser.wasm` with binaryen's `wasm-opt` (the
+The build re-encodes `byckr-browser.wasm` with binaryen's `wasm-opt` (the
 version in `.binaryen-version`). It writes the module's numbers in their
 shortest form, which the Rust linker pads, and runs a fixed list of size passes
 (duplicate and similar functions merged, unused arguments and branches removed).
 It does not use `-Oz`, which makes the gzipped file larger. Install
 it with `brew install binaryen` or `sh scripts/install-binaryen.sh`.
 
-The page bundle `dist-web/fylo.mjs` is built with Bun's `--minify-whitespace`:
+The page bundle `dist-web/byckr.mjs` is built with Bun's `--minify-whitespace`:
 spaces, line breaks and comments are removed, and names and code are kept.
 
 ```ts
@@ -407,7 +407,7 @@ Set `access: 'overlay'` for read-only exploration. Reads fall through to the
 selected directory while generated indexes, journals, and other writes remain
 in memory.
 
-Pass `wasm: { url: 'https://example.test/fylo-index.wasm' }` to override the
+Pass `wasm: { url: 'https://example.test/byckr-index.wasm' }` to override the
 adjacent module URL. `collection.inspect()` reports `indexAcceleration` as
 `active`, `fallback`, or `off`; the feature remains opt-in while the integration
 prototype is benchmarked on representative stores.
@@ -1175,7 +1175,7 @@ byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the 
   `schemaDoctor` read it, whether or not `byckr.schema` is configured, and edits
   to the folder take effect at the next push. A collection without one keeps
   reading the folder, as before.
-- The WebAssembly builds (`fylo.wasm`, `fylo-browser.wasm`) have no regex
+- The WebAssembly builds (`fylo.wasm`, `byckr-browser.wasm`) have no regex
   compiler. They validate with the compiled validator a native push stored in
   the registry, which gives the same results and messages as the native
   binary. Where they cannot validate (a head version that is not portable, a
@@ -1566,7 +1566,7 @@ after a restart or in another process. `limit` is 1 to 1000 (default 256).
   drop and re-create, `byckr pack`, `byckr rekey`, a layout move, or an older copy
   of the files put back. Then the answer is `ECURSOR_EXPIRED`: read the
   collection again, and continue from `"after": null`.
-- The JavaScript browser engine (`fylo-web.mjs`) reads the files layout and
+- The JavaScript browser engine (`byckr-web.mjs`) reads the files layout and
   keeps its own feed in `events/<collection>.ndjson`. When the native engine
   writes the same root, the browser engine sees the native commit in the
   collection's generation (`.fylo-transactions/.collections/<collection>/state.json`)

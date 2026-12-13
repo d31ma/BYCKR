@@ -4713,10 +4713,10 @@ var MAX_SNAPSHOT_BYTES = 256 * 1024 * 1024;
 var MAX_QUERY_BYTES = 1024 * 1024;
 var MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
-class FyloWasmError extends Error {
+class ByckrWasmError extends Error {
   constructor(code, message, options = {}) {
     super(`[${code}] ${message}`, options);
-    this.name = "FyloWasmError";
+    this.name = "ByckrWasmError";
     this.code = code;
   }
 }
@@ -4725,7 +4725,7 @@ var MODULE_CACHE = new Map;
 class WasmIndexScannerFactory {
   constructor(options = {}) {
     this.module = options.module;
-    this.url = options.url ? new URL(String(options.url), import.meta.url) : siblingAssetUrl("./fylo-index.wasm");
+    this.url = options.url ? new URL(String(options.url), import.meta.url) : siblingAssetUrl("./byckr-index.wasm");
     this.modulePromise = null;
   }
   async ready() {
@@ -4744,15 +4744,15 @@ class WasmIndexScannerFactory {
         try {
           response = await fetch(this.url);
         } catch (cause) {
-          throw new FyloWasmError("EWASM_FETCH", `Unable to fetch FYLO Wasm index scanner from ${this.url.href}`, { cause });
+          throw new ByckrWasmError("EWASM_FETCH", `Unable to fetch FYLO Wasm index scanner from ${this.url.href}`, { cause });
         }
         if (!response.ok) {
-          throw new FyloWasmError("EWASM_FETCH", `Unable to load FYLO Wasm index scanner: HTTP ${response.status}`);
+          throw new ByckrWasmError("EWASM_FETCH", `Unable to load FYLO Wasm index scanner: HTTP ${response.status}`);
         }
         try {
           return await WebAssembly.compile(await response.arrayBuffer());
         } catch (cause) {
-          throw new FyloWasmError("EWASM_COMPILE", "Unable to compile FYLO Wasm index scanner", { cause });
+          throw new ByckrWasmError("EWASM_COMPILE", "Unable to compile FYLO Wasm index scanner", { cause });
         }
       })();
       MODULE_CACHE.set(key, pending);
@@ -4766,9 +4766,9 @@ class WasmIndexScannerFactory {
       const instance = await WebAssembly.instantiate(await this.loadModule(), {});
       return new WasmIndexScanner(instance);
     } catch (cause) {
-      if (cause instanceof FyloWasmError)
+      if (cause instanceof ByckrWasmError)
         throw cause;
-      throw new FyloWasmError("EWASM_INSTANTIATE", "Unable to instantiate FYLO Wasm index scanner", { cause });
+      throw new ByckrWasmError("EWASM_INSTANTIATE", "Unable to instantiate FYLO Wasm index scanner", { cause });
     }
   }
 }
@@ -4777,7 +4777,7 @@ class WasmIndexScanner {
   constructor(instance) {
     const exports = instance.exports;
     if (!(exports.memory instanceof WebAssembly.Memory)) {
-      throw new FyloWasmError("EWASM_ABI", "FYLO Wasm index scanner did not export memory");
+      throw new ByckrWasmError("EWASM_ABI", "FYLO Wasm index scanner did not export memory");
     }
     for (const name of [
       "abi_version",
@@ -4787,12 +4787,12 @@ class WasmIndexScanner {
       "scan_queries"
     ]) {
       if (typeof exports[name] !== "function") {
-        throw new FyloWasmError("EWASM_ABI", `FYLO Wasm index scanner did not export ${name}`);
+        throw new ByckrWasmError("EWASM_ABI", `FYLO Wasm index scanner did not export ${name}`);
       }
     }
     const actualVersion = exports.abi_version();
     if (actualVersion !== WASM_ABI_VERSION) {
-      throw new FyloWasmError("EWASM_ABI", `Unsupported FYLO Wasm index ABI ${actualVersion}; expected ${WASM_ABI_VERSION}`);
+      throw new ByckrWasmError("EWASM_ABI", `Unsupported FYLO Wasm index ABI ${actualVersion}; expected ${WASM_ABI_VERSION}`);
     }
     this.memory = exports.memory;
     this.allocate = exports.allocate;
@@ -4805,7 +4805,7 @@ class WasmIndexScanner {
   loadSnapshot(snapshot) {
     const bytes = snapshot instanceof Uint8Array ? snapshot : new Uint8Array(snapshot);
     if (bytes.byteLength > MAX_SNAPSHOT_BYTES) {
-      throw new FyloWasmError("EWASM_SNAPSHOT", `FYLO Wasm snapshot exceeds ${MAX_SNAPSHOT_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_SNAPSHOT", `FYLO Wasm snapshot exceeds ${MAX_SNAPSHOT_BYTES} bytes`);
     }
     const pointer = this.allocateRegion(bytes.byteLength, "snapshot");
     try {
@@ -4813,11 +4813,11 @@ class WasmIndexScanner {
         try {
           new Uint8Array(this.memory.buffer, pointer, bytes.byteLength).set(bytes);
         } catch (cause) {
-          throw new FyloWasmError("EWASM_MEMORY", "Unable to copy the FYLO index snapshot into Wasm memory", { cause });
+          throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the FYLO index snapshot into Wasm memory", { cause });
         }
       }
       if (this.loadSnapshotExport(pointer, bytes.byteLength) === WASM_ERROR) {
-        throw new FyloWasmError("EWASM_SNAPSHOT", "FYLO Wasm index scanner rejected the snapshot");
+        throw new ByckrWasmError("EWASM_SNAPSHOT", "FYLO Wasm index scanner rejected the snapshot");
       }
     } finally {
       this.deallocate(pointer, bytes.byteLength);
@@ -4828,34 +4828,34 @@ class WasmIndexScanner {
     try {
       input = ENCODER4.encode(JSON.stringify(queries));
     } catch (cause) {
-      throw new FyloWasmError("EWASM_QUERY", "Unable to encode the FYLO Wasm query", {
+      throw new ByckrWasmError("EWASM_QUERY", "Unable to encode the FYLO Wasm query", {
         cause
       });
     }
     if (input.byteLength > MAX_QUERY_BYTES) {
-      throw new FyloWasmError("EWASM_QUERY", `FYLO Wasm query exceeds ${MAX_QUERY_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_QUERY", `FYLO Wasm query exceeds ${MAX_QUERY_BYTES} bytes`);
     }
     const inputPointer = this.allocateRegion(input.byteLength, "query");
     try {
       new Uint8Array(this.memory.buffer, inputPointer, input.byteLength).set(input);
     } catch (cause) {
       this.deallocate(inputPointer, input.byteLength);
-      throw new FyloWasmError("EWASM_MEMORY", "Unable to copy the FYLO query into Wasm memory", { cause });
+      throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the FYLO query into Wasm memory", { cause });
     }
     this.ensureOutput(Math.max(this.outputCapacity, INITIAL_OUTPUT_CAPACITY));
     try {
       let required = this.scanQueriesExport(inputPointer, input.byteLength, this.outputPointer, this.outputCapacity);
       if (required === WASM_ERROR)
-        throw new FyloWasmError("EWASM_QUERY", "FYLO Wasm index scanner rejected the query");
+        throw new ByckrWasmError("EWASM_QUERY", "FYLO Wasm index scanner rejected the query");
       if (required > this.outputCapacity) {
         if (required > MAX_OUTPUT_BYTES) {
-          throw new FyloWasmError("EWASM_MEMORY", `FYLO Wasm scan output exceeds ${MAX_OUTPUT_BYTES} bytes`);
+          throw new ByckrWasmError("EWASM_MEMORY", `FYLO Wasm scan output exceeds ${MAX_OUTPUT_BYTES} bytes`);
         }
         this.ensureOutput(required);
         required = this.scanQueriesExport(inputPointer, input.byteLength, this.outputPointer, this.outputCapacity);
       }
       if (required === WASM_ERROR || required > this.outputCapacity) {
-        throw new FyloWasmError("EWASM_MEMORY", "FYLO Wasm index scan failed after resizing its output buffer");
+        throw new ByckrWasmError("EWASM_MEMORY", "FYLO Wasm index scan failed after resizing its output buffer");
       }
       return DECODER4.decode(new Uint8Array(this.memory.buffer, this.outputPointer, required)).split(`
 `).filter(Boolean);
@@ -4867,7 +4867,7 @@ class WasmIndexScanner {
     if (capacity <= this.outputCapacity)
       return;
     if (capacity > MAX_OUTPUT_BYTES) {
-      throw new FyloWasmError("EWASM_MEMORY", `FYLO Wasm output allocation exceeds ${MAX_OUTPUT_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_MEMORY", `FYLO Wasm output allocation exceeds ${MAX_OUTPUT_BYTES} bytes`);
     }
     const pointer = this.allocateRegion(capacity, "output");
     if (this.outputPointer)
@@ -4883,9 +4883,9 @@ class WasmIndexScanner {
       }
       return pointer;
     } catch (cause) {
-      if (cause instanceof FyloWasmError)
+      if (cause instanceof ByckrWasmError)
         throw cause;
-      throw new FyloWasmError("EWASM_MEMORY", `Unable to allocate Wasm memory for the FYLO ${purpose}`, { cause });
+      throw new ByckrWasmError("EWASM_MEMORY", `Unable to allocate Wasm memory for the FYLO ${purpose}`, { cause });
     }
   }
   close() {

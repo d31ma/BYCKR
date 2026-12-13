@@ -10,13 +10,13 @@ import { BrowserProtocolError } from './core/browser-protocol-error.js'
  * @typedef {import('./core/filesystem.js').ByckrFilesystem} ByckrFilesystem
  * @typedef {import('./core/types.js').BrowserRequest} BrowserRequest
  * @typedef {import('./core/types.js').BrowserCoreOptions} BrowserCoreOptions
- * @typedef {import('./worker/client.js').FyloWorkerClient} FyloWorkerClient
+ * @typedef {import('./worker/client.js').ByckrWorkerClient} ByckrWorkerClient
  * @typedef {import('../types/vendor.js').TTID} TTIDValue
  * @typedef {import('../query/types.js').StoreDelete<Record<string, any>>} StoreDelete
  * @typedef {import('../query/types.js').StoreQuery<Record<string, any>>} StoreQuery
  * @typedef {import('../query/types.js').StoreUpdate<Record<string, any>>} StoreUpdate
- * @typedef {ReturnType<FyloBrowser['findDocs']>} BrowserFindResult
- * @typedef {ReturnType<FyloBrowser['findDeletedDocs']>} BrowserDeletedFindResult
+ * @typedef {ReturnType<ByckrBrowser['findDocs']>} BrowserFindResult
+ * @typedef {ReturnType<ByckrBrowser['findDeletedDocs']>} BrowserDeletedFindResult
  * @typedef {PromiseLike<TTIDValue> & { metadata(record: Record<string, any>): Promise<TTIDValue> }} BrowserMetadataPutOperation
  * @typedef {((data: Record<string, any>) => Promise<TTIDValue>) &
  *   ((id: TTIDValue, data: Record<string, any>) => BrowserMetadataPutOperation) &
@@ -64,10 +64,10 @@ function browserMetadataPutOperation(write, writeMetadata) {
 /**
  * Browser-facing BYCKR runtime backed by OPFS or an injected VFS.
  */
-export class FyloBrowser {
+export class ByckrBrowser {
     /** @type {BrowserCore | null} */
     core
-    /** @type {FyloWorkerClient | null} */
+    /** @type {ByckrWorkerClient | null} */
     worker
     /**
      * @param {{ fs?: ByckrFilesystem, storage?: import('./storage.js').BrowserStorage, namespace?: string, root?: string, worker?: boolean, worm?: BrowserCoreOptions['worm'], wasm?: true | { url?: string | URL, module?: WebAssembly.Module } }=} options
@@ -108,7 +108,7 @@ export class FyloBrowser {
             'constructor',
             'prototype',
             ...Object.getOwnPropertyNames(Object.prototype),
-            ...Object.getOwnPropertyNames(FyloBrowser.prototype),
+            ...Object.getOwnPropertyNames(ByckrBrowser.prototype),
             ...Object.getOwnPropertyNames(this)
         ])
         return new Proxy(this, {
@@ -137,7 +137,7 @@ export class FyloBrowser {
         return async (strings, ...values) => {
             let statement = strings[0] ?? ''
             for (let index = 0; index < values.length; index++) {
-                statement += FyloBrowser.sqlValue(values[index]) + (strings[index + 1] ?? '')
+                statement += ByckrBrowser.sqlValue(values[index]) + (strings[index + 1] ?? '')
             }
             return await this._sql(statement)
         }
@@ -154,7 +154,7 @@ export class FyloBrowser {
             'toString',
             'valueOf',
             ...Object.getOwnPropertyNames(Object.prototype),
-            ...Object.getOwnPropertyNames(FyloBrowser.prototype),
+            ...Object.getOwnPropertyNames(ByckrBrowser.prototype),
             ...Object.getOwnPropertyNames(fylo)
         ])
         return /** @type {Record<string, BrowserCollectionFacade>} */ (
@@ -434,7 +434,7 @@ export class FyloBrowser {
 }
 
 export class BrowserCollectionFacade {
-    /** @type {FyloBrowser} */
+    /** @type {ByckrBrowser} */
     fylo
     /** @type {string} */
     collection
@@ -447,7 +447,7 @@ export class BrowserCollectionFacade {
     /** @type {BrowserCollectionFind} */
     find
 
-    /** @param {FyloBrowser} fylo @param {string} collection */
+    /** @param {ByckrBrowser} fylo @param {string} collection */
     constructor(fylo, collection) {
         this.fylo = fylo
         this.collection = collection
@@ -583,9 +583,9 @@ export class BrowserCollectionFacade {
     }
 }
 
-/** @param {ConstructorParameters<typeof FyloBrowser>[0]} [options] @returns {FyloBrowser} */
-export function createBrowserFylo(options) {
-    return new FyloBrowser(options)
+/** @param {ConstructorParameters<typeof ByckrBrowser>[0]} [options] @returns {ByckrBrowser} */
+export function createBrowserByckr(options) {
+    return new ByckrBrowser(options)
 }
 
 /**

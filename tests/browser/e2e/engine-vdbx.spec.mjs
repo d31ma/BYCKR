@@ -1,4 +1,4 @@
-// `.vdbx` round trips between fylo-browser.wasm and the native engine.
+// `.vdbx` round trips between byckr-browser.wasm and the native engine.
 //
 // The native engine writes a database with zstd frames and trained
 // dictionaries; the browser must read every document of it exactly as native

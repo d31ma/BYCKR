@@ -7,7 +7,7 @@ const MAX_SNAPSHOT_BYTES = 256 * 1024 * 1024
 const MAX_QUERY_BYTES = 1024 * 1024
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 
-export class FyloWasmError extends Error {
+export class ByckrWasmError extends Error {
     /**
      * @param {'EWASM_FETCH' | 'EWASM_COMPILE' | 'EWASM_INSTANTIATE' | 'EWASM_ABI' | 'EWASM_SNAPSHOT' | 'EWASM_QUERY' | 'EWASM_MEMORY'} code
      * @param {string} message
@@ -15,7 +15,7 @@ export class FyloWasmError extends Error {
      */
     constructor(code, message, options = {}) {
         super(`[${code}] ${message}`, options)
-        this.name = 'FyloWasmError'
+        this.name = 'ByckrWasmError'
         this.code = code
     }
 }
@@ -33,7 +33,7 @@ export class WasmIndexScannerFactory {
         this.module = options.module
         this.url = options.url
             ? new URL(String(options.url), import.meta.url)
-            : siblingAssetUrl('./fylo-index.wasm')
+            : siblingAssetUrl('./byckr-index.wasm')
         /** @type {Promise<WebAssembly.Module> | null} */
         this.modulePromise = null
     }
@@ -55,14 +55,14 @@ export class WasmIndexScannerFactory {
                 try {
                     response = await fetch(this.url)
                 } catch (cause) {
-                    throw new FyloWasmError(
+                    throw new ByckrWasmError(
                         'EWASM_FETCH',
                         `Unable to fetch BYCKR Wasm index scanner from ${this.url.href}`,
                         { cause }
                     )
                 }
                 if (!response.ok) {
-                    throw new FyloWasmError(
+                    throw new ByckrWasmError(
                         'EWASM_FETCH',
                         `Unable to load BYCKR Wasm index scanner: HTTP ${response.status}`
                     )
@@ -70,7 +70,7 @@ export class WasmIndexScannerFactory {
                 try {
                     return await WebAssembly.compile(await response.arrayBuffer())
                 } catch (cause) {
-                    throw new FyloWasmError(
+                    throw new ByckrWasmError(
                         'EWASM_COMPILE',
                         'Unable to compile BYCKR Wasm index scanner',
                         { cause }
@@ -90,8 +90,8 @@ export class WasmIndexScannerFactory {
             const instance = await WebAssembly.instantiate(await this.loadModule(), {})
             return new WasmIndexScanner(instance)
         } catch (cause) {
-            if (cause instanceof FyloWasmError) throw cause
-            throw new FyloWasmError(
+            if (cause instanceof ByckrWasmError) throw cause
+            throw new ByckrWasmError(
                 'EWASM_INSTANTIATE',
                 'Unable to instantiate BYCKR Wasm index scanner',
                 { cause }
@@ -105,7 +105,7 @@ export class WasmIndexScanner {
     constructor(instance) {
         const exports = /** @type {Record<string, any>} */ (instance.exports)
         if (!(exports.memory instanceof WebAssembly.Memory)) {
-            throw new FyloWasmError('EWASM_ABI', 'BYCKR Wasm index scanner did not export memory')
+            throw new ByckrWasmError('EWASM_ABI', 'BYCKR Wasm index scanner did not export memory')
         }
         for (const name of [
             'abi_version',
@@ -115,7 +115,7 @@ export class WasmIndexScanner {
             'scan_queries'
         ]) {
             if (typeof exports[name] !== 'function') {
-                throw new FyloWasmError(
+                throw new ByckrWasmError(
                     'EWASM_ABI',
                     `BYCKR Wasm index scanner did not export ${name}`
                 )
@@ -123,7 +123,7 @@ export class WasmIndexScanner {
         }
         const actualVersion = exports.abi_version()
         if (actualVersion !== WASM_ABI_VERSION) {
-            throw new FyloWasmError(
+            throw new ByckrWasmError(
                 'EWASM_ABI',
                 `Unsupported BYCKR Wasm index ABI ${actualVersion}; expected ${WASM_ABI_VERSION}`
             )
@@ -141,7 +141,7 @@ export class WasmIndexScanner {
     loadSnapshot(snapshot) {
         const bytes = snapshot instanceof Uint8Array ? snapshot : new Uint8Array(snapshot)
         if (bytes.byteLength > MAX_SNAPSHOT_BYTES) {
-            throw new FyloWasmError(
+            throw new ByckrWasmError(
                 'EWASM_SNAPSHOT',
                 `BYCKR Wasm snapshot exceeds ${MAX_SNAPSHOT_BYTES} bytes`
             )
@@ -152,7 +152,7 @@ export class WasmIndexScanner {
                 try {
                     new Uint8Array(this.memory.buffer, pointer, bytes.byteLength).set(bytes)
                 } catch (cause) {
-                    throw new FyloWasmError(
+                    throw new ByckrWasmError(
                         'EWASM_MEMORY',
                         'Unable to copy the BYCKR index snapshot into Wasm memory',
                         { cause }
@@ -160,7 +160,7 @@ export class WasmIndexScanner {
                 }
             }
             if (this.loadSnapshotExport(pointer, bytes.byteLength) === WASM_ERROR) {
-                throw new FyloWasmError(
+                throw new ByckrWasmError(
                     'EWASM_SNAPSHOT',
                     'BYCKR Wasm index scanner rejected the snapshot'
                 )
@@ -179,12 +179,12 @@ export class WasmIndexScanner {
         try {
             input = ENCODER.encode(JSON.stringify(queries))
         } catch (cause) {
-            throw new FyloWasmError('EWASM_QUERY', 'Unable to encode the BYCKR Wasm query', {
+            throw new ByckrWasmError('EWASM_QUERY', 'Unable to encode the BYCKR Wasm query', {
                 cause
             })
         }
         if (input.byteLength > MAX_QUERY_BYTES) {
-            throw new FyloWasmError(
+            throw new ByckrWasmError(
                 'EWASM_QUERY',
                 `BYCKR Wasm query exceeds ${MAX_QUERY_BYTES} bytes`
             )
@@ -194,7 +194,7 @@ export class WasmIndexScanner {
             new Uint8Array(this.memory.buffer, inputPointer, input.byteLength).set(input)
         } catch (cause) {
             this.deallocate(inputPointer, input.byteLength)
-            throw new FyloWasmError(
+            throw new ByckrWasmError(
                 'EWASM_MEMORY',
                 'Unable to copy the BYCKR query into Wasm memory',
                 { cause }
@@ -209,13 +209,13 @@ export class WasmIndexScanner {
                 this.outputCapacity
             )
             if (required === WASM_ERROR)
-                throw new FyloWasmError(
+                throw new ByckrWasmError(
                     'EWASM_QUERY',
                     'BYCKR Wasm index scanner rejected the query'
                 )
             if (required > this.outputCapacity) {
                 if (required > MAX_OUTPUT_BYTES) {
-                    throw new FyloWasmError(
+                    throw new ByckrWasmError(
                         'EWASM_MEMORY',
                         `BYCKR Wasm scan output exceeds ${MAX_OUTPUT_BYTES} bytes`
                     )
@@ -229,7 +229,7 @@ export class WasmIndexScanner {
                 )
             }
             if (required === WASM_ERROR || required > this.outputCapacity) {
-                throw new FyloWasmError(
+                throw new ByckrWasmError(
                     'EWASM_MEMORY',
                     'BYCKR Wasm index scan failed after resizing its output buffer'
                 )
@@ -246,7 +246,7 @@ export class WasmIndexScanner {
     ensureOutput(capacity) {
         if (capacity <= this.outputCapacity) return
         if (capacity > MAX_OUTPUT_BYTES) {
-            throw new FyloWasmError(
+            throw new ByckrWasmError(
                 'EWASM_MEMORY',
                 `BYCKR Wasm output allocation exceeds ${MAX_OUTPUT_BYTES} bytes`
             )
@@ -274,8 +274,8 @@ export class WasmIndexScanner {
             }
             return pointer
         } catch (cause) {
-            if (cause instanceof FyloWasmError) throw cause
-            throw new FyloWasmError(
+            if (cause instanceof ByckrWasmError) throw cause
+            throw new ByckrWasmError(
                 'EWASM_MEMORY',
                 `Unable to allocate Wasm memory for the BYCKR ${purpose}`,
                 { cause }

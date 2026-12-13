@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createBrowserClient } from '../../src/browser/client.js'
-import { createBrowserFylo } from '../../src/browser/fylo.js'
+import { createBrowserByckr } from '../../src/browser/byckr.js'
 import { BrowserCore } from '../../src/browser/core/engine.js'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
 
@@ -87,7 +87,7 @@ describe('browser engine fails closed on features it does not implement', () => 
     })
 
     test('the runtime facade rejects a file bucket with the same code', async () => {
-        const fylo = createBrowserFylo({ storage: 'memory', worker: false })
+        const fylo = createBrowserByckr({ storage: 'memory', worker: false })
 
         const creating = fylo['assets'].create({ kind: 'file' })
 
@@ -95,7 +95,7 @@ describe('browser engine fails closed on features it does not implement', () => 
     })
 
     test('the protocol answers a file bucket request with the code', async () => {
-        const fylo = createBrowserFylo({ storage: 'memory', worker: false })
+        const fylo = createBrowserByckr({ storage: 'memory', worker: false })
 
         const response = await fylo.request({
             op: 'createCollection',
@@ -137,7 +137,7 @@ describe('browser client executeSQL', () => {
     })
 
     test('runs raw SQL through the runtime', async () => {
-        const fylo = createBrowserFylo({ storage: 'memory', worker: false })
+        const fylo = createBrowserByckr({ storage: 'memory', worker: false })
 
         await fylo.executeSQL('CREATE TABLE posts')
         await fylo.executeSQL("INSERT INTO posts (title) VALUES ('Hello')")
@@ -149,7 +149,7 @@ describe('browser client executeSQL', () => {
     })
 
     test('runs through the request protocol on the runtime', async () => {
-        const fylo = createBrowserFylo({ storage: 'memory', worker: false })
+        const fylo = createBrowserByckr({ storage: 'memory', worker: false })
         await fylo.executeSQL('CREATE TABLE posts')
 
         const response = await fylo.request({ op: 'executeSQL', sql: 'SELECT * FROM posts' })

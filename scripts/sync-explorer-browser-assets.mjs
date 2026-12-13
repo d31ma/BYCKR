@@ -7,13 +7,13 @@ const destination = new URL('../explorer/client/shared/assets/', import.meta.url
 
 await mkdir(destination, { recursive: true })
 for (const [from, to = from] of [
-    ['fylo.mjs', 'byckr-web.mjs'],
+    ['byckr.mjs', 'byckr-web.mjs'],
     ['shared.js'],
     ['dedicated.js'],
     ['vdbx-worker.js'],
-    ['fylo-index.wasm'],
+    ['byckr-index.wasm'],
     // The whole engine, which Explorer runs over a single .vdbx file.
-    ['fylo-browser.wasm', 'byckr-browser.wasm']
+    ['byckr-browser.wasm', 'byckr-browser.wasm']
 ]) {
     const output = new URL(to, destination)
     // Replace instead of copying over the prior artifact. File Provider roots

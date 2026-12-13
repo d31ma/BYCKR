@@ -53,7 +53,7 @@ try {
         if (event.data?.bridgeError) evidence.bridgeError = event.data.bridgeError
     })
 
-    const worker = new Worker('/src/browser/fylo-wasm-worker.mjs', { type: 'module' })
+    const worker = new Worker('/src/browser/byckr-wasm-worker.mjs', { type: 'module' })
     const answer = await new Promise((resolve) => {
         const timer = setTimeout(() => resolve({ error: 'worker timed out after 30s' }), 30_000)
         worker.onmessage = (event) => {
@@ -71,7 +71,7 @@ try {
         worker.postMessage({
             id: 1,
             buffer,
-            moduleUrl: '/dist-web/fylo-browser.wasm',
+            moduleUrl: '/dist-web/byckr-browser.wasm',
             root,
             ndjson:
                 [

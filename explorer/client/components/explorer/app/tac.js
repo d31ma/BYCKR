@@ -906,8 +906,8 @@ export default class {
 
     async openPicker() {
         try {
-            const { pickFyloRoot, forgetRecentRoot } = await this.lib()
-            const handle = await pickFyloRoot()
+            const { pickByckrRoot, forgetRecentRoot } = await this.lib()
+            const handle = await pickByckrRoot()
             if (!(await this.looksLikeStoreRoot(handle))) {
                 this.error = `“${handle.name}” isn’t a BYCKR folder — pick the folder that contains .collections/ or .buckets/.`
                 await forgetRecentRoot(handle.name).catch(() => {})

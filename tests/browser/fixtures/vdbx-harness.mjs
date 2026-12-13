@@ -1,4 +1,4 @@
-// A remote control for `fylo-browser.wasm` over a single `.vdbx` file, on a
+// A remote control for `byckr-browser.wasm` over a single `.vdbx` file, on a
 // page served without cross-origin isolation, as a static host serves one.
 //
 // `engine-harness.mjs` drives the engine over an OPFS folder; this page drives
@@ -29,7 +29,7 @@ import {
 
 const WORKER_URL = '/dist-web/vdbx-worker.js'
 const IDENTITY_WORKER_URL = '/dist-web/identity-worker.js'
-const MODULE_URL = '/dist-web/fylo-browser.wasm'
+const MODULE_URL = '/dist-web/byckr-browser.wasm'
 
 /** @type {Map<number, { database: SingleFileDatabase, name?: string, kind: string }>} */
 const sessions = new Map()

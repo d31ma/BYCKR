@@ -1,20 +1,20 @@
 export {
     default,
     BrowserDirectCollection,
-    BrowserFyloClient,
+    BrowserByckrClient,
     createBrowserClient
 } from './client.js'
-export { FyloBrowser, BrowserCollectionFacade, createBrowserFylo } from './fylo.js'
+export { ByckrBrowser, BrowserCollectionFacade, createBrowserByckr } from './byckr.js'
 export { OpfsFilesystem, createOpfsFilesystem } from './opfs-filesystem.js'
 export {
     FsaFilesystem,
     createOverlayFilesystem,
-    pickFyloRoot,
+    pickByckrRoot,
     listRecentRoots,
     forgetRecentRoot,
     ensureRootPermission
 } from './fsa-filesystem.js'
-export { FyloWorkerClient, createWorkerClient } from './worker/client.js'
+export { ByckrWorkerClient, createWorkerClient } from './worker/client.js'
 export {
     SingleFileDatabase,
     VDBX_MEDIA_TYPE,

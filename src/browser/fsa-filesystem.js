@@ -181,7 +181,7 @@ async function withRecents(mode, body) {
  * @param {{ mode?: 'read' | 'readwrite' }} [options]
  * @returns {Promise<FileSystemDirectoryHandle>}
  */
-export async function pickFyloRoot(options = {}) {
+export async function pickByckrRoot(options = {}) {
     const picker = /** @type {{ showDirectoryPicker?: Function }} */ (globalThis)
         .showDirectoryPicker
     if (typeof picker !== 'function') {

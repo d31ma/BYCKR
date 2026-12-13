@@ -1,4 +1,4 @@
-// Encryption and the size and startup budgets of fylo-browser.wasm, measured
+// Encryption and the size and startup budgets of byckr-browser.wasm, measured
 // in the browser that runs it.
 //
 // The browser module is built with `RootConfig::default()` and takes no
@@ -547,7 +547,7 @@ test('the engine module stays within its size and startup budgets', async ({
     browserName
 }, testInfo) => {
     const budgets = readBudgets()
-    const onDisk = readFileSync('dist-web/fylo-browser.wasm')
+    const onDisk = readFileSync('dist-web/byckr-browser.wasm')
     const gzipBytes = gzipSync(onDisk, { level: 9 }).byteLength
     expect(onDisk.byteLength).toBeLessThanOrEqual(budgets.MAX_ENGINE_WASM_BYTES)
     expect(gzipBytes).toBeLessThanOrEqual(budgets.MAX_ENGINE_WASM_GZIP_BYTES)
@@ -589,7 +589,7 @@ test('the engine module stays within its size and startup budgets', async ({
     expect(startup.handshake.ok).toBe(true)
     expect(startup.handshake.result.buildTarget).toBe('browser-wasm32')
     const plainType = await page.evaluate(async () => {
-        const response = await fetch('/dist-web/fylo-browser.wasm', {
+        const response = await fetch('/dist-web/byckr-browser.wasm', {
             method: 'HEAD',
             cache: 'no-store'
         })

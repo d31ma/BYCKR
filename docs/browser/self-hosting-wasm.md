@@ -6,14 +6,14 @@ OPFS/FSA layout, WAL contents, or the worker protocol.
 
 ## Assets
 
-Serve `fylo.mjs`, the selected worker script, and `fylo-index.wasm` from the
+Serve `byckr.mjs`, the selected worker script, and `byckr-index.wasm` from the
 same immutable release. The JavaScript host accepts only Wasm ABI version 1.
 Do not mix `latest` JavaScript with a separately cached immutable Wasm file.
 
 The server must send:
 
 ```text
-fylo-index.wasm  Content-Type: application/wasm
+byckr-index.wasm  Content-Type: application/wasm
 *.mjs            Content-Type: text/javascript
 ```
 
@@ -60,9 +60,9 @@ The release build is gated by these uncompressed transfer budgets:
 
 | Asset                  |  Budget |
 | ---------------------- | ------: |
-| `fylo-index.wasm`      | 128 KiB |
-| gzip `fylo-index.wasm` |  64 KiB |
-| `fylo.mjs` host        | 192 KiB |
+| `byckr-index.wasm`      | 128 KiB |
+| gzip `byckr-index.wasm` |  64 KiB |
+| `byckr.mjs` host        | 192 KiB |
 
 Cold fetch, compilation, instantiation, and `BrowserCore.ready()` are budgeted
 per engine on the CI browser reference runners:

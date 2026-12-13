@@ -1195,7 +1195,7 @@ function withCode(error, code) {
   return Object.assign(error, { code });
 }
 
-// src/browser/fylo-single-file-worker.mjs
+// src/browser/byckr-single-file-worker.mjs
 var COPY_CHUNK_BYTES = 4 * 1024 * 1024;
 var HANDLE_WAIT_MS = 5000;
 var HANDLE_RETRY_MS = 100;

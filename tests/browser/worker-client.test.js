@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { FyloWorkerClient } from '../../src/browser/worker/client.js'
+import { ByckrWorkerClient } from '../../src/browser/worker/client.js'
 import { ByckrWorkerRuntime, handleWorkerMessage } from '../../src/browser/worker/runtime.js'
 
 /**
  * @param {ByckrWorkerRuntime} runtime
- * @param {Partial<ConstructorParameters<typeof FyloWorkerClient>[1]>} [options]
- * @returns {FyloWorkerClient}
+ * @param {Partial<ConstructorParameters<typeof ByckrWorkerClient>[1]>} [options]
+ * @returns {ByckrWorkerClient}
  */
 function createClient(runtime, options = {}) {
     const channel = new MessageChannel()
@@ -14,7 +14,7 @@ function createClient(runtime, options = {}) {
     }
     channel.port1.start()
     channel.port2.start()
-    return new FyloWorkerClient(channel.port1, {
+    return new ByckrWorkerClient(channel.port1, {
         namespace: 'tests',
         storage: 'memory',
         root: '/',

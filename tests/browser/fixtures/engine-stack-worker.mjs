@@ -1,4 +1,4 @@
-// Runs batches through a fresh `fylo-browser.wasm` instance over memory.
+// Runs batches through a fresh `byckr-browser.wasm` instance over memory.
 //
 // Fresh, because a stack overflow unwinds the module mid-call and leaves it
 // unusable; one Worker per run keeps a failure from hiding the next result.

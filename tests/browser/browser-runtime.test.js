@@ -5,7 +5,7 @@ import TTID from '../../src/browser/vendor/ttid.mjs'
 import fylo, {
     CollectionNotFoundError,
     createBrowserClient,
-    createBrowserFylo
+    createBrowserByckr
 } from '../../src/browser/index.js'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
 import { runBrowserRequest } from '../../src/browser/core/protocol.js'
@@ -53,7 +53,7 @@ describe('browser runtime', () => {
     })
 
     test('reference browser runtime satisfies the browser conformance contract', async () => {
-        const result = await runBrowserConformance(() => createBrowserFylo({ worker: false }))
+        const result = await runBrowserConformance(() => createBrowserByckr({ worker: false }))
         expect(result.userId).toBeString()
         expect(result.orderId).toBeString()
     })
@@ -77,7 +77,7 @@ describe('browser runtime', () => {
     })
 
     test('strict WORM mode remains write-once in the browser runtime', async () => {
-        const fylo = createBrowserFylo({ worker: false, worm: { mode: 'strict' } })
+        const fylo = createBrowserByckr({ worker: false, worm: { mode: 'strict' } })
         await fylo['worm-docs'].create()
         const id = await fylo['worm-docs'].put({ title: 'Immutable' })
 
@@ -92,7 +92,7 @@ describe('browser runtime', () => {
 
     test('browser facade can use an injected per-document filesystem', async () => {
         const fs = createMemoryFilesystem()
-        const fylo = createBrowserFylo({ worker: false, fs })
+        const fylo = createBrowserByckr({ worker: false, fs })
         await fylo.users.create()
         const id = await fylo.users.put({ name: 'Lin' })
 
@@ -102,7 +102,7 @@ describe('browser runtime', () => {
 
     test('File System Access storage requires a directory handle', () => {
         expect(() =>
-            createBrowserFylo({
+            createBrowserByckr({
                 worker: false,
                 storage: /** @type {any} */ ({ type: 'fsa', handle: { kind: 'file' } })
             })
@@ -110,7 +110,7 @@ describe('browser runtime', () => {
     })
 
     test('browser SQL supports non-executing EXPLAIN plans', async () => {
-        const local = createBrowserFylo({ worker: false })
+        const local = createBrowserByckr({ worker: false })
         await local.people.create()
         await local.people.put({ name: 'Ada' })
 
@@ -124,7 +124,7 @@ describe('browser runtime', () => {
     })
 
     test('browser collection facades fail closed when the collection does not exist', async () => {
-        const fylo = createBrowserFylo({ worker: false })
+        const fylo = createBrowserByckr({ worker: false })
         const missing = `missing${Date.now()}`
         const id = TTID.generate()
 
@@ -142,7 +142,7 @@ describe('browser runtime', () => {
     })
 
     test('worker protocol rejects present non-object initial metadata atomically', async () => {
-        const local = createBrowserFylo({ worker: false })
+        const local = createBrowserByckr({ worker: false })
         await local.people.create()
         const id = TTID.generate()
         const response = await runBrowserRequest(local.core, {
@@ -168,7 +168,7 @@ describe('browser runtime', () => {
     })
 
     test('direct browser runtime exposes collection subscriptions', async () => {
-        const fylo = createBrowserFylo({ worker: false })
+        const fylo = createBrowserByckr({ worker: false })
         await fylo.users.create()
         const events = []
         const unsubscribe = fylo.users.subscribe((event) => events.push(event))

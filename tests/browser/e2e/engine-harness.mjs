@@ -1,5 +1,5 @@
 // The Node half of the engine harness: a `fylo` fixture that drives
-// `fylo-browser.wasm` in the page, and the native binary that every browser
+// `byckr-browser.wasm` in the page, and the native binary that every browser
 // answer is held against.
 //
 // Parity is the point. Each scenario runs once in the browser over OPFS and

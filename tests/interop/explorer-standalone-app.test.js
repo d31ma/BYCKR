@@ -159,7 +159,7 @@ describe('standalone Explorer app', () => {
         const lock = await Bun.file(path.join(explorer, 'bun.lock')).text()
         const websitePackage = await Bun.file(path.join(website, 'package.json')).json()
         const installer = await Bun.file(path.join(root, 'scripts/install-vendor-bins.sh')).text()
-        const browserBundle = await Bun.file(path.join(root, 'dist-web/fylo.mjs')).text()
+        const browserBundle = await Bun.file(path.join(root, 'dist-web/byckr.mjs')).text()
         const vendoredBundle = await Bun.file(
             path.join(explorer, 'client/shared/assets/byckr-web.mjs')
         ).text()
@@ -176,7 +176,7 @@ describe('standalone Explorer app', () => {
         expect(await exists(path.join(website, 'bun.lock'))).toBe(false)
         expect(installer).toContain('kwyckr-pin.json')
         expect(vendoredBundle).toBe(browserBundle)
-        for (const asset of ['shared.js', 'dedicated.js', 'fylo-index.wasm']) {
+        for (const asset of ['shared.js', 'dedicated.js', 'byckr-index.wasm']) {
             expect(await exists(path.join(explorer, 'client/shared/assets', asset))).toBe(true)
         }
         expect(imports).not.toContain('Date.now()')

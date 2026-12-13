@@ -2,7 +2,7 @@
 
 import { createHash } from 'node:crypto'
 
-const FILES = ['fylo.js', 'fylo-web.mjs', 'shared.js', 'dedicated.js', 'fylo-index.wasm']
+const FILES = ['byckr.js', 'byckr-web.mjs', 'shared.js', 'dedicated.js', 'byckr-index.wasm']
 
 async function verifyAssetSet(root, label, fetcher) {
     const checksumResponse = await fetcher(new URL('SHA256SUMS', root), { cache: 'no-store' })

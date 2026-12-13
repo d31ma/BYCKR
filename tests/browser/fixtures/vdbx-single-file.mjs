@@ -14,7 +14,7 @@ import {
 } from '/src/browser/vdbx-client.mjs'
 import { STUB_SIZE, seededRandom, stubBytes } from './vdbx-stub.mjs'
 
-const WORKER_URL = '/src/browser/fylo-single-file-worker.mjs'
+const WORKER_URL = '/src/browser/byckr-single-file-worker.mjs'
 const STUB_URL = '/target/browser-fixtures/stub.vdbx'
 
 const output = document.querySelector('output')
@@ -242,7 +242,7 @@ async function inspect() {
         evidence.step = `inspect-${label}`
         const database = await SingleFileDatabase.open(
             source,
-            open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+            open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
         )
         try {
             const request = { op: 'inspectDatabase', root: database.info.path }
@@ -260,7 +260,7 @@ async function inspect() {
     evidence.step = 'inspect-stub'
     const stub = await SingleFileDatabase.open(
         { kind: 'file', file: new File([stubBytes(64 * 1024)], 'stub.vdbx') },
-        open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+        open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
     )
     try {
         const request = { op: 'inspectDatabase', root: stub.info.path }
@@ -294,7 +294,7 @@ async function documents() {
     evidence.step = 'read-picked'
     const reader = await SingleFileDatabase.open(
         { kind: 'file', file: picked },
-        open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+        open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
     )
     try {
         const [red] = await requests(reader, [
@@ -311,7 +311,7 @@ async function documents() {
         evidence.step = 'edit-opfs'
         const writer = await SingleFileDatabase.open(
             { kind: 'opfs', name: copy, copyFrom: picked },
-            open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+            open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
         )
         try {
             const [identifier] = await requests(writer, [
@@ -324,7 +324,7 @@ async function documents() {
         evidence.step = 'reopen-opfs'
         const reopened = await SingleFileDatabase.open(
             { kind: 'opfs', name: copy },
-            open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+            open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
         )
         try {
             const [found, all] = await requests(reopened, [
@@ -346,7 +346,7 @@ async function engine() {
     evidence.step = 'instantiate'
     const database = await SingleFileDatabase.open(
         { kind: 'file', file: picked },
-        open({ moduleUrl: '/dist-web/fylo-browser.wasm' })
+        open({ moduleUrl: '/dist-web/byckr-browser.wasm' })
     )
     try {
         evidence.info = database.info

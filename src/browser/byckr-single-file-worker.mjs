@@ -1,7 +1,7 @@
 // The Worker that owns one `.vdbx` database file in a browser (ADR 0016
 // section 10).
 //
-// The sibling `fylo-wasm-worker.mjs` runs the engine over a folder, which
+// The sibling `byckr-wasm-worker.mjs` runs the engine over a folder, which
 // needs asynchronous directory calls made synchronous through a second Worker
 // and a `SharedArrayBuffer`, and so a cross-origin isolated page. A database
 // in one file needs none of that: the backends in `single-file-vfs.mjs` are
@@ -24,7 +24,7 @@
 // Protocol: post `{ id, op, ... }`, receive `{ id, result }` or `{ id, error }`,
 // plus `{ id, progress }` while a copy streams. Ops:
 // - `open { source, path?, moduleUrl?, identity? }` opens the file, then
-//   instantiates `fylo-browser.wasm` over it when `moduleUrl` is given.
+//   instantiates `byckr-browser.wasm` over it when `moduleUrl` is given.
 //   `identity: { name, workerUrl, trustAnchor?, trustOnFirstUse? }` opens a
 //   protected database as the origin's `webcrypto:<name>` identity (ADR
 //   0021): `workerUrl` is the crypto bridge Worker

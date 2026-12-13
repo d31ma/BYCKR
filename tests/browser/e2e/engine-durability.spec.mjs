@@ -1,4 +1,4 @@
-// Durability of `fylo-browser.wasm` over OPFS: what survives a closed tab, a
+// Durability of `byckr-browser.wasm` over OPFS: what survives a closed tab, a
 // reload and a crash, how the root's Web Lock keeps a second writer out, and
 // how the engine behaves at sizes a demo never reaches.
 //

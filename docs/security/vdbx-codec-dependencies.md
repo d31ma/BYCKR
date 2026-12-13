@@ -17,7 +17,7 @@ collection. A directory collection's frames never reach them.
 | Build script and reproducibility | `zstd-sys`'s `build.rs` compiles the bundled libzstd 1.5.7 sources with the target's C compiler and hides their symbols; it links a system libzstd only when `ZSTD_SYS_USE_PKG_CONFIG` is set, which BYCKR's builds never set. No network access. Output depends on the C compiler version, as any `cc` build does | None | None |
 | Secrets | None: records are compressed before they are sealed, and the key never reaches a codec | None | None |
 | Untrusted input | Record bodies from disk. `container_codec` reads the declared content size first, refuses it above the caller's limit, and requires exactly that many bytes out | Same check, plus decoding in 128 KiB steps that stop at the declared size, and a window capped at it | The 4-byte size prefix is checked against the limit before any allocation |
-| Binary impact | libzstd adds about 433 KB as WebAssembly, which is why it stays native | About +16 KB gzip in `fylo-browser.wasm` | About +6 KB gzip |
+| Binary impact | libzstd adds about 433 KB as WebAssembly, which is why it stays native | About +16 KB gzip in `byckr-browser.wasm` | About +6 KB gzip |
 | Maintenance | Widely used; tracks upstream zstd releases | Active; the only maintained pure-Rust zstd decoder | Active |
 | Removal path | `lz4_flex` everywhere, at 31–53% larger files (spike 4) | Drop browser reads of zstd frames; native compaction would then have to write LZ4 for files meant for the browser | `zstd` frames only, with the browser read-only |
 

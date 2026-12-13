@@ -1,4 +1,4 @@
-// A remote control for `fylo-browser.wasm` in a real browser.
+// A remote control for `byckr-browser.wasm` in a real browser.
 //
 // The other fixtures each run one scripted scenario. This page runs none: it
 // exposes `globalThis.fylo`, and the specs drive it with `page.evaluate`, so a
@@ -12,7 +12,7 @@
 
 import { closeBridge, createBridgeBuffer } from '/src/browser/opfs-bridge.mjs'
 
-const MODULE_URL = '/dist-web/fylo-browser.wasm'
+const MODULE_URL = '/dist-web/byckr-browser.wasm'
 
 /** @type {Map<number, Session>} */
 const sessions = new Map()
@@ -142,7 +142,7 @@ async function open(root) {
     if (!root.startsWith('/')) throw new Error(`a root is an absolute OPFS path: ${root}`)
     const buffer = createBridgeBuffer()
     const bridge = await startBridge(root, buffer)
-    const engine = new Worker('/src/browser/fylo-wasm-worker.mjs', { type: 'module' })
+    const engine = new Worker('/src/browser/byckr-wasm-worker.mjs', { type: 'module' })
     const session = new Session(root, bridge, engine)
     session.buffer = buffer
     const id = nextSession++

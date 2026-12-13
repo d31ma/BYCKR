@@ -17,7 +17,7 @@ import { BrowserProtocolError } from '../core/browser-protocol-error.js'
  * @property {true | { url?: string | URL, module?: WebAssembly.Module }=} wasm
  */
 
-export class FyloWorkerClient {
+export class ByckrWorkerClient {
     /**
      * @param {MessagePort | Worker} port
      * @param {ByckrWorkerClientOptions} options
@@ -151,7 +151,7 @@ export class FyloWorkerClient {
 
 /**
  * @param {ByckrWorkerClientOptions} options
- * @returns {FyloWorkerClient}
+ * @returns {ByckrWorkerClient}
  */
 export function createWorkerClient(options) {
     if (typeof SharedWorker !== 'undefined') {
@@ -159,11 +159,11 @@ export function createWorkerClient(options) {
             type: 'module',
             name: 'fylo-browser'
         })
-        return new FyloWorkerClient(worker.port, options)
+        return new ByckrWorkerClient(worker.port, options)
     }
     if (typeof Worker !== 'undefined') {
         const worker = new Worker(siblingAssetUrl('./dedicated.js'), { type: 'module' })
-        return new FyloWorkerClient(worker, options)
+        return new ByckrWorkerClient(worker, options)
     }
     throw new Error('BYCKR browser workers are not available in this runtime')
 }

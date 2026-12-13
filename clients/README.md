@@ -29,7 +29,7 @@ Rust shim.
 
 | Platform         | File                           | How                                                                                                          |
 | ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Browser (JS)     | `browser/fylo.js` loader       | OPFS store                                                                                                   |
+| Browser (JS)     | `browser/byckr.js` loader       | OPFS store                                                                                                   |
 | Android (native) | `io.github.d31ma:fylo-android` | BYCKR's native engine through JNI ([Android native engine](#android-native-engine-iogithubd31mafylo-android)) |
 | iOS (native)     | `FyloKit` Swift package        | BYCKR's native engine through its C library ([iOS native engine](#ios-native-engine-fylokit))                 |
 
@@ -450,23 +450,23 @@ old. Read the collection again (for example with `findDocs`), then continue
 from `after` null. A collection that uses the files layout has no change feed
 and fails with `ELAYOUTUNSUPPORTED`.
 
-## Browser (`fylo-web.mjs`)
+## Browser (`byckr-web.mjs`)
 
 Browsers can't spawn the binary, so the web client is different: it's a **bundled
-local-only engine** (built from `src/browser`, released as `fylo-web.mjs`). It
+local-only engine** (built from `src/browser`, released as `byckr-web.mjs`). It
 reads and writes OPFS, memory, or a user-selected File System Access directory
 directly — fully offline, no backend, no network.
 
 For a regular website, add a version-pinned loader to the document head:
 
 ```html
-<script src="https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js"></script>
+<script src="https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js"></script>
 ```
 
 Then open the browser-local database from your application code:
 
 ```js
-const db = await Fylo.open()
+const db = await Byckr.open()
 
 await db.users.create()
 const id = await db.users.put({ name: 'Ada', role: 'admin' })
@@ -475,12 +475,12 @@ const metadata = await db.users.get(id).metadata()
 const doc = await db.users.latest(id)
 ```
 
-Use `https://d31ma.github.io/BYCKR/version/latest/fylo.js` when you intentionally
+Use `https://d31ma.github.io/BYCKR/version/latest/byckr.js` when you intentionally
 want the newest release. For direct ESM imports, the engine is published beside
 the loader:
 
 ```js
-import { createBrowserClient } from 'https://d31ma.github.io/BYCKR/version/26.45.07/fylo-web.mjs'
+import { createBrowserClient } from 'https://d31ma.github.io/BYCKR/version/26.45.07/byckr-web.mjs'
 
 const db = createBrowserClient()
 await db.ready()
@@ -493,7 +493,7 @@ controlled upgrade policy. Higher-assurance deployments should download the
 loader and all adjacent module, worker, and Wasm assets from the matching
 release, verify them against `SHA256SUMS`, and self-host them. Constrain the
 allowed script, module, worker, and asset origins with CSP. Subresource
-integrity on `fylo.js` alone cannot authenticate the modules it imports
+integrity on `byckr.js` alone cannot authenticate the modules it imports
 dynamically.
 
 Enable the worker-hosted Wasm index scanner, or mount a user-selected BYCKR root:
@@ -529,7 +529,7 @@ is updated only after a successful Release workflow.
 
 ### Local-only limits
 
-The browser loader (`fylo.js` / `fylo-web.mjs`) does not support these features
+The browser loader (`byckr.js` / `byckr-web.mjs`) does not support these features
 in this release:
 
 - raw-file buckets (`createCollection(name, "file")`, `kind: 'file'`)

@@ -25,7 +25,7 @@ crate for `byckr identity create` and `byckr identity show`.
 | --- | --- |
 | Purpose | Wrapping a protected database's catalog and collection keys for each identity: RFC 9180 base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-256-GCM, single shot |
 | Owning crate | `byckr-identity` (`KeyWrap`), used by `byckr-storage-native` natively |
-| Targets | Native only: `byckr-storage-native` and `byckr-machine` take `byckr-identity` outside WebAssembly, so `fylo-browser.wasm` does not grow (measured: +190,624 bytes with it, +1,002 without) |
+| Targets | Native only: `byckr-storage-native` and `byckr-machine` take `byckr-identity` outside WebAssembly, so `byckr-browser.wasm` does not grow (measured: +190,624 bytes with it, +1,002 without) |
 | Features | `aes`, `alloc`, `getrandom`, `nistp`; defaults off, so no X25519, ChaCha20-Poly1305 or ML-KEM. `nistp` also builds `p384` and `p521`, which BYCKR never calls; the linker drops them |
 | License | MIT OR Apache-2.0 |
 | New transitive crates | `hkdf` 0.13, `p384`, `p521`, `fiat-crypto` (for `p521`), `rfc6979` (deterministic ECDSA nonces, from `p256`'s `ecdsa`), `zeroize_derive`. Same `p256` 0.14, `aes-gcm` 0.11, `sha2` 0.11, `rand_core` 0.10 and `getrandom` 0.4 as the rest of the graph |

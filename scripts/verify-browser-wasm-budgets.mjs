@@ -15,9 +15,9 @@ const output =
         : resolve(process.argv[outputArgument + 1] ?? CargoArtifacts.path('wasm-budget.json'))
 
 const assets = {
-    wasm: await measure('dist-web/fylo-index.wasm'),
-    engineWasm: await measure('dist-web/fylo-browser.wasm'),
-    host: await measure('dist-web/fylo.mjs')
+    wasm: await measure('dist-web/byckr-index.wasm'),
+    engineWasm: await measure('dist-web/byckr-browser.wasm'),
+    host: await measure('dist-web/byckr.mjs')
 }
 const evidence = {
     schemaVersion: 1,

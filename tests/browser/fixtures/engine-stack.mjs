@@ -4,7 +4,7 @@
 // resolves with each answer as NDJSON text, or with the error that stopped the
 // Worker part way.
 
-globalThis.run = (batches, moduleUrl = '/dist-web/fylo-browser.wasm') =>
+globalThis.run = (batches, moduleUrl = '/dist-web/byckr-browser.wasm') =>
     new Promise((resolve) => {
         const worker = new Worker('./engine-stack-worker.mjs', { type: 'module' })
         worker.onmessage = (event) => {

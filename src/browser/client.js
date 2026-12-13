@@ -1,9 +1,9 @@
-import { createBrowserFylo } from './fylo.js'
+import { createBrowserByckr } from './byckr.js'
 import { hasOpfs } from './opfs-filesystem.js'
 import { BrowserProtocolError } from './core/browser-protocol-error.js'
 
 /**
- * @typedef {Parameters<typeof createBrowserFylo>[0]} BrowserFyloOptions
+ * @typedef {Parameters<typeof createBrowserByckr>[0]} BrowserByckrOptions
  * @typedef {import('./core/types.js').BrowserEvent} BrowserEvent
  */
 
@@ -29,8 +29,8 @@ const RESERVED = new Set([
 ])
 
 /**
- * @param {BrowserFyloOptions} [options]
- * @returns {Required<Pick<BrowserFyloOptions, 'storage' | 'worker'>> & BrowserFyloOptions}
+ * @param {BrowserByckrOptions} [options]
+ * @returns {Required<Pick<BrowserByckrOptions, 'storage' | 'worker'>> & BrowserByckrOptions}
  */
 function normalizeOptions(options = {}) {
     return {
@@ -45,13 +45,13 @@ function normalizeOptions(options = {}) {
  * on the instance (`fylo.users.put(...)`) while reserved helper names remain
  * available on the root.
  */
-export class BrowserFyloClient {
+export class BrowserByckrClient {
     /**
-     * @param {BrowserFyloOptions} [options]
+     * @param {BrowserByckrOptions} [options]
      */
     constructor(options = {}) {
         this.options = normalizeOptions(options)
-        this.browser = createBrowserFylo(this.options)
+        this.browser = createBrowserByckr(this.options)
         /** @type {Promise<void> | null} */
         this.readyPromise = null
         /** @type {Map<string, BrowserDirectCollection>} */
@@ -165,7 +165,7 @@ export class BrowserDirectCollection {
     find
 
     /**
-     * @param {BrowserFyloClient} host
+     * @param {BrowserByckrClient} host
      * @param {string} collection
      */
     constructor(host, collection) {
@@ -365,12 +365,12 @@ export class BrowserDirectCollection {
 }
 
 /**
- * @param {BrowserFyloOptions} [options]
- * @returns {BrowserFyloClient & Record<string, BrowserDirectCollection>}
+ * @param {BrowserByckrOptions} [options]
+ * @returns {BrowserByckrClient & Record<string, BrowserDirectCollection>}
  */
 export function createBrowserClient(options = {}) {
-    const client = new BrowserFyloClient(options)
-    return /** @type {BrowserFyloClient & Record<string, BrowserDirectCollection>} */ (
+    const client = new BrowserByckrClient(options)
+    return /** @type {BrowserByckrClient & Record<string, BrowserDirectCollection>} */ (
         new Proxy(client, {
             get(target, prop, receiver) {
                 if (typeof prop === 'symbol') return Reflect.get(target, prop, receiver)
@@ -388,7 +388,7 @@ export function createBrowserClient(options = {}) {
 
 const fylo = createBrowserClient()
 
-export { FyloBrowser, BrowserCollectionFacade, createBrowserFylo } from './fylo.js'
+export { ByckrBrowser, BrowserCollectionFacade, createBrowserByckr } from './byckr.js'
 export { OpfsFilesystem, createOpfsFilesystem } from './opfs-filesystem.js'
 
 export default fylo

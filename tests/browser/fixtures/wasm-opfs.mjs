@@ -2,7 +2,7 @@ import {
     BrowserCore,
     createOpfsFilesystem,
     createWasmIndexScannerFactory
-} from '../../../dist-web/fylo.mjs'
+} from '../../../dist-web/byckr.mjs'
 
 const output = document.querySelector('output')
 const parameters = new URLSearchParams(location.search)
@@ -27,7 +27,7 @@ if (typeof navigator.storage?.getDirectory !== 'function') {
         qualificationStep = 'open-opfs-namespace'
         await opfsRoot.getDirectoryHandle(namespace, { create: true })
         const wasmUrl = new URL(
-            fallback ? '/dist-web/missing-fylo-index.wasm' : '/dist-web/fylo-index.wasm',
+            fallback ? '/dist-web/missing-byckr-index.wasm' : '/dist-web/byckr-index.wasm',
             location.href
         )
         const first = new BrowserCore({

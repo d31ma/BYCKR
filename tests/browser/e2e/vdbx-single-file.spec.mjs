@@ -175,7 +175,7 @@ test('saves a working copy as a download where it cannot write back', async ({
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence.digest)
 })
 
-test('runs fylo-browser.wasm over a single file without isolation', async ({ page }, testInfo) => {
+test('runs byckr-browser.wasm over a single file without isolation', async ({ page }, testInfo) => {
     const evidence = await run(page, testInfo, 'engine')
     expect(evidence.info.engine).toBe(true)
     expect(evidence.frames[0]?.ok, JSON.stringify(evidence.frames)).toBe(true)

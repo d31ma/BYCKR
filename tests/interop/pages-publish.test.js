@@ -10,11 +10,11 @@ describe('GitHub Pages browser client publishing', () => {
         expect(workflow).toContain('workflows: [Release]')
         expect(workflow).toContain('site/version/latest')
         expect(workflow).toContain('site/version/$VERSION')
-        expect(workflow).toContain('source/dist-web/fylo.mjs')
+        expect(workflow).toContain('source/dist-web/byckr.mjs')
         expect(workflow).toContain('source/dist-web/shared.js')
         expect(workflow).toContain('source/dist-web/dedicated.js')
-        expect(workflow).toContain('source/dist-web/fylo-index.wasm')
-        expect(workflow).toContain('source/clients/browser/fylo.js')
+        expect(workflow).toContain('source/dist-web/byckr-index.wasm')
+        expect(workflow).toContain('source/clients/browser/byckr.js')
         expect(workflow).toContain('source/website/client/shared/assets/install.sh')
         expect(workflow).toContain('source/website/client/shared/assets/install.ps1')
         expect(workflow).toContain('site/install.sh')
@@ -59,19 +59,19 @@ describe('GitHub Pages browser client publishing', () => {
     })
 
     test('ships a head-tag loader beside the browser engine module', async () => {
-        const loader = await Bun.file(path.join(root, 'clients/browser/fylo.js')).text()
+        const loader = await Bun.file(path.join(root, 'clients/browser/byckr.js')).text()
 
-        expect(loader).toContain("new URL('./fylo-web.mjs'")
+        expect(loader).toContain("new URL('./byckr-web.mjs'")
         expect(loader).toContain('module.createBrowserClient(options)')
         expect(loader).toContain('await client.ready()')
-        expect(loader).toContain('global.Fylo = Object.freeze')
+        expect(loader).toContain('global.Byckr = Object.freeze')
     })
 
     test('documents both pinned and latest Pages URLs', async () => {
         const clients = await Bun.file(path.join(root, 'clients/README.md')).text()
 
-        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js')
-        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/latest/fylo.js')
+        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js')
+        expect(clients).toContain('https://d31ma.github.io/BYCKR/version/latest/byckr.js')
     })
 
     test('keeps website browser examples aligned with the Pages loader', async () => {
@@ -79,9 +79,9 @@ describe('GitHub Pages browser client publishing', () => {
             path.join(root, 'website/client/shared/scripts/samples.js')
         ).text()
 
-        expect(samples).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js')
-        expect(samples).toContain('const db = await Fylo.open()')
-        expect(samples).not.toContain("createBrowserClient } from './fylo-web.mjs'")
+        expect(samples).toContain('https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js')
+        expect(samples).toContain('const db = await Byckr.open()')
+        expect(samples).not.toContain("createBrowserClient } from './byckr-web.mjs'")
     })
 
     test('pins every website release reference to the current version', async () => {

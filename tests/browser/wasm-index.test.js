@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { BrowserCore } from '../../src/browser/core/engine.js'
 import { createMemoryFilesystem } from '../../src/browser/core/memory-filesystem.js'
-import { FyloWasmError, WasmIndexScanner } from '../../src/browser/wasm/index-scanner.js'
+import { ByckrWasmError, WasmIndexScanner } from '../../src/browser/wasm/index-scanner.js'
 import { TestSettings } from '../setup/test-settings.js'
 
 const DECODER = new TextDecoder()
@@ -57,10 +57,10 @@ class TestIndexScannerFactory {
 
 describe('browser Wasm index integration', () => {
     test('executes the versioned compiled Wasm module against the golden query fixture', async () => {
-        const wasmUrl = new URL('../../dist-web/fylo-index.wasm', import.meta.url)
+        const wasmUrl = new URL('../../dist-web/byckr-index.wasm', import.meta.url)
         if (!existsSync(wasmUrl)) {
             if (TestSettings.switch(['test', 'require', 'wasm'])) {
-                throw new Error('dist-web/fylo-index.wasm is required by this test run')
+                throw new Error('dist-web/byckr-index.wasm is required by this test run')
             }
             return
         }
@@ -100,7 +100,7 @@ describe('browser Wasm index integration', () => {
     })
 
     test('rejects an invalid snapshot with a stable fallback reason', async () => {
-        const wasmUrl = new URL('../../dist-web/fylo-index.wasm', import.meta.url)
+        const wasmUrl = new URL('../../dist-web/byckr-index.wasm', import.meta.url)
         if (!existsSync(wasmUrl)) return
         const module = await WebAssembly.compile(readFileSync(wasmUrl))
         const scanner = new WasmIndexScanner(await WebAssembly.instantiate(module, {}))
@@ -135,7 +135,7 @@ describe('browser Wasm index integration', () => {
         const module = await import(`../../src/browser/wasm/index-scanner.js?${token}`)
         const factory = new module.WasmIndexScannerFactory()
 
-        expect(factory.url.href).toEndWith(`/fylo-index.wasm?${token}`)
+        expect(factory.url.href).toEndWith(`/byckr-index.wasm?${token}`)
     })
 
     test('reuses a warm snapshot, reconciles WAL changes, and reloads after compaction', async () => {
@@ -217,7 +217,7 @@ describe('browser Wasm index integration', () => {
         const factory = new TestIndexScannerFactory()
         factory.create = async () => ({
             loadSnapshot() {
-                throw new FyloWasmError('EWASM_MEMORY', 'simulated memory pressure')
+                throw new ByckrWasmError('EWASM_MEMORY', 'simulated memory pressure')
             },
             scanQueries() {
                 return []

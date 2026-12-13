@@ -4,7 +4,7 @@ BYCKR ships one engine as three artifacts. They share the source, the on-disk
 format, and the NDJSON machine protocol; they differ only where a platform
 cannot supply something.
 
-| | `byckr` | `fylo.wasm` | `fylo-browser.wasm` |
+| | `byckr` | `fylo.wasm` | `byckr-browser.wasm` |
 | --- | --- | --- | --- |
 | Target | native triples | `wasm32-wasip1` | `wasm32-unknown-unknown` |
 | Storage | `std::fs` | `std::fs` over WASI preopens | host `HostVfs` table |
@@ -45,7 +45,7 @@ start another process, which an iOS app cannot do; the list is
 
 ## The browser host table
 
-`fylo-browser.wasm` imports seventeen functions from one module, `byckr_host`,
+`byckr-browser.wasm` imports seventeen functions from one module, `byckr_host`,
 and nothing else — no binding-generator glue. Twelve are ordinary filesystem
 operations, two read and write the host-owned attribute manifest, and the other
 three are entropy, the wall clock, and a diagnostic channel, because
@@ -176,7 +176,7 @@ once its lease runs out (6 seconds).
 
 ## What differs, and why
 
-| Capability | `byckr` | `fylo.wasm` | `fylo-browser.wasm` | Cause |
+| Capability | `byckr` | `fylo.wasm` | `byckr-browser.wasm` | Cause |
 | --- | --- | --- | --- | --- |
 | Kernel-enforced single writer (`exclusiveRoot`) | yes | **no** | **no** | WASI preview 1 has no advisory locking. The lease still records its owner, so a supervisor can see who holds the root, but nothing refuses a second writer. |
 | Store and transaction operations (`storeFindById` ... `storeScroll`, `storeTransaction`, `transactionBegin`, `transactionCommit`, `transactionRollback`; `capabilities.store`) | yes | yes | **no** | Left out of the browser build to keep it within its size budget (BY-WASM1). A browser caller that sends one gets `EUNSUPPORTEDOP` with the message "machine operation <op> is not in the browser engine; the native engine runs it", and the handshake reports `capabilities.store` as `false`. |

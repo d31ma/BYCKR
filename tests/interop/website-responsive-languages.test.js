@@ -51,7 +51,7 @@ describe('website language selector', () => {
 
         const quickstart = sampleCode('web', 'first-write')
         expect(quickstart).toContain('<script type="module">')
-        expect(quickstart).toContain('const db = await Fylo.open()')
+        expect(quickstart).toContain('const db = await Byckr.open()')
         expect(quickstart).toContain('</script>')
     })
 })
@@ -171,9 +171,9 @@ describe('website child-scoped BYCKR configuration', () => {
 
         const browserEnvironment = sampleCode('web', 'configuration')
         expect(browserEnvironment).toContain(
-            'https://d31ma.github.io/BYCKR/version/26.45.07/fylo.js'
+            'https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js'
         )
-        expect(browserEnvironment).toContain('const db = await Fylo.open({')
+        expect(browserEnvironment).toContain('const db = await Byckr.open({')
         expect(browserEnvironment).toContain('<script type="module">')
         expect(browserEnvironment).not.toContain('createBrowserClient(')
 

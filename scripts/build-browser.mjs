@@ -24,7 +24,7 @@ if (!engineOnly) {
         '--target=browser',
         '--minify-whitespace',
         '--outfile',
-        './dist-web/fylo.mjs'
+        './dist-web/byckr.mjs'
     ])
     await run('bun', [
         'build',
@@ -43,7 +43,7 @@ if (!engineOnly) {
     // The single-file `.vdbx` Worker (ADR 0016): no SharedArrayBuffer bridge.
     await run('bun', [
         'build',
-        './src/browser/fylo-single-file-worker.mjs',
+        './src/browser/byckr-single-file-worker.mjs',
         '--target=browser',
         '--outfile',
         './dist-web/vdbx-worker.js'
@@ -51,7 +51,7 @@ if (!engineOnly) {
     // The crypto bridge Worker a protected `.vdbx` opens through (ADR 0021).
     await run('bun', [
         'build',
-        './src/browser/fylo-identity-worker.mjs',
+        './src/browser/byckr-identity-worker.mjs',
         '--target=browser',
         '--outfile',
         './dist-web/identity-worker.js'
@@ -76,10 +76,10 @@ const CUSTOM_ENTROPY = '--cfg getrandom_backend="custom"'
 const ENGINE_PROFILE = { CARGO_PROFILE_RELEASE_OPT_LEVEL: 'z' }
 
 const WASM_ARTIFACTS = [
-    ['byckr_browser_index.wasm', 'fylo-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
+    ['byckr_browser_index.wasm', 'byckr-index.wasm', 'src/browser/wasm/Cargo.toml', '', {}, false],
     [
         'byckr_wasm.wasm',
-        'fylo-browser.wasm',
+        'byckr-browser.wasm',
         'crates/byckr-wasm/Cargo.toml',
         CUSTOM_ENTROPY,
         ENGINE_PROFILE,
@@ -130,10 +130,10 @@ if (withWasm) {
 }
 
 if (engineOnly) {
-    console.log('Built dist-web/fylo-browser.wasm')
+    console.log('Built dist-web/byckr-browser.wasm')
 } else {
     console.log(
-        `Built dist-web/fylo.mjs, shared.js, dedicated.js, vdbx-worker.js, identity-worker.js${
+        `Built dist-web/byckr.mjs, shared.js, dedicated.js, vdbx-worker.js, identity-worker.js${
             withWasm ? `, ${WASM_ARTIFACTS.map(([, published]) => published).join(', ')}` : ''
         }`
     )

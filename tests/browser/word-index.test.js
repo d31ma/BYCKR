@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createBrowserFylo } from '../../src/browser/index.js'
+import { createBrowserByckr } from '../../src/browser/index.js'
 import { WordText } from '../../src/browser/core/word-text.js'
 import fixture from '../fixtures/word-normalization-v1.json' with { type: 'json' }
 
@@ -15,7 +15,7 @@ const BODIES = [
 ]
 
 async function messages() {
-    const fylo = createBrowserFylo({ worker: false })
+    const fylo = createBrowserByckr({ worker: false })
     await fylo.messages.create()
     /** @type {string[]} */
     const ids = []

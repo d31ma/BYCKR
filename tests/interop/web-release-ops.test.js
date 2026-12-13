@@ -981,11 +981,11 @@ describe('web release operations', () => {
 
     test('verifies immutable and latest Pages assets, checksums, and equality', async () => {
         const files = new Map([
-            ['fylo.js', 'loader'],
-            ['fylo-web.mjs', 'engine'],
+            ['byckr.js', 'loader'],
+            ['byckr-web.mjs', 'engine'],
             ['shared.js', 'shared-worker'],
             ['dedicated.js', 'dedicated-worker'],
-            ['fylo-index.wasm', 'wasm-scanner']
+            ['byckr-index.wasm', 'wasm-scanner']
         ])
         const hashes = await Promise.all(
             [...files].map(async ([name, body]) => [
@@ -1003,20 +1003,20 @@ describe('web release operations', () => {
             verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
         ).resolves.toEqual({
             version: '26.29.03',
-            files: ['fylo.js', 'fylo-web.mjs', 'shared.js', 'dedicated.js', 'fylo-index.wasm']
+            files: ['byckr.js', 'byckr-web.mjs', 'shared.js', 'dedicated.js', 'byckr-index.wasm']
         })
     })
 
     test('rejects stale latest Pages assets even when both manifests are internally valid', async () => {
         const immutable = new Map([
-            ['fylo.js', 'loader'],
-            ['fylo-web.mjs', 'engine'],
+            ['byckr.js', 'loader'],
+            ['byckr-web.mjs', 'engine'],
             ['shared.js', 'shared-worker'],
             ['dedicated.js', 'dedicated-worker'],
-            ['fylo-index.wasm', 'wasm-scanner']
+            ['byckr-index.wasm', 'wasm-scanner']
         ])
         const latest = new Map(immutable)
-        latest.set('fylo-web.mjs', 'stale-engine')
+        latest.set('byckr-web.mjs', 'stale-engine')
         const manifestFor = (files) =>
             [...files]
                 .map(
@@ -1033,16 +1033,16 @@ describe('web release operations', () => {
 
         await expect(
             verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
-        ).rejects.toThrow('latest fylo-web.mjs differs from immutable 26.29.03')
+        ).rejects.toThrow('latest byckr-web.mjs differs from immutable 26.29.03')
     })
 
     test('rejects a missing latest Pages asset', async () => {
         const files = new Map([
-            ['fylo.js', 'loader'],
-            ['fylo-web.mjs', 'engine'],
+            ['byckr.js', 'loader'],
+            ['byckr-web.mjs', 'engine'],
             ['shared.js', 'shared-worker'],
             ['dedicated.js', 'dedicated-worker'],
-            ['fylo-index.wasm', 'wasm-scanner']
+            ['byckr-index.wasm', 'wasm-scanner']
         ])
         const manifest = [...files]
             .map(
@@ -1053,7 +1053,7 @@ describe('web release operations', () => {
         const fetcher = async (input) => {
             const pathname = new URL(input).pathname
             const name = pathname.split('/').at(-1)
-            if (pathname.includes('/version/latest/') && name === 'fylo-web.mjs') {
+            if (pathname.includes('/version/latest/') && name === 'byckr-web.mjs') {
                 return new Response('missing', { status: 404 })
             }
             return new Response(name === 'SHA256SUMS' ? manifest : files.get(name))
@@ -1061,7 +1061,7 @@ describe('web release operations', () => {
 
         await expect(
             verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
-        ).rejects.toThrow('latest fylo-web.mjs returned HTTP 404')
+        ).rejects.toThrow('latest byckr-web.mjs returned HTTP 404')
     })
 
     test('fails a site smoke check when the marker is absent', async () => {
@@ -1117,7 +1117,7 @@ describe('web release operations', () => {
                     contentTypes: ['application/javascript']
                 },
                 {
-                    path: '/shared/assets/fylo-index.wasm',
+                    path: '/shared/assets/byckr-index.wasm',
                     startsWithHex: '0061736d',
                     contentTypes: ['application/wasm']
                 }
@@ -1136,7 +1136,7 @@ describe('web release operations', () => {
                 ['// src/browser/worker/shared.js', 'application/javascript']
             ],
             [
-                '/shared/assets/fylo-index.wasm',
+                '/shared/assets/byckr-index.wasm',
                 [Uint8Array.from([0x00, 0x61, 0x73, 0x6d, 0x01]), 'application/wasm']
             ]
         ])

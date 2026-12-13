@@ -149,17 +149,17 @@ jobs:
                   stage_client() {
                       destination="$1"
                       assert_managed_directory "$destination"
-                      for asset in fylo.js fylo-web.mjs shared.js dedicated.js fylo-index.wasm SHA256SUMS; do
+                      for asset in byckr.js byckr-web.mjs shared.js dedicated.js byckr-index.wasm SHA256SUMS; do
                           assert_managed_file "$destination/$asset"
                       done
                       rm -rf "$destination"
                       mkdir -p "$destination"
-                      cp source/dist-web/fylo.mjs "$destination/fylo-web.mjs"
+                      cp source/dist-web/byckr.mjs "$destination/byckr-web.mjs"
                       cp source/dist-web/shared.js "$destination/shared.js"
                       cp source/dist-web/dedicated.js "$destination/dedicated.js"
-                      cp source/dist-web/fylo-index.wasm "$destination/fylo-index.wasm"
-                      cp source/clients/browser/fylo.js "$destination/fylo.js"
-                      (cd "$destination" && sha256sum fylo.js fylo-web.mjs shared.js dedicated.js fylo-index.wasm > SHA256SUMS)
+                      cp source/dist-web/byckr-index.wasm "$destination/byckr-index.wasm"
+                      cp source/clients/browser/byckr.js "$destination/byckr.js"
+                      (cd "$destination" && sha256sum byckr.js byckr-web.mjs shared.js dedicated.js byckr-index.wasm > SHA256SUMS)
                   }
 
                   stage_client site/version/latest
@@ -171,7 +171,7 @@ jobs:
                       stage_client "$candidate"
                       assert_managed_directory "$immutable"
                       if [ -e "$immutable" ]; then
-                          for asset in fylo.js fylo-web.mjs shared.js dedicated.js fylo-index.wasm SHA256SUMS; do
+                          for asset in byckr.js byckr-web.mjs shared.js dedicated.js byckr-index.wasm SHA256SUMS; do
                               assert_managed_file "$immutable/$asset"
                               if [ ! -f "$immutable/$asset" ]; then
                                   echo "Missing immutable asset: $immutable/$asset" >&2
@@ -201,9 +201,9 @@ jobs:
                       echo '<!doctype html>'
                       echo '<html lang="en"><head><meta charset="utf-8"><title>Fylo browser client</title></head>'
                       echo '<body><main><h1>Fylo browser client</h1><ul>'
-                      echo '<li><a href="version/latest/fylo.js">Latest loader</a></li>'
+                      echo '<li><a href="version/latest/byckr.js">Latest loader</a></li>'
                       if [ -d "site/version/$VERSION" ]; then
-                          echo "<li><a href=\"version/$VERSION/fylo.js\">Version $VERSION loader</a></li>"
+                          echo "<li><a href=\"version/$VERSION/byckr.js\">Version $VERSION loader</a></li>"
                       fi
                       echo '</ul></main></body></html>'
                   } > site/index.html

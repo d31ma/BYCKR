@@ -767,11 +767,11 @@ jobs:
             - name: Stage web bundle and installers
               run: |
                   set -euo pipefail
-                  cp dist-web/fylo.mjs release-assets/fylo-web.mjs
+                  cp dist-web/byckr.mjs release-assets/byckr-web.mjs
                   cp dist-web/shared.js release-assets/shared.js
                   cp dist-web/dedicated.js release-assets/dedicated.js
-                  cp dist-web/fylo-index.wasm release-assets/fylo-index.wasm
-                  cp dist-web/fylo-browser.wasm release-assets/fylo-browser.wasm
+                  cp dist-web/byckr-index.wasm release-assets/byckr-index.wasm
+                  cp dist-web/byckr-browser.wasm release-assets/byckr-browser.wasm
                   cp target/wasm32-wasip1/release/byckr.wasm release-assets/fylo.wasm
                   cp website/client/shared/assets/install.sh release-assets/install.sh
                   cp website/client/shared/assets/install.ps1 release-assets/install.ps1
@@ -855,10 +855,10 @@ jobs:
                   dedicated.js
                   fylo-${VERSION}.spdx.json
                   fylo-android-${VERSION}.aar
-                  fylo-browser.wasm
+                  byckr-browser.wasm
                   fylo-clients.tar.gz
                   byckr-explorer-${VERSION}.zip
-                  fylo-index.wasm
+                  byckr-index.wasm
                   fylo-ios-${VERSION}.xcframework.zip
                   fylo-linux-arm64
                   fylo-linux-x64
@@ -866,7 +866,7 @@ jobs:
                   fylo-macos-x64
                   fylo-site-${VERSION}.zip
                   fylo-site-${VERSION}.zip.sha256
-                  fylo-web.mjs
+                  byckr-web.mjs
                   fylo-windows-x64.exe
                   fylo.wasm
                   install.ps1

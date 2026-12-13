@@ -1,6 +1,6 @@
 // The browser engine against the native one, op by op.
 //
-// Every scenario runs the same requests through `fylo-browser.wasm` over OPFS
+// Every scenario runs the same requests through `byckr-browser.wasm` over OPFS
 // and through `byckr exec --loop` over a temporary directory, side by
 // side, one step at a time, and holds each browser frame to the native frame
 // once `comparable` and the normalization below have removed what may
