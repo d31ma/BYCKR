@@ -29,8 +29,8 @@ cd explorer && bun run serve    # http://localhost:8080
 cd explorer && bun run bundle   # production bundle at explorer/dist/web`
 
     zipCode = `VERSION=26.45.07
-curl -fLO "https://github.com/d31ma/BYCKR/releases/download/v\${VERSION}/fylo-explorer-\${VERSION}.zip"
-mkdir "fylo-explorer-\${VERSION}"
-unzip "fylo-explorer-\${VERSION}.zip" -d "fylo-explorer-\${VERSION}"
-python3 -m http.server 8080 --directory "fylo-explorer-\${VERSION}"`
+curl -fLO "https://github.com/d31ma/BYCKR/releases/download/v\${VERSION}/byckr-explorer-\${VERSION}.zip"
+mkdir "byckr-explorer-\${VERSION}"
+unzip "byckr-explorer-\${VERSION}.zip" -d "byckr-explorer-\${VERSION}"
+python3 -m http.server 8080 --directory "byckr-explorer-\${VERSION}"`
 }

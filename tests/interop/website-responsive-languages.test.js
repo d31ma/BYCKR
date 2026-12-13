@@ -195,7 +195,7 @@ describe('website Explorer release download', () => {
             Bun.file(path.join(root, 'website/client/components/site/footer/tac.html')).text()
         ])
 
-        expect(download).toContain(`fylo-explorer-${version}.zip`)
+        expect(download).toContain(`byckr-explorer-${version}.zip`)
         expect(download).toContain('Web (self-hosted Explorer)')
         expect(header).not.toContain('https://fx.del.ma')
         expect(header).not.toContain('>Explorer</a>')
