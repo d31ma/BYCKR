@@ -32,8 +32,11 @@ The marketing/docs site is built with the KWYCKR frontend binary `kwyckr` (run a
 `develop`, and the version that binary must report. `bun run vendor:install`
 (`scripts/install-vendor-bins.sh`, and its PowerShell peer on Windows) builds that commit with
 `cargo install --locked` and refuses a binary that reports another version (`BYCKR_VENDOR_BIN_DIR`
-picks the folder). `scripts/run-site.mjs` uses `KWYCKR_BIN` when it is set, for example a local KWYCKR build; otherwise it runs the `kwyckr` on `PATH` and
-refuses it unless it reports the pinned version. Nothing downloads from the old repository of the site tool.
+picks the folder). `scripts/run-site.mjs` runs the site tool through the `yckr` launcher. `--yckr <file>` names the launcher
+(default: `yckr` on `PATH`). For a local KWYCKR build, pass `--kw-path <file>` and `--kw-commit <sha>`: the
+script refuses a commit other than the pinned one and runs `yckr --kw --kw-path <file>`. Without `--kw-path` it runs
+`yckr --kw`, which uses the release in `yckr.lock`. The same three values may be saved as `yckr`, `kwPath` and
+`kwCommit` in `scripts/site-tools.local.json` (not tracked), so `bun run bundle` picks them up. Nothing downloads from the old repository of the site tool.
 When KWYCKR publishes releases, the installer should download a verified release asset instead of
 compiling.
 

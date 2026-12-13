@@ -2,7 +2,7 @@
   "prefix": "vy",
   "duvay": {
     "release": "26.46.03",
-    "commit": "0379e23ddafccd1b288b72803266d4c4d65f923f",
+    "commit": "3b6cd5df523aef52f26313f6d35e45bf63f4fc95",
     "checksum": "sha256:5919cc697e7f7cf7abfeaab42fc340675c716d58d161b16ff582d64fabb61702"
   },
   "components": [

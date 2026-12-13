@@ -16,7 +16,7 @@ describe('website DuVay dependency', () => {
         const manifest = await Bun.file(path.join(root, 'website/client/manifest.json')).json()
         const sources = { ...manifest.tac.styleSources, ...manifest.tac.scriptSources }
 
-        expect(provenance.build.commit).toBe('0379e23ddafccd1b288b72803266d4c4d65f923f')
+        expect(provenance.build.commit).toBe('3b6cd5df523aef52f26313f6d35e45bf63f4fc95')
         expect(Object.keys(provenance.assets).sort()).toEqual([
             '/shared/assets/duvay/duvay-wc-site.min.js',
             '/shared/assets/duvay/duvay.min.css',

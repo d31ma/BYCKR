@@ -41,3 +41,6 @@ coverage/
 test-results/
 playwright-report/
 application.test.local.json
+
+# Local site tool settings (yckr, kwPath, kwCommit)
+scripts/site-tools.local.json

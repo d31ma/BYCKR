@@ -1173,6 +1173,22 @@ describe('web release operations', () => {
         ).rejects.toThrow('unexpected content type')
     })
 
+    test('no built site file names a del.ma host', async () => {
+        const root = path.resolve(import.meta.dir, '../..')
+        await execFileAsync('bun', ['run', 'bundle'], { cwd: path.join(root, 'website') })
+        const web = path.join(root, 'website/dist/web')
+        const named = []
+        for await (const relative of new Bun.Glob('**/*').scan({ cwd: web, dot: true })) {
+            const body = await Bun.file(path.join(web, relative)).text()
+            named.push(
+                ...[...body.matchAll(/[a-z0-9.-]*del\.ma\b/gi)].map(
+                    (match) => `${relative}: ${match[0]}`
+                )
+            )
+        }
+        expect(named).toEqual([])
+    })
+
     test('production probe manifest accepts a complete BYCKR bundle with required headers', async () => {
         const config = await Bun.file('ops/web-release.json').json()
         const root = path.resolve(import.meta.dir, '../..')
@@ -1440,9 +1456,10 @@ describe('web release operations', () => {
         expect(tachyonPatch).toContain("path.join(web, '.tachyon', 'tac-client.js')")
         expect(tachyonPatch).toContain('refusing to refresh its asset manifest')
         expect(tachyonPatch).toContain('"policy":"network-first"')
-        expect(siteRunner).toContain('spawn(KwyckrPin.binary(), [')
+        expect(siteRunner).toContain("['--kw', '--kw-path', settings.kwPath]")
+        expect(siteRunner).toContain('KwyckrPin.checked(settings.kwCommit)')
+        expect(siteRunner).not.toContain('KWYCKR_BIN')
         expect(kwyckrPin).toContain('kwyckr-pin.json')
-        expect(kwyckrPin).toContain('KWYCKR_BIN')
         expect(explorerPackage.scripts.bundle).toContain('@d31ma/tachyon/src/cli/index.js bundle')
         expect(websitePackage.devDependencies?.['@d31ma/tachyon']).toBeUndefined()
         expect(explorerPackage.devDependencies?.['@d31ma/tachyon']).toContain(

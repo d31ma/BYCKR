@@ -1,34 +1,12 @@
-import { afterAll, describe, expect, test } from 'bun:test'
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { describe, expect, test } from 'bun:test'
 import path from 'node:path'
 
 const pin = await Bun.file('scripts/kwyckr-pin.json').json()
+const settingsModule = path.resolve('scripts/site-tool-settings.mjs')
 const pinModule = path.resolve('scripts/kwyckr-pin.mjs')
-const roots = []
 
-afterAll(async () => {
-    await Promise.all(roots.map((root) => rm(root, { recursive: true, force: true })))
-})
-
-async function fakeKwyckr(version) {
-    const root = await mkdtemp(path.join(tmpdir(), 'byckr-kwyckr-pin-'))
-    roots.push(root)
-    const file = path.join(root, 'kwyckr')
-    await writeFile(file, `#!/bin/sh\necho '${version}'\n`)
-    await chmod(file, 0o755)
-    return root
-}
-
-function chosen(environment) {
-    const result = Bun.spawnSync(
-        [
-            process.execPath,
-            '-e',
-            `const { KwyckrPin } = await import(${JSON.stringify(pinModule)}); console.log(KwyckrPin.binary())`
-        ],
-        { env: { PATH: '/usr/bin:/bin', ...environment }, stdout: 'pipe', stderr: 'pipe' }
-    )
+function evaluated(code) {
+    const result = Bun.spawnSync([process.execPath, '-e', code], { stdout: 'pipe', stderr: 'pipe' })
     return {
         code: result.exitCode,
         stdout: result.stdout.toString().trim(),
@@ -36,28 +14,57 @@ function chosen(environment) {
     }
 }
 
-describe.skipIf(process.platform === 'win32')('KwyckrPin', () => {
-    test('uses KWYCKR_BIN when it is set', () => {
-        const result = chosen({ KWYCKR_BIN: '/opt/new/kwyckr' })
-        expect(result.stdout).toBe('/opt/new/kwyckr')
+function checked(commit) {
+    return evaluated(
+        `const { KwyckrPin } = await import(${JSON.stringify(pinModule)}); console.log(KwyckrPin.checked(${JSON.stringify(commit)}))`
+    )
+}
+
+function settings(values) {
+    return evaluated(
+        `const { SiteToolSettings } = await import(${JSON.stringify(settingsModule)}); console.log(JSON.stringify(SiteToolSettings.read(${JSON.stringify(values)})))`
+    )
+}
+
+describe('KwyckrPin', () => {
+    test('pins a full KWYCKR commit', () => {
+        expect(pin.commit).toMatch(/^[0-9a-f]{40}$/)
     })
 
-    test('uses the kwyckr on PATH when it reports the pinned version', async () => {
-        const folder = await fakeKwyckr(pin.version)
-        const result = chosen({ PATH: `${folder}:/usr/bin:/bin` })
-        expect(result.stdout).toBe(path.join(folder, 'kwyckr'))
+    test('accepts the pinned commit', () => {
+        expect(checked(pin.commit).stdout).toBe(pin.commit)
     })
 
-    test('refuses a kwyckr on PATH with another version', async () => {
-        const folder = await fakeKwyckr('0.0.1')
-        const result = chosen({ PATH: `${folder}:/usr/bin:/bin` })
+    test('refuses another commit', () => {
+        const result = checked('0000000000000000000000000000000000000000')
         expect(result.code).not.toBe(0)
-        expect(result.stderr).toContain('reports version 0.0.1')
+        expect(result.stderr).toContain(`pins KWYCKR commit ${pin.commit}`)
+    })
+})
+
+describe('SiteToolSettings', () => {
+    test('reads the launcher flags and keeps the tool arguments', () => {
+        const result = settings([
+            '--yckr',
+            '/opt/yckr',
+            '--kw-path',
+            '/opt/kwyckr',
+            '--kw-commit',
+            pin.commit,
+            '--port',
+            '9'
+        ])
+        expect(JSON.parse(result.stdout)).toEqual({
+            yckr: '/opt/yckr',
+            kwPath: '/opt/kwyckr',
+            kwCommit: pin.commit,
+            rest: ['--port', '9']
+        })
     })
 
-    test('refuses when no kwyckr is on PATH', () => {
-        const result = chosen({})
+    test('refuses a launcher flag without a value', () => {
+        const result = settings(['--kw-path'])
         expect(result.code).not.toBe(0)
-        expect(result.stderr).toContain('is not on PATH')
+        expect(result.stderr).toContain('--kw-path needs a value')
     })
 })
