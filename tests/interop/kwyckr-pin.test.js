@@ -37,14 +37,9 @@ function chosen(environment) {
 }
 
 describe.skipIf(process.platform === 'win32')('KwyckrPin', () => {
-    test('prefers KWYCKR_BIN over the old TAC_BIN name', () => {
-        const result = chosen({ KWYCKR_BIN: '/opt/new/kwyckr', TAC_BIN: '/opt/old/ty' })
+    test('uses KWYCKR_BIN when it is set', () => {
+        const result = chosen({ KWYCKR_BIN: '/opt/new/kwyckr' })
         expect(result.stdout).toBe('/opt/new/kwyckr')
-    })
-
-    test('still accepts the old TAC_BIN name', () => {
-        const result = chosen({ TAC_BIN: '/opt/old/ty' })
-        expect(result.stdout).toBe('/opt/old/ty')
     })
 
     test('uses the kwyckr on PATH when it reports the pinned version', async () => {

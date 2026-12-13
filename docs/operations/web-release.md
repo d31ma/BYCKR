@@ -32,8 +32,7 @@ The marketing/docs site is built with the KWYCKR frontend binary `kwyckr` (run a
 `develop`, and the version that binary must report. `bun run vendor:install`
 (`scripts/install-vendor-bins.sh`, and its PowerShell peer on Windows) builds that commit with
 `cargo install --locked` and refuses a binary that reports another version (`BYCKR_VENDOR_BIN_DIR`
-picks the folder). `scripts/run-site.mjs` uses `KWYCKR_BIN` when it is set (the old name `TAC_BIN`
-still works for now), for example a local KWYCKR build; otherwise it runs the `kwyckr` on `PATH` and
+picks the folder). `scripts/run-site.mjs` uses `KWYCKR_BIN` when it is set, for example a local KWYCKR build; otherwise it runs the `kwyckr` on `PATH` and
 refuses it unless it reports the pinned version. Nothing downloads from the old TACHYON repository.
 When KWYCKR publishes releases, the installer should download a verified release asset instead of
 compiling.

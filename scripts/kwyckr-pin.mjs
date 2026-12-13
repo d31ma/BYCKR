@@ -11,7 +11,7 @@ export class KwyckrPin {
 
     /** @returns {string | undefined} */
     static #override() {
-        return process.env.KWYCKR_BIN || process.env.TAC_BIN
+        return process.env.KWYCKR_BIN
     }
 
     /**

@@ -173,20 +173,12 @@ width. Keep it out of source control and restrict access (for example,
 in production. Configuration paths and executable paths are trusted bootstrap
 input: never accept them from requests, uploads, or tenant-controlled data.
 
-## Migration from environment configuration
+## No environment configuration
 
-Remove the `FYLO_` prefix, lowercase each word, and turn each underscore into a
-nested key:
-
-| Old environment setting | New JSON location         | JSON type               |
-| ----------------------- | ------------------------- | ----------------------- |
-| `FYLO_ROOT`             | `byckr.root`               | string path             |
-| `FYLO_SCHEMA`           | `byckr.schema`             | string path             |
-| `FYLO_STRICT`           | `byckr.strict`             | boolean                 |
-| `FYLO_SHARD_WIDTH`      | `byckr.shard.width`        | integer, 1-4            |
-| `FYLO_CHEX_BINARY`      | removed; CHEX is built in | —                       |
-| `FYLO_ENCRYPTION_KEY`   | `byckr.encryption.key`     | string secret reference |
-| `FYLO_CIPHER_SALT`      | `byckr.cipher.salt`        | string secret reference |
+BYCKR reads no environment variables for its settings. Put every setting in
+`application.json` under the `byckr` key (for example `byckr.root`,
+`byckr.schema`, `byckr.strict`, `byckr.shard.width`, `byckr.encryption.key`,
+`byckr.cipher.salt`).
 
 `byckr.schema` may also be an object, `{ "path": "./schemas", "autoPush": true }`.
 `path` is the folder, and `autoPush` (default `false`) pushes the folder's new
