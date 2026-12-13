@@ -209,7 +209,10 @@ export class WasmIndexScanner {
                 this.outputCapacity
             )
             if (required === WASM_ERROR)
-                throw new FyloWasmError('EWASM_QUERY', 'BYCKR Wasm index scanner rejected the query')
+                throw new FyloWasmError(
+                    'EWASM_QUERY',
+                    'BYCKR Wasm index scanner rejected the query'
+                )
             if (required > this.outputCapacity) {
                 if (required > MAX_OUTPUT_BYTES) {
                     throw new FyloWasmError(

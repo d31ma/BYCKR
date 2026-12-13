@@ -52,7 +52,9 @@ export function requireObject(request, field) {
 export function requireObjectArray(request, field) {
     const value = request[field]
     if (!Array.isArray(value) || value.some((item) => !isRecord(item))) {
-        throw new Error(`BYCKR browser request field "${String(field)}" must be an array of objects`)
+        throw new Error(
+            `BYCKR browser request field "${String(field)}" must be an array of objects`
+        )
     }
     return /** @type {Record<string, any>[]} */ (value)
 }
