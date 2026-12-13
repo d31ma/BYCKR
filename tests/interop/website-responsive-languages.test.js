@@ -20,7 +20,8 @@ describe('website DuVay dependency', () => {
         expect(Object.keys(provenance.assets).sort()).toEqual([
             '/shared/assets/duvay/duvay-wc-site.min.js',
             '/shared/assets/duvay/duvay.min.css',
-            '/shared/assets/duvay/duvay.min.js'
+            '/shared/assets/duvay/duvay.min.js',
+            '/shared/assets/duvay/vy-components.css'
         ])
         for (const [asset, pin] of Object.entries(provenance.assets)) {
             const bytes = await Bun.file(path.join(root, 'website/client', asset)).arrayBuffer()
@@ -314,7 +315,11 @@ describe('website DuVay-derived structure', () => {
     test('links the shared styles from the manifest into every page', async () => {
         const manifest = await Bun.file(path.join(root, 'website/client/manifest.json')).json()
 
-        expect(manifest.tac.styles).toEqual(['/shared/styles/site.css', '/shared/assets/site.css'])
+        expect(manifest.tac.styles).toEqual([
+            '/shared/styles/site.css',
+            '/shared/assets/site.css',
+            '/shared/assets/duvay/vy-components.css'
+        ])
         expect(await Bun.file(path.join(root, 'website/tac.config.js')).exists()).toBe(false)
     })
 })
