@@ -30,10 +30,12 @@ describe('browser runtime', () => {
         expect(() =>
             relativeBridgePath('/byckr/.root.fylo-root-owner.claim.x', '/byckr/root')
         ).toThrow('escapes the granted root')
-        expect(() => relativeBridgePath('/byckr/.other.fylo-root-owner.lock', '/byckr/root')).toThrow(
+        expect(() =>
+            relativeBridgePath('/byckr/.other.fylo-root-owner.lock', '/byckr/root')
+        ).toThrow('escapes the granted root')
+        expect(() => relativeBridgePath('/byckr', '/byckr/root')).toThrow(
             'escapes the granted root'
         )
-        expect(() => relativeBridgePath('/byckr', '/byckr/root')).toThrow('escapes the granted root')
         expect(() => relativeBridgePath('/byckr/root-other/record.json', '/byckr/root')).toThrow(
             'escapes the granted root'
         )

@@ -156,7 +156,9 @@ describe('browser Wasm index integration', () => {
 
         await byckr.users.patch(high, { score: -5 })
         await byckr.users.patch(low, { score: 30 })
-        expect(Object.keys(await collect(byckr, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([low])
+        expect(Object.keys(await collect(byckr, { $ops: [{ score: { $gte: 15 } }] }))).toEqual([
+            low
+        ])
         expect(factory.scanners[0].loads).toBe(1)
 
         await byckr.index.compact('users')

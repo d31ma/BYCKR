@@ -172,9 +172,9 @@ describe('BrowserPrefixIndex', () => {
         expect(Object.keys(await collect(byckr, { $ops: [{ name: { $like: '%ice' } }] }))).toEqual([
             id
         ])
-        expect(Object.keys(await collect(byckr, { $ops: [{ name: { $like: '%lic%' } }] }))).toEqual([
-            id
-        ])
+        expect(Object.keys(await collect(byckr, { $ops: [{ name: { $like: '%lic%' } }] }))).toEqual(
+            [id]
+        )
         expect(Object.keys(await collect(byckr, { $ops: [{ score: { $gte: 40 } }] }))).toEqual([id])
     })
 
