@@ -42,7 +42,11 @@
             "/shared/assets/duvay/duvay.min.js",
             "/shared/scripts/imports.js"
         ],
-        "styles": ["/shared/styles/site.css", "/shared/assets/site.css"],
+        "styles": [
+            "/shared/styles/site.css",
+            "/shared/assets/site.css",
+            "/shared/assets/duvay/vy-components.css"
+        ],
         "styleSources": {
             "/shared/styles/site.css": {
                 "kind": "foundation"
@@ -56,6 +60,13 @@
             },
             "/shared/assets/site.css": {
                 "kind": "foundation"
+            },
+            "/shared/assets/duvay/vy-components.css": {
+                "kind": "vendor",
+                "package": "vyckr-ui",
+                "version": "26.46.03",
+                "license": "MIT",
+                "sha256": "74bc5345c75b44eb70220368022cd5845f160f5554dc848a8242670d8445fd57"
             }
         },
         "cache": [
@@ -138,7 +149,7 @@
                 "package": "duvay",
                 "version": "26.46.03",
                 "license": "MIT",
-                "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
+                "sha256": "a50f939ddb0f2fe4bf4b38a8afa5fdde7531c700982919e5ed246b26035b410c"
             },
             "/shared/assets/duvay/duvay.min.js": {
                 "package": "duvay",
@@ -146,6 +157,9 @@
                 "license": "MIT",
                 "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
             }
+        },
+        "visibility": {
+            "check": false
         }
     }
 }

@@ -31,10 +31,16 @@ declare global {
   const DocumentationSecurityService: typeof import("../../../client/services/DocumentationSecurityService.js").default;
   type DocumentationVersioningService = import("../../../client/services/DocumentationVersioningService.js").default;
   const DocumentationVersioningService: typeof import("../../../client/services/DocumentationVersioningService.js").default;
+  type DrawerService = import("../../../client/services/DrawerService.js").default;
+  const DrawerService: typeof import("../../../client/services/DrawerService.js").default;
   type InstallCommandService = import("../../../client/services/InstallCommandService.js").default;
   const InstallCommandService: typeof import("../../../client/services/InstallCommandService.js").default;
   type LanguageService = import("../../../client/services/LanguageService.js").default;
   const LanguageService: typeof import("../../../client/services/LanguageService.js").default;
   type OutlineService = import("../../../client/services/OutlineService.js").default;
   const OutlineService: typeof import("../../../client/services/OutlineService.js").default;
+}
+
+declare module "../../../client/tests/DrawerServiceTest.js" {
+  export default interface DrawerServiceTest extends BehaviorTestUnit {}
 }
