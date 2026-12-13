@@ -195,3 +195,16 @@
         padding-inline: 0.55rem;
     }
 }
+
+@media (max-width: 479.98px) {
+    .header-row {
+        flex-wrap: wrap;
+        padding-block: 0.25rem;
+    }
+
+    .site-nav {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: space-between;
+    }
+}

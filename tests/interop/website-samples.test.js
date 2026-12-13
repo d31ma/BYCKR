@@ -113,7 +113,7 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
     }
 
     static async run(blocks, checks) {
-        const workspace = await mkdtemp(path.join(testFolder(), 'fylo-bucket-samples-'))
+        const workspace = await mkdtemp(path.join(testFolder(), 'byckr-bucket-samples-'))
         BucketSampleRunner.workspaces.push(workspace)
         const upload = path.join(workspace, 'summary.pdf')
         await writeFile(upload, BucketSampleRunner.fileContent)
@@ -121,10 +121,14 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
         const settings = { byckr: { allowSystemDisk: TestSettings.allowSystemDisk() } }
         await writeFile(config, JSON.stringify(settings))
         const shim = pathToFileURL(
-            path.join(BucketSampleRunner.repositoryRoot, 'clients/node/fylo.mjs')
+            path.join(BucketSampleRunner.repositoryRoot, 'clients/node/byckr.mjs')
         )
         const program = blocks
             .join('\n')
+            .replace(
+                "import { Byckr } from './byckr.mjs'",
+                `import { Byckr } from ${JSON.stringify(shim.href)}`
+            )
             .replace(
                 "import { Fylo } from './fylo.mjs'",
                 `import { Fylo } from ${JSON.stringify(shim.href)}`
@@ -132,6 +136,10 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
             .replace(
                 "new Fylo('/mnt/fylo')",
                 `new Fylo(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)}, config: ${JSON.stringify(config)} })`
+            )
+            .replace(
+                "new Byckr('/Volumes/Data/byckr')",
+                `new Byckr(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)}, config: ${JSON.stringify(config)} })`
             )
             .replaceAll('/uploads/summary.pdf', upload)
         const script = path.join(workspace, 'bucket-sample.mjs')

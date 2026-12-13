@@ -31,9 +31,7 @@
     "tac": {
         "origin": "https://b.yckr.dev",
         "names": {
-            "words": [
-                "postgrest"
-            ]
+            "words": ["postgrest"]
         },
         "application": {
             "id": "dev.yckr.b.website",
@@ -44,10 +42,7 @@
             "/shared/assets/duvay/duvay.min.js",
             "/shared/scripts/imports.js"
         ],
-        "styles": [
-            "/shared/styles/site.css",
-            "/shared/assets/site.css"
-        ],
+        "styles": ["/shared/styles/site.css", "/shared/assets/site.css"],
         "styleSources": {
             "/shared/styles/site.css": {
                 "kind": "foundation"

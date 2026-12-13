@@ -1,0 +1,148 @@
+<div class="home-blocks">
+    <section class="home-band" aria-labelledby="home-first">
+        <div class="w-container w-container--xl home-split">
+            <div>
+                <h2 id="home-first">Put a document in, ask for it back</h2>
+                <p>
+                    Every client is a thin wrapper around the same <code>byckr</code> program. Pick
+                    your language. The code is the same recipe as in the docs.
+                </p>
+                <p><a href="/docs">Read the first database guide</a></p>
+            </div>
+            <div class="home-sample"><docs-sample topic="first-write" hydrate="load" /></div>
+        </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="home-disk">
+        <div class="w-container w-container--xl home-split">
+            <div>
+                <h2 id="home-disk">Your data is files you can see</h2>
+                <p>
+                    One JSON file per document. The index is a sorted list of keys with no copy of
+                    your data. Back it up, copy it or check it with the tools you already use.
+                </p>
+                <div class="home-cards">
+                    <div class="home-card">
+                        <h3>Documents are the truth</h3>
+                        <p>
+                            If an index drifts, <code>byckr rebuild</code> makes it again from the
+                            files.
+                        </p>
+                    </div>
+                    <div class="home-card">
+                        <h3>Checks itself</h3>
+                        <p>
+                            <code>byckr verify</code> reads every file and exits 1 when one is
+                            damaged.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <p class="home-file">A root folder on disk</p>
+                <pre class="home-layout"><code>&lt;root&gt;/.collections/users/
+  docs/
+    W/
+      4UUB32VGUDW.json   one document
+  .deleted/              deleted documents
+  index/
+    keys.snapshot        sorted keys, no data
+    keys.wal             recent key changes
+  locks/</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="home-ask">
+        <div class="w-container w-container--xl">
+            <h2 id="home-ask">Ask questions three ways</h2>
+            <div class="home-cards home-cards--three">
+                <div class="home-card">
+                    <h3>Operators</h3>
+                    <p>
+                        <code>$eq</code>, <code>$gte</code>, <code>$contains</code>, word search
+                        with <code>$match</code> and sorted pages.
+                    </p>
+                </div>
+                <div class="home-card">
+                    <h3>SQL</h3>
+                    <p><code>byckr "SELECT * FROM posts WHERE published = true"</code></p>
+                </div>
+                <div class="home-card">
+                    <h3>Explorer</h3>
+                    <p>
+                        A web app to browse collections, read documents and run queries.
+                        <a href="/docs/browser">Open the Explorer guide</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="home-languages">
+        <div class="w-container w-container--xl">
+            <h2 id="home-languages">Use it from your language</h2>
+            <p>
+                Small clients with no other dependencies start the <code>byckr</code> program for
+                you. Rust apps use the crate. Browsers keep a local copy on the device.
+            </p>
+            <ul class="home-pills">
+                <li>Node</li>
+                <li>Python</li>
+                <li>Ruby</li>
+                <li>Go</li>
+                <li>C#</li>
+                <li>Java</li>
+                <li>PHP</li>
+                <li>Dart</li>
+                <li>Rust crate</li>
+                <li>Browser (OPFS)</li>
+                <li>iOS</li>
+                <li>Android</li>
+            </ul>
+            <p><a href="/docs/clients">See all language clients</a></p>
+        </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="home-limits">
+        <div class="w-container w-container--xl">
+            <h2 id="home-limits">Know the limits before you start</h2>
+            <div class="home-cards home-cards--three">
+                <div class="home-card">
+                    <h3>Local disks only</h3>
+                    <p>
+                        Use a local disk (APFS, ext4, NTFS). Network folders are refused
+                        (<code>EREMOTEROOT</code>). The system disk needs an app id or
+                        <code>--allow-system-disk</code>.
+                    </p>
+                </div>
+                <div class="home-card">
+                    <h3>One collection at a time</h3>
+                    <p>
+                        Writes are atomic inside one collection. There is no commit across
+                        collections.
+                    </p>
+                </div>
+                <div class="home-card">
+                    <h3>Index size</h3>
+                    <p>
+                        A collection's index is capped at 256 MiB. Writes stop with
+                        <code>EINDEX_FULL</code>; deletes still work.
+                    </p>
+                </div>
+            </div>
+            <p><a href="/docs/limitations">Read all limits</a></p>
+        </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="home-app">
+        <div class="w-container w-container--xl">
+            <h2 id="home-app">Building a whole app?</h2>
+            <p>
+                A <a href="https://k.yckr.dev">KYCKR</a> backend can keep its data in BYCKR, and
+                <a href="https://kw.yckr.dev">KWYCKR</a> pages can show it. BYCKR also works alone
+                in any app.
+            </p>
+        </div>
+    </section>
+</div>

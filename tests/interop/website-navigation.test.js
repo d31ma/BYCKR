@@ -4,14 +4,12 @@ import path from 'node:path'
 const headerRoot = path.resolve(import.meta.dir, '../../website/client/components/site/header')
 
 describe('website primary navigation', () => {
-    test('keeps documentation and downloads available at every screen width', async () => {
+    test('keeps the main pages available at every screen width', async () => {
         const markup = await Bun.file(path.join(headerRoot, 'tac.html')).text()
-        const navigation = markup.match(
-            /<nav\b[^>]*aria-label="Primary navigation"[^>]*>([\s\S]*?)<\/nav>/
-        )?.[1]
+        const navigation = markup.match(/<nav\b[^>]*aria-label="Main"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
 
         expect(navigation).toBeDefined()
-        for (const destination of ['/docs', '/download']) {
+        for (const destination of ['/docs', '/docs/clients', '/docs/cli']) {
             const anchor = navigation.match(
                 new RegExp(`<a\\b[^>]*href="${destination}"[^>]*>[\\s\\S]*?<\\/a>`)
             )?.[0]
@@ -24,6 +22,12 @@ describe('website primary navigation', () => {
         expect(markup).toContain('aria-label="Switch color theme"')
         expect(markup).toContain('aria-label="BYCKR on GitHub"')
         expect(markup).not.toContain('href="/explorer"')
+    })
+
+    test('keeps the download page one click away in the footer', async () => {
+        const footer = await Bun.file(path.resolve(headerRoot, '../footer/tac.html')).text()
+        expect(footer).toContain('<a href="/download">Download</a>')
+        expect(footer).toContain('src="/shared/assets/logo.svg"')
     })
 
     test('allows the navigation to shrink and scroll without squeezing its controls', async () => {

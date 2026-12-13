@@ -4,13 +4,14 @@ import { sampleCode, sampleLanguages } from '../../website/client/shared/scripts
 
 const root = path.resolve(import.meta.dir, '../..')
 const homepage = await Bun.file(
-    path.join(root, 'website/client/components/home/quickstart/tac.html')
+    path.join(root, 'website/client/components/home/blocks/tac.html')
 ).text()
+const hero = await Bun.file(path.join(root, 'website/client/components/home/hero/tac.html')).text()
 
 describe('website guided homepage', () => {
     test('offers working documentation destinations', async () => {
         const links = [...homepage.matchAll(/href="(\/[^"#]*)"/g)].map((match) => match[1])
-        expect(links).toContain('/docs/operations')
+        expect(links).toContain('/docs')
         expect(links).toContain('/docs/limitations')
         for (const link of links) {
             expect(
@@ -19,20 +20,32 @@ describe('website guided homepage', () => {
         }
     })
 
-    test('shows nested configuration and secret references, not credentials', () => {
-        const code = homepage.match(/<pre class="code-block"><code>([\s\S]*?)<\/code><\/pre>/)?.[1]
-        expect(code).toBeDefined()
-        const configuration = JSON.parse(code.replaceAll('&#123;', '{').replaceAll('&#125;', '}'))
-        expect(configuration).toEqual({
-            byckr: {
-                root: './data',
-                shard: { width: 1 },
-                encryption: { key: '${BYCKR_ENCRYPTION_KEY}' },
-                cipher: { salt: '${BYCKR_CIPHER_SALT}' }
-            }
-        })
-        expect(homepage).toContain('Encryption is optional.')
-        expect(homepage).toContain('environment variables no longer implicitly configure BYCKR')
+    test('shows the six blocks of the approved mock-up in order', () => {
+        const headings = [...homepage.matchAll(/<h2 id="[^"]+">([^<]+)<\/h2>/g)].map(
+            (match) => match[1]
+        )
+        expect(headings).toEqual([
+            'Put a document in, ask for it back',
+            'Your data is files you can see',
+            'Ask questions three ways',
+            'Use it from your language',
+            'Know the limits before you start',
+            'Building a whole app?'
+        ])
+    })
+
+    test('names the disk rules and links the sister sites by their public names', () => {
+        expect(homepage).toContain('<code>EREMOTEROOT</code>')
+        expect(homepage).toContain('<code>--allow-system-disk</code>')
+        expect(homepage).toContain('href="https://k.yckr.dev"')
+        expect(homepage).toContain('href="https://kw.yckr.dev"')
+        expect(homepage).not.toMatch(/fylo/i)
+    })
+
+    test('opens with the promise and the first database call to action', () => {
+        expect(hero).toContain('no server to run')
+        expect(hero).toContain('href="/docs">Make your first database</a>')
+        expect(hero).toContain('href="/download">Download BYCKR</a>')
     })
 
     test('reuses the documentation recipe for every language', () => {

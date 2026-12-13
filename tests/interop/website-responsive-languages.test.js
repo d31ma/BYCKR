@@ -61,9 +61,7 @@ describe('website template companion state', () => {
             new Bun.Glob('*.js').scan(path.join(root, 'website/client/services'))
         )
         expect(
-            await Bun.file(
-                path.join(root, 'website/client/components/features/grid/tac.js')
-            ).exists()
+            await Bun.file(path.join(root, 'website/client/components/home/blocks/tac.js')).exists()
         ).toBe(false)
         expect(services.filter((name) => /Feature|Question/.test(name))).toEqual([])
     })
@@ -72,7 +70,7 @@ describe('website template companion state', () => {
 describe('website application identity guidance', () => {
     test('explains identities, grants, and trust anchors instead of per-record access', async () => {
         const [features, security, securityPage] = await Promise.all([
-            Bun.file(path.join(root, 'website/client/components/features/grid/tac.html')).text(),
+            Bun.file(path.join(root, 'website/client/components/home/blocks/tac.html')).text(),
             Bun.file(
                 path.join(root, 'website/client/services/DocumentationSecurityService.js')
             ).text(),
@@ -81,8 +79,7 @@ describe('website application identity guidance', () => {
             ).text()
         ])
 
-        expect(features).toContain('Encryption & application identities')
-        expect(features).toMatch(/signed grants for application\s+identities on protected \.vdbx/)
+        expect(features).toContain('Know the limits before you start')
         expect(security).toContain('byckr identity create')
         expect(security).toContain('byckr create app.vdbx --admin file:admin.pem')
         expect(security).toContain('byckr access grant app.vdbx --grantee web')
@@ -109,20 +106,18 @@ describe('website child-scoped BYCKR configuration', () => {
                 Bun.file(
                     path.join(root, 'website/client/components/page/docs-operations/tac.html')
                 ).text(),
-                Bun.file(
-                    path.join(root, 'website/client/components/features/grid/tac.html')
-                ).text(),
+                Bun.file(path.join(root, 'website/client/components/home/blocks/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/shared/scripts/imports.js')).text()
             ])
 
         for (const marker of [
-            'with Fylo(',
-            'Fylo.open(',
-            'new Fylo(',
+            'with Byckr(',
+            'Byckr.open(',
+            'new Byckr(',
             'OpenWithOptions',
             'new Fylo.Fylo(',
             'Fylo.Options options',
-            'final db = await Fylo.open('
+            'final db = await Byckr.open('
         ]) {
             expect(sample).toContain(marker)
         }
@@ -147,8 +142,7 @@ describe('website child-scoped BYCKR configuration', () => {
         expect(operations).not.toContain('<code>YCKR_LOGGING</code>')
         expect(operations).toContain('Resolution and isolation')
         expect(operations).toMatch(/without\s+modifying\s+global environment state/)
-        expect(features).toContain('independently configured roots can share one application')
-        expect(features).toContain('Encryption & application identities')
+        expect(features).toContain('Use it from your language')
         expect(sampleMarkup).toContain('role="group" aria-label="Language"')
         expect(sampleMarkup).not.toContain('role="tab"')
         expect(sampleMarkup).not.toContain('role="tablist"')
@@ -215,7 +209,7 @@ describe('website serverless queue guidance', () => {
                 Bun.file(path.join(client, 'services/DocumentationQueueService.js')).text(),
                 Bun.file(path.join(client, 'components/doc/sidebar/tac.html')).text(),
                 Bun.file(path.join(client, 'manifest.json')).json(),
-                Bun.file(path.join(client, 'components/features/grid/tac.html')).text()
+                Bun.file(path.join(client, 'components/home/blocks/tac.html')).text()
             ])
 
         expect(protocolHtml).toContain('consumer decorator, annotation, or callable')
@@ -232,7 +226,7 @@ describe('website serverless queue guidance', () => {
         expect(queueJs).toContain('One bounded serverless invocation')
         expect(nav).toContain('<a href="/docs/queue">Serverless queue</a>')
         expect(manifest.tac.metadata.routes['/docs/queue'].title).toBe('Serverless queue — BYCKR')
-        expect(features).toContain('Serverless without a broker')
+        expect(features).toContain('Ask questions three ways')
     })
 
     test('canonical queue examples never persist raw exception text', async () => {
@@ -261,9 +255,7 @@ describe('website DuVay-derived structure', () => {
                 Bun.file(path.join(root, 'website/client/components/home/main/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/components/site/header/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/components/home/hero/tac.html')).text(),
-                Bun.file(
-                    path.join(root, 'website/client/components/features/grid/tac.html')
-                ).text(),
+                Bun.file(path.join(root, 'website/client/components/home/blocks/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/components/doc/layout/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/components/doc/sidebar/tac.html')).text(),
                 Bun.file(path.join(root, 'website/client/components/doc/toc/tac.html')).text(),
@@ -278,7 +270,7 @@ describe('website DuVay-derived structure', () => {
         expect(header).toContain('src="/shared/assets/logo.svg"')
         expect(header).not.toContain('aria-hidden="true">F</span>')
         expect(home).toContain('<home-hero hydrate="load" />')
-        expect(home).toContain('<features-grid />')
+        expect(home).toContain('<home-blocks />')
         for (const retiredSection of [
             '<stats-strip',
             '<code-showcase',
@@ -288,11 +280,10 @@ describe('website DuVay-derived structure', () => {
         ]) {
             expect(home).not.toContain(retiredSection)
         }
-        expect(hero).toContain('Filesystem-first document store')
-        expect(home).toContain('<home-quickstart />')
+        expect(hero).toContain('Storage · embedded document store')
         expect(home).toContain('<site-family />')
-        expect(hero).toContain('Query the files you already own.')
-        expect(features.match(/class="feature-card"/g)).toHaveLength(6)
+        expect(hero).toContain('no server to run')
+        expect(features.match(/<section class="home-band"/g)).toHaveLength(6)
         expect(layout).toContain('<doc-sidebar />')
         expect(layout).toContain('<div class="doc-main doc-page">')
         expect(layout).toContain('<doc-toc />')
