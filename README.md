@@ -123,7 +123,7 @@ something — the handshake capabilities report which.
 | Artifact             | Target                   | Storage                         | Driven by                         |
 | -------------------- | ------------------------ | ------------------------------- | --------------------------------- |
 | `byckr`              | native                   | `std::fs`                       | a spawned process                 |
-| `byckr.wasm`          | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
+| `byckr.wasm`         | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
 | `byckr-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
 
 `byckr` and `byckr.wasm` are **interchangeable**: a shim spawns either, writes

@@ -27,7 +27,7 @@ describe('release recovery and supply-chain gates', () => {
         expect(workflow).toContain('attestations: write')
         expect(workflow).toContain('artifact-metadata: write')
         expect(workflow).toContain('syft-version: v1.49.0')
-        expect(workflow).toContain('fylo-${VERSION}.spdx.json')
+        expect(workflow).toContain('byckr-${VERSION}.spdx.json')
         expect(workflow).toContain('Native Rust Linux release (${{ matrix.target }})')
         expect(workflow).toContain('Download native-tested Linux arm64 release executable')
         expect(workflow).toContain('native-release-root-lease.test.js')

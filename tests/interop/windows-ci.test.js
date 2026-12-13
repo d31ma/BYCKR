@@ -24,12 +24,12 @@ describe('native Windows release gate', () => {
         const workflow = await Bun.file('.github/workflows/publish.yml').text()
 
         expect(workflow).toContain(
-            'bun ./scripts/build-executable.mjs --outfile ./dist-bin/fylo-windows-x64.exe'
+            'bun ./scripts/build-executable.mjs --outfile ./dist-bin/byckr-windows-x64.exe'
         )
-        expect(workflow).toContain('BYCKR_WINDOWS_BINARY: dist-bin/fylo-windows-x64.exe')
+        expect(workflow).toContain('BYCKR_WINDOWS_BINARY: dist-bin/byckr-windows-x64.exe')
         expect(workflow).toContain("if: matrix.os == 'windows-2022'")
         expect(workflow).toContain('name: windows-release-${{ github.sha }}')
-        expect(workflow).toContain('path: dist-bin/fylo-windows-x64.exe')
+        expect(workflow).toContain('path: dist-bin/byckr-windows-x64.exe')
         expect(workflow).toContain('Download native-tested Windows release executable')
         expect(workflow).toContain('Native Rust Linux release (${{ matrix.target }})')
         expect(workflow).toContain('os: ubuntu-24.04-arm')
