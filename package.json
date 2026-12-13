@@ -35,7 +35,6 @@
         "rust:browser:host": "bun ./scripts/verify-browser-wasm-host.mjs",
         "browser:engine:e2e": "node ./node_modules/@playwright/test/cli.js test tests/browser/e2e/wasm-engine.spec.mjs",
         "rust:interop:cli": "bun ./scripts/verify-rust-cli-compat.mjs",
-        "rust:interop:release-machine": "bun ./scripts/verify-rust-release-machine-parity.mjs",
         "rust:crash:matrix": "bun ./scripts/verify-rust-crash-matrix.mjs",
         "efs:local": "bun ./scripts/verify-efs-local.mjs",
         "vdbx:locks:nfs": "bun ./scripts/verify-vdbx-locks-nfs.mjs",

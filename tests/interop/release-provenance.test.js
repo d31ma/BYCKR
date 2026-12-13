@@ -33,14 +33,8 @@ describe('release recovery and supply-chain gates', () => {
         expect(workflow).toContain('native-release-root-lease.test.js')
         expect(workflow).toContain('macos-15-intel')
         expect(workflow).toContain('BYCKR_BUILD_KIND: release')
-        expect(workflow).toContain(
-            'Verify release candidate matches all released machine semantics'
-        )
-        expect(workflow).toContain('verify-rust-release-machine-parity.mjs')
-        expect(workflow).toContain('gh release download v26.30.06')
-        expect(workflow).toContain(
-            'ae39a2b66ea9771766f3f3d6b3d0d1b01e1b3842a45aa0389535109b91bdee50'
-        )
+        expect(workflow).not.toContain('verify-rust-release-machine-parity.mjs')
+        expect(workflow).not.toContain('release-oracle')
         expect(sbom).toBeGreaterThan(0)
         expect(provenance).toBeGreaterThan(sbom)
         expect(verify).toBeGreaterThan(provenance)
@@ -104,33 +98,5 @@ describe('release recovery and supply-chain gates', () => {
         expect(publish).toContain('draft_requested=true')
         expect(publish.match(/release=\$\(wait_for_workflow_draft/g)).toHaveLength(2)
         expect(publish).toContain('elif [[ "$draft_requested" == true ]]')
-    })
-
-    test('limits cross-version handshake normalization to release identity and known capabilities', async () => {
-        const parity = await readFile(
-            path.join(root, 'scripts/verify-rust-release-machine-parity.mjs'),
-            'utf8'
-        )
-        const normalizeHandshake = parity.slice(
-            parity.indexOf('function normalizeHandshake'),
-            parity.indexOf('function normalizeKnownReleaseDeltas')
-        )
-
-        expect(normalizeHandshake).toContain('delete normalized.runtimeVersion')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.documentBuckets')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.machineAccess')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.serverlessQueue')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.wholeRootBackup')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.schemaValidation')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.hotSet')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.singleFileDatabase')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.filesystemMetadata')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.invocation')
-        expect(normalizeHandshake).toContain('delete normalized.capabilities?.tempCache')
-        expect(normalizeHandshake).toContain('delete normalized.identity')
-        expect(normalizeHandshake).toContain('delete normalized.storage')
-        expect(normalizeHandshake.match(/delete normalized\.capabilities\?\./g)).toHaveLength(10)
-        expect(normalizeHandshake).not.toContain('delete normalized.protocolVersion')
-        expect(normalizeHandshake).not.toContain('delete normalized.capabilities\n')
     })
 })

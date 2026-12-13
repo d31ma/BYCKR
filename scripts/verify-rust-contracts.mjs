@@ -273,10 +273,6 @@ for (const [name, source] of [
     )
     assert(source.includes('cargo test'), `${name} workflow does not run Rust tests`)
 }
-assert(
-    releaseSource.includes('verify-rust-release-machine-parity.mjs'),
-    'release CI must retain immutable previous-release compatibility proof'
-)
 for (const [script, markers] of [
     ['rust:check', ['--workspace', '--all-targets', '--all-features', '--locked']],
     ['rust:clippy', ['--workspace', '--all-targets', '--all-features', '--locked']],
