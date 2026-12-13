@@ -249,10 +249,10 @@ describe('hosted Explorer', () => {
     })
 
     test('constructs only the allowlisted same-origin engine asset URL', () => {
-        expect(engineAssetUrl('26.28.07', 'https://fylo.example')).toBe(
-            'https://fylo.example/shared/assets/fylo-web.mjs?v=26.28.07'
+        expect(engineAssetUrl('26.28.07', 'https://byckr.example')).toBe(
+            'https://byckr.example/shared/assets/byckr-web.mjs?v=26.28.07'
         )
-        expect(() => engineAssetUrl('../evil', 'https://fylo.example')).toThrow(
+        expect(() => engineAssetUrl('../evil', 'https://byckr.example')).toThrow(
             'Invalid BYCKR Explorer build token'
         )
         expect(() => engineAssetUrl('ok', 'data:text/html,evil')).toThrow(

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "fylo-explorer",
+      "name": "byckr-explorer",
       "devDependencies": {
         "@d31ma/tachyon": "github:d31ma/KWYCKR#47775135e456cd8db3c80f4dfde0afaf1273296b",
       },

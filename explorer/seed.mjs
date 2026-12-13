@@ -1,9 +1,9 @@
-// Seeds explorer/db with demo data for the FYLO Explorer.
+// Seeds explorer/db with demo data for the BYCKR Explorer.
 // Run: bun run seed   (then open the Explorer and pick explorer/db as the root)
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { Fylo } from '../clients/node/fylo.mjs'
+import { Byckr } from '../clients/node/byckr.mjs'
 
 const root = path.join(import.meta.dir, 'db')
 await rm(root, { recursive: true, force: true })
@@ -15,8 +15,8 @@ const binary = path.resolve(
     'debug',
     process.platform === 'win32' ? 'byckr.exe' : 'byckr'
 )
-const staging = await mkdtemp(path.join(os.tmpdir(), 'fylo-explorer-seed-'))
-const db = new Fylo(root, { binary, exclusiveRoot: true })
+const staging = await mkdtemp(path.join(os.tmpdir(), 'byckr-explorer-seed-'))
+const db = new Byckr(root, { binary, exclusiveRoot: true })
 await db.ready
 
 // --- users: a document collection with varied fields for filter/SQL demos ---
@@ -119,22 +119,22 @@ const CODE = {
     txt: 'A plain text file.\nSecond line.\n',
     md: '# Readme\n\n- bullet one\n- bullet two\n\n`inline code`\n',
     csv: 'name,role,age\nAda,admin,36\nGrace,admin,85\n',
-    json: JSON.stringify({ name: 'FYLO', kind: 'demo', nested: { ok: true } }, null, 2),
+    json: JSON.stringify({ name: 'BYCKR', kind: 'demo', nested: { ok: true } }, null, 2),
     xml: '<?xml version="1.0"?>\n<root>\n  <item id="1">hello</item>\n</root>\n',
-    yaml: 'name: fylo\nfeatures:\n  - buckets\n  - explorer\n',
+    yaml: 'name: byckr\nfeatures:\n  - buckets\n  - explorer\n',
     log: '[00:00:01] boot\n[00:00:02] ready\n[00:00:03] serving\n',
     js: 'export const add = (a, b) => a + b\nconsole.log(add(2, 3))\n',
     mjs: "import { add } from './add.js'\nexport default add\n",
     ts: 'export function greet(name: string): string {\n  return `hi ${name}`\n}\n',
     jsx: 'export const App = () => <main>hello</main>\n',
     css: '.explorer { display: flex }\n.explorer-row { padding: 0.5rem }\n',
-    sh: '#!/bin/sh\nset -e\necho "seeding fylo"\n',
-    py: 'def greet(name):\n    return f"hi {name}"\n\nprint(greet("fylo"))\n',
-    go: 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("fylo") }\n',
-    rs: 'fn main() {\n    println!("fylo");\n}\n',
-    rb: 'def greet(name)\n  "hi #{name}"\nend\nputs greet("fylo")\n',
-    java: 'public class App {\n  public static void main(String[] a) { System.out.println("fylo"); }\n}\n',
-    c: '#include <stdio.h>\nint main(){ printf("fylo\\n"); return 0; }\n',
+    sh: '#!/bin/sh\nset -e\necho "seeding byckr"\n',
+    py: 'def greet(name):\n    return f"hi {name}"\n\nprint(greet("byckr"))\n',
+    go: 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("byckr") }\n',
+    rs: 'fn main() {\n    println!("byckr");\n}\n',
+    rb: 'def greet(name)\n  "hi #{name}"\nend\nputs greet("byckr")\n',
+    java: 'public class App {\n  public static void main(String[] a) { System.out.println("byckr"); }\n}\n',
+    c: '#include <stdio.h>\nint main(){ printf("byckr\\n"); return 0; }\n',
     h: '#ifndef BYCKR_H\n#define BYCKR_H\nint answer(void);\n#endif\n'
 }
 
@@ -142,7 +142,7 @@ const CODE = {
 const ASSETS = [
     ...MEDIA_ASSETS,
     { name: 'logo.svg', data: LOGO_SVG },
-    { name: 'report.pdf', data: makePdf('FYLO demo PDF') },
+    { name: 'report.pdf', data: makePdf('BYCKR demo PDF') },
     { name: 'page.html', data: HTML },
     ...Object.entries(CODE).map(([ext, body]) => ({ name: `file.${ext}`, data: body }))
 ]

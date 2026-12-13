@@ -51,7 +51,7 @@ describe('standalone Explorer app', () => {
             '/shared/assets/theme.css',
             '/shared/assets/highlight-theme.css',
             '/shared/assets/explorer.css',
-            '/shared/assets/fylo-web.mjs',
+            '/shared/assets/byckr-web.mjs',
             '/shared/assets/highlight.min.js',
             '/shared/assets/duvay/duvay-wc.min.js'
         ]) {
@@ -95,8 +95,8 @@ describe('standalone Explorer app', () => {
         ).text()
 
         expect(app).toContain('class="explorer-nav"')
-        expect(app).toContain('href="https://fylo.del.ma/docs"')
-        expect(app).toContain('href="https://fylo.del.ma/download"')
+        expect(app).toContain('href="https://b.yckr.dev/docs"')
+        expect(app).toContain('href="https://b.yckr.dev/download"')
         expect(app).toContain('href="https://github.com/d31ma/BYCKR"')
     })
 
@@ -145,7 +145,7 @@ describe('standalone Explorer app', () => {
         const imports = await Bun.file(path.join(output, 'imports.js')).text()
         const renderer = await Bun.file(path.join(output, 'spa-renderer.js')).text()
 
-        expect(index).toContain('FX | Fylo Explorer')
+        expect(index).toContain('FX | BYCKR Explorer')
         expect(index).not.toContain('/shared/assets/explorer.css')
         expect(imports).toContain('/shared/assets/explorer.css')
         expect(await exists(path.join(output, 'components/explorer/app/tac.js'))).toBe(true)
@@ -161,7 +161,7 @@ describe('standalone Explorer app', () => {
         const installer = await Bun.file(path.join(root, 'scripts/install-vendor-bins.sh')).text()
         const browserBundle = await Bun.file(path.join(root, 'dist-web/fylo.mjs')).text()
         const vendoredBundle = await Bun.file(
-            path.join(explorer, 'client/shared/assets/fylo-web.mjs')
+            path.join(explorer, 'client/shared/assets/byckr-web.mjs')
         ).text()
         const imports = await Bun.file(
             path.join(explorer, 'client/shared/scripts/imports.js')

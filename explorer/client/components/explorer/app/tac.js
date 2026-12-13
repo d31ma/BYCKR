@@ -1,5 +1,5 @@
 // BYCKR Explorer — browses a real BYCKR root through the File System Access
-// API. The engine bundle (/shared/assets/fylo-web.mjs) runs against an
+// API. The engine bundle (/shared/assets/byckr-web.mjs) runs against an
 // FsaFilesystem wrapped in a copy-on-write overlay, so index rebuilds land in
 // RAM and the picked folder is never written to. Write mode is opt-in: it
 // re-arms the handle as readwrite and drops the overlay, so every mutation
@@ -44,15 +44,15 @@ export function validatedBuildToken(value) {
 /** @param {unknown} build @param {string} [origin] @returns {string} */
 export function engineAssetUrl(
     build,
-    origin = globalThis.location?.origin ?? 'https://fylo.invalid'
+    origin = globalThis.location?.origin ?? 'https://byckr.invalid'
 ) {
-    return sharedAssetUrl('/shared/assets/fylo-web.mjs', build, origin)
+    return sharedAssetUrl('/shared/assets/byckr-web.mjs', build, origin)
 }
 
 /** The Worker that holds one `.vdbx` file (ADR 0016). @param {unknown} build @param {string} [origin] */
 export function databaseWorkerUrl(
     build,
-    origin = globalThis.location?.origin ?? 'https://fylo.invalid'
+    origin = globalThis.location?.origin ?? 'https://byckr.invalid'
 ) {
     return sharedAssetUrl('/shared/assets/vdbx-worker.js', build, origin)
 }
@@ -60,9 +60,9 @@ export function databaseWorkerUrl(
 /** The whole engine, run in that Worker over the file. @param {unknown} build @param {string} [origin] */
 export function databaseEngineUrl(
     build,
-    origin = globalThis.location?.origin ?? 'https://fylo.invalid'
+    origin = globalThis.location?.origin ?? 'https://byckr.invalid'
 ) {
-    return sharedAssetUrl('/shared/assets/fylo-browser.wasm', build, origin)
+    return sharedAssetUrl('/shared/assets/byckr-browser.wasm', build, origin)
 }
 
 /** The machine op that describes a `.vdbx` container without changing it. */
@@ -892,7 +892,7 @@ export default class {
 
     // A BYCKR root is identified by at least one of its reserved directories.
     // We probe the handle directly so "missing" is distinct from "empty".
-    async looksLikeFyloRoot(handle) {
+    async looksLikeStoreRoot(handle) {
         for (const marker of ['.collections', '.buckets', '.fylo-catalog', '.fylo-vcs']) {
             try {
                 await handle.getDirectoryHandle(marker)
@@ -908,7 +908,7 @@ export default class {
         try {
             const { pickFyloRoot, forgetRecentRoot } = await this.lib()
             const handle = await pickFyloRoot()
-            if (!(await this.looksLikeFyloRoot(handle))) {
+            if (!(await this.looksLikeStoreRoot(handle))) {
                 this.error = `“${handle.name}” isn’t a BYCKR folder — pick the folder that contains .collections/ or .buckets/.`
                 await forgetRecentRoot(handle.name).catch(() => {})
                 return
@@ -927,7 +927,7 @@ export default class {
                 this.error = `Access to "${recent.name}" was not granted`
                 return
             }
-            if (!(await this.looksLikeFyloRoot(recent.handle))) {
+            if (!(await this.looksLikeStoreRoot(recent.handle))) {
                 this.error = `“${recent.name}” isn’t a BYCKR folder anymore — it has no .collections or .buckets.`
                 return
             }
@@ -1274,7 +1274,7 @@ export default class {
     }
 
     // Advisory only — there is no cross-process locking between a browser tab
-    // and a running desktop fylo; this just surfaces likely concurrent use.
+    // and a running desktop byckr; this just surfaces likely concurrent use.
     async hasLiveLocks() {
         for (const name of [...(this.collections ?? []), ...(this.buckets ?? [])]) {
             const locks = await this._fs

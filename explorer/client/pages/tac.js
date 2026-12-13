@@ -1,4 +1,4 @@
-const TITLE = 'FX | Fylo Explorer'
+const TITLE = 'FX | BYCKR Explorer'
 
 document.title = TITLE
 

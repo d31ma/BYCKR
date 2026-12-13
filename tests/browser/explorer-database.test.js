@@ -20,7 +20,7 @@ describe('Explorer .vdbx view', () => {
             'https://fx.example/shared/assets/vdbx-worker.js?v=abc123'
         )
         expect(databaseEngineUrl('', 'https://fx.example')).toBe(
-            'https://fx.example/shared/assets/fylo-browser.wasm'
+            'https://fx.example/shared/assets/byckr-browser.wasm'
         )
         expect(() => databaseEngineUrl('../x', 'https://fx.example')).toThrow()
     })

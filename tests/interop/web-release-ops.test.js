@@ -144,7 +144,7 @@ describe('web release operations', () => {
         try {
             const source = path.join(temporary, 'web')
             await mkdir(path.join(source, 'shared', 'assets'), { recursive: true })
-            await writeFile(path.join(source, 'index.html'), '<title>FX | Fylo Explorer</title>')
+            await writeFile(path.join(source, 'index.html'), '<title>FX | BYCKR Explorer</title>')
             await writeFile(path.join(source, 'shared', 'assets', 'app.js'), 'export default 1')
             const artifact = await createWebArtifact(source, path.join(temporary, 'release'))
             const { stdout } = await execFileAsync('unzip', ['-Z1', artifact.output])
@@ -1103,7 +1103,7 @@ describe('web release operations', () => {
                 },
                 {
                     path: '/imports.js',
-                    contains: 'shared/assets/fylo-web.mjs',
+                    contains: 'shared/assets/byckr-web.mjs',
                     contentTypes: ['application/javascript']
                 },
                 {
@@ -1126,7 +1126,7 @@ describe('web release operations', () => {
         const assets = new Map([
             ['/', ['<title>Explorer</title>', 'text/html; charset=utf-8']],
             ['/shared/assets/explorer.css', ['.explorer {}', 'text/css']],
-            ['/imports.js', ["import('/shared/assets/fylo-web.mjs')", 'application/javascript']],
+            ['/imports.js', ["import('/shared/assets/byckr-web.mjs')", 'application/javascript']],
             [
                 '/components/explorer/app/tac.js',
                 ['export class Explorer {}', 'application/javascript']

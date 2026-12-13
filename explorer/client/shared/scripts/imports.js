@@ -52,7 +52,7 @@ function applyTheme(theme) {
 }
 
 if (typeof document !== 'undefined') {
-    document.title = 'FX | Fylo Explorer'
+    document.title = 'FX | BYCKR Explorer'
     for (const stylesheet of [
         '/shared/assets/duvay/duvay.min.css',
         '/shared/assets/theme.css',
@@ -61,7 +61,7 @@ if (typeof document !== 'undefined') {
     ]) {
         addStylesheet(stylesheet)
     }
-    addModulePreload('/shared/assets/fylo-web.mjs')
+    addModulePreload('/shared/assets/byckr-web.mjs')
     addScript('/shared/assets/highlight.min.js')
     addScript('/shared/assets/duvay/duvay-wc.min.js', 'module')
     applyTheme(currentTheme())

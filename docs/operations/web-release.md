@@ -8,7 +8,7 @@ BYCKR has two independently deployed web surfaces:
 | Browser loader and engine   | `dist-web` plus `clients/browser` | GitHub Pages, `https://d31ma.github.io/BYCKR`                   |
 
 The GitHub release also publishes the Explorer build as
-`fylo-explorer-<CalVer>.zip`. The archive is created from the contents of
+`byckr-explorer-<CalVer>.zip`. The archive is created from the contents of
 `explorer/dist/web`, places `index.html` at the ZIP root, is included in
 `SHA256SUMS`, and is verified before the draft release becomes public.
 Developers can extract it at the root of any static HTTPS origin that preserves

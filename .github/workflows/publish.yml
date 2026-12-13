@@ -799,14 +799,14 @@ jobs:
                   (cd explorer && bun run bundle:release)
                   artifact_json=$(bun scripts/web-artifact.mjs explorer/dist/web release-assets)
                   artifact=$(jq -er '.output' <<<"$artifact_json")
-                  archive="release-assets/fylo-explorer-${VERSION}.zip"
+                  archive="release-assets/byckr-explorer-${VERSION}.zip"
                   mv "$artifact" "$archive"
 
                   unzip -tq "$archive"
                   listing=$(unzip -Z1 "$archive")
                   grep -Fxq 'index.html' <<<"$listing"
                   index=$(unzip -p "$archive" index.html)
-                  grep -Fq 'FX | Fylo Explorer' <<<"$index"
+                  grep -Fq 'FX | BYCKR Explorer' <<<"$index"
 
             - name: Package language clients
               run: tar -czf release-assets/fylo-clients.tar.gz clients
@@ -904,7 +904,7 @@ jobs:
                   fylo-android-${VERSION}.aar
                   fylo-browser.wasm
                   fylo-clients.tar.gz
-                  fylo-explorer-${VERSION}.zip
+                  byckr-explorer-${VERSION}.zip
                   fylo-index.wasm
                   fylo-ios-${VERSION}.xcframework.zip
                   fylo-linux-arm64
