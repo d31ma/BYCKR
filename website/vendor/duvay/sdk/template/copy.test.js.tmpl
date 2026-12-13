@@ -1,0 +1,8 @@
+import { expect, test } from '__TESTING__';
+
+test('__TAG__ renders and has no accessibility errors', async ({ mount, page, accessibilityErrors }) => {
+  await mount('<__TAG__ label="Label" placeholder="Placeholder" title="Title" text="Text" value="1" aria-label="Accessible name" alt="Alt text">Body text</__TAG__>');
+  await expect(page.locator('__TAG__')).toBeAttached();
+  const ignore = ['aria-required-children', 'aria-required-parent'];
+  expect(await accessibilityErrors({ ignore })).toEqual([]);
+});

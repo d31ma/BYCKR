@@ -14,11 +14,8 @@ describe('horizontal strip controls', () => {
         expect(scrollState(-10, 300, 900).start).toBe(true)
         expect(scrollState(610, 300, 900).end).toBe(true)
     })
-    test('both menus provide named button controls independent of touch gestures', async () => {
-        for (const [file, name] of [
-            ['doc/sidebar', 'documentation'],
-            ['docs/sample', 'languages']
-        ]) {
+    test('the language menu provides named button controls independent of touch gestures', async () => {
+        for (const [file, name] of [['docs/sample', 'languages']]) {
             const html = await Bun.file(`website/client/components/${file}/tac.html`).text()
             expect(html).toContain('data-scroll-direction="-1"')
             expect(html).toContain('data-scroll-direction="1"')

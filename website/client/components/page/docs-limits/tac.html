@@ -1,0 +1,58 @@
+<site-layout>
+<doc-layout>
+    <span class="eyebrow">Operations</span>
+    <h1>Limits</h1>
+    <p class="doc-lede">Know these before you start. Each one is a choice, not a bug.</p>
+
+    <div class="doc-section doc-section--wide">
+        <div class="doc-table-wrap">
+            <table class="doc-table">
+                <thead>
+                    <tr>
+                        <th>Limit</th>
+                        <th>What happens</th>
+                        <th>What to do</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Local disks only</td>
+                        <td>
+                            A root on a network filesystem (NFS, SMB, FUSE, a VM host share) is
+                            refused with <code>EREMOTEROOT</code>.
+                        </td>
+                        <td>Move the root to a disk attached to this machine.</td>
+                    </tr>
+                    <tr>
+                        <td>Not on the system disk</td>
+                        <td>A root on the system disk is refused with <code>ESYSTEMDISK</code>.</td>
+                        <td>
+                            Use another local disk, or set an app id or
+                            <code>--allow-system-disk</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Index size per collection</td>
+                        <td>
+                            The index is capped at 256 MiB. Writes stop at 240 MiB with
+                            <code>EINDEX_FULL</code>; deletes still work.
+                        </td>
+                        <td>Split data into more collections.</td>
+                    </tr>
+                    <tr>
+                        <td>One collection per commit</td>
+                        <td>Writes are atomic inside one collection, not across collections.</td>
+                        <td>Keep data that must change together in one collection.</td>
+                    </tr>
+                    <tr>
+                        <td>Indexes are derived</td>
+                        <td>Changing a document file by hand does not update the index.</td>
+                        <td>Run <code>byckr rebuild</code>.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p>The full list is on <a href="/docs/limitations">Limitations</a>.</p>
+    </div>
+</doc-layout>
+</site-layout>

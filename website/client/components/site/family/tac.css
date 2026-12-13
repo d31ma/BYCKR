@@ -10,32 +10,7 @@
 }
 
 .site-family__list {
-  display: grid;
-  gap: .75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-family__tool {
-  display: flex;
-  flex-direction: column;
-  gap: .25rem;
-  min-height: 44px;
-  height: 100%;
-  padding: .75rem 1rem;
-  text-decoration: none;
-}
-
-.site-family__tool span {
-  color: var(--w-text-subtle);
-  font-size: var(--step-sm);
-}
-
-a.site-family__tool:focus-visible {
-  outline: 2px solid var(--w-primary);
-  outline-offset: 2px;
 }
 }
 

@@ -1,0 +1,385 @@
+/* DuVay — Theme system
+ *
+ * Themes redefine semantic color tokens. Components reference these by
+ * name (e.g. var(--w-primary)) and never the underlying hex values.
+ *
+ * Themes are selected via the `w-theme` attribute on <html>:
+ *   - light          (default)
+ *   - dark
+ *   - auto           (follows prefers-color-scheme)
+ *   - high-contrast  (WCAG AAA-leaning palette)
+ */
+
+/* ── Light theme (default) ──────────────────────────────────────────── */
+:root,
+[w-theme="light"] {
+  /* --w-highlight-color: semantic emphasis used by <w-highlight>. */
+  --w-highlight-color: var(--w-warning);
+  --w-primary:                 #1f6f8b;
+  --w-on-primary:              #ffffff;
+  --w-primary-container:       #d7edf4;
+  --w-on-primary-container:    #073544;
+
+  /* Accent — split into fill and text roles (libadwaita model).
+   * --w-accent-bg / --w-on-accent: accent fill and its label (>= 4.5:1).
+   * --w-accent: accent-coloured text drawn on a surface (>= 4.5:1).
+   * Conflating the two is the most common a11y failure in themed systems;
+   * native platforms also supply them separately (system accent). */
+  --w-accent:                  #1f6f8b;
+  --w-accent-bg:               #1f6f8b;
+  --w-on-accent:               #ffffff;
+  /* --w-secondary: secondary component accents, including ratings. */
+  --w-secondary:               #4f635e;
+
+  --w-surface:                 #f8faf9;
+  --w-surface-container-low:   #f3f7f5;
+  --w-surface-container:       #edf3f1;
+  --w-surface-container-high:  #e5ece9;
+  --w-sidebar:                 #eef3f1;
+  --w-toolbar:                 #f1f5f4;
+  --w-app-bar-frosted:         rgba(248, 250, 249, 0.84);
+
+  --w-text:                    #182125;
+  --w-text-subtle:             #526066;
+  --w-text-very-subtle:        #5d6a70;
+  --w-text-high-emphasis-opacity: 0.87;
+  --w-text-medium-emphasis-opacity: 0.6;
+  --w-text-disabled-opacity: 0.38;
+
+  --w-divider:                 #d8e0de;
+  --w-border:                  #d0dbd8;
+  /* --w-outline: boundary of an interactive control (>= 3:1, WCAG 1.4.11).
+   * Distinct from the decorative --w-border, mirroring Material 3's
+   * outline / outline-variant split. Consumed by the form controls:
+   * .w-input, .w-textarea, .w-select, .w-field, .w-text-field-control,
+   * .w-switch-track, .w-number-input-field. Internal separators between
+   * sub-controls keep --w-border. */
+  --w-outline:                 #7e8c88;
+
+  --w-hover:                   #eaf1ef;
+  --w-selected:                #dceff3;
+  --w-selected-text:           #102f3a;
+
+  --w-error:                   #b3261e;
+  --w-on-error:                #ffffff;
+  --w-error-container:         #f9dedc;
+  --w-on-error-container:      #410e0b;
+
+  --w-success:                 #2e7d32;
+  --w-on-success:              #ffffff;
+  --w-success-container:       #e8f5e9;
+  --w-on-success-container:    #1b5e20;
+
+  /* Info: neutral, non-urgent status (w-alert type="info", w-chip,
+   * w-sparkline and every other component with color="info"). */
+  --w-info:                    #1565c0;
+  --w-on-info:                 #ffffff;
+  --w-info-container:          #e3f2fd;
+  --w-on-info-container:       #0d47a1;
+
+  --w-warning:                 #c47800;
+  --w-on-warning:              #2a1800;
+  --w-warning-container:       #f4e4c7;
+  --w-on-warning-container:    #493116;
+
+  --w-secondary-container:     #e6ece9;
+  --w-on-secondary-container:  #273733;
+  --w-tertiary-container:      #f4e4c7;
+  --w-on-tertiary-container:   #493116;
+
+  --w-inverse-surface:         #313033;
+  --w-inverse-on-surface:      #f4eff4;
+  --w-inverse-primary:         #83cde3;
+
+  --w-scrim:                   rgba(0, 0, 0, 0.4);
+  --w-on-scrim:                #ffffff;
+  --w-shadow-color:            rgba(24, 33, 37, 0.12);
+  --w-video-poster:            #000000;
+
+  /* Aliases retained for docs-site code paths */
+  --w-surface-raised:          var(--w-surface-container-high);
+  --w-text-muted:              var(--w-text-subtle);
+  --w-primary-muted:           var(--w-primary-container);
+
+  color-scheme: light;
+}
+
+/* ── Dark theme ──────────────────────────────────────────────────────── */
+[w-theme="dark"] {
+  /* --w-highlight-color: semantic emphasis used by <w-highlight>. */
+  --w-highlight-color: var(--w-warning);
+  --w-primary:                 #83cde3;
+  --w-on-primary:              #08323f;
+  --w-primary-container:       rgba(131, 205, 227, 0.18);
+  --w-on-primary-container:    #e8f8fc;
+
+  /* Accent — split into fill and text roles (libadwaita model).
+   * --w-accent-bg / --w-on-accent: accent fill and its label (>= 4.5:1).
+   * --w-accent: accent-coloured text drawn on a surface (>= 4.5:1).
+   * Conflating the two is the most common a11y failure in themed systems;
+   * native platforms also supply them separately (system accent). */
+  --w-accent:                  #83cde3;
+  --w-accent-bg:               #83cde3;
+  --w-on-accent:               #08323f;
+  --w-secondary:               #adc9c2;
+
+  --w-surface:                 #1c2224;
+  --w-surface-container-low:   #161c1e;
+  --w-surface-container:       rgba(255, 255, 255, 0.05);
+  --w-surface-container-high:  #222a2d;
+  --w-sidebar:                 #161c1e;
+  --w-toolbar:                 #222a2d;
+  --w-app-bar-frosted:         rgba(28, 34, 36, 0.84);
+
+  --w-text:                    #eeeeee;
+  --w-text-subtle:             rgba(255, 255, 255, 0.6);
+  --w-text-very-subtle:        rgba(255, 255, 255, 0.55);
+  --w-text-high-emphasis-opacity: 1;
+  --w-text-medium-emphasis-opacity: 0.7;
+  --w-text-disabled-opacity: 0.5;
+
+  --w-divider:                 #313b3e;
+  --w-border:                  #3a464a;
+  /* --w-outline: boundary of an interactive control (>= 3:1, WCAG 1.4.11).
+   * Distinct from the decorative --w-border, mirroring Material 3's
+   * outline / outline-variant split. Consumed by the form controls:
+   * .w-input, .w-textarea, .w-select, .w-field, .w-text-field-control,
+   * .w-switch-track, .w-number-input-field. Internal separators between
+   * sub-controls keep --w-border. */
+  --w-outline:                 #6c7b7f;
+
+  --w-hover:                   rgba(255, 255, 255, 0.05);
+  --w-selected:                rgba(131, 205, 227, 0.18);
+  --w-selected-text:           #9fd8e6;
+
+  --w-error:                   #f2b8b5;
+  --w-on-error:                #410e0b;
+  --w-error-container:         #8c1d18;
+  --w-on-error-container:      #f9dedc;
+
+  --w-success:                 #81c784;
+  --w-on-success:              #0b2e0e;
+  --w-success-container:       #1b5e20;
+  --w-on-success-container:    #e8f5e9;
+
+  /* Info: neutral, non-urgent status (w-alert type="info", w-chip,
+   * w-sparkline and every other component with color="info"). */
+  --w-info:                    #64b5f6;
+  --w-on-info:                 #0a2540;
+  --w-info-container:          #0d3c6e;
+  --w-on-info-container:       #e3f2fd;
+
+  --w-warning:                 #ffb86b;
+  --w-on-warning:              #3d2200;
+  --w-warning-container:       #5a4630;
+  --w-on-warning-container:    #ffe2b8;
+
+  --w-secondary-container:     #2f3b3a;
+  --w-on-secondary-container:  #dce7e4;
+  --w-tertiary-container:      #5a4630;
+  --w-on-tertiary-container:   #ffe2b8;
+
+  --w-inverse-surface:         #f4eff4;
+  --w-inverse-on-surface:      #313033;
+  --w-inverse-primary:         #1f6f8b;
+
+  --w-scrim:                   rgba(0, 0, 0, 0.6);
+  --w-on-scrim:                #ffffff;
+  --w-shadow-color:            rgba(0, 0, 0, 0.4);
+  --w-video-poster:            #000000;
+
+  --w-surface-raised:          var(--w-surface-container-high);
+  --w-text-muted:              var(--w-text-subtle);
+  --w-primary-muted:           var(--w-primary-container);
+
+  color-scheme: dark;
+}
+
+/* ── Auto: follows system preference ─────────────────────────────────── */
+/* The light values are inherited from :root; only re-apply dark values
+ * when the user's OS is in dark mode. */
+@media (prefers-color-scheme: dark) {
+  [w-theme="auto"] {
+    /* --w-highlight-color: semantic emphasis used by <w-highlight>. */
+    --w-highlight-color: var(--w-warning);
+    --w-primary:                 #83cde3;
+    --w-on-primary:              #08323f;
+    --w-primary-container:       rgba(131, 205, 227, 0.18);
+    --w-on-primary-container:    #e8f8fc;
+
+  /* Accent — split into fill and text roles (libadwaita model).
+   * --w-accent-bg / --w-on-accent: accent fill and its label (>= 4.5:1).
+   * --w-accent: accent-coloured text drawn on a surface (>= 4.5:1).
+   * Conflating the two is the most common a11y failure in themed systems;
+   * native platforms also supply them separately (system accent). */
+    --w-accent:                  #83cde3;
+    --w-accent-bg:               #83cde3;
+    --w-on-accent:               #08323f;
+    --w-secondary:               #adc9c2;
+
+    --w-surface:                 #1c2224;
+    --w-surface-container-low:   #161c1e;
+    --w-surface-container:       rgba(255, 255, 255, 0.05);
+    --w-surface-container-high:  #222a2d;
+    --w-sidebar:                 #161c1e;
+    --w-toolbar:                 #222a2d;
+    --w-app-bar-frosted:         rgba(28, 34, 36, 0.84);
+
+    --w-text:                    #eeeeee;
+    --w-text-subtle:             rgba(255, 255, 255, 0.6);
+    --w-text-very-subtle:        rgba(255, 255, 255, 0.55);
+    --w-text-high-emphasis-opacity: 1;
+    --w-text-medium-emphasis-opacity: 0.7;
+    --w-text-disabled-opacity: 0.5;
+
+    --w-divider:                 #313b3e;
+    --w-border:                  #3a464a;
+    /* --w-outline: boundary of an interactive control (>= 3:1, WCAG 1.4.11).
+     * Distinct from the decorative --w-border, mirroring Material 3's
+     * outline / outline-variant split. Consumed by the form controls:
+     * .w-input, .w-textarea, .w-select, .w-field, .w-text-field-control,
+     * .w-switch-track, .w-number-input-field. Internal separators between
+     * sub-controls keep --w-border. */
+    --w-outline:                 #6c7b7f;
+
+    --w-hover:                   rgba(255, 255, 255, 0.05);
+    --w-selected:                rgba(131, 205, 227, 0.18);
+    --w-selected-text:           #9fd8e6;
+
+    --w-error:                   #f2b8b5;
+    --w-on-error:                #410e0b;
+    --w-error-container:         #8c1d18;
+    --w-on-error-container:      #f9dedc;
+
+    --w-success:                 #81c784;
+    --w-on-success:              #0b2e0e;
+    --w-success-container:       #1b5e20;
+    --w-on-success-container:    #e8f5e9;
+
+    /* Info: neutral, non-urgent status (w-alert type="info", w-chip,
+     * w-sparkline and every other component with color="info"). */
+    --w-info:                    #64b5f6;
+    --w-on-info:                 #0a2540;
+    --w-info-container:          #0d3c6e;
+    --w-on-info-container:       #e3f2fd;
+
+    --w-warning:                 #ffb86b;
+    --w-on-warning:              #3d2200;
+    --w-warning-container:       #5a4630;
+    --w-on-warning-container:    #ffe2b8;
+
+    --w-secondary-container:     #2f3b3a;
+    --w-on-secondary-container:  #dce7e4;
+    --w-tertiary-container:      #5a4630;
+    --w-on-tertiary-container:   #ffe2b8;
+
+    --w-inverse-surface:         #f4eff4;
+    --w-inverse-on-surface:      #313033;
+    --w-inverse-primary:         #1f6f8b;
+
+    --w-scrim:                   rgba(0, 0, 0, 0.6);
+  --w-on-scrim:                #ffffff;
+    --w-shadow-color:            rgba(0, 0, 0, 0.4);
+    --w-video-poster:            #000000;
+
+    color-scheme: dark;
+  }
+}
+
+/* ── High-contrast theme (accessibility) ─────────────────────────────── */
+/* WCAG AAA-leaning palette: stronger borders, near-pure surfaces, and
+ * deep text. Works with either light or dark preference. */
+[w-theme="high-contrast"] {
+  /* --w-highlight-color: semantic emphasis used by <w-highlight>. */
+  --w-highlight-color: var(--w-warning);
+  --w-primary:                 #003a4f;
+  --w-on-primary:              #ffffff;
+  --w-primary-container:       #b6e2ee;
+  --w-on-primary-container:    #001820;
+
+  /* Accent — split into fill and text roles (libadwaita model).
+   * --w-accent-bg / --w-on-accent: accent fill and its label (>= 4.5:1).
+   * --w-accent: accent-coloured text drawn on a surface (>= 4.5:1).
+   * Conflating the two is the most common a11y failure in themed systems;
+   * native platforms also supply them separately (system accent). */
+  --w-accent:                  #003a4f;
+  --w-accent-bg:               #003a4f;
+  --w-on-accent:               #ffffff;
+  --w-secondary:               #244d44;
+
+  --w-surface:                 #ffffff;
+  --w-surface-container-low:   #f6f8f7;
+  --w-surface-container:       #eef2f1;
+  --w-surface-container-high:  #e5ebe9;
+  --w-sidebar:                 #ffffff;
+  --w-toolbar:                 #ffffff;
+  --w-app-bar-frosted:         rgba(255, 255, 255, 0.96);
+
+  --w-text:                    #000000;
+  --w-text-subtle:             #1f2a30;
+  --w-text-very-subtle:        #3e4a50;
+  --w-text-high-emphasis-opacity: 1;
+  --w-text-medium-emphasis-opacity: 0.82;
+  --w-text-disabled-opacity: 0.64;
+
+  --w-divider:                 #6e7a80;
+  --w-border:                  #4a5559;
+  /* --w-outline: boundary of an interactive control (>= 3:1, WCAG 1.4.11).
+   * Distinct from the decorative --w-border, mirroring Material 3's
+   * outline / outline-variant split. Consumed by the form controls:
+   * .w-input, .w-textarea, .w-select, .w-field, .w-text-field-control,
+   * .w-switch-track, .w-number-input-field. Internal separators between
+   * sub-controls keep --w-border. */
+  --w-outline:                 #4a5559;
+
+  --w-hover:                   #d4e3e8;
+  --w-selected:                #b6e2ee;
+  --w-selected-text:           #001820;
+
+  --w-error:                   #730009;
+  --w-on-error:                #ffffff;
+  --w-error-container:         #ffd5d2;
+  --w-on-error-container:      #2c0001;
+
+  --w-success:                 #145017;
+  --w-on-success:              #ffffff;
+  --w-success-container:       #c6ecc8;
+  --w-on-success-container:    #052807;
+
+  /* Info: neutral, non-urgent status (w-alert type="info", w-chip,
+   * w-sparkline and every other component with color="info"). */
+  --w-info:                    #0b3d7a;
+  --w-on-info:                 #ffffff;
+  --w-info-container:          #cfe4fa;
+  --w-on-info-container:       #04213f;
+
+  --w-warning:                 #6e3f00;
+  --w-on-warning:              #ffffff;
+  --w-warning-container:       #ffd9a8;
+  --w-on-warning-container:    #2a1800;
+
+  --w-secondary-container:     #d6e1de;
+  --w-on-secondary-container:  #0c1815;
+  --w-tertiary-container:      #ffd9a8;
+  --w-on-tertiary-container:   #2a1800;
+
+  --w-inverse-surface:         #000000;
+  --w-inverse-on-surface:      #ffffff;
+  --w-inverse-primary:         #83cde3;
+
+  --w-scrim:                   rgba(0, 0, 0, 0.6);
+  --w-on-scrim:                #ffffff;
+  --w-shadow-color:            rgba(0, 0, 0, 0.28);
+  --w-video-poster:            #000000;
+
+  --w-surface-raised:          var(--w-surface-container-high);
+  --w-text-muted:              var(--w-text-subtle);
+  --w-primary-muted:           var(--w-primary-container);
+
+  color-scheme: light;
+}
+
+/* Bump key borders so they remain visible at higher contrast. */
+[w-theme="high-contrast"] :where(.w-card, .w-input, .w-select, .w-textarea, .w-btn-outlined, .w-chip, .w-badge, .w-command, .w-popover-content, .w-hover-card-content, .w-scroll-area, .w-resizable-panel, .w-input-group, .w-navigation-menu, .w-menubar, .w-sidebar-component) {
+  border-width: 2px;
+}

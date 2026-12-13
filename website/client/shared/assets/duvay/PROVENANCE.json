@@ -7,7 +7,7 @@
       "package": "duvay",
       "version": "26.46.03",
       "license": "MIT",
-      "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
+      "sha256": "a50f939ddb0f2fe4bf4b38a8afa5fdde7531c700982919e5ed246b26035b410c"
     },
     "/shared/assets/duvay/duvay.min.css": {
       "package": "duvay",
@@ -20,10 +20,17 @@
       "version": "26.46.03",
       "license": "MIT",
       "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
+    },
+    "/shared/assets/duvay/vy-components.css": {
+      "package": "vyckr-ui",
+      "version": "26.46.03",
+      "license": "MIT",
+      "sha256": "74bc5345c75b44eb70220368022cd5845f160f5554dc848a8242670d8445fd57"
     }
   },
   "build": {
     "commit": "0379e23ddafccd1b288b72803266d4c4d65f923f",
+    "source": "vendor/duvay (git archive of src, sdk, package.json and LICENSE at build.commit; duvay.project.json holds the SDK checksum)",
     "bundler": "bun 1.4.3",
     "flags": [
       "--target=browser",
@@ -31,31 +38,55 @@
       "--minify"
     ],
     "modules": [
-      "src/components/base.js",
-      "src/components/duvay-motion.js",
-      "src/icons.js",
-      "src/components/btn.js",
-      "src/components/container.js",
-      "src/components/app-bar.js",
-      "src/components/divider.js",
-      "src/components/expansion-panel.js",
-      "src/components/expansion-panels.js"
+      "vendor/duvay/src/components/base.js",
+      "vendor/duvay/src/components/duvay-motion.js",
+      "vendor/duvay/src/icons.js",
+      "vendor/duvay/src/components/btn.js",
+      "vendor/duvay/src/components/container.js",
+      "vendor/duvay/src/components/app-bar.js",
+      "vendor/duvay/src/components/divider.js",
+      "vendor/duvay/src/components/expansion-panel.js",
+      "vendor/duvay/src/components/expansion-panels.js",
+      "vendor/duvay/src/components/navigation-drawer.js",
+      "vendor/duvay/src/components/list.js",
+      "vendor/duvay/src/components/list-group.js",
+      "vendor/duvay/src/components/list-group-activator.js",
+      "vendor/duvay/src/components/list-item.js",
+      "ui/vy-family-strip/vy-family-strip.js"
     ],
+    "styles": [
+      "ui/vy-family-strip/vy-family-strip.css"
+    ],
+    "output": "shared/assets/duvay/duvay-wc-site.min.js",
+    "styleOutput": "shared/assets/duvay/vy-components.css",
     "inputs": {
-      "src/components/app-bar.js": "3b19aa6253738234f4b216308b605bcca2271b5c78e3419d669557cb2dc06353",
-      "src/components/base.js": "bbb766ce6691dd0e070fdd2a6a4c5b135f6af20c9c7896ce214917a294c4c7ae",
-      "src/components/btn.js": "6820613c553a4b980f025479471d37804040a9567866d97a434d43e9ca4239e2",
-      "src/components/container.js": "2d180dc78561a2ca27ca3b97ca078bf141cba98e29fd529cd6bf9cc634cb7956",
-      "src/components/divider.js": "5ba0f1696b9c187c93f9a27c65763800a3ac791452322ef9a0dc67677e3db1c4",
-      "src/components/duvay-motion.js": "0bb423af2a03dff92cebf17419382bc6474f248b6d4599ff5787e1ce357e7fe5",
-      "src/components/expansion-panel.js": "c0e7a72b7e58006ab012811db7cc475e2dabb5159f43b6c4bfb122a6942e22fa",
-      "src/components/expansion-panels.js": "72bf65127add10933083bc9a8af87e4fa3f4800da3cd22e6bb294bad07c785a9",
-      "src/components/listener-ledger.js": "d6d438bd562824963959048a768ab23da7487a2608c0d609c5f8c4869c0e1eb7",
-      "src/components/render-patch.js": "2cb2e5cd88a3c22a53d8c1fa434d7a03bf687a25edae57235a38ee72c6f4ac37",
-      "src/components/render-state.js": "8a8c7dc4b252717bf629832630ed4b0ca18d6b621d217f1166265488bb6c890f",
-      "src/components/utils.js": "00ffd3f9a778a84d86340d3160bd9b315ef6eed076921f78f19a6313303d5563",
-      "src/icons.js": "8363441825a8215b9294daac8c76f5b1e45f3a9b6aafaeeb79d863727e6f398e"
-    },
-    "output": "shared/assets/duvay/duvay-wc-site.min.js"
+      "ui/vy-family-strip/vy-family-strip.js": "edd4e0b6341d11535e5af89d9d8f4ec7606a6d12f40edd1454573d4414a6f886",
+      "vendor/duvay/sdk/runtime.js": "5f2f7937c8e366dc43baad9b2188e366a00ed907d4333b6dedb3e654549b46cd",
+      "vendor/duvay/src/components/app-bar.js": "3b19aa6253738234f4b216308b605bcca2271b5c78e3419d669557cb2dc06353",
+      "vendor/duvay/src/components/base.js": "bbb766ce6691dd0e070fdd2a6a4c5b135f6af20c9c7896ce214917a294c4c7ae",
+      "vendor/duvay/src/components/btn.js": "6820613c553a4b980f025479471d37804040a9567866d97a434d43e9ca4239e2",
+      "vendor/duvay/src/components/calendar-utils.js": "c41f8c41f8e72061c7e637a597b68ae3f0bd74be49875b8a5bce4192682c0369",
+      "vendor/duvay/src/components/container.js": "2d180dc78561a2ca27ca3b97ca078bf141cba98e29fd529cd6bf9cc634cb7956",
+      "vendor/duvay/src/components/divider.js": "5ba0f1696b9c187c93f9a27c65763800a3ac791452322ef9a0dc67677e3db1c4",
+      "vendor/duvay/src/components/duvay-motion.js": "0bb423af2a03dff92cebf17419382bc6474f248b6d4599ff5787e1ce357e7fe5",
+      "vendor/duvay/src/components/expansion-panel.js": "c0e7a72b7e58006ab012811db7cc475e2dabb5159f43b6c4bfb122a6942e22fa",
+      "vendor/duvay/src/components/expansion-panels.js": "72bf65127add10933083bc9a8af87e4fa3f4800da3cd22e6bb294bad07c785a9",
+      "vendor/duvay/src/components/field-utils.js": "b8457b406658bcc65a029f73a0fb163045c27ad360ea8105e10d8b1eebf37d1f",
+      "vendor/duvay/src/components/focus-target.js": "13b3be98c3697b99865040785bce7ce95b2800986447a2e1f227502d3553f64e",
+      "vendor/duvay/src/components/list-group-activator.js": "d81c656b22d805c27d3ce5524c28ad592a15771a167aab2c70c5f6f33e0572bc",
+      "vendor/duvay/src/components/list-group.js": "51196d862cb167fadb90ebd2c4b20715b5c53de128a91e509b6e2fcd8746a047",
+      "vendor/duvay/src/components/list-item.js": "7c40d7e9299d7447540ef29e20e3d23e6872610512ced093ee86d472880c2f7d",
+      "vendor/duvay/src/components/list.js": "a0f0a7d90e4746b1f2f5ad07a2915f4038eb5dc49878933b44d820329713c670",
+      "vendor/duvay/src/components/listener-ledger.js": "d6d438bd562824963959048a768ab23da7487a2608c0d609c5f8c4869c0e1eb7",
+      "vendor/duvay/src/components/live-announcer.js": "dce3205af914e668e614b5641e50c2416937e8b54e5138a46ea49ee990beb977",
+      "vendor/duvay/src/components/mobile-utils.js": "7e5d7e2055b264504ffb56796f2db5ebb0e64d4d02c9d2950eb5cc536741204c",
+      "vendor/duvay/src/components/navigation-drawer.js": "a7601a0dd0926a241508452d1d687238f2774aa4c2b56a4dab19a2e63f3fc368",
+      "vendor/duvay/src/components/offline-text.js": "34f26d33c2457af44fe2ac5a6bc811f6db22f36e97f02d1fa649448e4b69c97c",
+      "vendor/duvay/src/components/overlay-utils.js": "4519bf697a46b9536fa086318660d83a794f086e604e4371d998ba0822eb93fc",
+      "vendor/duvay/src/components/render-patch.js": "2cb2e5cd88a3c22a53d8c1fa434d7a03bf687a25edae57235a38ee72c6f4ac37",
+      "vendor/duvay/src/components/render-state.js": "8a8c7dc4b252717bf629832630ed4b0ca18d6b621d217f1166265488bb6c890f",
+      "vendor/duvay/src/components/utils.js": "00ffd3f9a778a84d86340d3160bd9b315ef6eed076921f78f19a6313303d5563",
+      "vendor/duvay/src/icons.js": "8363441825a8215b9294daac8c76f5b1e45f3a9b6aafaeeb79d863727e6f398e"
+    }
   }
 }

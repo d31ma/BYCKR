@@ -1,0 +1,185 @@
+/* DuVay — Dialogs component styles. */
+@import "../core.css";
+
+/* ── Dialog / Modal ──────────────────────────────────────────────────────── */
+.w-dialog-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--w-dialog-viewport-margin, var(--w-space-2xl));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--w-transition-normal), visibility var(--w-transition-normal);
+}
+
+.w-dialog-wrapper.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.w-dialog {
+  --w-dialog-width: 512px;
+  --w-dialog-max-width: calc(100dvw - 2 * var(--w-dialog-viewport-margin, var(--w-space-8)));
+  box-sizing: border-box;
+  width: min(100%, var(--w-dialog-width));
+  max-width: var(--w-dialog-max-width);
+  max-height: calc(100dvh - 2 * var(--w-dialog-viewport-margin, var(--w-space-8)));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--w-border);
+  border-radius: var(--w-radius);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-lg);
+  outline: 0;
+  transform: translateY(0) scale(1);
+  transition: transform var(--w-transition-normal), opacity var(--w-transition-normal);
+}
+
+.w-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: var(--w-space-md);
+  padding: var(--w-space-xl) var(--w-space-xl) 0;
+}
+
+.w-dialog-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--w-font-lg);
+  font-weight: var(--w-font-weight-bold);
+}
+
+/* The gap under the header is the body's top padding, because the scrolling
+   body clips what sticks out above it, such as a floating field label. */
+.w-dialog-body {
+  flex: 1;
+  padding: var(--w-space-md) var(--w-space-xl) var(--w-space-lg);
+  overflow-y: auto;
+  color: var(--w-text-subtle);
+  font-size: var(--w-font-base);
+  line-height: 1.6;
+}
+
+.w-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--w-space-sm);
+  padding: var(--w-space-md) var(--w-space-xl) var(--w-space-xl);
+}
+
+.w-dialog-wrapper--fullscreen {
+  padding: 0;
+}
+
+.w-dialog-wrapper--fullscreen .w-dialog,
+.w-dialog--fullscreen {
+  width: 100dvw;
+  max-width: 100dvw;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  border-width: 0;
+  border-radius: 0;
+}
+
+.w-dialog-wrapper--scrollable .w-dialog,
+.w-dialog--scrollable {
+  max-height: calc(100dvh - 4rem);
+}
+
+.w-dialog-wrapper--scrollable .w-dialog-body,
+.w-dialog--scrollable .w-dialog-body {
+  overflow-y: auto;
+}
+
+/* ── Overlay parity modifiers ─────────────────────────────────────────────
+ * absolute / contained  → the surface and its scrim are laid out against the
+ *                         nearest positioned ancestor instead of the viewport
+ * stick                 → page-space anchoring, so the dialog scrolls away
+ * anchored              → `target` positioning via --w-dialog-x/y + offset
+ * transition-*          → named enter/leave transitions
+ * scrim colour/opacity  → --w-dialog-scrim-color / --w-dialog-scrim-opacity
+ */
+.w-dialog-wrapper--absolute,
+.w-dialog-wrapper--contained,
+.w-dialog-wrapper--stick {
+  position: absolute;
+}
+
+.w-dialog-wrapper--anchored {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.w-dialog-wrapper--anchored > .w-dialog {
+  position: absolute;
+  top: calc(var(--w-dialog-y, 0px) + var(--w-dialog-offset, 0px));
+  left: var(--w-dialog-x, 0px);
+}
+
+.w-dialog-wrapper--no-transition,
+.w-dialog-wrapper--no-transition .w-dialog,
+.w-dialog-wrapper--no-transition + .w-overlay {
+  transition: none;
+}
+
+.w-dialog-wrapper--transition-scale .w-dialog {
+  transform: scale(0.92);
+}
+
+.w-dialog-wrapper--transition-slide-y .w-dialog {
+  transform: translateY(var(--w-space-6));
+}
+
+.w-dialog-wrapper--transition-scale.open .w-dialog,
+.w-dialog-wrapper--transition-slide-y.open .w-dialog,
+.w-dialog-wrapper--transition-fade .w-dialog {
+  transform: none;
+}
+
+/* sheet="mobile": below the small breakpoint (--w-bp-sm, 600px) the dialog
+   docks to the bottom edge like <w-bottom-sheet>, with the same radius,
+   shadow and slide-up motion. It stays a modal dialog. The doubled class
+   outranks the phone padding that footers.css sets later. */
+@media (max-width: 599.98px) {
+  .w-dialog-wrapper.w-dialog-wrapper--sheet-mobile {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .w-dialog-wrapper.w-dialog-wrapper--sheet-mobile > .w-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 80dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-bottom: 0;
+    border-radius: var(--w-radius-lg) var(--w-radius-lg) 0 0;
+    transform: translateY(100%);
+  }
+
+  .w-dialog-wrapper.w-dialog-wrapper--sheet-mobile.open > .w-dialog {
+    transform: translateY(0);
+  }
+}
+
+w-dialog > .w-overlay.w-overlay--scrim {
+  background: color-mix(
+    in srgb,
+    var(--w-dialog-scrim-color, var(--w-scrim)) var(--w-dialog-scrim-opacity, 56%),
+    transparent
+  );
+}
+
+.w-dialog--shake {
+  animation: w-dialog-shake 150ms var(--w-ease-standard);
+}
+
+@keyframes w-dialog-shake {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}

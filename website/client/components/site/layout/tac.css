@@ -38,6 +38,20 @@ display: contents;
   --w-divider: light-dark(color-mix(in srgb, #6d28d9 14%, transparent), var(--site-line));
 }
 
+[data-site="yckr"] {
+--site-from: light-dark(#1d4ed8, #60a5fa);
+  --site-to: light-dark(#4338ca, #818cf8);
+  --w-primary: light-dark(#1e40af, #93c5fd);
+  --w-on-primary: light-dark(#ffffff, #0b1530);
+  --w-primary-container: light-dark(#1e40af26, #93c5fd26);
+  --w-on-primary-container: light-dark(#172554, #dbeafe);
+  --w-selected: light-dark(#1e40af26, #93c5fd26);
+  --w-selected-text: light-dark(#1e3a8a, #bfdbfe);
+  --w-hover: light-dark(#1e40af14, #93c5fd14);
+  --w-border: light-dark(color-mix(in srgb, #1e40af 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #1e40af 14%, transparent), var(--site-line));
+}
+
 @media (prefers-contrast: more) {
 [data-site] {
 --site-line: color-mix(in srgb, var(--site-from) 55%, transparent);

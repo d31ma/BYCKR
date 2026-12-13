@@ -1,0 +1,44 @@
+/* <__TAG__> — a short message with one button.
+ *
+ * Attributes:
+ *   text        - the message
+ *   action-text - the button label; no button when empty
+ *
+ * Events:
+ *   click:action - the button was pressed. detail: { text }
+ */
+import { WElement } from '__RUNTIME__';
+
+class __CLASS__ extends WElement {
+  /** @type {string[]} */
+  static attrs = ['text', 'action-text'];
+
+  /** @returns {string} */
+  _template() {
+    return `<div class="__TAG__">${this.#message()}${this.#button()}</div>`;
+  }
+
+  /** @returns {void} */
+  _events() {
+    this.#listen(this._q('.__TAG____button'));
+  }
+
+  /** @returns {string} */
+  #message() {
+    return `<p class="__TAG____text">${this._esc(this._attr('text', ''))}</p>`;
+  }
+
+  /** @returns {string} */
+  #button() {
+    const label = this._attr('action-text', '');
+    if (!label) return '';
+    return `<button type="button" class="w-btn w-btn-tonal __TAG____button">${this._esc(label)}</button>`;
+  }
+
+  /** @param {HTMLButtonElement | null} button @returns {void} */
+  #listen(button) {
+    button?.addEventListener('click', () => this._emit('click:action', { text: this._attr('text', '') }));
+  }
+}
+
+customElements.define('__TAG__', __CLASS__);

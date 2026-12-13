@@ -1,0 +1,128 @@
+@layer brand {
+[id] {
+scroll-margin-top: 5rem;
+}
+
+.docs-article :is(p, li, h1, h2, h3) {
+max-width: var(--text-measure);
+  overflow-wrap: break-word;
+}
+
+@media (pointer: coarse) {
+.w-btn,
+  w-btn > .w-btn,
+  nav a,
+  footer a {
+min-height: 44px;
+}
+
+nav a,
+  footer a {
+display: inline-flex;
+    align-items: center;
+}
+}
+}
+
+
+.docs-nav-drawer {
+  --w-drawer-bg: transparent;
+  display: block;
+}
+
+.docs-nav-drawer .w-navigation-drawer--permanent {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+
+.docs-nav {
+  display: flex;
+  flex-direction: column;
+  gap: .125rem;
+  font-size: var(--step-nav);
+  line-height: 1.5;
+}
+
+.docs-nav__list .w-list {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.docs-nav__section .w-list-group-activator:has(> .w-list-item-prepend:empty) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.docs-nav__section .w-list-group-activator .w-list-item-prepend:empty {
+  display: none;
+}
+
+.docs-nav__link[active] {
+  font-weight: 600;
+}
+
+.docs-nav-toggle,
+.docs-nav__close {
+  display: none;
+}
+
+@container (max-width: 51.999rem) {
+  .docs-nav-toggle,
+  .docs-nav__close {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .5rem .875rem;
+    border: 1px solid var(--w-border, currentColor);
+    border-radius: var(--w-radius-md, 8px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step-sm);
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .docs-nav__close {
+    align-self: flex-end;
+    margin-bottom: .5rem;
+  }
+
+  .docs-nav-drawer {
+    --w-drawer-bg: var(--w-surface, canvas);
+  }
+
+  .docs-nav-drawer .w-navigation-drawer {
+    padding:
+      max(1rem, env(safe-area-inset-top))
+      1rem
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+}
+
+.docs-nav__heading {
+  margin: 1rem .5rem .25rem;
+  font-size: var(--step-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+
+.docs-nav__heading:first-of-type {
+  margin-top: 0;
+}
+
+.docs-nav__heading:empty {
+  display: none;
+}
+
+/* @tachyon-generated-tailwind:start */
+/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer utilities;
+/* @tachyon-generated-tailwind:end */

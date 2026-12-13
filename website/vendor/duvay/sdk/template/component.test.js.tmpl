@@ -1,0 +1,19 @@
+import { test, expect } from '__TESTING__';
+
+test('shows the text', async ({ mount, page }) => {
+  await mount('<__TAG__ text="Saved"></__TAG__>');
+  await expect(page.locator('__TAG__')).toContainText('Saved');
+});
+
+test('Enter on the button sends click:action', async ({ mount, page }) => {
+  await mount('<__TAG__ text="Saved" action-text="Undo"></__TAG__>');
+  const heard = page.evaluate(() => new Promise((done) =>
+    document.addEventListener('click:action', (event) => done(event.detail.text), { once: true })));
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  expect(await heard).toBe('Saved');
+});
+
+test('has no accessibility errors', async ({ mount, accessibilityErrors }) => {
+  await mount('<__TAG__ text="Saved" action-text="Undo"></__TAG__>');
+  expect(await accessibilityErrors()).toEqual([]);
+});

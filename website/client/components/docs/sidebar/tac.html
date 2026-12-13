@@ -1,0 +1,25 @@
+<button type="button" class="docs-nav-toggle" on:click="drawer.toggle()"
+        :aria-expanded="drawer.open ? 'true' : 'false'" aria-controls="docs-nav-panel">
+  <span aria-hidden="true">☰</span> Documentation menu
+</button>
+
+<w-navigation-drawer id="docs-nav-panel" class="docs-nav-drawer" label="Documentation menu"
+                     mobile-breakpoint="831" retain-focus :permanent="drawer.wide" :open="drawer.open"
+                     on:toggle="drawer.changed($event)">
+  <nav aria-label="Documentation" class="docs-nav">
+    <button type="button" class="docs-nav__close" on:click="drawer.toggle()">
+      <span aria-hidden="true">✕</span> Close menu
+    </button>
+    <loop :for="section of sidebar.sections()">
+      <p class="docs-nav__heading">{section.heading}</p>
+      <w-list nav density="compact" class="docs-nav__list">
+        <w-list-group :title="section.name" :open="section.open" class="docs-nav__section">
+          <loop :for="link of section.links">
+            <w-list-item class="docs-nav__link" :title="link.title" :href="link.path"
+                         :active="link.current" wrap no-prepend-space></w-list-item>
+          </loop>
+        </w-list-group>
+      </w-list>
+    </loop>
+  </nav>
+</w-navigation-drawer>

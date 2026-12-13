@@ -1,0 +1,461 @@
+/* DuVay — Typography utilities */
+
+/* Type scale classes */
+.w-text-xs    { font-size: var(--w-font-xs); }
+.w-text-sm    { font-size: var(--w-font-sm); }
+.w-text-base  { font-size: var(--w-font-base); }
+.w-text-md    { font-size: var(--w-font-md); }
+.w-text-lg    { font-size: var(--w-font-lg); }
+.w-text-xl    { font-size: var(--w-font-xl); }
+.w-text-2xl   { font-size: var(--w-font-2xl); }
+.w-text-3xl   { font-size: var(--w-font-3xl); }
+
+/* Vuetify / Material-style type roles */
+.w-text-display-large,
+.w-text-display-medium,
+.w-text-display-small,
+.w-text-headline-large,
+.w-text-headline-medium,
+.w-text-headline-small,
+.w-text-title-large,
+.w-text-title-medium,
+.w-text-title-small,
+.w-text-body-large,
+.w-text-body-medium,
+.w-text-body-small,
+.w-text-label-large,
+.w-text-label-medium,
+.w-text-label-small {
+  letter-spacing: var(--w-type-letter-spacing);
+}
+
+.w-text-display-large {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-large-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-large-line-height);
+}
+
+.w-text-display-medium {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-medium-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-medium-line-height);
+}
+
+.w-text-display-small {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-small-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-small-line-height);
+}
+
+.w-text-headline-large {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-headline-large-size);
+  font-weight: var(--w-type-headline-weight);
+  line-height: var(--w-type-headline-large-line-height);
+}
+
+.w-text-headline-medium {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-headline-medium-size);
+  font-weight: var(--w-type-headline-weight);
+  line-height: var(--w-type-headline-medium-line-height);
+}
+
+.w-text-headline-small {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-headline-small-size);
+  font-weight: var(--w-type-headline-weight);
+  line-height: var(--w-type-headline-small-line-height);
+}
+
+.w-text-title-large {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-title-large-size);
+  font-weight: var(--w-type-title-large-weight);
+  line-height: var(--w-type-title-large-line-height);
+}
+
+.w-text-title-medium {
+  font-size: var(--w-type-title-medium-size);
+  font-weight: var(--w-type-title-weight);
+  line-height: var(--w-type-title-medium-line-height);
+}
+
+.w-text-title-small {
+  font-size: var(--w-type-title-small-size);
+  font-weight: var(--w-type-title-weight);
+  line-height: var(--w-type-title-small-line-height);
+}
+
+.w-text-body-large {
+  font-size: var(--w-type-body-large-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-large-line-height);
+}
+
+.w-text-body-medium {
+  font-size: var(--w-type-body-medium-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-medium-line-height);
+}
+
+.w-text-body-small {
+  font-size: var(--w-type-body-small-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-small-line-height);
+}
+
+.w-text-label-large {
+  font-size: var(--w-type-label-large-size);
+  font-weight: var(--w-type-label-weight);
+  line-height: var(--w-type-label-large-line-height);
+}
+
+.w-text-label-medium {
+  font-size: var(--w-type-label-medium-size);
+  font-weight: var(--w-type-label-weight);
+  line-height: var(--w-type-label-medium-line-height);
+}
+
+.w-text-label-small {
+  font-size: var(--w-type-label-small-size);
+  font-weight: var(--w-type-label-weight);
+  line-height: var(--w-type-label-small-line-height);
+}
+
+/* Vuetify-style typography aliases mapped onto the DuVay M3 type scale, so
+ * markup migrated from Vuetify keeps working. Each alias reuses the same role
+ * tokens as its M3 counterpart and stays in sync with the scale.
+ *   h1→display-large  h2→display-medium  h3→display-small
+ *   h4→headline-large h5→headline-medium h6→title-large
+ *   subtitle-1→title-medium  subtitle-2→title-small
+ *   body-1→body-large  body-2→body-medium
+ *   button→label-large (uppercase)  caption→body-small  overline→label-small (uppercase) */
+.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
+.text-subtitle-1, .text-subtitle-2, .text-body-1, .text-body-2,
+.text-button, .text-caption, .text-overline {
+  letter-spacing: var(--w-type-letter-spacing);
+}
+
+.text-h1 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-large-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-large-line-height);
+}
+.text-h2 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-medium-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-medium-line-height);
+}
+.text-h3 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-display-small-size);
+  font-weight: var(--w-type-display-weight);
+  line-height: var(--w-type-display-small-line-height);
+}
+.text-h4 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-headline-large-size);
+  font-weight: var(--w-type-headline-weight);
+  line-height: var(--w-type-headline-large-line-height);
+}
+.text-h5 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-headline-medium-size);
+  font-weight: var(--w-type-headline-weight);
+  line-height: var(--w-type-headline-medium-line-height);
+}
+.text-h6 {
+  font-family: var(--w-font-family-heading);
+  font-size: var(--w-type-title-large-size);
+  font-weight: var(--w-type-title-large-weight);
+  line-height: var(--w-type-title-large-line-height);
+}
+.text-subtitle-1 {
+  font-size: var(--w-type-title-medium-size);
+  font-weight: var(--w-type-title-weight);
+  line-height: var(--w-type-title-medium-line-height);
+}
+.text-subtitle-2 {
+  font-size: var(--w-type-title-small-size);
+  font-weight: var(--w-type-title-weight);
+  line-height: var(--w-type-title-small-line-height);
+}
+.text-body-1 {
+  font-size: var(--w-type-body-large-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-large-line-height);
+}
+.text-body-2 {
+  font-size: var(--w-type-body-medium-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-medium-line-height);
+}
+.text-button {
+  font-size: var(--w-type-label-large-size);
+  font-weight: var(--w-type-label-weight);
+  line-height: var(--w-type-label-large-line-height);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.text-caption {
+  font-size: var(--w-type-body-small-size);
+  font-weight: var(--w-type-body-weight);
+  line-height: var(--w-type-body-small-line-height);
+}
+.text-overline {
+  font-size: var(--w-type-label-small-size);
+  font-weight: var(--w-type-label-weight);
+  line-height: var(--w-type-label-small-line-height);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* Font weight */
+.w-font-thin,
+.font-weight-thin     { font-weight: var(--w-font-weight-thin); }
+.w-font-light,
+.font-weight-light    { font-weight: var(--w-font-weight-light); }
+.w-font-normal    { font-weight: var(--w-font-weight-normal); }
+.font-weight-regular  { font-weight: var(--w-font-weight-normal); }
+.w-font-medium    { font-weight: var(--w-font-weight-medium); }
+.font-weight-medium   { font-weight: var(--w-font-weight-medium); }
+.w-font-semibold  { font-weight: var(--w-font-weight-semibold); }
+.font-weight-semibold { font-weight: var(--w-font-weight-semibold); }
+.w-font-bold      { font-weight: var(--w-font-weight-bold); }
+.font-weight-bold     { font-weight: var(--w-font-weight-bold); }
+.w-font-black,
+.font-weight-black    { font-weight: var(--w-font-weight-black); }
+
+/* Letter spacing */
+.w-tracking-tight  { letter-spacing: var(--w-letter-spacing-tight); }
+.w-tracking-normal { letter-spacing: var(--w-letter-spacing-normal); }
+.w-tracking-wide   { letter-spacing: var(--w-letter-spacing-wide); }
+
+/* Line height */
+.w-leading-snug   { line-height: 1.35; }
+.w-leading-normal  { line-height: 1.6; }
+.w-leading-relaxed { line-height: 1.75; }
+
+/* Alignment */
+.text-left    { text-align: left; }
+.text-center  { text-align: center; }
+.text-right   { text-align: right; }
+.text-start   { text-align: start; }
+.text-end     { text-align: end; }
+.text-justify { text-align: justify; }
+
+/* Style */
+.font-italic { font-style: italic; }
+.w-text-none,
+.w-normal-case  { text-transform: none; }
+.text-capitalize { text-transform: capitalize; }
+.text-lowercase { text-transform: lowercase; }
+.text-uppercase { text-transform: uppercase; }
+
+/* Color */
+.w-text-default       { color: var(--w-text); }
+.w-text-subtle        { color: var(--w-text-subtle); }
+.w-text-very-subtle   { color: var(--w-text-very-subtle); }
+.text-primary       { color: var(--w-primary); }
+.text-error         { color: var(--w-error); }
+.text-success       { color: var(--w-success); }
+.text-info          { color: var(--w-info); }
+.text-high-emphasis   { color: var(--w-text); opacity: var(--w-text-high-emphasis-opacity); }
+.text-medium-emphasis { color: var(--w-text); opacity: var(--w-text-medium-emphasis-opacity); }
+.text-disabled        { color: var(--w-text); opacity: var(--w-text-disabled-opacity); }
+
+/* Font family */
+.w-font-mono,
+.w-text-mono { font-family: var(--w-font-family-mono); }
+
+/* Decoration */
+.text-decoration-none { text-decoration: none; }
+.text-decoration-overline { text-decoration: overline; }
+.text-decoration-underline { text-decoration: underline; }
+.text-decoration-line-through { text-decoration: line-through; }
+
+/* Inline code and keyboard hints */
+.w-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5em;
+  padding: 0 0.35em;
+  border: 1px solid var(--w-border);
+  border-radius: var(--w-radius-sm);
+  background: var(--w-surface-container-low);
+  color: var(--w-primary);
+  font-family: var(--w-font-family-mono);
+  font-size: 0.875em;
+}
+
+.w-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75em;
+  min-height: 1.75em;
+  padding: 0 0.45em;
+  border: 1px solid var(--w-border);
+  border-bottom-width: 2px;
+  border-radius: var(--w-radius-sm);
+  background: var(--w-surface);
+  color: var(--w-text);
+  box-shadow: var(--w-shadow-sm);
+  font-family: var(--w-font-family-mono);
+  font-size: var(--w-font-xs);
+  font-weight: var(--w-font-weight-semibold);
+}
+
+.w-counter {
+  color: var(--w-text-subtle);
+  font-size: var(--w-font-xs);
+  line-height: 1.4;
+}
+
+.w-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  color: currentColor;
+  line-height: 1;
+  opacity: var(--w-icon-opacity, 1);
+}
+
+/* VIcon parity: size aliases, spacing helpers, disabled state. */
+.w-icon--x-small { font-size: 0.75rem; }
+.w-icon--small   { font-size: 1rem; }
+.w-icon--default { font-size: 1.5rem; }
+.w-icon--large   { font-size: 1.75rem; }
+.w-icon--x-large { font-size: 2.25rem; }
+.w-icon--start { margin-inline-end: 0.5rem; }
+.w-icon--end   { margin-inline-start: 0.5rem; }
+.w-icon--disabled { opacity: var(--w-text-disabled-opacity, 0.38); pointer-events: none; }
+
+/* Truncation */
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-no-wrap {
+  white-space: nowrap;
+}
+
+.w-text-wrap {
+  white-space: normal;
+}
+
+.w-text-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.w-text-break {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@media (min-width: 600px) {
+  .w-text-sm-display-large { font-size: var(--w-type-display-large-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-large-line-height); }
+  .w-text-sm-display-medium { font-size: var(--w-type-display-medium-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-medium-line-height); }
+  .w-text-sm-display-small { font-size: var(--w-type-display-small-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-small-line-height); }
+  .w-text-sm-headline-large { font-size: var(--w-type-headline-large-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-large-line-height); }
+  .w-text-sm-headline-medium { font-size: var(--w-type-headline-medium-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-medium-line-height); }
+  .w-text-sm-headline-small { font-size: var(--w-type-headline-small-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-small-line-height); }
+  .w-text-sm-title-large { font-size: var(--w-type-title-large-size); font-weight: var(--w-type-title-large-weight); line-height: var(--w-type-title-large-line-height); }
+  .w-text-sm-title-medium { font-size: var(--w-type-title-medium-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-medium-line-height); }
+  .w-text-sm-title-small { font-size: var(--w-type-title-small-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-small-line-height); }
+  .w-text-sm-body-large { font-size: var(--w-type-body-large-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-large-line-height); }
+  .w-text-sm-body-medium { font-size: var(--w-type-body-medium-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-medium-line-height); }
+  .w-text-sm-body-small { font-size: var(--w-type-body-small-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-small-line-height); }
+  .w-text-sm-label-large { font-size: var(--w-type-label-large-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-large-line-height); }
+  .w-text-sm-label-medium { font-size: var(--w-type-label-medium-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-medium-line-height); }
+  .w-text-sm-label-small { font-size: var(--w-type-label-small-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-small-line-height); }
+  .w-text-sm-left { text-align: left; }
+  .w-text-sm-center { text-align: center; }
+  .w-text-sm-right { text-align: right; }
+  .w-text-sm-start { text-align: start; }
+  .w-text-sm-end { text-align: end; }
+  .w-text-sm-justify { text-align: justify; }
+}
+
+@media (min-width: 960px) {
+  .w-text-md-display-large { font-size: var(--w-type-display-large-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-large-line-height); }
+  .w-text-md-display-medium { font-size: var(--w-type-display-medium-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-medium-line-height); }
+  .w-text-md-display-small { font-size: var(--w-type-display-small-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-small-line-height); }
+  .w-text-md-headline-large { font-size: var(--w-type-headline-large-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-large-line-height); }
+  .w-text-md-headline-medium { font-size: var(--w-type-headline-medium-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-medium-line-height); }
+  .w-text-md-headline-small { font-size: var(--w-type-headline-small-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-small-line-height); }
+  .w-text-md-title-large { font-size: var(--w-type-title-large-size); font-weight: var(--w-type-title-large-weight); line-height: var(--w-type-title-large-line-height); }
+  .w-text-md-title-medium { font-size: var(--w-type-title-medium-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-medium-line-height); }
+  .w-text-md-title-small { font-size: var(--w-type-title-small-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-small-line-height); }
+  .w-text-md-body-large { font-size: var(--w-type-body-large-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-large-line-height); }
+  .w-text-md-body-medium { font-size: var(--w-type-body-medium-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-medium-line-height); }
+  .w-text-md-body-small { font-size: var(--w-type-body-small-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-small-line-height); }
+  .w-text-md-label-large { font-size: var(--w-type-label-large-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-large-line-height); }
+  .w-text-md-label-medium { font-size: var(--w-type-label-medium-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-medium-line-height); }
+  .w-text-md-label-small { font-size: var(--w-type-label-small-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-small-line-height); }
+  .w-text-md-left { text-align: left; }
+  .w-text-md-center { text-align: center; }
+  .w-text-md-right { text-align: right; }
+  .w-text-md-start { text-align: start; }
+  .w-text-md-end { text-align: end; }
+  .w-text-md-justify { text-align: justify; }
+}
+
+@media (min-width: 1280px) {
+  .w-text-lg-display-large { font-size: var(--w-type-display-large-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-large-line-height); }
+  .w-text-lg-display-medium { font-size: var(--w-type-display-medium-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-medium-line-height); }
+  .w-text-lg-display-small { font-size: var(--w-type-display-small-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-small-line-height); }
+  .w-text-lg-headline-large { font-size: var(--w-type-headline-large-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-large-line-height); }
+  .w-text-lg-headline-medium { font-size: var(--w-type-headline-medium-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-medium-line-height); }
+  .w-text-lg-headline-small { font-size: var(--w-type-headline-small-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-small-line-height); }
+  .w-text-lg-title-large { font-size: var(--w-type-title-large-size); font-weight: var(--w-type-title-large-weight); line-height: var(--w-type-title-large-line-height); }
+  .w-text-lg-title-medium { font-size: var(--w-type-title-medium-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-medium-line-height); }
+  .w-text-lg-title-small { font-size: var(--w-type-title-small-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-small-line-height); }
+  .w-text-lg-body-large { font-size: var(--w-type-body-large-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-large-line-height); }
+  .w-text-lg-body-medium { font-size: var(--w-type-body-medium-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-medium-line-height); }
+  .w-text-lg-body-small { font-size: var(--w-type-body-small-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-small-line-height); }
+  .w-text-lg-label-large { font-size: var(--w-type-label-large-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-large-line-height); }
+  .w-text-lg-label-medium { font-size: var(--w-type-label-medium-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-medium-line-height); }
+  .w-text-lg-label-small { font-size: var(--w-type-label-small-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-small-line-height); }
+  .w-text-lg-left { text-align: left; }
+  .w-text-lg-center { text-align: center; }
+  .w-text-lg-right { text-align: right; }
+  .w-text-lg-start { text-align: start; }
+  .w-text-lg-end { text-align: end; }
+  .w-text-lg-justify { text-align: justify; }
+}
+
+@media (min-width: 1920px) {
+  .w-text-xl-display-large { font-size: var(--w-type-display-large-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-large-line-height); }
+  .w-text-xl-display-medium { font-size: var(--w-type-display-medium-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-medium-line-height); }
+  .w-text-xl-display-small { font-size: var(--w-type-display-small-size); font-weight: var(--w-type-display-weight); line-height: var(--w-type-display-small-line-height); }
+  .w-text-xl-headline-large { font-size: var(--w-type-headline-large-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-large-line-height); }
+  .w-text-xl-headline-medium { font-size: var(--w-type-headline-medium-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-medium-line-height); }
+  .w-text-xl-headline-small { font-size: var(--w-type-headline-small-size); font-weight: var(--w-type-headline-weight); line-height: var(--w-type-headline-small-line-height); }
+  .w-text-xl-title-large { font-size: var(--w-type-title-large-size); font-weight: var(--w-type-title-large-weight); line-height: var(--w-type-title-large-line-height); }
+  .w-text-xl-title-medium { font-size: var(--w-type-title-medium-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-medium-line-height); }
+  .w-text-xl-title-small { font-size: var(--w-type-title-small-size); font-weight: var(--w-type-title-weight); line-height: var(--w-type-title-small-line-height); }
+  .w-text-xl-body-large { font-size: var(--w-type-body-large-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-large-line-height); }
+  .w-text-xl-body-medium { font-size: var(--w-type-body-medium-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-medium-line-height); }
+  .w-text-xl-body-small { font-size: var(--w-type-body-small-size); font-weight: var(--w-type-body-weight); line-height: var(--w-type-body-small-line-height); }
+  .w-text-xl-label-large { font-size: var(--w-type-label-large-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-large-line-height); }
+  .w-text-xl-label-medium { font-size: var(--w-type-label-medium-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-medium-line-height); }
+  .w-text-xl-label-small { font-size: var(--w-type-label-small-size); font-weight: var(--w-type-label-weight); line-height: var(--w-type-label-small-line-height); }
+  .w-text-xl-left { text-align: left; }
+  .w-text-xl-center { text-align: center; }
+  .w-text-xl-right { text-align: right; }
+  .w-text-xl-start { text-align: start; }
+  .w-text-xl-end { text-align: end; }
+  .w-text-xl-justify { text-align: justify; }
+}

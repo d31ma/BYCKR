@@ -11,7 +11,7 @@ const hero = await Bun.file(path.join(root, 'website/client/components/home/hero
 describe('website guided homepage', () => {
     test('offers working documentation destinations', async () => {
         const links = [...homepage.matchAll(/href="(\/[^"#]*)"/g)].map((match) => match[1])
-        expect(links).toContain('/docs')
+        expect(links).toContain('/docs/first-database')
         expect(links).toContain('/docs/limitations')
         for (const link of links) {
             expect(
@@ -44,7 +44,7 @@ describe('website guided homepage', () => {
 
     test('opens with the promise and the first database call to action', () => {
         expect(hero).toContain('no server to run')
-        expect(hero).toContain('href="/docs">Make your first database</a>')
+        expect(hero).toContain('href="/docs/first-database">Make your first database</a>')
         expect(hero).toContain('href="/download">Download BYCKR</a>')
     })
 

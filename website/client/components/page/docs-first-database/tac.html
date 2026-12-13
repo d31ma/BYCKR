@@ -1,0 +1,50 @@
+<site-layout>
+<doc-layout>
+    <span class="eyebrow">Get started</span>
+    <h1>Your first database</h1>
+    <p class="doc-lede">
+        Open a root folder, put one document in, read it back, and see the file it made on disk.
+        This takes about a minute.
+    </p>
+
+    <div class="doc-section">
+        <h2>1. Choose a root folder</h2>
+        <p>
+            A root is a folder on a local disk that BYCKR owns. Pick a disk attached to this
+            machine (APFS, ext4 or NTFS). A network folder is refused with
+            <code>EREMOTEROOT</code>. The system disk needs an app id or
+            <code>--allow-system-disk</code>; see <a href="/docs/limits">Limits</a>.
+        </p>
+    </div>
+
+    <div class="doc-section">
+        <h2>2. Put a document in and ask for it back</h2>
+        <p>Pick your language. Each client starts the <code>byckr</code> program for you.</p>
+        <docs-sample topic="first-write" hydrate="load" />
+    </div>
+
+    <div class="doc-section">
+        <h2>3. Look at the file</h2>
+        <p>
+            The document is one JSON file under <code>.collections</code>, named after its id.
+            Open it with any editor.
+        </p>
+        <pre><code>&lt;root&gt;/.collections/users/docs/W/4UUB32VGUDW.json</code></pre>
+        <p>
+            The index next to it holds only sorted keys, not your data. If it ever drifts,
+            <code>byckr rebuild</code> makes it again from the files, and
+            <code>byckr verify</code> checks every file. See
+            <a href="/docs/data-on-disk">Data on disk</a>.
+        </p>
+    </div>
+
+    <div class="doc-section">
+        <h2>Next</h2>
+        <ul>
+            <li><a href="/docs/querying">Ask questions with operators and SQL</a></li>
+            <li><a href="/docs/clients">Clients for each language</a></li>
+            <li><a href="/docs/schemas">Check documents with a schema</a></li>
+        </ul>
+    </div>
+</doc-layout>
+</site-layout>

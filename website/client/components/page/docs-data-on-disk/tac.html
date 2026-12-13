@@ -1,0 +1,70 @@
+<site-layout>
+<doc-layout>
+    <span class="eyebrow">Get started</span>
+    <h1>Data on disk</h1>
+    <p class="doc-lede">
+        A BYCKR root is a folder of plain files. Documents are the truth; everything else can be
+        made again from them.
+    </p>
+
+    <div class="doc-section">
+        <h2>The root folder</h2>
+        <p>
+            Collections of documents live under <code>.collections</code>. Buckets of raw files
+            live under <code>.buckets</code> with the same layout inside.
+        </p>
+        <pre><code>&lt;root&gt;/.collections/&lt;collection&gt;/
+  docs/              one JSON file per document, named after its id
+    W/               shard folder
+      4UUB32VGUDW.json
+  .deleted/          deleted documents
+  index/             sorted keys, no copy of your data
+    manifest.json
+    keys.snapshot
+    keys.wal
+  locks/             file locks
+&lt;root&gt;/.buckets/&lt;bucket&gt;/   raw files, same layout</code></pre>
+    </div>
+
+    <div class="doc-section">
+        <h2>What you may do with the files</h2>
+        <ul>
+            <li>Read them, copy them and back them up with the tools you already use.</li>
+            <li>
+                If you change a document file by hand, the index does not see it. Run
+                <code>byckr rebuild</code> after.
+            </li>
+            <li><code>byckr verify</code> reads every file and exits 1 when one is damaged.</li>
+        </ul>
+    </div>
+
+    <div class="doc-section">
+        <h2>One collection in segment files</h2>
+        <p>
+            A collection can keep its documents in append-only segment files instead
+            (<code>byckr layout &lt;collection&gt; --to segments</code>).
+            <code>byckr export</code> writes the one-file-per-document tree back out.
+        </p>
+    </div>
+
+    <div class="doc-section">
+        <h2>Single-file database (.vdbx)</h2>
+        <p>
+            A root can also be one <code>.vdbx</code> file, made with <code>byckr create</code>.
+            Browsers keep a <code>.vdbx</code> on the device.
+        </p>
+    </div>
+
+    <div class="doc-section" id="format-names">
+        <h2>Fixed format names</h2>
+        <p>
+            Some names on disk still say <code>fylo</code>: the default root
+            <code>./.fylo-data</code>, the folders <code>.fylo-catalog</code>,
+            <code>.fylo-transactions</code>, <code>.fylo-queue</code>, <code>.fylo-vcs</code> and
+            <code>.fylo-schemas</code>, and the extended attributes <code>user.fylo.*</code>. These
+            are fixed format names. BYCKR reads and writes them as they are, so data made by older
+            releases keeps working. Do not rename them.
+        </p>
+    </div>
+</doc-layout>
+</site-layout>

@@ -224,7 +224,7 @@ describe('website serverless queue guidance', () => {
         expect(queueHtml).toMatch(/64 MiB of aggregate\s+message-file scan\s+work/)
         expect(queueJs).toContain('@db.queue_consumer(')
         expect(queueJs).toContain('One bounded serverless invocation')
-        expect(nav).toContain('<a href="/docs/queue">Serverless queue</a>')
+        expect(nav).toContain('<a href="/docs/queue">Queues</a>')
         expect(manifest.tac.metadata.routes['/docs/queue'].title).toBe('Serverless queue — BYCKR')
         expect(features).toContain('Ask questions three ways')
     })
@@ -297,7 +297,7 @@ describe('website DuVay-derived structure', () => {
         const pages = []
         for await (const file of glob.scan({ cwd: root })) pages.push(file)
 
-        expect(pages).toHaveLength(18)
+        expect(pages).toHaveLength(21)
         for (const file of pages) {
             const page = await Bun.file(path.join(root, file)).text()
             const component = page.match(/^<page-([a-z-]+) \/>\n$/)?.[1]

@@ -70,7 +70,15 @@ if (typeof document !== 'undefined') {
         revealInScroller(docLink, docLink?.closest('.doc-nav-inner'))
         revealLanguageSelections()
     }
+    const wideDocMenu = window.matchMedia('(min-width: 900px)')
+    const syncDocMenu = () => {
+        for (const menu of document.querySelectorAll('.doc-nav-menu')) {
+            menu.open = wideDocMenu.matches
+        }
+    }
+    wideDocMenu.addEventListener('change', syncDocMenu)
     const syncRoute = () => {
+        syncDocMenu()
         syncDocNav()
         revealActive()
         syncScrollStrips()

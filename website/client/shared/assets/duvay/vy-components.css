@@ -1,0 +1,32 @@
+vy-family-strip {
+  display: block;
+}
+
+.vy-family-strip {
+  display: grid;
+  gap: var(--w-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vy-family-strip__tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-1);
+  min-height: 2.75rem;
+  height: 100%;
+  padding: var(--w-space-3) var(--w-space-4);
+  text-decoration: none;
+}
+
+.vy-family-strip__summary {
+  color: var(--w-text-subtle);
+  font-size: 0.875rem;
+}
+
+.vy-family-strip__tool:focus-visible {
+  outline: var(--w-focus-ring-width) solid var(--w-primary);
+  outline-offset: var(--w-focus-ring-offset);
+}
