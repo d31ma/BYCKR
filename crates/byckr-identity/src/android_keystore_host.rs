@@ -18,7 +18,7 @@ impl AndroidKeystoreHost {
         Self::slot().get().map(Box::as_ref).ok_or_else(|| {
             IdentityError::Unsupported(
                 "android-keystore: keys need Android 12 or newer and BYCKR's Android library \
-                 (io.github.d31ma:fylo-android); use file:<path> or the store of this system"
+                 (io.github.d31ma:byckr-android); use file:<path> or the store of this system"
                     .to_owned(),
             )
         })

@@ -1,7 +1,7 @@
 import { SimctlCall } from './simctl-call.mjs'
 
 /**
- * The iOS simulator device FYLO's tests use (ADR 0026). It is made once and
+ * The iOS simulator device BYCKR's tests use (ADR 0026). It is made once and
  * kept: a new device's first boot starts about 240 iOS processes and pushed
  * the Mac's load past 400, while a later boot of the same device is light.
  * `bun scripts/test-mobile.mjs ios --warm-up` does that first boot alone;

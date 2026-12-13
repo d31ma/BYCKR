@@ -3,8 +3,8 @@
  *
  * The JavaScript package is deliberately a thin machine-protocol client. All
  * native storage, query, permission, recovery, and versioning behavior lives
- * in the `fylo` executable; importing this module never opens a root directly.
+ * in the `byckr` executable; importing this module never opens a root directly.
  */
-export { Fylo } from '../clients/node/fylo.mjs'
-export { Fylo as default } from '../clients/node/fylo.mjs'
+export { Byckr } from '../clients/node/byckr.mjs'
+export { Byckr as default } from '../clients/node/byckr.mjs'
 export { Byckr } from '../clients/node/byckr.mjs'

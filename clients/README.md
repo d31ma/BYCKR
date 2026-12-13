@@ -13,14 +13,14 @@ addon. There are two kinds, sharing the same method names:
 
 | Language | File             | Runtime deps    |
 | -------- | ---------------- | --------------- |
-| Python   | `python/fylo.py` | none (stdlib)   |
-| Ruby     | `ruby/fylo.rb`   | none (stdlib)   |
-| Node/TS  | `node/fylo.mjs`  | none (stdlib)   |
-| PHP      | `php/fylo.php`   | none (ext-json) |
-| Go       | `go/fylo.go`     | none (stdlib)   |
-| C#       | `csharp/Fylo.cs` | none (BCL)      |
-| Java     | `java/Fylo.java` | none (JDK)      |
-| Dart     | `dart/fylo.dart` | none (SDK)      |
+| Python   | `python/byckr.py` | none (stdlib)   |
+| Ruby     | `ruby/byckr.rb`   | none (stdlib)   |
+| Node/TS  | `node/byckr.mjs`  | none (stdlib)   |
+| PHP      | `php/byckr.php`   | none (ext-json) |
+| Go       | `go/byckr.go`     | none (stdlib)   |
+| C#       | `csharp/Byckr.cs` | none (BCL)      |
+| Java     | `java/Byckr.java` | none (JDK)      |
+| Dart     | `dart/byckr.dart` | none (SDK)      |
 
 Rust apps link the engine directly through the `byckr` crate, so there is no
 Rust shim.
@@ -30,13 +30,13 @@ Rust shim.
 | Platform         | File                           | How                                                                                                          |
 | ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Browser (JS)     | `browser/byckr.js` loader       | OPFS store                                                                                                   |
-| Android (native) | `io.github.d31ma:fylo-android` | BYCKR's native engine through JNI ([Android native engine](#android-native-engine-iogithubd31mafylo-android)) |
-| iOS (native)     | `FyloKit` Swift package        | BYCKR's native engine through its C library ([iOS native engine](#ios-native-engine-fylokit))                 |
+| Android (native) | `io.github.d31ma:byckr-android` | BYCKR's native engine through JNI ([Android native engine](#android-native-engine-iogithubd31mabyckr-android)) |
+| iOS (native)     | `ByckrKit` Swift package        | BYCKR's native engine through its C library ([iOS native engine](#ios-native-engine-byckrkit))                 |
 
 The browser client does not support raw-file buckets, schemas, or field
 encryption in this release; see [Local-only limits](#local-only-limits).
 
-See [Browser](#browser-fylo-webmjs) and [Mobile](#mobile-ios--android) below.
+See [Browser](#browser-byckr-webmjs) and [Mobile](#mobile-ios--android) below.
 
 ## Install the binary
 
@@ -58,21 +58,21 @@ and puts `byckr` on your PATH. Or pick a build from the
 ## Get the client for your language
 
 These files live in this directory, and each release also ships them as a
-**version-matched** `fylo-clients.tar.gz` (paired with that release's binary /
+**version-matched** `byckr-clients.tar.gz` (paired with that release's binary /
 machine protocol). Grab the one file for your language:
 
 ```sh
-curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/fylo-clients.tar.gz | tar -xz
-# then copy e.g. clients/python/fylo.py into your project
+curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/byckr-clients.tar.gz | tar -xz
+# then copy e.g. clients/python/byckr.py into your project
 ```
 
-**New names.** Each language also has a `byckr` file beside its `fylo` file:
+**New names.** Each language also has a `byckr` file beside its `byckr` file:
 `node/byckr.mjs`, `python/byckr.py`, `ruby/byckr.rb`, `php/byckr.php`,
 `dart/byckr.dart`, `go/byckr.go`, `csharp/Byckr.cs`, `java/Byckr.java` and
-`browser/byckr.js`. Copy it together with the `fylo` file. `Byckr` is the same
-client and starts the `byckr` program unless you name another one; `Fylo` keeps
-working for one release. In Go, C#, Java and Dart, `Byckr` opens a `Fylo`
-(`fylo.OpenByckr`, `Byckr.Open`, `Byckr.open`); the type keeps its name until
+`browser/byckr.js`. Copy it together with the `byckr` file. `Byckr` is the same
+client and starts the `byckr` program unless you name another one; `Byckr` keeps
+working for one release. In Go, C#, Java and Dart, `Byckr` opens a `Byckr`
+(`byckr.OpenByckr`, `Byckr.Open`, `Byckr.open`); the type keeps its name until
 the clients move fully.
 
 ## The API
@@ -185,11 +185,11 @@ outcome = send_email()
 | Node/TypeScript | `db.queue.consumer(...)` / `db.queueProcess(...)`                             |
 | Python          | `@db.queue_consumer(...)` / `db.queue_process(...)`; async handlers work      |
 | Ruby            | `db.queue_consumer(...) { ... }` returns a `Proc`                             |
-| PHP             | `#[FyloQueueConsumer(...)]` with `runQueueConsumer`, or `queueConsumer(...)`  |
+| PHP             | `#[ByckrQueueConsumer(...)]` with `runQueueConsumer`, or `queueConsumer(...)`  |
 | Go              | `QueueConsumer(...)` returns a function using `QueueConsumerOptions`          |
-| Java            | `@Fylo.QueueConsumer(...)` with `runQueueConsumer`, or `queueConsumer(...)`   |
-| C#              | `[FyloQueueConsumer(...)]` with `RunQueueConsumer`, or `QueueConsumer(...)`   |
-| Dart            | `@FyloQueueConsumer(...)` metadata explicitly bound with `queueConsumer(...)` |
+| Java            | `@Byckr.QueueConsumer(...)` with `runQueueConsumer`, or `queueConsumer(...)`   |
+| C#              | `[ByckrQueueConsumer(...)]` with `RunQueueConsumer`, or `QueueConsumer(...)`   |
+| Dart            | `@ByckrQueueConsumer(...)` metadata explicitly bound with `queueConsumer(...)` |
 
 Go handlers receive `map[string]any`; C# and Dart receive native JSON objects.
 The dependency-free Java shim passes one validated raw delivery JSON
@@ -269,13 +269,13 @@ versioned contract.
 | Language        | Where the code is                                                                            |
 | --------------- | -------------------------------------------------------------------------------------------- |
 | Node/TypeScript | `err.code`                                                                                   |
-| Python          | `FyloError.code`                                                                             |
-| Ruby            | `FyloError#code`                                                                             |
-| PHP             | `FyloError::getFyloCode()` (`getCode()` stays `0`)                                           |
-| Go              | `var e *fylo.Error; if errors.As(err, &e) { e.Code }`                                        |
-| Java            | `Fylo.FyloException.getCode()` (extends `IOException`; the message is the raw response line) |
-| C#              | `FyloException.Code`                                                                         |
-| Dart            | `FyloException.code`                                                                         |
+| Python          | `ByckrError.code`                                                                             |
+| Ruby            | `ByckrError#code`                                                                             |
+| PHP             | `ByckrError::getByckrCode()` (`getCode()` stays `0`)                                           |
+| Go              | `var e *byckr.Error; if errors.As(err, &e) { e.Code }`                                        |
+| Java            | `Byckr.ByckrException.getCode()` (extends `IOException`; the message is the raw response line) |
+| C#              | `ByckrException.Code`                                                                         |
+| Dart            | `ByckrException.code`                                                                         |
 | Browser (JS)    | `err.code`                                                                                   |
 
 The raw `request` escape hatch takes one JSON object per line, so the Java
@@ -335,8 +335,8 @@ frame, excluding the LF delimiter. The Node shim enforces those bounds on both
 sides and performs a side-effect-free handshake when it starts:
 
 ```js
-const db = new Fylo('/mnt/fylo', {
-    binary: '/opt/fylo/bin/fylo',
+const db = new Byckr('/mnt/byckr', {
+    binary: '/opt/byckr/bin/byckr',
     exclusiveRoot: true,
     maxRequestBytes: 1024 * 1024,
     maxResponseBytes: 8 * 1024 * 1024
@@ -352,25 +352,25 @@ The former `env` file/map option is replaced by `config`:
 
 | SDK             | Configuration                                                                  |
 | --------------- | ------------------------------------------------------------------------------ |
-| Node/TypeScript | `new Fylo(root, { config: './application.json' })`                             |
-| Python          | `Fylo(root, config='./application.json')`                                      |
-| Ruby            | `Fylo.open(root, config: './application.json')`                                |
-| PHP             | `new Fylo($root, 'fylo', './application.json')`                                |
-| Go              | `fylo.OpenWithOptions(root, fylo.Options{Config: "./application.json"})`       |
-| Java            | `new Fylo(root, options)` with `options.config = "./application.json"`         |
-| C#              | `new Fylo.Fylo(root, new Fylo.Fylo.Options { Config = "./application.json" })` |
-| Dart            | `Fylo.open(root, config: './application.json')`                                |
+| Node/TypeScript | `new Byckr(root, { config: './application.json' })`                             |
+| Python          | `Byckr(root, config='./application.json')`                                      |
+| Ruby            | `Byckr.open(root, config: './application.json')`                                |
+| PHP             | `new Byckr($root, 'byckr', './application.json')`                                |
+| Go              | `byckr.OpenWithOptions(root, byckr.Options{Config: "./application.json"})`       |
+| Java            | `new Byckr(root, options)` with `options.config = "./application.json"`         |
+| C#              | `new Byckr.Byckr(root, new Byckr.Byckr.Options { Config = "./application.json" })` |
+| Dart            | `Byckr.open(root, config: './application.json')`                                |
 
 Each component can choose its own configuration file:
 
 ```js
-const mail = new Fylo('/var/lib/caduceus/mail', {
-    binary: '/opt/fylo/bin/fylo',
+const mail = new Byckr('/var/lib/caduceus/mail', {
+    binary: '/opt/byckr/bin/byckr',
     config: './config/mail/application.json'
 })
 
-const identity = new Fylo('/var/lib/caduceus/identity', {
-    binary: '/opt/fylo/bin/fylo',
+const identity = new Byckr('/var/lib/caduceus/identity', {
+    binary: '/opt/byckr/bin/byckr',
     config: './config/identity/application.json'
 })
 ```
@@ -544,15 +544,15 @@ fails with `Collection not found`.
 
 ## Mobile (iOS / Android)
 
-### Android native engine (`io.github.d31ma:fylo-android`)
+### Android native engine (`io.github.d31ma:byckr-android`)
 
 Since ADR 0026 an Android app links BYCKR's **native engine**: the same Rust
 engine as the `byckr` binary, with real files, `.vdbx` databases, schemas,
 identities and field encryption.
-(iOS gets the same engine through the Swift package `FyloKit`; see
-[iOS native engine](#ios-native-engine-fylokit).)
+(iOS gets the same engine through the Swift package `ByckrKit`; see
+[iOS native engine](#ios-native-engine-byckrkit).)
 
-The AAR (`fylo-android-<version>.aar`, arm64-v8a and x86_64, minSdk 26) is a
+The AAR (`byckr-android-<version>.aar`, arm64-v8a and x86_64, minSdk 26) is a
 release asset and is published to GitHub Packages:
 
 ```kotlin
@@ -566,13 +566,13 @@ dependencyResolutionManagement {
     }
 }
 // app/build.gradle.kts
-dependencies { implementation("io.github.d31ma:fylo-android:<version>") }
+dependencies { implementation("io.github.d31ma:byckr-android:<version>") }
 ```
 
 ```kotlin
 // Off the main thread: every call blocks and may flush to disk.
-val key: ByteArray = loadOrMakeKey()   // Fylo.newKey() makes 32 random bytes
-Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}""", key).use { db ->
+val key: ByteArray = loadOrMakeKey()   // Byckr.newKey() makes 32 random bytes
+Byckr.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}""", key).use { db ->
     db.createCollection("notes")
     val id = db.put("notes", """{"title": "Hello"}""")
     val note = db.get("notes", id)              // {"<id>": {...}}, or null
@@ -581,7 +581,7 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
 ```
 
 - Results are `org.json` objects with the machine protocol's shapes;
-  failures throw `FyloException` with BYCKR's error `code`.
+  failures throw `ByckrException` with BYCKR's error `code`.
 - `create.mode` is `"plain"`, `"encrypted"` (with a key) or `"protected"`
   (with an `"admin"` identity). A missing database is created only when the
   options say so.
@@ -591,7 +591,7 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
   `EKEY`. Whoever holds the key and a copy of the file can read it.
 - **`android-keystore:<alias>` identities** (Android 12 or newer) keep a
   P-256 key inside the Android Keystore (StrongBox when the device has one)
-  that never leaves it: `FyloIdentity.create("android-keystore:app.device")`,
+  that never leaves it: `ByckrIdentity.create("android-keystore:app.device")`,
   then `{"create": {"mode": "protected", "admin": "android-keystore:app.device"}}`.
   An emulator's Keystore is software; a real device's TEE or StrongBox holds
   the key.
@@ -600,18 +600,18 @@ Fylo.open(File(filesDir, "app.vdbx").path, """{"create": {"mode": "encrypted"}}"
 - `.vdbx` databases are the supported layout on phones. The C ABI under the
   AAR (`byckr.h`, `crates/byckr-ffi`) is also usable from other native code.
 
-### iOS native engine (`FyloKit`)
+### iOS native engine (`ByckrKit`)
 
-The release asset `fylo-ios-<version>.xcframework.zip` holds
-`Fylo.xcframework` (static, `aarch64-apple-ios` and `aarch64-apple-ios-sim`,
-iOS 17 or newer). Unzip it into a copy of `bindings/mobile/ios/FyloKit` taken
+The release asset `byckr-ios-<version>.xcframework.zip` holds
+`Byckr.xcframework` (static, `aarch64-apple-ios` and `aarch64-apple-ios-sim`,
+iOS 17 or newer). Unzip it into a copy of `bindings/mobile/ios/ByckrKit` taken
 at the same release tag, and add that folder to the app as a local Swift
 package.
 
 ```swift
 // Off the main thread: every call blocks and may flush to disk.
-let key = Fylo.newKey()   // 32 random bytes; keep them in the keychain
-let db = try Fylo.open(
+let key = Byckr.newKey()   // 32 random bytes; keep them in the keychain
+let db = try Byckr.open(
     path: folder.appendingPathComponent("app.vdbx").path,
     options: #"{"create": {"mode": "encrypted"}}"#,
     key: key)
@@ -622,10 +622,10 @@ try db.close()
 ```
 
 - Results are dictionaries with the machine protocol's shapes; failures throw
-  `FyloError` with BYCKR's error `code`. The key rules are Android's above.
+  `ByckrError` with BYCKR's error `code`. The key rules are Android's above.
 - **`ios-keychain:<label>` identities** keep a P-256 key in the Data
   Protection keychain, readable after the first unlock, on this device only,
-  never synchronized to iCloud: `FyloIdentity.create("ios-keychain:app.device")`,
+  never synchronized to iCloud: `ByckrIdentity.create("ios-keychain:app.device")`,
   then `{"create": {"mode": "protected", "admin": "ios-keychain:app.device"}}`.
 - iOS has no qualified byte-range locks, so a `.vdbx` there uses the lock-free
   lease. An app extension that opens the same database from a shared app-group
@@ -644,9 +644,9 @@ from the request, so a custom driver can match replies by id.
 ## Example (Python)
 
 ```python
-from fylo import Fylo
+from byckr import Byckr
 
-with Fylo("/path/to/db") as db:
+with Byckr("/path/to/db") as db:
     db.create_collection("users")
     doc_id = db.put_data("users", {"name": "Ada", "score": 90})
     doc = db.get_latest("users", doc_id)

@@ -505,14 +505,14 @@ jobs:
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
               with:
                   name: mobile-android-${{ github.sha }}
-                  path: target/fylo-android/fylo-android-*.aar
+                  path: target/byckr-android/byckr-android-*.aar
                   if-no-files-found: error
                   retention-days: 1
 
     mobile-ios:
         name: iOS package (xcframework, XCTest and engine tests on the simulator)
-        # ADR 0026: Fylo.xcframework and its release zip, then XCTest for the
-        # FyloKit wrapper and the ios-keychain: store, then the engine crates'
+        # ADR 0026: Byckr.xcframework and its release zip, then XCTest for the
+        # ByckrKit wrapper and the ios-keychain: store, then the engine crates'
         # Rust tests on an iOS simulator. These iOS runs happen only here: the
         # Mac that builds FYLO boots no simulator (2026-11-12, a new device's
         # first boot overloaded it), so an iOS-only failure shows first here.
@@ -565,7 +565,7 @@ jobs:
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
               with:
                   name: mobile-ios-${{ github.sha }}
-                  path: target/fylo-ios/fylo-ios-*.xcframework.zip
+                  path: target/byckr-ios/byckr-ios-*.xcframework.zip
                   if-no-files-found: error
                   retention-days: 1
 
@@ -762,7 +762,7 @@ jobs:
                   grep -Fq 'FX | BYCKR Explorer' <<<"$index"
 
             - name: Package language clients
-              run: tar -czf release-assets/fylo-clients.tar.gz clients
+              run: tar -czf release-assets/byckr-clients.tar.gz clients
 
             - name: Stage web bundle and installers
               run: |
@@ -854,12 +854,9 @@ jobs:
                   byckr.wasm
                   dedicated.js
                   fylo-${VERSION}.spdx.json
-                  fylo-android-${VERSION}.aar
                   byckr-browser.wasm
-                  fylo-clients.tar.gz
                   byckr-explorer-${VERSION}.zip
                   byckr-index.wasm
-                  fylo-ios-${VERSION}.xcframework.zip
                   fylo-linux-arm64
                   fylo-linux-x64
                   fylo-macos-arm64
@@ -1090,7 +1087,7 @@ jobs:
     android-package:
         name: Publish the Android library to GitHub Packages
         # FYLO's Maven registry of record (ADR 0026, D2):
-        # io.github.d31ma:fylo-android, the exact AAR release-assets checksummed
+        # io.github.d31ma:byckr-android, the exact AAR release-assets checksummed
         # and attested.
         runs-on: ubuntu-24.04
         needs: [release-assets, github-release, version]
@@ -1134,15 +1131,15 @@ jobs:
 
             - name: Verify the Android library checksum
               working-directory: release-assets
-              run: grep -E ' fylo-android-.*\.aar$' SHA256SUMS | sha256sum --check
+              run: grep -E ' byckr-android-.*\.aar$' SHA256SUMS | sha256sum --check
 
-            - name: Publish io.github.d31ma:fylo-android
+            - name: Publish io.github.d31ma:byckr-android
               working-directory: bindings/mobile/android
               env:
                   GITHUB_ACTOR: ${{ github.actor }}
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   VERSION: ${{ needs.version.outputs.version }}
               run: >-
-                  ./gradlew --console=plain :fylo:publishReleasePublicationToGitHubPackagesRepository
-                  "-Pfylo.version=$VERSION"
-                  "-Pfylo.aar=$GITHUB_WORKSPACE/release-assets/fylo-android-$VERSION.aar"
+                  ./gradlew --console=plain :byckr:publishReleasePublicationToGitHubPackagesRepository
+                  "-Pbyckr.version=$VERSION"
+                  "-Pbyckr.aar=$GITHUB_WORKSPACE/release-assets/byckr-android-$VERSION.aar"

@@ -6,7 +6,7 @@ permissions, encryption, version control, and the bounded machine protocol.
 
 JavaScript remains only where the platform requires it:
 
-- `clients/node/fylo.mjs` and the other language shims drive the executable;
+- `clients/node/byckr.mjs` and the other language shims drive the executable;
 - `src/browser/` hosts FSA, OPFS, workers, and the Rust/Wasm portable kernel;
 - `explorer/` and `website/` are web applications.
 

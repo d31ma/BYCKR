@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
-import { Fylo } from '../../clients/node/fylo.mjs'
+import { Byckr } from '../../clients/node/byckr.mjs'
 import { createBrowserClient } from '../../src/browser/client.js'
 import { mockDirectoryHandle } from './helpers/fsa-mock.js'
 import { createTestRoot, testFolder } from '../helpers/root.js'
@@ -46,7 +46,7 @@ describe('desktop engine over a browser-written root (Explorer write mode)', () 
         await db.close()
 
         // The desktop engine opens the same root cold.
-        const desktop = new Fylo(root, { binary, config, exclusiveRoot: true })
+        const desktop = new Byckr(root, { binary, config, exclusiveRoot: true })
         await desktop.ready
         const inspected = await desktop.inspectCollection('users')
         expect(inspected.exists).toBe(true)

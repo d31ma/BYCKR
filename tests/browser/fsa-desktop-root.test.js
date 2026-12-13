@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
-import { Fylo } from '../../clients/node/fylo.mjs'
+import { Byckr } from '../../clients/node/byckr.mjs'
 import { createBrowserClient } from '../../src/browser/client.js'
 import { mockDirectoryHandle } from './helpers/fsa-mock.js'
 import { createTestRoot, testFolder } from '../helpers/root.js'
@@ -39,7 +39,7 @@ afterAll(async () => {
 describe('browser engine over a desktop-written root (FSA adapter)', () => {
     test('reads, queries, and stays strictly read-only through the overlay', async () => {
         // Write the root with the desktop engine.
-        const desktop = new Fylo(root, { binary, config, exclusiveRoot: true })
+        const desktop = new Byckr(root, { binary, config, exclusiveRoot: true })
         await desktop.ready
         await desktop.createCollection('users')
         const adaId = await desktop.putData('users', { name: 'Ada', role: 'admin', age: 45 })

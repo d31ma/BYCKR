@@ -4,7 +4,7 @@ import { platform, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
+import { Byckr as MachineByckr } from '../clients/node/byckr.mjs'
 import { TestSettings } from '../tests/setup/test-settings.js'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -142,7 +142,7 @@ try {
 
 async function seed(root, binary, config) {
     await mkdir(root, { recursive: true })
-    const db = new MachineFylo(root, { binary, config, exclusiveRoot: true })
+    const db = new MachineByckr(root, { binary, config, exclusiveRoot: true })
     try {
         await db.ready
         const create = await db.request({
@@ -170,7 +170,7 @@ async function seed(root, binary, config) {
 }
 
 async function verify(root, binary, reviewer, identifier, config) {
-    const db = new MachineFylo(root, { binary, config, exclusiveRoot: true })
+    const db = new MachineByckr(root, { binary, config, exclusiveRoot: true })
     await db.ready
     const metadata = await db.getMeta(collection, identifier)
     if (metadata.reviewer !== reviewer || metadata.id !== identifier) {
@@ -196,9 +196,9 @@ async function nodeProbe(root) {
     const source = join(root, 'node-probe.mjs')
     await writeFile(
         source,
-        `import { Fylo } from ${JSON.stringify(resolve('clients/node/fylo.mjs'))}
+        `import { Byckr } from ${JSON.stringify(resolve('clients/node/byckr.mjs'))}
 const [binary, root, reviewer, id, config] = process.argv.slice(2)
-const db = new Fylo(root, { binary, config })
+const db = new Byckr(root, { binary, config })
 try {
   if (!id) {
     await db.createCollection('users')
@@ -225,9 +225,9 @@ async function pythonProbe(root) {
         source,
         `import sys
 sys.path.insert(0, ${JSON.stringify(resolve('clients/python'))})
-from fylo import Fylo
+from byckr import Byckr
 binary, root, reviewer, identifier, config = sys.argv[1:]
-with Fylo(root, binary=binary, config=config) as db:
+with Byckr(root, binary=binary, config=config) as db:
     if not identifier:
         db.create_collection('users')
         print(db.put_data('users', {'configuration': 'python-default'}))
@@ -250,9 +250,9 @@ async function rubyProbe(root) {
     const source = join(root, 'ruby_probe.rb')
     await writeFile(
         source,
-        `require ${JSON.stringify(resolve('clients/ruby/fylo.rb'))}
+        `require ${JSON.stringify(resolve('clients/ruby/byckr.rb'))}
 binary, root, reviewer, identifier, config = ARGV
-Fylo.open(root, binary: binary, config: config) do |db|
+Byckr.open(root, binary: binary, config: config) do |db|
   if identifier.empty?
     db.create_collection('users')
     puts db.put_data('users', { 'configuration' => 'ruby-default' })
@@ -278,9 +278,9 @@ async function phpProbe(root) {
     await writeFile(
         source,
         `<?php
-require ${JSON.stringify(resolve('clients/php/fylo.php'))};
+require ${JSON.stringify(resolve('clients/php/byckr.php'))};
 [$script, $binary, $root, $reviewer, $identifier, $config] = $argv;
-$db = new Fylo($root, $binary, $config);
+$db = new Byckr($root, $binary, $config);
 try {
   if ($identifier === '') {
     $db->createCollection('users');
@@ -302,15 +302,15 @@ try {
 
 async function goProbe(root) {
     const directory = join(root, 'go')
-    await mkdir(join(directory, 'fylo'), { recursive: true })
-    await copyFile(resolve('clients/go/fylo.go'), join(directory, 'fylo', 'fylo.go'))
-    await writeFile(join(directory, 'go.mod'), 'module fylo-probe\n\ngo 1.24\n')
+    await mkdir(join(directory, 'byckr'), { recursive: true })
+    await copyFile(resolve('clients/go/byckr.go'), join(directory, 'byckr', 'byckr.go'))
+    await writeFile(join(directory, 'go.mod'), 'module byckr-probe\n\ngo 1.24\n')
     await writeFile(
         join(directory, 'main.go'),
         `package main
-import ("fmt"; "os"; fylo "fylo-probe/fylo")
+import ("fmt"; "os"; byckr "byckr-probe/byckr")
 func main() {
-  db, err := fylo.OpenWithOptions(os.Args[2], fylo.Options{Binary: os.Args[1], Config: os.Args[5]}); if err != nil { panic(err) }; defer db.Close()
+  db, err := byckr.OpenWithOptions(os.Args[2], byckr.Options{Binary: os.Args[1], Config: os.Args[5]}); if err != nil { panic(err) }; defer db.Close()
   if os.Args[4] == "" {
     if _, err := db.CreateCollection("users", "document"); err != nil { panic(err) }
     created, err := db.PutData("users", map[string]any{"configuration":"go-default"}); if err != nil { panic(err) }
@@ -336,15 +336,15 @@ func main() {
 async function javaProbe(root) {
     const directory = join(root, 'java')
     await mkdir(directory, { recursive: true })
-    await copyFile(resolve('clients/java/Fylo.java'), join(directory, 'Fylo.java'))
+    await copyFile(resolve('clients/java/Byckr.java'), join(directory, 'Byckr.java'))
     await writeFile(
         join(directory, 'Probe.java'),
         `public final class Probe {
   public static void main(String[] args) throws Exception {
-    Fylo.Options options = new Fylo.Options();
+    Byckr.Options options = new Byckr.Options();
     options.binary = args[0];
     options.config = args[4];
-    try (Fylo db = new Fylo(args[1], options)) {
+    try (Byckr db = new Byckr(args[1], options)) {
       if (args[3].isEmpty()) {
         db.createCollection("users");
         System.out.print(db.putData("users", java.util.Map.of("configuration", "java-default")));
@@ -360,7 +360,7 @@ async function javaProbe(root) {
 }
 `
     )
-    await command(['javac', 'Fylo.java', 'Probe.java'], { cwd: directory })
+    await command(['javac', 'Byckr.java', 'Probe.java'], { cwd: directory })
     return probe('java', 'java', (binary, database, reviewer, identifier, config) =>
         command(['java', '-cp', directory, 'Probe', binary, database, reviewer, identifier, config])
     )
@@ -369,15 +369,15 @@ async function javaProbe(root) {
 async function csharpProbe(root) {
     const directory = join(root, 'csharp')
     await mkdir(directory, { recursive: true })
-    await copyFile(resolve('clients/csharp/Fylo.cs'), join(directory, 'Fylo.cs'))
+    await copyFile(resolve('clients/csharp/Byckr.cs'), join(directory, 'Byckr.cs'))
     await writeFile(
         join(directory, 'Probe.csproj'),
         '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>'
     )
     await writeFile(
         join(directory, 'Program.cs'),
-        `using Fylo;
-using var db = new Fylo.Fylo(args[1], new Fylo.Fylo.Options { Binary = args[0], Config = args[4] });
+        `using Byckr;
+using var db = new Byckr.Byckr(args[1], new Byckr.Byckr.Options { Binary = args[0], Config = args[4] });
 if (string.IsNullOrEmpty(args[3])) {
     db.CreateCollection("users");
     Console.Write(db.PutData("users", new Dictionary<string, object> { ["configuration"] = "csharp-default" }).GetString());
@@ -409,13 +409,13 @@ Console.Write(db.PutData("users", new Dictionary<string, object> { ["configurati
 async function dartProbe(root) {
     const directory = join(root, 'dart')
     await mkdir(directory, { recursive: true })
-    await copyFile(resolve('clients/dart/fylo.dart'), join(directory, 'fylo.dart'))
+    await copyFile(resolve('clients/dart/byckr.dart'), join(directory, 'byckr.dart'))
     await writeFile(
         join(directory, 'probe.dart'),
         `import 'dart:io';
-import 'fylo.dart';
+import 'byckr.dart';
 Future<void> main(List<String> args) async {
-  final db = await Fylo.open(args[1], binary: args[0], config: args[4]);
+  final db = await Byckr.open(args[1], binary: args[0], config: args[4]);
   try {
     if (args[3].isEmpty) {
       await db.createCollection('users');

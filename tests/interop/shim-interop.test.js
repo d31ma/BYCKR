@@ -94,17 +94,17 @@ afterAll(async () => {
 describe('client shim interop via fylo exec --loop', () => {
     test('every binary-backed language shim exposes bounded query continuation', async () => {
         const contracts = new Map([
-            ['node/fylo.mjs', ['findDocsPage', 'findDeletedDocsPage', 'changes(collection']],
-            ['python/fylo.py', ['find_docs_page', 'find_deleted_docs_page', 'def changes(']],
-            ['ruby/fylo.rb', ['find_docs_page', 'find_deleted_docs_page', 'def changes(']],
-            ['php/fylo.php', ['findDocsPage', 'findDeletedDocsPage', 'function changes(']],
-            ['go/fylo.go', ['FindDocsPage', 'FindDeletedDocsPage', 'func (f *Fylo) Changes(']],
-            ['java/Fylo.java', ['findDocsPage', 'findDeletedDocsPage', 'public String changes(']],
+            ['node/byckr.mjs', ['findDocsPage', 'findDeletedDocsPage', 'changes(collection']],
+            ['python/byckr.py', ['find_docs_page', 'find_deleted_docs_page', 'def changes(']],
+            ['ruby/byckr.rb', ['find_docs_page', 'find_deleted_docs_page', 'def changes(']],
+            ['php/byckr.php', ['findDocsPage', 'findDeletedDocsPage', 'function changes(']],
+            ['go/byckr.go', ['FindDocsPage', 'FindDeletedDocsPage', 'func (f *Byckr) Changes(']],
+            ['java/Byckr.java', ['findDocsPage', 'findDeletedDocsPage', 'public String changes(']],
             [
-                'csharp/Fylo.cs',
+                'csharp/Byckr.cs',
                 ['FindDocsPage', 'FindDeletedDocsPage', 'public JsonElement Changes(']
             ],
-            ['dart/fylo.dart', ['findDocsPage', 'findDeletedDocsPage', 'Future<dynamic> changes(']]
+            ['dart/byckr.dart', ['findDocsPage', 'findDeletedDocsPage', 'Future<dynamic> changes(']]
         ])
         for (const [relative, methods] of contracts) {
             const source = await readFile(path.join(shimRoot, relative), 'utf8')
@@ -114,14 +114,14 @@ describe('client shim interop via fylo exec --loop', () => {
 
     test('every binary-backed language shim exposes word fields and sorted pages', async () => {
         const contracts = new Map([
-            ['node/fylo.mjs', ["'setWordFields'", 'findPage(collection, query)']],
-            ['python/fylo.py', ['"setWordFields"', 'def find_page(self, collection, query)']],
-            ['ruby/fylo.rb', ['"setWordFields"', 'def find_page(collection, query)']],
-            ['php/fylo.php', ["'setWordFields'", 'function findPage(string $collection']],
-            ['go/fylo.go', ['"setWordFields"', 'func (f *Fylo) FindPage(']],
-            ['java/Fylo.java', ['"setWordFields"', 'public String findPage(String collection']],
-            ['csharp/Fylo.cs', ['\\"op\\":\\"setWordFields\\"', 'FindPage(string collection']],
-            ['dart/fylo.dart', ["'setWordFields'", 'findPage(String collection']]
+            ['node/byckr.mjs', ["'setWordFields'", 'findPage(collection, query)']],
+            ['python/byckr.py', ['"setWordFields"', 'def find_page(self, collection, query)']],
+            ['ruby/byckr.rb', ['"setWordFields"', 'def find_page(collection, query)']],
+            ['php/byckr.php', ["'setWordFields'", 'function findPage(string $collection']],
+            ['go/byckr.go', ['"setWordFields"', 'func (f *Byckr) FindPage(']],
+            ['java/Byckr.java', ['"setWordFields"', 'public String findPage(String collection']],
+            ['csharp/Byckr.cs', ['\\"op\\":\\"setWordFields\\"', 'FindPage(string collection']],
+            ['dart/byckr.dart', ["'setWordFields'", 'findPage(String collection']]
         ])
         for (const [relative, markers] of contracts) {
             const source = await readFile(path.join(shimRoot, relative), 'utf8')
@@ -131,14 +131,14 @@ describe('client shim interop via fylo exec --loop', () => {
 
     test('every binary-backed language shim exposes native application configuration', async () => {
         const contracts = new Map([
-            ['node/fylo.mjs', ['config?: string']],
-            ['python/fylo.py', ['config=None']],
-            ['ruby/fylo.rb', ['config: nil']],
-            ['php/fylo.php', ['?string $config']],
-            ['go/fylo.go', ['OpenWithOptions', 'Config']],
-            ['java/Fylo.java', ['class Options', 'String config']],
-            ['csharp/Fylo.cs', ['class Options', 'string Config']],
-            ['dart/fylo.dart', ['String? config']]
+            ['node/byckr.mjs', ['config?: string']],
+            ['python/byckr.py', ['config=None']],
+            ['ruby/byckr.rb', ['config: nil']],
+            ['php/byckr.php', ['?string $config']],
+            ['go/byckr.go', ['OpenWithOptions', 'Config']],
+            ['java/Byckr.java', ['class Options', 'String config']],
+            ['csharp/Byckr.cs', ['class Options', 'string Config']],
+            ['dart/byckr.dart', ['String? config']]
         ])
         for (const [relative, markers] of contracts) {
             const source = await readFile(path.join(shimRoot, relative), 'utf8')
@@ -164,7 +164,7 @@ describe('client shim interop via fylo exec --loop', () => {
     test('every binary-backed language shim exposes the durable queue lifecycle', async () => {
         const contracts = new Map([
             [
-                'node/fylo.mjs',
+                'node/byckr.mjs',
                 [
                     'queuePublish',
                     'queueClaim',
@@ -176,7 +176,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'python/fylo.py',
+                'python/byckr.py',
                 [
                     'queue_publish',
                     'queue_claim',
@@ -188,7 +188,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'ruby/fylo.rb',
+                'ruby/byckr.rb',
                 [
                     'queue_publish',
                     'queue_claim',
@@ -200,7 +200,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'php/fylo.php',
+                'php/byckr.php',
                 [
                     'queuePublish',
                     'queueClaim',
@@ -212,7 +212,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'go/fylo.go',
+                'go/byckr.go',
                 [
                     'QueuePublish',
                     'QueueClaim',
@@ -224,7 +224,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'java/Fylo.java',
+                'java/Byckr.java',
                 [
                     'queuePublish',
                     'queueClaim',
@@ -236,7 +236,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'csharp/Fylo.cs',
+                'csharp/Byckr.cs',
                 [
                     'QueuePublish',
                     'QueueClaim',
@@ -248,7 +248,7 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'dart/fylo.dart',
+                'dart/byckr.dart',
                 [
                     'queuePublish',
                     'queueClaim',
@@ -268,19 +268,19 @@ describe('client shim interop via fylo exec --loop', () => {
 
     test('every binary-backed shim exposes an idiomatic queue consumer decorator', async () => {
         const contracts = new Map([
-            ['node/fylo.mjs', ['queueProcess', 'queueConsumer', 'queue handler failed']],
-            ['python/fylo.py', ['queue_process', 'queue_consumer', 'queue handler failed']],
-            ['ruby/fylo.rb', ['queue_process', 'queue_consumer', 'queue handler failed']],
+            ['node/byckr.mjs', ['queueProcess', 'queueConsumer', 'queue handler failed']],
+            ['python/byckr.py', ['queue_process', 'queue_consumer', 'queue handler failed']],
+            ['ruby/byckr.rb', ['queue_process', 'queue_consumer', 'queue handler failed']],
             [
-                'php/fylo.php',
-                ['FyloQueueConsumer', 'queueProcess', 'runQueueConsumer', 'queue handler failed']
+                'php/byckr.php',
+                ['ByckrQueueConsumer', 'queueProcess', 'runQueueConsumer', 'queue handler failed']
             ],
             [
-                'go/fylo.go',
+                'go/byckr.go',
                 ['QueueConsumerOptions', 'QueueProcess', 'QueueConsumer', 'queue handler failed']
             ],
             [
-                'java/Fylo.java',
+                'java/Byckr.java',
                 [
                     '@interface QueueConsumer',
                     'queueProcess',
@@ -289,17 +289,17 @@ describe('client shim interop via fylo exec --loop', () => {
                 ]
             ],
             [
-                'csharp/Fylo.cs',
+                'csharp/Byckr.cs',
                 [
-                    'FyloQueueConsumerAttribute',
+                    'ByckrQueueConsumerAttribute',
                     'QueueProcess',
                     'RunQueueConsumer',
                     'queue handler failed'
                 ]
             ],
             [
-                'dart/fylo.dart',
-                ['FyloQueueConsumer', 'queueProcess', 'queueConsumer', 'queue handler failed']
+                'dart/byckr.dart',
+                ['ByckrQueueConsumer', 'queueProcess', 'queueConsumer', 'queue handler failed']
             ]
         ])
         for (const [relative, markers] of contracts) {
@@ -314,9 +314,9 @@ describe('client shim interop via fylo exec --loop', () => {
         const script = `
 import asyncio, json, sys
 sys.path.insert(0, ${JSON.stringify(path.join(shimRoot, 'python'))})
-from fylo import Fylo
+from byckr import Byckr
 
-with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
+with Byckr(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     published = db.queue_publish('python.jobs', {'job': 1}, idempotency_key='python-1')
     delivery = db.queue_claim('python.jobs', 'python-worker')[0]
     assert delivery['id'] == published['id'], delivery
@@ -373,8 +373,8 @@ with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
         await requireCommand('node')
         const root = await tempRoot('fylo-node-shim-')
         const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const db = new Fylo(${JSON.stringify(root)}, {
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const db = new Byckr(${JSON.stringify(root)}, {
   binary: ${JSON.stringify(binaryPath)},
   maxRequestBytes: 1024,
   maxResponseBytes: 4096,
@@ -463,15 +463,15 @@ try {
         await requireCommand('node')
         const root = await tempRoot('fylo-node-exclusive-')
         const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const first = new Fylo(${JSON.stringify(root)}, {
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const first = new Byckr(${JSON.stringify(root)}, {
   binary: ${JSON.stringify(binaryPath)},
   exclusiveRoot: true,
 })
 let second
 try {
   await first.handshake()
-  second = new Fylo(${JSON.stringify(root)}, {
+  second = new Byckr(${JSON.stringify(root)}, {
     binary: ${JSON.stringify(binaryPath)},
     exclusiveRoot: true,
   })
@@ -513,13 +513,13 @@ try {
         const script = `
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const inherited = JSON.stringify(process.env)
 for (const [root, options, width] of [
   [${JSON.stringify(fileRoot)}, {}, 2],
   [${JSON.stringify(optionRoot)}, { shardWidth: 1 }, 1],
 ]) {
-  const db = new Fylo(root, {
+  const db = new Byckr(root, {
     binary: ${JSON.stringify(binaryPath)}, config: ${JSON.stringify(config)}, ...options,
   })
   let id
@@ -544,16 +544,16 @@ console.log(JSON.stringify({ ok: true }))
     })
 
     test('Node shim rejects legacy env and malformed config options before spawning', async () => {
-        const { Fylo } = await import('../../clients/node/fylo.mjs')
+        const { Byckr } = await import('../../clients/node/byckr.mjs')
         for (const env of ['legacy.env', { SECRET: 'must-not-be-logged' }, undefined]) {
-            expect(() => new Fylo('/unused', { binary: '/missing-binary', env })).toThrow(
+            expect(() => new Byckr('/unused', { binary: '/missing-binary', env })).toThrow(
                 'env is no longer supported; use config'
             )
         }
         for (const config of ['', '   ', null, {}, [], 123, 'secret-value\0tail']) {
             let failure
             try {
-                new Fylo('/unused', { binary: '/missing-binary', config })
+                new Byckr('/unused', { binary: '/missing-binary', config })
             } catch (error) {
                 failure = error
             }
@@ -564,7 +564,7 @@ console.log(JSON.stringify({ ok: true }))
             expect(failure.message).not.toContain('secret-value')
         }
         for (const shardWidth of [0, -1, 5, 1.5]) {
-            expect(() => new Fylo('/unused', { binary: '/missing-binary', shardWidth })).toThrow(
+            expect(() => new Byckr('/unused', { binary: '/missing-binary', shardWidth })).toThrow(
                 'shardWidth must be an integer from 1 to 4'
             )
         }
@@ -584,8 +584,8 @@ console.log(JSON.stringify({ ok: true }))
             const config = path.join(root, name)
             if (source !== undefined) await writeFile(config, source)
             const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const db = new Fylo(${JSON.stringify(root)}, {
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const db = new Byckr(${JSON.stringify(root)}, {
   binary: ${JSON.stringify(binaryPath)}, config: ${JSON.stringify(config)},
 })
 let rejected = false
@@ -633,9 +633,9 @@ console.log(JSON.stringify({ ok: true }))
             ].join('\n')
         )
         const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const inherited = JSON.stringify(process.env)
-const db = new Fylo(${JSON.stringify(root)}, {
+const db = new Byckr(${JSON.stringify(root)}, {
   binary: ${JSON.stringify(binaryPath)}, config: ${JSON.stringify(config)},
 })
 try {
@@ -663,8 +663,8 @@ try {
             ['BYCKR_INTEROP_SECRET=wrong-secret', 'BYCKR_INTEROP_SALT=wrong-salt', ''].join('\n')
         )
         const reopen = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const db = new Fylo(${JSON.stringify(root)}, {
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const db = new Byckr(${JSON.stringify(root)}, {
   binary: ${JSON.stringify(binaryPath)}, config: ${JSON.stringify(config)},
 })
 try {
@@ -689,8 +689,8 @@ try {
         const source = path.join(root, 'hello.txt')
         await writeFile(source, 'hello attachment')
         const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const db = new Fylo(${JSON.stringify(root)}, { binary: ${JSON.stringify(binaryPath)} })
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const db = new Byckr(${JSON.stringify(root)}, { binary: ${JSON.stringify(binaryPath)} })
 try {
   await db.createCollection('assets', 'file')
   const response = await db.request({
@@ -720,10 +720,10 @@ try {
         const root = await tempRoot('fylo-ruby-shim-')
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
-require 'fylo'
+require 'byckr'
 require 'json'
 
-db = Fylo.new(${JSON.stringify(root)}, binary: ${JSON.stringify(binaryPath)})
+db = Byckr.new(${JSON.stringify(root)}, binary: ${JSON.stringify(binaryPath)})
 begin
   db.create_collection('users')
   id = db.put_data('users', { 'name' => 'Ada', 'score' => 90 })
@@ -770,10 +770,10 @@ end
         )
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
-require 'fylo'
+require 'byckr'
 require 'json'
 
-db = Fylo.new(
+db = Byckr.new(
   ${JSON.stringify(root)},
   binary: ${JSON.stringify(binaryPath)},
   config: ${JSON.stringify(config)}
@@ -831,13 +831,13 @@ function lastJsonLine(stdout) {
  */
 function nodeFailureScript(runtime, binary) {
     return `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const settle = (promise) =>
   Promise.race([
     promise.then(() => 'resolved', (error) => error.message),
     new Promise((resolve) => setTimeout(() => resolve('hung'), 5000)),
   ])
-const db = new Fylo('/unused-root', { binary: ${JSON.stringify(binary)} })
+const db = new Byckr('/unused-root', { binary: ${JSON.stringify(binary)} })
 await db.handshake()
 const first = await settle(db.findDocs('users', {}))
 const second = await settle(db.findDocs('users', {}))
@@ -860,8 +860,8 @@ describe('client shim failure contracts via fylo exec --loop', () => {
             expectSuccess(`${runtime} signal death`, result)
             expect(JSON.parse(result.stdout)).toEqual({
                 runtime,
-                first: 'fylo process exited',
-                second: 'fylo process exited',
+                first: 'byckr process exited',
+                second: 'byckr process exited',
                 closed: 'resolved'
             })
         }
@@ -882,8 +882,8 @@ describe('client shim failure contracts via fylo exec --loop', () => {
             expectSuccess(`${runtime} malformed frame`, result)
             expect(JSON.parse(result.stdout)).toEqual({
                 runtime,
-                first: 'FYLO returned malformed UTF-8 or JSON',
-                second: 'fylo process exited',
+                first: 'BYCKR returned malformed UTF-8 or JSON',
+                second: 'byckr process exited',
                 closed: 'resolved'
             })
         }
@@ -893,8 +893,8 @@ describe('client shim failure contracts via fylo exec --loop', () => {
         await requireCommand('node')
         const root = await tempRoot('fylo-node-code-')
         const script = `
-import { Fylo } from ${JSON.stringify(path.join(shimRoot, 'node', 'fylo.mjs'))}
-const db = new Fylo(${JSON.stringify(root)}, { binary: ${JSON.stringify(binaryPath)} })
+import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
+const db = new Byckr(${JSON.stringify(root)}, { binary: ${JSON.stringify(binaryPath)} })
 try {
   await db.createCollection('users')
   const error = await db.getDoc('users', 'bad').then(() => null, (failure) => failure)
@@ -917,7 +917,7 @@ try {
         const script = `
 import asyncio, json, sys
 sys.path.insert(0, ${JSON.stringify(path.join(shimRoot, 'python'))})
-from fylo import Fylo, FyloError
+from byckr import Byckr, ByckrError
 
 handled = []
 
@@ -929,7 +929,7 @@ async def fail(delivery):
     await asyncio.sleep(0)
     raise RuntimeError('BYCKR_SENTINEL_SECRET_MUST_NOT_PERSIST')
 
-with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
+with Byckr(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     db.queue_publish('async.jobs', {'job': 1})
     without_loop = db.queue_process('async.jobs', 'worker', handle)
 
@@ -945,7 +945,7 @@ with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
     try:
         db.get_doc('users', 'bad')
         error = None
-    except FyloError as failure:
+    except ByckrError as failure:
         error = failure
     print(json.dumps({
         'handled': handled,
@@ -974,15 +974,15 @@ with Fylo(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
         const root = await tempRoot('fylo-ruby-code-')
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
-require 'fylo'
+require 'byckr'
 require 'json'
 
-db = Fylo.new(${JSON.stringify(root)}, binary: ${JSON.stringify(binaryPath)})
+db = Byckr.new(${JSON.stringify(root)}, binary: ${JSON.stringify(binaryPath)})
 begin
   db.create_collection('users')
   begin
     db.get_doc('users', 'bad')
-  rescue FyloError => error
+  rescue ByckrError => error
     puts JSON.generate({ code: error.code, message: error.message })
   end
 ensure
@@ -1001,19 +1001,19 @@ end
         await requireCommand('php')
         const root = await tempRoot('fylo-php-failures-')
         const script = `<?php
-require ${JSON.stringify(path.join(shimRoot, 'php', 'fylo.php'))};
+require ${JSON.stringify(path.join(shimRoot, 'php', 'byckr.php'))};
 
 function attempt(callable $call): string
 {
     try {
         $call();
         return 'ok';
-    } catch (FyloError $error) {
+    } catch (ByckrError $error) {
         return $error->getMessage();
     }
 }
 
-$db = new Fylo(${JSON.stringify(root)}, ${JSON.stringify(binaryPath)});
+$db = new Byckr(${JSON.stringify(root)}, ${JSON.stringify(binaryPath)});
 try {
     $db->createCollection('users');
     $id = $db->putData('users', []);
@@ -1027,8 +1027,8 @@ try {
     ];
     try {
         $db->getDoc('users', 'bad');
-    } catch (FyloError $error) {
-        $failure = ['code' => $error->getFyloCode(), 'message' => $error->getMessage(), 'number' => $error->getCode()];
+    } catch (ByckrError $error) {
+        $failure = ['code' => $error->getByckrCode(), 'message' => $error->getMessage(), 'number' => $error->getCode()];
     }
     echo json_encode(['created' => is_string($id), 'results' => $results, 'failure' => $failure]);
 } finally {
@@ -1059,12 +1059,12 @@ try {
             await requireCommand('go')
             const directory = await tempRoot('fylo-go-failures-')
             await writeSettings(directory)
-            await mkdir(path.join(directory, 'fylo'))
+            await mkdir(path.join(directory, 'byckr'))
             await writeFile(
-                path.join(directory, 'fylo', 'fylo.go'),
-                await readFile(path.join(shimRoot, 'go', 'fylo.go'))
+                path.join(directory, 'byckr', 'byckr.go'),
+                await readFile(path.join(shimRoot, 'go', 'byckr.go'))
             )
-            await writeFile(path.join(directory, 'go.mod'), 'module fylo-shim-test\n\ngo 1.22\n')
+            await writeFile(path.join(directory, 'go.mod'), 'module byckr-shim-test\n\ngo 1.22\n')
             await writeFile(
                 path.join(directory, 'main.go'),
                 `package main
@@ -1075,7 +1075,7 @@ import (
 	"fmt"
 	"os"
 
-	fylo "fylo-shim-test/fylo"
+	byckr "byckr-shim-test/byckr"
 )
 
 func outcome(err error) string {
@@ -1086,7 +1086,7 @@ func outcome(err error) string {
 }
 
 func main() {
-	db, err := fylo.OpenWithOptions(os.Args[2], fylo.Options{Binary: os.Args[1]})
+	db, err := byckr.OpenWithOptions(os.Args[2], byckr.Options{Binary: os.Args[1]})
 	if err != nil {
 		panic(err)
 	}
@@ -1106,7 +1106,7 @@ func main() {
 	_, err = db.FindDeletedDocsPage("users", nil, nil)
 	results["findDeletedDocsPage"] = outcome(err)
 	_, err = db.GetDoc("users", "bad")
-	var failure *fylo.Error
+	var failure *byckr.Error
 	matched := errors.As(err, &failure)
 	output, _ := json.Marshal(map[string]any{
 		"results": results,
@@ -1145,8 +1145,8 @@ func main() {
             await requireCommand('javac')
             const directory = await tempRoot('fylo-java-failures-')
             await writeFile(
-                path.join(directory, 'Fylo.java'),
-                await readFile(path.join(shimRoot, 'java', 'Fylo.java'))
+                path.join(directory, 'Byckr.java'),
+                await readFile(path.join(shimRoot, 'java', 'Byckr.java'))
             )
             await writeFile(
                 path.join(directory, 'Probe.java'),
@@ -1156,9 +1156,9 @@ import java.util.regex.Pattern;
 
 public final class Probe {
     public static void main(String[] args) throws Exception {
-        Fylo.Options options = new Fylo.Options();
+        Byckr.Options options = new Byckr.Options();
         options.binary = args[0];
-        try (Fylo db = new Fylo(args[1], options)) {
+        try (Byckr db = new Byckr(args[1], options)) {
             db.createCollection("users");
             Matcher created = Pattern.compile("\\"result\\":\\"([^\\"]+)\\"").matcher(db.putData("users", Map.of("name", "Ada")));
             created.find();
@@ -1170,22 +1170,22 @@ public final class Probe {
                 lineBreak = error.getMessage();
             }
             String next = db.getLatest("users", id);
-            Fylo.FyloException failure = null;
+            Byckr.ByckrException failure = null;
             try {
                 db.getDoc("users", "bad");
-            } catch (Fylo.FyloException error) {
+            } catch (Byckr.ByckrException error) {
                 failure = error;
             }
-            System.out.print("{\\"lineBreak\\":" + Fylo.toJson(lineBreak)
+            System.out.print("{\\"lineBreak\\":" + Byckr.toJson(lineBreak)
                 + ",\\"nextIsOwnResponse\\":" + (next.contains("\\"op\\":\\"getLatest\\"") && next.contains(id))
-                + ",\\"code\\":" + Fylo.toJson(failure.getCode())
+                + ",\\"code\\":" + Byckr.toJson(failure.getCode())
                 + ",\\"messageIsResponse\\":" + failure.getMessage().contains(${JSON.stringify(INVALID_ID_MESSAGE)}) + "}");
         }
     }
 }
 `
             )
-            const compile = await run(['javac', 'Fylo.java', 'Probe.java'], {
+            const compile = await run(['javac', 'Byckr.java', 'Probe.java'], {
                 cwd: directory,
                 timeout: COMPILED_CLIENT_TIMEOUT
             })
@@ -1196,7 +1196,7 @@ public final class Probe {
             )
             expectSuccess('java line breaks and error code', result)
             expect(JSON.parse(result.stdout)).toEqual({
-                lineBreak: 'FYLO request must be a single line without CR or LF characters',
+                lineBreak: 'BYCKR request must be a single line without CR or LF characters',
                 nextIsOwnResponse: true,
                 code: 'EINVALIDDOCID',
                 messageIsResponse: true
@@ -1211,8 +1211,8 @@ public final class Probe {
             await requireCommand('dotnet')
             const directory = await tempRoot('fylo-csharp-failures-')
             await writeFile(
-                path.join(directory, 'Fylo.cs'),
-                await readFile(path.join(shimRoot, 'csharp', 'Fylo.cs'))
+                path.join(directory, 'Byckr.cs'),
+                await readFile(path.join(shimRoot, 'csharp', 'Byckr.cs'))
             )
             await writeFile(
                 path.join(directory, 'Probe.csproj'),
@@ -1222,7 +1222,7 @@ public final class Probe {
                 path.join(directory, 'Program.cs'),
                 `using System.Text.Json;
 
-using var db = new Fylo.Fylo(args[1], new Fylo.Fylo.Options { Binary = args[0] });
+using var db = new Byckr.Byckr(args[1], new Byckr.Byckr.Options { Binary = args[0] });
 db.CreateCollection("users");
 string id = db.PutData("users", new Dictionary<string, object> { ["name"] = "Ada" }).GetString();
 string lineBreak = "accepted";
@@ -1235,12 +1235,12 @@ catch (ArgumentException error)
     lineBreak = error.Message;
 }
 JsonElement next = db.GetLatest("users", id);
-Fylo.FyloException failure = null;
+Byckr.ByckrException failure = null;
 try
 {
     db.GetDoc("users", "bad");
 }
-catch (Fylo.FyloException error)
+catch (Byckr.ByckrException error)
 {
     failure = error;
 }
@@ -1271,7 +1271,7 @@ Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object>
             expectSuccess('csharp line breaks and error code', result)
             const parsed = lastJsonLine(result.stdout)
             expect(parsed.lineBreak).toContain(
-                'FYLO request must be a single line without CR or LF characters'
+                'BYCKR request must be a single line without CR or LF characters'
             )
             expect(parsed.nextIsOwnResponse).toBe(true)
             expect(parsed.code).toBe('EINVALIDDOCID')
@@ -1286,8 +1286,8 @@ Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object>
             await requireCommand('dart')
             const directory = await tempRoot('fylo-dart-failures-')
             await writeFile(
-                path.join(directory, 'fylo.dart'),
-                await readFile(path.join(shimRoot, 'dart', 'fylo.dart'))
+                path.join(directory, 'byckr.dart'),
+                await readFile(path.join(shimRoot, 'dart', 'byckr.dart'))
             )
             await writeFile(
                 path.join(directory, 'probe.dart'),
@@ -1295,7 +1295,7 @@ Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object>
 import 'dart:convert';
 import 'dart:io';
 
-import 'fylo.dart';
+import 'byckr.dart';
 
 Future<String> outcome(Future<Object?> request) => request
     .then((_) => 'resolved', onError: (Object error) => '$error')
@@ -1304,24 +1304,24 @@ Future<String> outcome(Future<Object?> request) => request
 Future<void> main(List<String> args) async {
   final binary = args[0];
   final root = args[1];
-  final broken = await Fylo.open('$root/broken',
+  final broken = await Byckr.open('$root/broken',
       binary: binary, config: '$root/missing-application.json');
   final first = await outcome(broken.request({'op': 'handshake'}));
   final second = await outcome(broken.request({'op': 'handshake'}));
   final closed = await outcome(broken.close());
-  final db = await Fylo.open('$root/db', binary: binary);
-  FyloException? failure;
+  final db = await Byckr.open('$root/db', binary: binary);
+  ByckrException? failure;
   try {
     await db.createCollection('users');
     await db.getDoc('users', 'bad');
-  } on FyloException catch (error) {
+  } on ByckrException catch (error) {
     failure = error;
   } finally {
     await db.close();
   }
   stdout.write(jsonEncode({
-    'first': first.startsWith('FyloException: fylo process exited'),
-    'second': second.startsWith('FyloException: fylo process exited'),
+    'first': first.startsWith('ByckrException: byckr process exited'),
+    'second': second.startsWith('ByckrException: byckr process exited'),
     'closed': closed,
     'code': failure?.code,
     'message': failure?.message,

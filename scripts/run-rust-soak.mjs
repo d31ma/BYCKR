@@ -5,7 +5,7 @@ import { createReadStream } from 'node:fs'
 import { arch, cpus, platform, release, tmpdir, totalmem } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-import { Fylo } from '../clients/node/fylo.mjs'
+import { Byckr } from '../clients/node/byckr.mjs'
 import { SoakProcesses } from './rust-soak/processes.mjs'
 import { TestSettings } from '../tests/setup/test-settings.js'
 
@@ -279,7 +279,7 @@ async function openClient() {
     if ((await binaryHash(binary)) !== binarySha256) {
         throw new Error('qualification binary snapshot changed')
     }
-    const opened = new Fylo(root, { binary, config: configuration, exclusiveRoot: true })
+    const opened = new Byckr(root, { binary, config: configuration, exclusiveRoot: true })
     processes.own(opened._proc)
     try {
         await processes.bounded(opened.ready, options.operationTimeoutMs, 'native handshake')

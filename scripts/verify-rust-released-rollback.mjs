@@ -14,7 +14,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-import { Fylo as MachineFylo } from '../clients/node/fylo.mjs'
+import { Byckr as MachineByckr } from '../clients/node/byckr.mjs'
 import { TestSettings } from '../tests/setup/test-settings.js'
 
 const releasedBinary = resolve(requiredOption('--released-binary'))
@@ -237,7 +237,7 @@ async function relocateToSupersededLayout(collectionRoot) {
 
 async function open(binary) {
     const settings = binary === rustBinary ? { config: rustSettings } : {}
-    const client = new MachineFylo(root, { binary, exclusiveRoot: true, ...settings })
+    const client = new MachineByckr(root, { binary, exclusiveRoot: true, ...settings })
     await client.ready
     return client
 }

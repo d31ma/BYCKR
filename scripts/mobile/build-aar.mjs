@@ -1,4 +1,4 @@
-// Build FYLO's Android library (ADR 0026): byckr-ffi for each Android ABI with
+// Build BYCKR's Android library (ADR 0026): byckr-ffi for each Android ABI with
 // the `mobile` profile, then the Gradle project in bindings/mobile/android.
 //
 //   bun scripts/mobile/build-aar.mjs           # the AAR
@@ -7,7 +7,7 @@
 //
 // Needs the pinned NDK, Gradle 8 on PATH (or BYCKR_GRADLE naming the project's
 // pinned wrapper, as the release job does) and JAVA_HOME set to a JDK 17 to 21.
-// Output: <cargo target dir>/fylo-android/fylo-android-<version>.aar
+// Output: <cargo target dir>/byckr-android/byckr-android-<version>.aar
 import { spawn } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,14 +26,14 @@ class AarBuild {
     static PROFILE = 'mobile'
 
     static async run(options) {
-        const output = CargoArtifacts.path('fylo-android')
+        const output = CargoArtifacts.path('byckr-android')
         const libraries = join(output, 'jniLibs')
         for (const target of Object.keys(AarBuild.ABI_FOLDERS)) {
             await AarBuild.buildLibrary(target)
             AarBuild.place(target, libraries)
         }
         await AarBuild.gradle(
-            ['--project-dir', AarBuild.PROJECT, ':fylo:assembleRelease'],
+            ['--project-dir', AarBuild.PROJECT, ':byckr:assembleRelease'],
             libraries
         )
         AarBuild.publish(output)
@@ -68,15 +68,15 @@ class AarBuild {
     static gradle(tasks, libraries) {
         return AarBuild.step('gradle', process.env.BYCKR_GRADLE ?? 'gradle', [
             ...tasks,
-            `-Pfylo.jniLibs=${libraries}`,
-            `-Pfylo.version=${AarBuild.version()}`,
+            `-Pbyckr.jniLibs=${libraries}`,
+            `-Pbyckr.version=${AarBuild.version()}`,
             '--console=plain'
         ])
     }
 
     static publish(output) {
-        const built = join(AarBuild.PROJECT, 'fylo', 'build', 'outputs', 'aar', 'fylo-release.aar')
-        const named = join(output, `fylo-android-${AarBuild.version()}.aar`)
+        const built = join(AarBuild.PROJECT, 'byckr', 'build', 'outputs', 'aar', 'byckr-release.aar')
+        const named = join(output, `byckr-android-${AarBuild.version()}.aar`)
         copyFileSync(built, named)
         console.error(`=== aar ${named}`)
     }
@@ -87,7 +87,7 @@ class AarBuild {
         try {
             process.env.ANDROID_SERIAL = emulator.serial
             await AarBuild.gradle(
-                ['--project-dir', AarBuild.PROJECT, ':fylo:connectedDebugAndroidTest'],
+                ['--project-dir', AarBuild.PROJECT, ':byckr:connectedDebugAndroidTest'],
                 libraries
             )
         } finally {

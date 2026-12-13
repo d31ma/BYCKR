@@ -1,4 +1,4 @@
-// FYLO's Android library (ADR 0026): the Kotlin wrapper over byckr-ffi's JNI
+// BYCKR's Android library (ADR 0026): the Kotlin wrapper over byckr-ffi's JNI
 // entry points. scripts/mobile/build-aar.mjs builds the native libraries and
 // runs this build.
 pluginManagement {
@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "fylo-android"
-include(":fylo")
+rootProject.name = "byckr-android"
+include(":byckr")

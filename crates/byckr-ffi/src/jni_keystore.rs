@@ -1,8 +1,8 @@
 //! `android-keystore:` keys (ADR 0026, section 8): BYCKR's [`AndroidKeystore`]
-//! answered by the Kotlin object `io.github.d31ma.fylo.FyloKeystore`, whose
+//! answered by the Kotlin object `io.github.d31ma.byckr.ByckrKeystore`, whose
 //! Keystore API is Java only.
 //!
-//! `FyloNative.install()` saves the Java VM and a global reference to the
+//! `ByckrNative.install()` saves the Java VM and a global reference to the
 //! class, because a thread BYCKR attaches later cannot find app classes by
 //! name. Every call passes byte arrays and gets one back: a kind byte, then
 //! the payload (or a UTF-8 message for a refusal).
@@ -15,7 +15,7 @@ use zeroize::Zeroizing;
 
 use byckr::{AndroidKeystore, AndroidKeystoreHost, IdentityError};
 
-/// The Kotlin `FyloKeystore`, reached through the Java VM.
+/// The Kotlin `ByckrKeystore`, reached through the Java VM.
 pub(crate) struct JniKeystore {
     vm: JavaVM,
     class: Global<JClass<'static>>,
@@ -27,17 +27,17 @@ impl JniKeystore {
     const ALREADY_EXISTS: u8 = 2;
     const UNSUPPORTED: u8 = 3;
 
-    /// Find `FyloKeystore` on the caller's (an app) thread and install the
+    /// Find `ByckrKeystore` on the caller's (an app) thread and install the
     /// Keystore for this process.
     pub(crate) fn install(env: &mut Env<'_>) -> jni::errors::Result<()> {
-        let class = env.find_class(jni_str!("io/github/d31ma/fylo/FyloKeystore"))?;
+        let class = env.find_class(jni_str!("io/github/d31ma/byckr/ByckrKeystore"))?;
         let class = env.new_global_ref(class)?;
         let vm = env.get_java_vm()?;
         AndroidKeystoreHost::install(Box::new(JniKeystore { vm, class }));
         Ok(())
     }
 
-    /// Call one static `FyloKeystore` method that takes byte arrays and
+    /// Call one static `ByckrKeystore` method that takes byte arrays and
     /// answers a byte array.
     fn call(
         &self,

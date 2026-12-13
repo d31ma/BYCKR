@@ -15,7 +15,7 @@ import { platform, tmpdir } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { Fylo } from '../clients/node/fylo.mjs'
+import { Byckr } from '../clients/node/byckr.mjs'
 import { TestSettings } from '../tests/setup/test-settings.js'
 
 const { values: options } = parseArgs({
@@ -213,7 +213,7 @@ async function verifyNativeCrashScenarios() {
     await mkdir(template, { recursive: true })
     const seedFile = join(workspace, 'seed.bin')
     await writeFile(seedFile, new Uint8Array([1, 2, 3, 4]))
-    const seed = new Fylo(template, {
+    const seed = new Byckr(template, {
         binary: machineBinary,
         config: settings,
         exclusiveRoot: true
@@ -266,7 +266,7 @@ async function verifyNativeCrashScenarios() {
     // only reachable where `.fylo-vcs` exists.
     const versionedTemplate = join(workspace, 'versioned-template')
     await mkdir(versionedTemplate, { recursive: true })
-    const versionedSeed = new Fylo(versionedTemplate, {
+    const versionedSeed = new Byckr(versionedTemplate, {
         binary: machineBinary,
         config: settings,
         exclusiveRoot: true
@@ -299,7 +299,7 @@ async function verifyNativeCrashScenarios() {
     // compaction has dead versions to drop.
     const segmentTemplate = join(workspace, 'segment-template')
     await mkdir(segmentTemplate, { recursive: true })
-    const segmentSeed = new Fylo(segmentTemplate, {
+    const segmentSeed = new Byckr(segmentTemplate, {
         binary: machineBinary,
         config: settings,
         exclusiveRoot: true
@@ -820,7 +820,7 @@ async function seedNearCompaction(root, request) {
 async function verifyNativeCompactionInterruptions() {
     const source = join(workspace, 'compaction-template')
     await mkdir(source, { recursive: true })
-    const seed = new Fylo(source, {
+    const seed = new Byckr(source, {
         binary: machineBinary,
         config: settings,
         exclusiveRoot: true
@@ -1020,7 +1020,7 @@ async function verifyQueueCrashScenarios(binary, source, workspace) {
             for (const action of actions) {
                 const root = join(workspace, `${failpoint}--${scenario.name}--${action}`)
                 await cloneRoot(source, root)
-                const database = new Fylo(root, { binary, config: settings, exclusiveRoot: true })
+                const database = new Byckr(root, { binary, config: settings, exclusiveRoot: true })
                 await database.ready
                 const request = await scenario.prepare(database)
                 await database.close()
@@ -1036,7 +1036,7 @@ async function verifyQueueCrashScenarios(binary, source, workspace) {
                     failed.exitCode !== 0,
                     `${failpoint}/${scenario.name}/${action}: queue operation was not interrupted`
                 )
-                const reopened = new Fylo(root, { binary, config: settings, exclusiveRoot: true })
+                const reopened = new Byckr(root, { binary, config: settings, exclusiveRoot: true })
                 await reopened.ready
                 try {
                     await requestRequired(reopened, {
@@ -1152,7 +1152,7 @@ async function assertRecoverable(binary, root, failpoint, scenario, action) {
         // covered too.
         const probe = `${root}-read-first`
         await cloneRoot(root, probe)
-        const reader = new Fylo(rootOf(probe), clientOptions)
+        const reader = new Byckr(rootOf(probe), clientOptions)
         await reader.ready
         try {
             const inspection = await reader.inspectCollection(recoveryCollection)
@@ -1200,7 +1200,7 @@ async function assertRecoverable(binary, root, failpoint, scenario, action) {
         await assertSchemaRegistry(binary, root, failpoint, scenario, action, label)
     }
 
-    const database = new Fylo(rootOf(root), clientOptions)
+    const database = new Byckr(rootOf(root), clientOptions)
     await database.ready
     try {
         const expectedCollections = scenario.template ? [collection] : [collection, fileCollection]

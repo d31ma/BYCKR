@@ -1,7 +1,7 @@
-// Build FYLO's iOS package (ADR 0026): byckr-ffi as a static library for the
-// device and the simulator with the `mobile` profile, Fylo.xcframework with
-// the CFylo module (crates/byckr-ffi/include), its release zip and SwiftPM
-// checksum, inside a copy of the FyloKit Swift package (<target>/fylo-ios/FyloKit).
+// Build BYCKR's iOS package (ADR 0026): byckr-ffi as a static library for the
+// device and the simulator with the `mobile` profile, Byckr.xcframework with
+// the CByckr module (crates/byckr-ffi/include), its release zip and SwiftPM
+// checksum, inside a copy of the ByckrKit Swift package (<target>/byckr-ios/ByckrKit).
 //
 //   bun scripts/mobile/build-xcframework.mjs           # the xcframework and zip
 //   bun scripts/mobile/build-xcframework.mjs --build-tests  # and compile the
@@ -9,7 +9,7 @@
 //   bun scripts/mobile/build-xcframework.mjs --test    # and XCTest on the
 //                                                      # simulator (release job)
 //
-// Everything is written under <cargo target dir>/fylo-ios; a test run's
+// Everything is written under <cargo target dir>/byckr-ios; a test run's
 // Xcode derived data lives in a temporary folder and is deleted after it.
 import { spawn } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,15 +22,15 @@ import { IosSimulator } from './ios-simulator.mjs'
 import { MobileTargets } from './mobile-targets.mjs'
 
 class XcframeworkBuild {
-    static PACKAGE = fileURLToPath(new URL('../../bindings/mobile/ios/FyloKit/', import.meta.url))
+    static PACKAGE = fileURLToPath(new URL('../../bindings/mobile/ios/ByckrKit/', import.meta.url))
     static HEADERS = fileURLToPath(new URL('../../crates/byckr-ffi/include/', import.meta.url))
     static TARGETS = [MobileTargets.IOS_DEVICE, MobileTargets.IOS_SIMULATOR]
     static LIBRARY = 'libbyckr_ffi.a'
     static PROFILE = 'mobile'
-    static FRAMEWORK = 'Fylo.xcframework'
+    static FRAMEWORK = 'Byckr.xcframework'
 
     static async run(options) {
-        const output = CargoArtifacts.path('fylo-ios')
+        const output = CargoArtifacts.path('byckr-ios')
         for (const target of XcframeworkBuild.TARGETS) await XcframeworkBuild.buildLibrary(target)
         const copy = XcframeworkBuild.assemblePackage(output)
         const framework = join(copy, XcframeworkBuild.FRAMEWORK)
@@ -40,7 +40,7 @@ class XcframeworkBuild {
         if (options.includes('--test')) await XcframeworkBuild.test(copy)
     }
 
-    /** Compile FyloKit and its tests for any simulator; no device starts. */
+    /** Compile ByckrKit and its tests for any simulator; no device starts. */
     static async buildTests(copy) {
         const derived = mkdtempSync(join(tmpdir(), 'fylo-xcbuild-'))
         try {
@@ -90,7 +90,7 @@ class XcframeworkBuild {
     }
 
     static async zip(output, framework) {
-        const zip = join(output, `fylo-ios-${XcframeworkBuild.version()}.xcframework.zip`)
+        const zip = join(output, `byckr-ios-${XcframeworkBuild.version()}.xcframework.zip`)
         rmSync(zip, { force: true })
         await XcframeworkBuild.step('zip', 'ditto', [
             '-c',
@@ -111,11 +111,11 @@ class XcframeworkBuild {
     }
 
     /**
-     * A copy of the FyloKit package beside the build output; the xcframework
+     * A copy of the ByckrKit package beside the build output; the xcframework
      * is then written into it, so nothing large is copied.
      */
     static assemblePackage(output) {
-        const copy = join(output, 'FyloKit')
+        const copy = join(output, 'ByckrKit')
         rmSync(copy, { recursive: true, force: true })
         mkdirSync(copy, { recursive: true })
         for (const part of ['Package.swift', 'Sources', 'Tests']) {
@@ -157,7 +157,7 @@ class XcframeworkBuild {
             [
                 action,
                 '-scheme',
-                'FyloKit',
+                'ByckrKit',
                 '-destination',
                 destination,
                 '-derivedDataPath',

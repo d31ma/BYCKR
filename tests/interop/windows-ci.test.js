@@ -52,7 +52,7 @@ describe('native Windows release gate', () => {
         expect(builder).toContain("'cargo',")
         expect(builder).toContain("'byckr'")
         expect(builder).not.toContain("'./src/cli/index.js'")
-        expect(publicEntry).toContain('../clients/node/fylo.mjs')
+        expect(publicEntry).toContain('../clients/node/byckr.mjs')
     })
 
     test('Release publishes a CalVer-named self-hosted Explorer archive', async () => {

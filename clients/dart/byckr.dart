@@ -1,17 +1,399 @@
-// BYCKR client: the same client as fylo.dart under its new name. It starts the
-// `byckr` program unless [binary] names another one. `Fylo` stays in
-// fylo.dart for code that still uses the old name.
-import 'fylo.dart';
+// Byckr client — drives the `byckr` binary's persistent NDJSON loop.
+//
+// Dart SDK only (dart:io, dart:convert, dart:async). Requires the `byckr` binary
+// on PATH (brew/scoop) or an explicit path. One long-lived subprocess keeps the
+// engine warm across calls.
+//
+//   final db = await Byckr.open('/path/to/db');
+//   await db.createCollection('users');
+//   final id = await db.putData('users', {'name': 'Ada', 'role': 'admin'});
+//   final doc = await db.getLatest('users', id);
+//   final admins = await db.findDocs('users', {r'$ops': [{'role': {r'$eq': 'admin'}}]});
+//   await db.close();
+//
+// Each operation method builds the request and resolves with the op's `result`
+// (throwing on failure). Method names mirror the machine-protocol op names in
+// Dart's lowerCamelCase. `request(op)` remains a raw escape hatch resolving the
+// full response — use it for ops without a dedicated method (branching, schema…).
+// Requests are queued: each resolves with its own response line, in order.
 
-export 'fylo.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
-typedef ByckrException = FyloException;
+class ByckrException implements Exception {
+  final String message;
+
+  /// The machine-protocol error code, such as EINVALIDDOCID, when BYCKR sent one.
+  final String? code;
+  ByckrException(this.message, {this.code});
+  @override
+  String toString() => 'ByckrException: $message';
+}
+
+/// Metadata used with [Byckr.queueConsumer]. Dart does not provide runtime
+/// decorator execution, so annotated handlers are explicitly bound to a Byckr.
+class ByckrQueueConsumer {
+  final String topic;
+  final String group;
+  final int maxMessages;
+  final int visibilityTimeoutMs;
+  final int maxAttempts;
+  final int retryDelayMs;
+
+  const ByckrQueueConsumer(this.topic, this.group,
+      {this.maxMessages = 1,
+      this.visibilityTimeoutMs = 30000,
+      this.maxAttempts = 3,
+      this.retryDelayMs = 0});
+}
+
+class QueueProcessResult {
+  final int claimed;
+  int acknowledged = 0;
+  int retried = 0;
+  int deadLettered = 0;
+
+  QueueProcessResult(this.claimed);
+}
+
+typedef QueueHandler = FutureOr<void> Function(Map<String, dynamic> delivery);
+typedef QueueRunner = Future<QueueProcessResult> Function();
 
 class Byckr {
-  Byckr._();
+  static const int maxRequestBytes = 1024 * 1024;
+  static const int maxResponseBytes = 8 * 1024 * 1024;
+  final Process _proc;
+  final IOSink _stdin;
+  final List<Completer<Map<String, dynamic>>> _queue = [];
+  final Uint8List _responseBuffer = Uint8List(maxResponseBytes);
+  int _responseLength = 0;
+  bool _responseOversized = false;
+  ByckrException? _exitError;
+
+  Byckr._(this._proc, this._stdin, Stream<List<int>> bytes) {
+    _proc.exitCode.then(_markExited);
+    _stdin.done.then((_) {}, onError: _ignoreInputAfterExit);
+    bytes.listen((chunk) {
+      for (final byte in chunk) {
+        if (byte != 0x0a) {
+          if (!_responseOversized) {
+            if (_responseLength >= maxResponseBytes) {
+              _responseLength = 0;
+              _responseOversized = true;
+            } else {
+              _responseBuffer[_responseLength++] = byte;
+            }
+          }
+          continue;
+        }
+        if (_responseOversized) {
+          _failAll(
+              ByckrException('BYCKR response exceeds $maxResponseBytes bytes'));
+          _proc.kill();
+          return;
+        }
+        if (_queue.isNotEmpty) {
+          final completer = _queue.removeAt(0);
+          try {
+            final line = utf8.decode(
+                Uint8List.sublistView(_responseBuffer, 0, _responseLength),
+                allowMalformed: false);
+            completer.complete(jsonDecode(line) as Map<String, dynamic>);
+          } catch (error) {
+            completer.completeError(
+                ByckrException('byckr returned malformed UTF-8 or JSON'));
+            _failAll(ByckrException('byckr returned malformed UTF-8 or JSON'));
+            _proc.kill();
+            return;
+          }
+        }
+        _responseLength = 0;
+        _responseOversized = false;
+      }
+    }, onDone: () {
+      _exitError ??= ByckrException('byckr process exited');
+      _failAll(_exitError!);
+    });
+  }
+
+  void _markExited(int exitCode) {
+    _exitError = ByckrException('byckr process exited with code $exitCode');
+  }
+
+  void _ignoreInputAfterExit(Object error) {}
+
+  void _failAll(ByckrException error) {
+    for (final completer in _queue) {
+      if (!completer.isCompleted) completer.completeError(error);
+    }
+    _queue.clear();
+  }
 
   /// Start a warm byckr process rooted at [root]. [config] is an optional application.json path.
-  static Future<Fylo> open(String root,
-          {String binary = 'byckr', String? config}) =>
-      Fylo.open(root, binary: binary, config: config);
+  static Future<Byckr> open(String root,
+      {String binary = 'byckr', String? config}) async {
+    final args = [
+      'exec',
+      '--loop',
+      '--root',
+      root,
+      '--max-request-bytes',
+      '$maxRequestBytes',
+      '--max-response-bytes',
+      '$maxResponseBytes'
+    ];
+    if (config != null) args.addAll(['--config', config]);
+    final proc = await Process.start(binary, args);
+    return Byckr._(proc, proc.stdin, proc.stdout);
+  }
+
+  /// Send one raw machine-protocol op; resolves with the full response object.
+  Future<Map<String, dynamic>> request(Map<String, dynamic> op) {
+    if (_exitError != null) return Future.error(_exitError!);
+    final payload = utf8.encode(jsonEncode(op));
+    if (payload.length > maxRequestBytes) {
+      return Future.error(
+          ByckrException('BYCKR request exceeds $maxRequestBytes bytes'));
+    }
+    final completer = Completer<Map<String, dynamic>>();
+    _queue.add(completer);
+    _stdin.add([...payload, 0x0a]);
+    return completer.future;
+  }
+
+  Future<dynamic> _op(String name, Map<String, dynamic> fields) async {
+    final payload = <String, dynamic>{'op': name};
+    fields.forEach((key, value) {
+      if (value != null) payload[key] = value;
+    });
+    final response = await request(payload);
+    if (response['ok'] != true) {
+      final error = response['error'];
+      throw ByckrException(
+          (error is Map ? error['message'] : null) ?? 'byckr error',
+          code: error is Map ? error['code'] as String? : null);
+    }
+    return response['result'];
+  }
+
+  // --- Collections ---
+  Future<dynamic> createCollection(String collection,
+          [String kind = 'document']) =>
+      _op('createCollection', {'collection': collection, 'kind': kind});
+  Future<dynamic> dropCollection(String collection) =>
+      _op('dropCollection', {'collection': collection});
+  Future<dynamic> inspectCollection(String collection) =>
+      _op('inspectCollection', {'collection': collection});
+  Future<dynamic> rebuildCollection(String collection) =>
+      _op('rebuildCollection', {'collection': collection});
+  Future<dynamic> setWordFields(String collection, List<String> fields) =>
+      _op('setWordFields', {'collection': collection, 'fields': fields});
+
+  // --- Durable serverless queue ---
+  Future<dynamic> queuePublish(String topic, dynamic payload,
+          [Map<String, dynamic> options = const {}]) =>
+      _op('queuePublish', {
+        'topic': topic,
+        'payload': payload,
+        ..._queueOptions(options, const {'delayMs', 'idempotencyKey'})
+      });
+  Future<dynamic> queueClaim(String topic, String group,
+          [Map<String, dynamic> options = const {}]) =>
+      _op('queueClaim', {
+        'topic': topic,
+        'group': group,
+        ..._queueOptions(options,
+            const {'maxMessages', 'visibilityTimeoutMs', 'maxAttempts'})
+      });
+  Future<dynamic> queueAck(
+          String topic, String group, String id, String receipt) =>
+      _op('queueAck',
+          {'topic': topic, 'group': group, 'id': id, 'receipt': receipt});
+  Future<dynamic> queueNack(
+          String topic, String group, String id, String receipt,
+          [Map<String, dynamic> options = const {}]) =>
+      _op('queueNack', {
+        'topic': topic,
+        'group': group,
+        'id': id,
+        'receipt': receipt,
+        ..._queueOptions(options, const {'delayMs', 'reason'})
+      });
+  Future<dynamic> queueExtend(String topic, String group, String id,
+          String receipt, int visibilityTimeoutMs) =>
+      _op('queueExtend', {
+        'topic': topic,
+        'group': group,
+        'id': id,
+        'receipt': receipt,
+        'visibilityTimeoutMs': visibilityTimeoutMs
+      });
+  Future<dynamic> queueStats(String topic, String group) =>
+      _op('queueStats', {'topic': topic, 'group': group});
+  Future<dynamic> queueDeadLetters(String topic, String group,
+          [int limit = 100]) =>
+      _op('queueDeadLetters', {'topic': topic, 'group': group, 'limit': limit});
+
+  /// Copy documented queue options only; unknown and protected fields are ignored.
+  static Map<String, dynamic> _queueOptions(
+          Map<String, dynamic> options, Set<String> allowed) =>
+      {
+        for (final key in allowed)
+          if (options.containsKey(key)) key: options[key]
+      };
+
+  /// Process and settle one bounded queue batch.
+  Future<QueueProcessResult> queueProcess(
+      String topic, String group, QueueHandler handler,
+      [ByckrQueueConsumer? options]) async {
+    final config = options ?? ByckrQueueConsumer(topic, group);
+    final claimed = await queueClaim(topic, group, {
+      'maxMessages': config.maxMessages,
+      'visibilityTimeoutMs': config.visibilityTimeoutMs,
+      'maxAttempts': config.maxAttempts
+    });
+    if (claimed is! List) {
+      throw ByckrException('byckr queue claim returned an invalid delivery list');
+    }
+    final result = QueueProcessResult(claimed.length);
+    for (final item in claimed) {
+      if (item is! Map) {
+        throw ByckrException('byckr queue claim returned an invalid delivery');
+      }
+      final delivery = Map<String, dynamic>.from(item);
+      final id = delivery['id'];
+      final receipt = delivery['receipt'];
+      if (id is! String || receipt is! String) {
+        throw ByckrException('queue delivery lacks an id or receipt');
+      }
+      var failed = false;
+      try {
+        await handler(delivery);
+      } catch (_) {
+        failed = true;
+      }
+      if (!failed) {
+        await queueAck(topic, group, id, receipt);
+        result.acknowledged++;
+      } else {
+        final settled = await queueNack(topic, group, id, receipt,
+            {'delayMs': config.retryDelayMs, 'reason': 'queue handler failed'});
+        if (settled is Map && settled['deadLettered'] == true) {
+          result.deadLettered++;
+        } else {
+          result.retried++;
+        }
+      }
+    }
+    return result;
+  }
+
+  /// Bind annotated metadata and a handler into a one-batch invocation.
+  QueueRunner queueConsumer(ByckrQueueConsumer consumer, QueueHandler handler) =>
+      () => queueProcess(consumer.topic, consumer.group, handler, consumer);
+
+  // --- Documents ---
+  Future<dynamic> putData(String collection, Map<String, dynamic> data) =>
+      _op('putData', {'collection': collection, 'data': data});
+  Future<dynamic> batchPutData(String collection, List<dynamic> batch) =>
+      _op('batchPutData', {'collection': collection, 'batch': batch});
+  Future<dynamic> getDoc(String collection, String id) =>
+      _op('getDoc', {'collection': collection, 'id': id});
+  Future<dynamic> getMeta(String collection, String id) =>
+      _op('getMeta', {'collection': collection, 'id': id});
+  Future<dynamic> setMeta(
+          String collection, String id, Map<String, dynamic> meta) =>
+      _op('setMeta', {'collection': collection, 'id': id, 'meta': meta});
+  Future<dynamic> getLatest(String collection, String id) =>
+      _op('getLatest', {'collection': collection, 'id': id});
+  Future<dynamic> patchDoc(
+          String collection, String id, Map<String, dynamic> newDoc) =>
+      _op('patchDoc', {'collection': collection, 'id': id, 'newDoc': newDoc});
+  Future<dynamic> patchDocs(String collection, Map<String, dynamic> update) =>
+      _op('patchDocs', {'collection': collection, 'update': update});
+  Future<dynamic> delDoc(String collection, String id) =>
+      _op('delDoc', {'collection': collection, 'id': id});
+  Future<dynamic> delDocs(String collection, Map<String, dynamic> criteria) =>
+      _op('delDocs', {'collection': collection, 'delete': criteria});
+  Future<dynamic> restoreDoc(String collection, String id) =>
+      _op('restoreDoc', {'collection': collection, 'id': id});
+
+  // --- Query ---
+  Future<dynamic> findDocs(String collection, Map<String, dynamic> query) =>
+      _op('findDocs', {'collection': collection, 'query': query});
+  Future<dynamic> findDeletedDocs(
+          String collection, Map<String, dynamic> query) =>
+      _op('findDeletedDocs', {'collection': collection, 'query': query});
+  Future<dynamic> findDocsPage(String collection, Map<String, dynamic> query,
+          Map<String, dynamic> page) =>
+      _op('findDocs', {'collection': collection, 'query': query, 'page': page});
+
+  /// One page of a query with $sort: {items, nextCursor}. Pass nextCursor as
+  /// $after for the next page.
+  Future<dynamic> findPage(String collection, Map<String, dynamic> query) =>
+      _op('findDocs', {'collection': collection, 'query': query});
+  Future<dynamic> findDeletedDocsPage(String collection,
+          Map<String, dynamic> query, Map<String, dynamic> page) =>
+      _op('findDeletedDocs',
+          {'collection': collection, 'query': query, 'page': page});
+  Future<dynamic> changes(String collection, [String? after, int? limit]) =>
+      _op('changes',
+          {'collection': collection, 'after': after, 'limit': limit});
+  Future<dynamic> joinDocs(Map<String, dynamic> join) =>
+      _op('joinDocs', {'join': join});
+  Future<dynamic> executeSQL(String sql) => _op('executeSQL', {'sql': sql});
+
+  /// Run raw SQL, built with native interpolation: db.sql("… ${x}").
+  /// Values are inlined verbatim — escape/validate untrusted input yourself.
+  Future<dynamic> sql(String query) => executeSQL(query);
+
+  Future<dynamic> importBulkData(String collection, String url) =>
+      _op('importBulkData', {'collection': collection, 'url': url});
+
+  /// Collection-scoped facade with short method names, so
+  /// `db.collection('users').put(data)` reads like the browser client.
+  ByckrCollection collection(String name) => ByckrCollection(this, name);
+
+  /// Close stdin so the loop ends, and wait for the process to exit.
+  Future<void> close() async {
+    await _stdin.close().then((_) {}, onError: _ignoreInputAfterExit);
+    await _proc.exitCode;
+  }
+}
+
+/// A collection-scoped view; methods drop the leading collection argument.
+class ByckrCollection {
+  final Byckr _db;
+  final String _name;
+
+  ByckrCollection(this._db, this._name);
+
+  Future<dynamic> create([String kind = 'document']) =>
+      _db.createCollection(_name, kind);
+  Future<dynamic> drop() => _db.dropCollection(_name);
+  Future<dynamic> inspect() => _db.inspectCollection(_name);
+  Future<dynamic> rebuild() => _db.rebuildCollection(_name);
+  Future<dynamic> words(List<String> fields) =>
+      _db.setWordFields(_name, fields);
+  Future<dynamic> put(Map<String, dynamic> data) => _db.putData(_name, data);
+  Future<dynamic> get(String id) => _db.getDoc(_name, id);
+  Future<dynamic> getMeta(String id) => _db.getMeta(_name, id);
+  Future<dynamic> setMeta(String id, Map<String, dynamic> meta) =>
+      _db.setMeta(_name, id, meta);
+  Future<dynamic> latest(String id) => _db.getLatest(_name, id);
+  Future<dynamic> patch(String id, Map<String, dynamic> newDoc) =>
+      _db.patchDoc(_name, id, newDoc);
+  Future<dynamic> delete(String id) => _db.delDoc(_name, id);
+  Future<dynamic> restore(String id) => _db.restoreDoc(_name, id);
+  Future<dynamic> find(Map<String, dynamic> query) =>
+      _db.findDocs(_name, query);
+  Future<dynamic> findPage(
+          Map<String, dynamic> query, Map<String, dynamic> page) =>
+      _db.findDocsPage(_name, query, page);
+  Future<dynamic> page(Map<String, dynamic> query) =>
+      _db.findPage(_name, query);
+  Future<dynamic> changes([String? after, int? limit]) =>
+      _db.changes(_name, after, limit);
 }

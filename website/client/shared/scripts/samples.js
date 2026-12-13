@@ -208,7 +208,7 @@ const SCAFFOLD = {
         open: [
             'using System.Collections.Generic;',
             '',
-            'using var db = Fylo.Byckr.Open("/Volumes/Data/byckr");'
+            'using var db = Byckr.Byckr.Open("/Volumes/Data/byckr");'
         ],
         indent: '',
         close: []
@@ -287,18 +287,18 @@ db, err := byckr.OpenWithOptions("/Volumes/Data/byckr", byckr.Options{
 })
 if err != nil { return err }
 defer db.Close()`,
-    csharp: `using var db = new Fylo.Fylo(
+    csharp: `using var db = new Byckr.Byckr(
     "/Volumes/Data/byckr",
-    new Fylo.Fylo.Options {
+    new Byckr.Byckr.Options {
         Binary = "/opt/byckr/bin/byckr",
         Config = "./config/application.json"
     }
 );`,
-    java: `Fylo.Options options = new Fylo.Options();
+    java: `Byckr.Options options = new Byckr.Options();
 options.binary = "/opt/byckr/bin/byckr";
 options.config = "./config/application.json";
 
-try (Fylo db = new Fylo("/Volumes/Data/byckr", options)) {
+try (Byckr db = new Byckr("/Volumes/Data/byckr", options)) {
     db.createCollection("users");
 }`,
     dart: `import 'byckr.dart';

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
-import { Fylo } from '../../clients/node/fylo.mjs'
+import { Byckr } from '../../clients/node/byckr.mjs'
 import { createBrowserClient } from '../../src/browser/client.js'
 import { mockDirectoryHandle } from '../browser/helpers/fsa-mock.js'
 import { createTestRoot, testFolder } from '../helpers/root.js'
@@ -16,10 +16,10 @@ class NativeChangeFeedSamples {
             CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
     )
 
-    /** @param {string} root @param {(fylo: Fylo) => Promise<void>} body */
+    /** @param {string} root @param {(fylo: Byckr) => Promise<void>} body */
     static async withNative(root, body) {
         const binary = NativeChangeFeedSamples.binary
-        const fylo = new Fylo(root, { binary, config, exclusiveRoot: true })
+        const fylo = new Byckr(root, { binary, config, exclusiveRoot: true })
         await fylo.ready
         try {
             await body(fylo)

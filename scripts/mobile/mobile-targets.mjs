@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-/** The iOS and Android Rust targets FYLO builds, and the compilers each one needs (ADR 0026). */
+/** The iOS and Android Rust targets BYCKR builds, and the compilers each one needs (ADR 0026). */
 export class MobileTargets {
     static IOS_DEVICE = 'aarch64-apple-ios'
     static IOS_SIMULATOR = 'aarch64-apple-ios-sim'

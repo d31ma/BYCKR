@@ -130,12 +130,12 @@ assert(meta.rating === 4 && !('starred' in meta), 'setMeta update and remove')
                 `import { Byckr } from ${JSON.stringify(shim.href)}`
             )
             .replace(
-                "import { Fylo } from './fylo.mjs'",
-                `import { Fylo } from ${JSON.stringify(shim.href)}`
+                "import { Byckr } from './byckr.mjs'",
+                `import { Byckr } from ${JSON.stringify(shim.href)}`
             )
             .replace(
-                "new Fylo('/mnt/fylo')",
-                `new Fylo(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)}, config: ${JSON.stringify(config)} })`
+                "new Byckr('/mnt/fylo')",
+                `new Byckr(${JSON.stringify(path.join(workspace, 'root'))}, { binary: ${JSON.stringify(BucketSampleRunner.binary)}, config: ${JSON.stringify(config)} })`
             )
             .replace(
                 "new Byckr('/Volumes/Data/byckr')",

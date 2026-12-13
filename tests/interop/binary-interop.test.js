@@ -448,7 +448,7 @@ echo json_encode(["ok" => true, "id" => $docId], JSON_THROW_ON_ERROR) . PHP_EOL;
             String.raw`import 'dart:convert';
 import 'dart:io';
 
-Future<dynamic> callFylo(String binary, Map<String, dynamic> request) async {
+Future<dynamic> callByckr(String binary, Map<String, dynamic> request) async {
   final result = await Process.run(binary, ['exec', '--request', jsonEncode(request)]);
   if (result.exitCode != 0) {
     throw StateError('\${result.stderr}\${result.stdout}');
@@ -464,18 +464,18 @@ Future<void> main(List<String> args) async {
   final binary = args[0];
   final root = args[1];
   const collection = 'interop-dart';
-  await callFylo(binary, {'op': 'createCollection', 'root': root, 'collection': collection});
-  final docId = await callFylo(binary, {
+  await callByckr(binary, {'op': 'createCollection', 'root': root, 'collection': collection});
+  final docId = await callByckr(binary, {
     'op': 'putData',
     'root': root,
     'collection': collection,
     'data': {'language': 'dart', 'active': true, 'score': 44},
   }) as String;
-  final latest = await callFylo(binary, {'op': 'getLatest', 'root': root, 'collection': collection, 'id': docId}) as Map<String, dynamic>;
+  final latest = await callByckr(binary, {'op': 'getLatest', 'root': root, 'collection': collection, 'id': docId}) as Map<String, dynamic>;
   if ((latest[docId] as Map<String, dynamic>)['language'] != 'dart') {
     throw StateError('getLatest did not round-trip Dart document');
   }
-  final found = await callFylo(binary, {
+  final found = await callByckr(binary, {
     'op': 'findDocs',
     'root': root,
     'collection': collection,
@@ -599,7 +599,7 @@ public class Interop {
             String.raw`using System.Diagnostics;
 using System.Text.Json;
 
-static JsonElement CallFylo(string binary, object request)
+static JsonElement CallByckr(string binary, object request)
 {
     var body = JsonSerializer.Serialize(request);
     using var process = new Process();
@@ -622,17 +622,17 @@ static JsonElement CallFylo(string binary, object request)
 var binary = args[0];
 var root = args[1];
 const string collection = "interop-csharp";
-CallFylo(binary, new { op = "createCollection", root, collection });
-var id = CallFylo(binary, new {
+CallByckr(binary, new { op = "createCollection", root, collection });
+var id = CallByckr(binary, new {
     op = "putData",
     root,
     collection,
     data = new { language = "csharp", active = true, score = 46 }
 }).GetString()!;
-var latest = CallFylo(binary, new { op = "getLatest", root, collection, id });
+var latest = CallByckr(binary, new { op = "getLatest", root, collection, id });
 if (latest.GetProperty(id).GetProperty("language").GetString() != "csharp")
     throw new Exception("getLatest did not round-trip C# document");
-var found = CallFylo(binary, new {
+var found = CallByckr(binary, new {
     op = "findDocs",
     root,
     collection,
@@ -1019,14 +1019,14 @@ describe('language client shims', () => {
         await requireCommand('python3')
         const root = await tempRoot('fylo-shim-py-')
         const ws = await tempWorkspace('fylo-shim-py-src-')
-        await cp(shimSource('python', 'fylo.py'), path.join(ws, 'fylo.py'))
+        await cp(shimSource('python', 'byckr.py'), path.join(ws, 'byckr.py'))
         await writeFile(
             path.join(ws, 'driver.py'),
             String.raw`import sys
-from fylo import Fylo
+from byckr import Byckr
 
 binary, root = sys.argv[1], sys.argv[2]
-with Fylo(root, binary=binary) as db:
+with Byckr(root, binary=binary) as db:
     db.create_collection("users")
     doc_id = db.put_data("users", {"name": "Ada", "role": "admin", "age": 30})
     doc = db.get_latest("users", doc_id)
@@ -1045,13 +1045,13 @@ with Fylo(root, binary=binary) as db:
         await requireCommand('ruby')
         const root = await tempRoot('fylo-shim-rb-')
         const ws = await tempWorkspace('fylo-shim-rb-src-')
-        await cp(shimSource('ruby', 'fylo.rb'), path.join(ws, 'fylo.rb'))
+        await cp(shimSource('ruby', 'byckr.rb'), path.join(ws, 'byckr.rb'))
         await writeFile(
             path.join(ws, 'driver.rb'),
-            String.raw`require_relative "fylo"
+            String.raw`require_relative "byckr"
 
 binary, root = ARGV[0], ARGV[1]
-Fylo.open(root, binary: binary) do |db|
+Byckr.open(root, binary: binary) do |db|
   db.create_collection("users")
   id = db.put_data("users", { "name" => "Ada", "role" => "admin", "age" => 30 })
   doc = db.get_latest("users", id)
@@ -1068,13 +1068,13 @@ end
     test('Node shim drives named methods with a native object', async () => {
         const root = await tempRoot('fylo-shim-node-')
         const ws = await tempWorkspace('fylo-shim-node-src-')
-        await cp(shimSource('node', 'fylo.mjs'), path.join(ws, 'fylo.mjs'))
+        await cp(shimSource('node', 'byckr.mjs'), path.join(ws, 'byckr.mjs'))
         await writeFile(
             path.join(ws, 'driver.mjs'),
-            String.raw`import { Fylo } from './fylo.mjs'
+            String.raw`import { Byckr } from './byckr.mjs'
 
 const [binary, root] = [process.argv[2], process.argv[3]]
-const db = new Fylo(root, { binary })
+const db = new Byckr(root, { binary })
 await db.createCollection('users')
 const id = await db.putData('users', { name: 'Ada', role: 'admin', age: 30 })
 const doc = await db.getLatest('users', id)
@@ -1092,15 +1092,15 @@ console.log('{"ok":true}')
         await requireCommand('php')
         const root = await tempRoot('fylo-shim-php-')
         const ws = await tempWorkspace('fylo-shim-php-src-')
-        await cp(shimSource('php', 'fylo.php'), path.join(ws, 'fylo.php'))
+        await cp(shimSource('php', 'byckr.php'), path.join(ws, 'byckr.php'))
         await writeFile(
             path.join(ws, 'driver.php'),
             String.raw`<?php
-require 'fylo.php';
+require 'byckr.php';
 
 $binary = $argv[1];
 $root = $argv[2];
-$db = new Fylo($root, $binary);
+$db = new Byckr($root, $binary);
 $protected = $db->queuePublish(
     'php.protected',
     ['job' => 7],
@@ -1165,7 +1165,7 @@ if (($rows[$sqlId]['name'] ?? null) !== 'SQL Ada') {
 $db->queuePublish('php.decorated', ['job' => 1]);
 $worker = new class {
     public bool $handled = false;
-    #[FyloQueueConsumer('php.decorated', 'php-worker')]
+    #[ByckrQueueConsumer('php.decorated', 'php-worker')]
     public function handle(array $delivery): void
     {
         $this->handled = ($delivery['payload']['job'] ?? null) === 1;
@@ -1189,8 +1189,8 @@ echo '{"ok":true}' . "\n";
         await requireCommand('go')
         const root = await tempRoot('fylo-shim-go-')
         const ws = await tempWorkspace('fylo-shim-go-src-')
-        await mkdir(path.join(ws, 'fylo'), { recursive: true })
-        await cp(shimSource('go', 'fylo.go'), path.join(ws, 'fylo', 'fylo.go'))
+        await mkdir(path.join(ws, 'byckr'), { recursive: true })
+        await cp(shimSource('go', 'byckr.go'), path.join(ws, 'byckr', 'byckr.go'))
         await writeFile(path.join(ws, 'go.mod'), 'module interop\n\ngo 1.21\n')
         await writeFile(
             path.join(ws, 'main.go'),
@@ -1200,12 +1200,12 @@ import (
 	"fmt"
 	"os"
 
-	fylo "interop/fylo"
+	byckr "interop/byckr"
 )
 
 func main() {
 	// args: [binaryPath, root]; Open takes (root, binary).
-	db, err := fylo.Open(os.Args[2], os.Args[1])
+	db, err := byckr.Open(os.Args[2], os.Args[1])
 	if err != nil {
 		panic(err)
 	}
@@ -1274,7 +1274,7 @@ func main() {
 		payload, _ := delivery["payload"].(map[string]any)
 		handled = payload["job"] == float64(1)
 		return nil
-	}, fylo.QueueConsumerOptions{})
+	}, byckr.QueueConsumerOptions{})
 	outcome, err := consume()
 	if err != nil || !handled || outcome.Acknowledged != 1 {
 		panic("Go queue consumer did not acknowledge")
@@ -1296,7 +1296,7 @@ func main() {
         await requireCommand('javac')
         const root = await tempRoot('fylo-shim-java-')
         const ws = await tempWorkspace('fylo-shim-java-src-')
-        await cp(shimSource('java', 'Fylo.java'), path.join(ws, 'Fylo.java'))
+        await cp(shimSource('java', 'Byckr.java'), path.join(ws, 'Byckr.java'))
         await writeFile(
             path.join(ws, 'Interop.java'),
             String.raw`import java.util.List;
@@ -1306,14 +1306,14 @@ public class Interop {
     static final class Workers {
         boolean handled;
 
-        @Fylo.QueueConsumer(topic = "java.decorated", group = "java-worker")
+        @Byckr.QueueConsumer(topic = "java.decorated", group = "java-worker")
         void handle(String delivery) {
             handled = delivery.contains("\"job\":1");
         }
     }
 
     public static void main(String[] a) throws Exception {
-        try (Fylo db = new Fylo(a[1], a[0])) {
+        try (Byckr db = new Byckr(a[1], a[0])) {
             db.createCollection("users");
             String put = db.putData("users", Map.of("name", "Ada", "role", "admin", "age", 30));
             String found = db.findDocs("users",
@@ -1329,7 +1329,7 @@ public class Interop {
             }
             db.queuePublish("java.decorated", Map.of("job", 1));
             Workers workers = new Workers();
-            Fylo.QueueProcessResult outcome = db.runQueueConsumer(workers, "handle");
+            Byckr.QueueProcessResult outcome = db.runQueueConsumer(workers, "handle");
             if (!workers.handled || outcome.acknowledged != 1) {
                 throw new Exception("Java queue annotation did not acknowledge");
             }
@@ -1339,7 +1339,7 @@ public class Interop {
 }
 `
         )
-        const compile = await run(['javac', 'Fylo.java', 'Interop.java'], {
+        const compile = await run(['javac', 'Byckr.java', 'Interop.java'], {
             cwd: ws,
             timeout: 120_000
         })
@@ -1355,7 +1355,7 @@ public class Interop {
         await requireCommand('dotnet')
         const root = await tempRoot('fylo-shim-cs-')
         const ws = await tempWorkspace('fylo-shim-cs-src-')
-        await cp(shimSource('csharp', 'Fylo.cs'), path.join(ws, 'Fylo.cs'))
+        await cp(shimSource('csharp', 'Byckr.cs'), path.join(ws, 'Byckr.cs'))
         await writeFile(
             path.join(ws, 'Interop.csproj'),
             String.raw`<Project Sdk="Microsoft.NET.Sdk">
@@ -1372,7 +1372,7 @@ public class Interop {
             path.join(ws, 'Program.cs'),
             String.raw`using System.Collections.Generic;
 
-var db = new Fylo.Fylo(args[1], args[0]);
+var db = new Byckr.Byckr(args[1], args[0]);
 db.CreateCollection("users");
 var data = new Dictionary<string, object> { ["name"] = "Ada", ["role"] = "admin", ["age"] = 30 };
 db.PutData("users", data);
@@ -1400,7 +1400,7 @@ sealed class Worker
 {
     public bool Handled { get; private set; }
 
-    [Fylo.FyloQueueConsumer("csharp.decorated", "csharp-worker")]
+    [Byckr.ByckrQueueConsumer("csharp.decorated", "csharp-worker")]
     public void Handle(System.Text.Json.JsonElement delivery)
     {
         Handled = delivery.GetProperty("payload").GetProperty("job").GetInt32() == 1;
@@ -1419,22 +1419,22 @@ sealed class Worker
         await requireCommand('dart')
         const root = await tempRoot('fylo-shim-dart-')
         const ws = await tempWorkspace('fylo-shim-dart-src-')
-        await cp(shimSource('dart', 'fylo.dart'), path.join(ws, 'fylo.dart'))
+        await cp(shimSource('dart', 'byckr.dart'), path.join(ws, 'byckr.dart'))
         await writeFile(
             path.join(ws, 'driver.dart'),
-            String.raw`import './fylo.dart';
+            String.raw`import './byckr.dart';
 
 class Workers {
   bool handled = false;
 
-  @FyloQueueConsumer('dart.decorated', 'dart-worker')
+  @ByckrQueueConsumer('dart.decorated', 'dart-worker')
   Future<void> handle(Map<String, dynamic> delivery) async {
     handled = (delivery['payload'] as Map)['job'] == 1;
   }
 }
 
 Future<void> main(List<String> args) async {
-  final db = await Fylo.open(args[1], binary: args[0]);
+  final db = await Byckr.open(args[1], binary: args[0]);
   final protected = await db.queuePublish('dart.protected', {'job': 7}, {
     'delayMs': 0,
     'idempotencyKey': 'dart-protected-1',
@@ -1495,7 +1495,7 @@ Future<void> main(List<String> args) async {
   await db.queuePublish('dart.decorated', {'job': 1});
   final worker = Workers();
   final consume = db.queueConsumer(
-    const FyloQueueConsumer('dart.decorated', 'dart-worker'),
+    const ByckrQueueConsumer('dart.decorated', 'dart-worker'),
     worker.handle,
   );
   final outcome = await consume();

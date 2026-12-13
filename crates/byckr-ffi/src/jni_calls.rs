@@ -1,5 +1,5 @@
 //! The Android entry points (ADR 0026, section 4): the same calls as the C
-//! ABI, reached from Kotlin's `io.github.d31ma.fylo.FyloNative` through JNI.
+//! ABI, reached from Kotlin's `io.github.d31ma.byckr.ByckrNative` through JNI.
 //!
 //! Every input is a Java `byte[]`, copied into Rust for the call. Every
 //! answer is one `byte[]`: its first byte is the `ByckrStatus`, the rest is
@@ -43,23 +43,23 @@ type Answer<'local> = jni::errors::Result<JByteArray<'local>>;
 type TwoTextCall = fn(u64, &str, &str) -> CallOutcome;
 
 /// The JNI functions. Kotlin declares each as a static `external fun` of
-/// `FyloNative`.
+/// `ByckrNative`.
 pub struct JniCalls;
 
 impl JniCalls {
-    /// `FyloNative.abiVersion()`.
+    /// `ByckrNative.abiVersion()`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_abiVersion<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_abiVersion<'caller>(
         _env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
     ) -> jint {
         CAbi::ABI_VERSION.cast_signed()
     }
 
-    /// `FyloNative.install()`: called once when the library loads, so
-    /// `android-keystore:` keys can reach `FyloKeystore`.
+    /// `ByckrNative.install()`: called once when the library loads, so
+    /// `android-keystore:` keys can reach `ByckrKeystore`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_install<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_install<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
     ) {
@@ -67,9 +67,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>();
     }
 
-    /// `FyloNative.open(path, options, key)`: `{"root": <handle>}`.
+    /// `ByckrNative.open(path, options, key)`: `{"root": <handle>}`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_open<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_open<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         path: JByteArray<'caller>,
@@ -86,9 +86,9 @@ impl JniCalls {
         .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.close(root)`.
+    /// `ByckrNative.close(root)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_close<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_close<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -101,9 +101,9 @@ impl JniCalls {
         .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.createCollection(root, name)`.
+    /// `ByckrNative.createCollection(root, name)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_createCollection<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_createCollection<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -120,9 +120,9 @@ impl JniCalls {
         .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.put(root, collection, document)`.
+    /// `ByckrNative.put(root, collection, document)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_put<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_put<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -133,9 +133,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.get(root, collection, id)`.
+    /// `ByckrNative.get(root, collection, id)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_get<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_get<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -146,9 +146,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.delete(root, collection, id)`.
+    /// `ByckrNative.delete(root, collection, id)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_delete<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_delete<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -159,9 +159,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.find(root, collection, query)`.
+    /// `ByckrNative.find(root, collection, query)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_find<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_find<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -172,9 +172,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.findPage(root, collection, query)`.
+    /// `ByckrNative.findPage(root, collection, query)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_findPage<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_findPage<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         root: jlong,
@@ -185,9 +185,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.identityCreate(reference)`.
+    /// `ByckrNative.identityCreate(reference)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_identityCreate<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_identityCreate<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         reference: JByteArray<'caller>,
@@ -196,9 +196,9 @@ impl JniCalls {
             .resolve::<ThrowRuntimeExAndDefault>()
     }
 
-    /// `FyloNative.identityShow(reference)`.
+    /// `ByckrNative.identityShow(reference)`.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_io_github_d31ma_fylo_FyloNative_identityShow<'caller>(
+    pub extern "system" fn Java_io_github_d31ma_byckr_ByckrNative_identityShow<'caller>(
         mut env: EnvUnowned<'caller>,
         _class: JClass<'caller>,
         reference: JByteArray<'caller>,

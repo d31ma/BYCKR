@@ -1,4 +1,4 @@
-module CFylo {
+module CByckr {
     header "byckr.h"
     link "iconv"
     link framework "Security"

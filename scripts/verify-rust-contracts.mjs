@@ -11,14 +11,14 @@ const packageManifest = JSON.parse(await readFile('package.json', 'utf8'))
 const publicEntry = await readFile('src/index.js', 'utf8')
 const nativeClients = await Promise.all(
     [
-        'clients/node/fylo.mjs',
-        'clients/python/fylo.py',
-        'clients/ruby/fylo.rb',
-        'clients/php/fylo.php',
-        'clients/go/fylo.go',
-        'clients/csharp/Fylo.cs',
-        'clients/java/Fylo.java',
-        'clients/dart/fylo.dart'
+        'clients/node/byckr.mjs',
+        'clients/python/byckr.py',
+        'clients/ruby/byckr.rb',
+        'clients/php/byckr.php',
+        'clients/go/byckr.go',
+        'clients/csharp/Byckr.cs',
+        'clients/java/Byckr.java',
+        'clients/dart/byckr.dart'
     ].map(async (path) => [path, await readFile(path, 'utf8')])
 )
 const machineStoreFolder = 'crates/byckr-machine/src/store'
@@ -219,7 +219,7 @@ for (const testCase of fixture.metadata) {
 }
 
 assert(
-    publicEntry.includes('../clients/node/fylo.mjs'),
+    publicEntry.includes('../clients/node/byckr.mjs'),
     'the package entry must be a thin native-binary client'
 )
 assert(packageManifest.bin === undefined, 'the removed JavaScript CLI remains packaged')
@@ -231,14 +231,14 @@ for (const [path, source] of nativeClients) {
     assert(!source.includes('--worm'), `the retired WORM option remains in ${path}`)
 }
 for (const [path, marker] of [
-    ['clients/node/fylo.mjs', 'queueConsumer'],
-    ['clients/python/fylo.py', 'queue_consumer'],
-    ['clients/ruby/fylo.rb', 'queue_consumer'],
-    ['clients/php/fylo.php', 'FyloQueueConsumer'],
-    ['clients/go/fylo.go', 'QueueConsumerOptions'],
-    ['clients/java/Fylo.java', '@interface QueueConsumer'],
-    ['clients/csharp/Fylo.cs', 'FyloQueueConsumerAttribute'],
-    ['clients/dart/fylo.dart', 'FyloQueueConsumer']
+    ['clients/node/byckr.mjs', 'queueConsumer'],
+    ['clients/python/byckr.py', 'queue_consumer'],
+    ['clients/ruby/byckr.rb', 'queue_consumer'],
+    ['clients/php/byckr.php', 'ByckrQueueConsumer'],
+    ['clients/go/byckr.go', 'QueueConsumerOptions'],
+    ['clients/java/Byckr.java', '@interface QueueConsumer'],
+    ['clients/csharp/Byckr.cs', 'ByckrQueueConsumerAttribute'],
+    ['clients/dart/byckr.dart', 'ByckrQueueConsumer']
 ]) {
     const source = nativeClients.find(([candidate]) => candidate === path)?.[1]
     assert(source?.includes(marker), `${path} lacks its queue consumer adapter`)

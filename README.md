@@ -81,9 +81,9 @@ Then drive it from your language through a thin, dependency-free
 [client shim](clients/). Node example:
 
 ```ts
-import { Fylo } from './clients/node/fylo.mjs' // spawns the `byckr` binary
+import { Byckr } from './clients/node/byckr.mjs' // spawns the `byckr` binary
 
-const db = new Fylo('/mnt/fylo')
+const db = new Byckr('/mnt/fylo')
 await db.createCollection('users')
 
 const id = await db.putData('users', { name: 'Ada', role: 'admin' })
@@ -97,7 +97,7 @@ Shims ship for Node, Python, Ruby, Go, C#, Java, PHP, and Dart (see
 [`clients/`](clients/)). Rust apps use the `byckr` crate. Browsers use a
 local-only client that embeds the engine on-device (OPFS) — see
 [Browser access](#browser-access). iOS and Android apps link the native engine
-through `FyloKit` and the `fylo-android` AAR — see [`clients/`](clients/).
+through `ByckrKit` and the `byckr-android` AAR — see [`clients/`](clients/).
 
 ### Web Applications
 
@@ -513,7 +513,7 @@ The CLI discovers `application.json` in its working directory, or accepts
 configuration file for its own BYCKR child:
 
 ```js
-const db = new Fylo('/mnt/fylo', {
+const db = new Byckr('/mnt/fylo', {
     binary: '/opt/fylo/bin/fylo',
     config: './config/mail/application.json'
 })
@@ -606,9 +606,9 @@ through its raw `request` method (see the machine requests below), and reads
 it with `getFileData` the same way.
 
 ```js
-import { Fylo } from './fylo.mjs'
+import { Byckr } from './byckr.mjs'
 
-const db = new Fylo('/mnt/fylo')
+const db = new Byckr('/mnt/fylo')
 
 await db.assets.create('file')
 
@@ -886,7 +886,7 @@ page = await db.messages.page({ ...query, $after: page.nextCursor })
 ### SQL Support
 
 ```ts
-const db = new Fylo('/mnt/fylo')
+const db = new Byckr('/mnt/fylo')
 
 await db.sql`CREATE TABLE posts`
 const id = await db.sql`INSERT INTO posts (title, published) VALUES (${'Hello'}, ${true})`
@@ -1137,7 +1137,7 @@ Behavior:
   shape; `--include-unversioned` migrates them as the oldest version
 - A document is decrypted with the `$encrypted` list of the version in its
   `_v`, so a later version may rename or drop an encrypted field
-- Any collection directory under `byckr.schema` that contains a `manifest.json` is auto-created on `new Fylo(...)`; await `fylo.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
+- Any collection directory under `byckr.schema` that contains a `manifest.json` is auto-created on `new Byckr(...)`; await `byckr.ready()` if you need the bootstrap to settle before issuing reads from a synchronous probe (mutation/query methods await internally)
 - BYCKR documents cannot hold arrays of objects — declare each nested object as its own collection. A write of a document with `items: [{ name: '...' }]` fails with `EARRAYOFOBJECTS`, even if its CHEX schema describes the array. Arrays of scalars and nested objects (as fields) are fine.
 
 ### Schema registry: `byckr schema push` and `pull`
@@ -1800,7 +1800,7 @@ filesystems such as EFS (see [ADR 0011](docs/adr/0011-serverless-invocation-cont
 The compiled executable interop contract is tested in CI against Python, Ruby,
 PHP, Dart, Java, C#, C++, Swift, Kotlin, and Rust. Each language invokes the
 same `byckr exec --request <json>` machine protocol, so non-JS callers do not
-depend on JS-only conveniences such as `new Fylo(...)`, `sql` template tags, or
+depend on JS-only conveniences such as `new Byckr(...)`, `sql` template tags, or
 `db.<collection>` facades.
 
 ---

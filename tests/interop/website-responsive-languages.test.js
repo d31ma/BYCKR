@@ -116,8 +116,8 @@ describe('website child-scoped BYCKR configuration', () => {
             'Byckr.open(',
             'new Byckr(',
             'OpenWithOptions',
-            'new Fylo.Fylo(',
-            'Fylo.Options options',
+            'new Byckr.Byckr(',
+            'Byckr.Options options',
             'final db = await Byckr.open('
         ]) {
             expect(sample).toContain(marker)
