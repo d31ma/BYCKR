@@ -30,7 +30,7 @@ $env:TMP = "$Lane\tmp"; $env:TEMP = "$Lane\tmp"
 Remove-Item Env:RUSTC_WRAPPER -ErrorAction SilentlyContinue
 
 Step 'source'
-if (-not (Test-Path "$Repo\.git")) { Invoke-Checked git @('clone', 'https://github.com/d31ma/FYLO.git', $Repo) }
+if (-not (Test-Path "$Repo\.git")) { Invoke-Checked git @('clone', 'https://github.com/d31ma/BYCKR.git', $Repo) }
 Invoke-Checked git @('-C', $Repo, 'fetch', '--force', '--tags', 'origin', 'develop')
 Invoke-Checked git @('-C', $Repo, 'checkout', '--force', '--detach', $Sha)
 Invoke-Checked git @('-C', $Repo, 'clean', '-fdx')

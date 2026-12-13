@@ -23,7 +23,7 @@ step() {
 }
 
 step source
-if [ ! -d "$REPO/.git" ]; then git clone https://github.com/d31ma/FYLO.git "$REPO"; fi
+if [ ! -d "$REPO/.git" ]; then git clone https://github.com/d31ma/BYCKR.git "$REPO"; fi
 git -C "$REPO" fetch --force --tags origin develop
 git -C "$REPO" checkout --force --detach "$SHA"
 git -C "$REPO" clean -fdx

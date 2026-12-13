@@ -72,7 +72,7 @@ test.skipIf(onWindows)('test-disk.sh make refuses an image folder on the boot di
 test.skipIf(onWindows)('test-disk.sh run refuses / as a test disk', () => {
     const result = testDisk(['run', '--mount', '/', '--', 'true'])
     expect(result.status).toBe(1)
-    expect(result.errors).toContain('FYLO test disk not ready: / is not a mounted test disk')
+    expect(result.errors).toContain('BYCKR test disk not ready: / is not a mounted test disk')
 })
 
 test.skipIf(onWindows)('test-disk.sh run refuses a folder that is not a mount point', async () => {

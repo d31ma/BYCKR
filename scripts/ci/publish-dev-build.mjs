@@ -85,7 +85,7 @@ export class PublishDevBuild {
     static CONTAINER_SCRIPT = '/home/ci/publish-dev-build-linux.sh'
     static CONTAINER_OUT = '/home/ci/fylo-publish/out'
     static WINDOWS_HOST = 'windows-vm'
-    static WINDOWS_SCRIPT = 'fylo-publish-dev-build.ps1'
+    static WINDOWS_SCRIPT = 'byckr-publish-dev-build.ps1'
     static WINDOWS_OUT = 'fylo-publish/out'
     static LANE_REPORT = 'lane.json'
     static SSH_FAILURE = 255
@@ -895,7 +895,7 @@ export class PublishDevBuild {
     }
 
     /**
-     * A publish names the log of the FYLO gates that passed for the commit, or says
+     * A publish names the log of the BYCKR gates that passed for the commit, or says
      * `--ungated` on purpose.
      *
      * @param {Options} options

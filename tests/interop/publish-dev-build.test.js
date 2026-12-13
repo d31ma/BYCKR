@@ -14,7 +14,7 @@ afterAll(async () => {
 })
 
 async function temporaryRoot() {
-    const root = await mkdtemp(path.join(tmpdir(), 'fylo-publish-dev-build-'))
+    const root = await mkdtemp(path.join(tmpdir(), 'byckr-publish-dev-build-'))
     roots.push(root)
     return root
 }
