@@ -1,7 +1,6 @@
 //! Append-only document segments (ADR 0015): the read side, and the formats
 //! the write side shares with it.
 
-mod checkpoint_mark;
 mod container_frames;
 mod container_medium;
 mod decoded_record;
@@ -26,10 +25,10 @@ mod segment_paths;
 mod segment_reader;
 mod segment_store;
 mod slot_record;
+mod sync_mark;
 mod table_cache;
 mod table_reach;
 
-pub(crate) use checkpoint_mark::CheckpointMark;
 pub(crate) use container_frames::{ContainerFrames, DictionarySource};
 pub(crate) use container_medium::{ContainerMedium, ContainerOpen, ContainerOpenFile, SlotWriter};
 pub(crate) use decoded_record::DecodedRecord;
@@ -54,6 +53,7 @@ use segment_paths::SegmentPaths;
 pub(crate) use segment_reader::SegmentReader;
 pub(crate) use segment_store::SegmentStore;
 pub(crate) use slot_record::SlotRecord;
+pub(crate) use sync_mark::SyncMark;
 pub(crate) use table_cache::TableCache;
 pub(crate) use table_reach::TableReach;
 

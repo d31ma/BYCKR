@@ -5,11 +5,13 @@
 ### Fixed
 
 - **A `.vdbx` writer no longer fails with `EBUSY` while another writer of the
-  same collection runs a slow checkpoint.** The checkpoint holds a new
-  checkpoint lock byte, and a waiting writer counts its busy timeout from the
-  end of the checkpoint, up to 12 busy timeouts (60 s by default) in all. Seen
-  on Windows under load, where one checkpoint's flushes took 4 to 5 s (ADR
-  0016 section 7). The file format does not change.
+  same collection waits for a slow disk.** The writer holds a new sync lock
+  byte during each log flush and checkpoint, and a waiting writer counts its
+  busy timeout from the end of the sync, up to 12 busy timeouts (60 s by
+  default) in all. A holder that keeps the collection without a sync still
+  ends the wait after the busy timeout and 250 ms of probes. Seen on Windows
+  under load, where one checkpoint's flushes took 4 to 5 s and one log flush
+  over 4 s (ADR 0016 section 7). The file format does not change.
 
 ### Build
 

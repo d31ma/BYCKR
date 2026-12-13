@@ -18,7 +18,6 @@ use crate::{
 };
 
 mod batches;
-mod checkpoint_wait;
 mod database_compaction;
 mod dictionaries;
 mod encryption;
@@ -28,6 +27,7 @@ mod protection;
 mod rekey;
 mod schemas;
 mod stranded_writes;
+mod sync_wait;
 
 struct Fixture(PathBuf);
 

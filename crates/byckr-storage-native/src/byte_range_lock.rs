@@ -4,8 +4,9 @@
 //! bytes in a range reserved far beyond any data offset, starting at 2⁶²: one
 //! byte for the database lease, one for extent allocation, and three bytes
 //! per collection, indexed by its directory block: its writer byte, its
-//! compactor byte and its checkpoint byte. A wait for a writer byte goes on
-//! while the holder is inside a checkpoint, up to a ceiling. A lock beyond the end of the file does not extend it.
+//! compactor byte and its sync byte. A wait for a writer byte goes on while
+//! the holder is inside a disk sync, up to a ceiling. A lock beyond the end
+//! of the file does not extend it.
 //! Readers take no lock.
 //!
 //! The OS decides between processes. Inside one process a registry decides,
@@ -67,12 +68,18 @@ pub const COLLECTION_WRITER_START: u64 = 4096;
 /// Offset of collection compactor bytes from [`LOCK_RANGE_START`], past
 /// every writer byte a directory block number can name.
 pub const COLLECTION_COMPACTOR_START: u64 = COLLECTION_WRITER_START + (1 << 32);
-/// Offset of collection checkpoint bytes from [`LOCK_RANGE_START`], past
-/// every compactor byte.
-pub(crate) const COLLECTION_CHECKPOINT_START: u64 = COLLECTION_COMPACTOR_START + (1 << 32);
+/// Offset of collection sync bytes from [`LOCK_RANGE_START`], past every
+/// compactor byte.
+pub(crate) const COLLECTION_SYNC_START: u64 = COLLECTION_COMPACTOR_START + (1 << 32);
 /// How many busy timeouts a wait for a writer byte may last in all while
-/// its holder runs a checkpoint ([`LockByte::collection_checkpoint`]).
-pub(crate) const CHECKPOINT_WAIT_FACTOR: u32 = 12;
+/// its holder is inside a disk sync ([`LockByte::collection_sync`]).
+pub(crate) const SYNC_WAIT_FACTOR: u32 = 12;
+/// How many more probes of the sync byte a wait for a writer byte makes,
+/// [`SYNC_PROBE_GAP`] apart, after a probe at its deadline found the byte
+/// free: the holder may be between two syncs of one commit.
+pub(crate) const SYNC_PROBES: u32 = 5;
+/// The time between two probes of the sync byte after a deadline.
+pub(crate) const SYNC_PROBE_GAP: Duration = Duration::from_millis(50);
 /// How many turn bytes each byte has ([`LockByte::turn`]).
 pub const TURN_LEVELS: u64 = 3;
 /// Offset from a byte to its turn byte of level 1, and from each level to
@@ -111,23 +118,24 @@ impl LockByte {
         Self(LOCK_RANGE_START + COLLECTION_COMPACTOR_START + u64::from(directory_block))
     }
 
-    /// The checkpoint byte of the collection in directory block
-    /// `directory_block`: the holder of its writer byte holds it while a
-    /// checkpoint flushes, and a writer waiting for the writer byte waits
-    /// on while it is held (ADR 0016 section 7).
+    /// The sync byte of the collection in directory block
+    /// `directory_block`: the holder of its writer byte holds it while it
+    /// syncs the collection's log or runs a checkpoint, and a writer
+    /// waiting for the writer byte waits on while it is held (ADR 0016
+    /// section 7).
     #[must_use]
-    pub fn collection_checkpoint(directory_block: u32) -> Self {
-        Self(LOCK_RANGE_START + COLLECTION_CHECKPOINT_START + u64::from(directory_block))
+    pub fn collection_sync(directory_block: u32) -> Self {
+        Self(LOCK_RANGE_START + COLLECTION_SYNC_START + u64::from(directory_block))
     }
 
-    /// The checkpoint byte that belongs to this byte, when this is a
+    /// The sync byte that belongs to this byte, when this is a
     /// collection's writer byte.
-    fn checkpoint(self) -> Option<Self> {
+    fn sync(self) -> Option<Self> {
         let offset = self.0 - LOCK_RANGE_START;
         let writers = COLLECTION_WRITER_START..COLLECTION_COMPACTOR_START;
         writers
             .contains(&offset)
-            .then(|| Self(self.0 + COLLECTION_CHECKPOINT_START - COLLECTION_WRITER_START))
+            .then(|| Self(self.0 + COLLECTION_SYNC_START - COLLECTION_WRITER_START))
     }
 
     /// The turn byte of this byte at `level`, from 1 to [`TURN_LEVELS`]: a
@@ -156,8 +164,8 @@ impl fmt::Display for LockByte {
             ),
             0 => f.write_str("lease"),
             1 => f.write_str("allocation"),
-            n if n >= COLLECTION_CHECKPOINT_START => {
-                write!(f, "checkpoint {}", n - COLLECTION_CHECKPOINT_START)
+            n if n >= COLLECTION_SYNC_START => {
+                write!(f, "sync {}", n - COLLECTION_SYNC_START)
             }
             n if n >= COLLECTION_COMPACTOR_START => {
                 write!(f, "compactor {}", n - COLLECTION_COMPACTOR_START)
@@ -412,7 +420,7 @@ impl ByteRangeLockFile {
         timeout: Duration,
     ) -> io::Result<ByteLockGuard> {
         self.check_access(byte, mode)?;
-        let mut deadline = Deadline::after(timeout, byte.checkpoint());
+        let mut deadline = Deadline::after(timeout, byte.sync());
         let turn = self.queue_for(byte, &mut deadline)?;
         let guard = self.wait_for(byte, mode, &mut deadline, FIRST_POLL_INTERVAL);
         drop(turn);
@@ -497,7 +505,7 @@ impl ByteRangeLockFile {
             let mut now = Instant::now();
             if now >= deadline.at {
                 drop(state);
-                self.extend_for_checkpoint(deadline);
+                self.extend_for_sync(deadline);
                 state = shared.state();
                 now = Instant::now();
             }
@@ -519,14 +527,16 @@ impl ByteRangeLockFile {
         }
     }
 
-    /// Move `deadline` one busy timeout past now while another holder, in
-    /// this process or another, holds the checkpoint byte of the byte
-    /// waited for, but never past the deadline's ceiling.
-    fn extend_for_checkpoint(&self, deadline: &mut Deadline) {
-        let Some(checkpoint) = deadline.checkpoint else {
+    /// Probe the sync byte of the byte waited for, taking it shared without
+    /// waiting and letting it go at once, and move `deadline` as
+    /// [`Deadline::extend`] says: one busy timeout past now while another
+    /// holder, in this process or another, is inside a sync, or one
+    /// [`SYNC_PROBE_GAP`] for the next probe while probes are left.
+    fn extend_for_sync(&self, deadline: &mut Deadline) {
+        let Some(sync) = deadline.sync else {
             return;
         };
-        let held = matches!(self.try_lock(checkpoint, LockMode::Shared), Ok(None));
+        let held = matches!(self.try_lock(sync, LockMode::Shared), Ok(None));
         deadline.extend(held);
     }
 
@@ -742,27 +752,34 @@ impl Drop for ByteLockGuard {
 struct Deadline {
     at: Instant,
     after: Duration,
-    checkpoint: Option<LockByte>,
+    sync: Option<LockByte>,
     ceiling: Instant,
+    probes_left: u32,
 }
 
 impl Deadline {
-    fn after(timeout: Duration, checkpoint: Option<LockByte>) -> Self {
+    fn after(timeout: Duration, sync: Option<LockByte>) -> Self {
         let now = Instant::now();
         Self {
             at: now + timeout,
             after: timeout,
-            checkpoint,
-            ceiling: now + timeout * CHECKPOINT_WAIT_FACTOR,
+            sync,
+            ceiling: now + timeout * SYNC_WAIT_FACTOR,
+            probes_left: SYNC_PROBES,
         }
     }
 
-    /// One busy timeout more from now, up to the ceiling, when the holder
-    /// was seen inside a checkpoint.
-    fn extend(&mut self, checkpointing: bool) {
-        if !checkpointing {
-            return;
-        }
-        self.at = (Instant::now() + self.after).min(self.ceiling);
+    /// Move the deadline, never past the ceiling: one busy timeout from now
+    /// when the holder was seen inside a sync, which also gives back every
+    /// probe; one [`SYNC_PROBE_GAP`] from now, for one more probe, when it
+    /// was not and probes are left; not at all when none are.
+    fn extend(&mut self, syncing: bool) {
+        let (wait, probes_left) = match (syncing, self.probes_left) {
+            (true, _) => (self.after, SYNC_PROBES),
+            (false, 0) => return,
+            (false, left) => (SYNC_PROBE_GAP, left - 1),
+        };
+        self.probes_left = probes_left;
+        self.at = (Instant::now() + wait).min(self.ceiling);
     }
 }

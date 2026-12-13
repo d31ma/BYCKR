@@ -226,10 +226,6 @@ impl ContainerMedium {
     /// The extent size a test container gets: the smallest, so a segment
     /// fills after a megabyte.
     pub(crate) const TEST_EXTENT_SHIFT: u8 = ContainerSuperblock::MIN_EXTENT_SHIFT;
-    /// How long a checkpoint waits for its checkpoint byte, which a
-    /// waiting writer's probe may hold shared for a moment.
-    #[cfg(not(target_family = "wasm"))]
-    const MARK_WAIT: std::time::Duration = std::time::Duration::from_millis(50);
 
     /// Forget the open container of the collection in `directory`, as a
     /// process that stopped would, so the next access reads the file afresh
@@ -378,6 +374,23 @@ impl ContainerMedium {
 }
 
 impl Shared {
+    /// How long a sync waits for the sync byte, which a waiting writer's
+    /// probe may hold shared for a moment.
+    #[cfg(not(target_family = "wasm"))]
+    const MARK_WAIT: std::time::Duration = std::time::Duration::from_millis(50);
+
+    /// Hold the collection's sync byte. Only the holder of the writer byte
+    /// syncs the collection's log or checkpoints it, so nobody else holds
+    /// the sync byte exclusive; a waiting writer's probe holds it shared
+    /// for a moment, so this waits up to [`Self::MARK_WAIT`]. A filesystem
+    /// that refuses it leaves waiting writers as before.
+    #[cfg(not(target_family = "wasm"))]
+    fn mark_sync(&self) -> super::SyncMark {
+        let byte = crate::LockByte::collection_sync(self.block);
+        let held = self.file.lock_byte_within(byte, Self::MARK_WAIT);
+        super::SyncMark::holding(held.ok())
+    }
+
     fn file(&self) -> MutexGuard<'_, Open> {
         self.file.lock()
     }
@@ -1185,16 +1198,9 @@ impl SegmentMedium for ContainerMedium {
         Ok(())
     }
 
-    /// Hold the collection's checkpoint byte. Only the holder of the
-    /// writer byte checkpoints, so nobody else holds it exclusive; a
-    /// waiting writer's probe holds it shared for a moment, so this waits
-    /// up to [`Self::MARK_WAIT`]. A filesystem that refuses it leaves
-    /// waiting writers as before.
     #[cfg(not(target_family = "wasm"))]
-    fn mark_checkpoint(&self) -> super::CheckpointMark {
-        let byte = crate::LockByte::collection_checkpoint(self.shared.block);
-        let held = self.shared.file.lock_byte_within(byte, Self::MARK_WAIT);
-        super::CheckpointMark::holding(held.ok())
+    fn mark_sync(&self) -> super::SyncMark {
+        self.shared.mark_sync()
     }
 
     /// The index snapshot is a run the checkpoint slot names, and the keys
@@ -1247,6 +1253,11 @@ impl ContainerSegment {
 }
 
 impl SegmentHandle for ContainerSegment {
+    #[cfg(not(target_family = "wasm"))]
+    fn mark_sync(&self) -> super::SyncMark {
+        self.shared.mark_sync()
+    }
+
     fn length(&self) -> Result<u64, NativeStorageError> {
         self.shared.length(self.number)
     }

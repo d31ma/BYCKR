@@ -8,7 +8,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-mod checkpoint_wait;
+mod sync_wait;
 mod turns;
 
 pub(super) struct Database(PathBuf);

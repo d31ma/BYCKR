@@ -544,7 +544,7 @@ fn a_child_process() {
             fs::write(directory.join(format!("{collection}{first}.ready")), b"").unwrap();
             wait_for(&directory.join("go"));
             for number in first..first + CHILD_DOCUMENTS {
-                put_or_explain(&writer, &database, &collection, number);
+                put_or_explain(&writer, &database, &format!("{collection}{first}"), number);
             }
         }
         "fail" => {
@@ -559,11 +559,21 @@ fn a_child_process() {
     }
 }
 
-/// Put one padded document as a writer child. When the put fails, panic
-/// with what a later reader of the log needs: the error with its code, its
-/// OS error and message, how long the put took, and the lock bytes some
-/// holder had at that moment.
-fn put_or_explain(writer: &NativeWriteRoot, database: &Path, collection: &str, number: usize) {
+/// Put one padded document as the writer child `child`, a collection name
+/// and its first number, and add a line for the put to `<child>.puts`:
+/// when it started, in milliseconds since 1970, and how long it took. When
+/// the put fails, panic with what a later reader of the log needs: the
+/// error with its code, its OS error and message, how long the put took,
+/// the lock bytes some holder had at that moment, and the last puts of
+/// every writer child, which show who held the writer byte and for how
+/// long.
+fn put_or_explain(writer: &NativeWriteRoot, database: &Path, child: &str, number: usize) {
+    let collection = child.trim_end_matches(|c: char| c.is_ascii_digit());
+    let directory = database.parent().unwrap();
+    let wall = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis();
     let started = Instant::now();
     let Err(error) = writer.put_document(
         collection,
@@ -571,20 +581,48 @@ fn put_or_explain(writer: &NativeWriteRoot, database: &Path, collection: &str, n
         padded(collection, number).to_string().as_bytes(),
         PutDocumentOptions::default(),
     ) else {
+        let line = format!("{number} started {wall} took {:?}\n", started.elapsed());
+        let mut puts = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(directory.join(format!("{child}.puts")))
+            .unwrap();
+        std::io::Write::write_all(&mut puts, line.as_bytes()).unwrap();
         return;
     };
     let elapsed = started.elapsed();
     panic!(
-        "put_document of {collection} {number} failed after {elapsed:?}: {error} \
-         (code {}, {error:?}, source {:?}); lock bytes held then: {:?}",
+        "put_document of {collection} {number} failed after {elapsed:?} (started {wall}): \
+         {error} (code {}, {error:?}, source {:?}); lock bytes held then: {:?}; \
+         last puts: {:?}",
         error.code().as_str(),
         std::error::Error::source(&error),
-        held_lock_bytes(database)
+        held_lock_bytes(database),
+        last_puts(directory)
     );
 }
 
+/// The last three lines of every writer child's `.puts` file.
+fn last_puts(directory: &Path) -> Vec<String> {
+    let mut lines = Vec::new();
+    for entry in fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "puts")
+        {
+            let text = fs::read_to_string(&path).unwrap_or_default();
+            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+            let all: Vec<&str> = text.lines().collect();
+            let last = &all[all.len().saturating_sub(3)..];
+            lines.extend(last.iter().map(|line| format!("{name} {line}")));
+        }
+    }
+    lines
+}
+
 /// The allocation byte, the writer bytes of the first directory blocks,
-/// their turn bytes and their checkpoint bytes that a holder, this process
+/// their turn bytes and their sync bytes that a holder, this process
 /// or another, has now.
 fn held_lock_bytes(database: &Path) -> Vec<String> {
     let file = ByteRangeLockFile::open(database).unwrap();
@@ -593,7 +631,7 @@ fn held_lock_bytes(database: &Path) -> Vec<String> {
         .flat_map(|byte| {
             std::iter::once(byte).chain((1..=TURN_LEVELS).map(move |level| byte.turn(level)))
         })
-        .chain((0..8).map(LockByte::collection_checkpoint))
+        .chain((0..8).map(LockByte::collection_sync))
         .filter(|byte| file.try_lock(*byte, LockMode::Exclusive).unwrap().is_none())
         .map(|byte| byte.to_string())
         .collect()
@@ -798,10 +836,10 @@ fn assert_the_writers_wrote(fixture: &Fixture) -> Vec<String> {
     users
 }
 
-/// Remove the files the parent and the children signalled with, and the
-/// reader's count of reads.
+/// Remove the files the parent and the children signalled with, the
+/// reader's count of reads and the writers' lines of puts.
 fn remove_signals(directory: &Path) {
-    for name in [".ready", "go", "done", "reader.reads"] {
+    for name in [".ready", ".puts", "go", "done", "reader.reads"] {
         for entry in fs::read_dir(directory).unwrap() {
             let path = entry.unwrap().path();
             if path.to_string_lossy().ends_with(name) {

@@ -516,69 +516,108 @@ drifts toward the front of the file. Space is returned to the disk two ways:
     put took and the lock bytes held at that moment, so a repeat, also in
     the nightly run, explains itself.
 
-- **A waiter waits out a checkpoint (2026-12-12, BY-FLUSH1).** A writer of a
-  segment collection checkpoints at the end of a busy period, still holding
-  the collection's writer byte, because the checkpoint folds the location
-  log and appends its record to the active segment. It flushes about 8 to 11
-  times. On Windows under load each flush took 0.1 to 0.5 s, the checkpoint
+- **A waiter waits out a disk sync (2026-12-12, BY-FLUSH1).** A writer of a
+  segment collection holds the collection's writer byte for its whole busy
+  period. Two steps in it wait for the disk: the log flush of each commit
+  (one flush of the active segment, plus its name and folder when the
+  segment is new) and the checkpoint at the end of a busy period, which
+  folds the location log, appends its record to the active segment and
+  flushes about 8 to 11 times. Publishing the generation slot and applying
+  the commit write without a flush. On Windows under load a checkpoint took
   4 to 5 s, and a second writer of the collection reached its 5 s busy
   timeout: 1 `EBUSY` in 70 runs of the two-writer `vdbx_root` test, and a
-  near miss at 5.04 s.
-  - **Checkpoint byte.** Every collection has a checkpoint byte at
+  near miss at 5.04 s. A first fix marked only the checkpoint; on a Windows
+  VM whose disk was shared with a busy Linux VM, 2 of 12 runs still failed:
+  once the holder was in a log flush for over 4 s, once the waiter's
+  deadline came just before the holder's checkpoint began.
+  - **Sync byte.** Every collection has a sync byte at
     `LOCK_RANGE_START + 4096 + 2·2³² + block`, past every compactor byte
-    (`LockByte::collection_checkpoint`). Its last turn byte is still below
-    2⁶³. The holder of the writer byte takes it exclusive, without waiting,
-    for the whole checkpoint, and lets it go when the checkpoint ends. Only
-    the holder of the writer byte checkpoints, so nobody else ever holds it
+    (`LockByte::collection_sync`). Its last turn byte is still below 2⁶³.
+    The holder of the writer byte takes it exclusive right before a log
+    flush and for a whole checkpoint, and lets it go when that sync ends,
+    so there is no moment inside a sync without it. Only the holder of the
+    writer byte syncs the collection, so nobody else ever holds it
     exclusive. It waits up to 50 ms for it, because a waiter's probe may
     hold it shared for a moment.
   - **No collision.** A block number is a `u32`, so writer bytes fill
-    `4096` to `4096 + 2³² - 1`, compactor bytes the next 2³², and checkpoint
+    `4096` to `4096 + 2³² - 1`, compactor bytes the next 2³², and sync
     bytes the next 2³², up to `4096 + 3·2³² - 1` above `LOCK_RANGE_START`.
     That is far below the first turn byte (2⁶⁰ above), and the lease,
     allocation and probe bytes sit below 4096. No reserved byte is shared.
   - **Waiting.** A wait for a collection's writer byte (and its turn bytes)
-    that reaches its deadline probes the checkpoint byte: it tries it shared
+    that reaches its deadline probes the sync byte: it tries it shared
     without waiting and lets it go at once. Shared probes never conflict
-    with each other, so a probe never looks like a checkpoint to another
-    waiter, and the probe never stays held. On Windows the locks are
-    mandatory, but only for I/O on the locked range, and nothing reads or
-    writes these offsets, far past the end of the file. When another
-    holder has it, the deadline moves to one busy timeout from now. So the
-    busy timeout counts from the end of the checkpoint, not from the start
-    of the wait. The whole wait never passes `CHECKPOINT_WAIT_FACTOR` (12)
-    busy timeouts, 60 s by default, so a checkpoint that never ends, or a
-    writer byte that is never released, still ends in `EBUSY`. The `EBUSY`
-    text still names the lock byte and the whole time waited, extension
-    included. A disk that stalls longer (on 2026-12-12 ANVIL flushed for up
-    to 9 s before it dropped off USB) still gets an answer within the
-    ceiling.
-  - **What does not change.** The checkpoint still runs completely under the
-    writer byte, with the same flushes in the same order, so durability,
-    crash recovery and the file format are as before. Nothing is written for
-    the byte. A crashed holder loses it with its other locks.
+    with each other, so a probe never looks like a sync to another waiter,
+    and the probe never stays held. On Windows the locks are mandatory, but
+    only for I/O on the locked range, and nothing reads or writes these
+    offsets, far past the end of the file. When another holder has it, the
+    deadline moves to one busy timeout from now. When it is free, the waiter
+    probes again up to `SYNC_PROBES` (5) times, `SYNC_PROBE_GAP` (50 ms)
+    apart, and keeps trying the writer byte meanwhile; a probe that finds
+    the byte held moves the deadline as above and gives every probe back.
+  - **Between two syncs.** After a log flush and before the checkpoint, the
+    holder holds the writer byte without the sync byte while it applies the
+    commit and publishes the generation slot. These steps write to the
+    operating system's cache and wait for no flush, so they take
+    milliseconds, not disk time. A probe that lands there finds the byte
+    free; the further probes span 250 ms, so the waiter sees the checkpoint
+    begin, or takes the writer byte when the holder lets it go. If the
+    holder needs longer than 250 ms between two syncs, it is not waiting
+    for the disk, and the waiter fails as the next bullet says. A write
+    that blocks on a full cache counts as such a hold.
+  - **Bounds.** A holder that dies lets go of every byte it held, so the
+    waiter takes the writer byte, without `EBUSY`. A live holder that holds
+    the writer byte but is not in a sync ends the wait with `EBUSY` after
+    one busy timeout and the probes (5 s and 250 ms by default). A holder
+    stuck in one sync ends it with `EBUSY` at `SYNC_WAIT_FACTOR` (12) busy
+    timeouts, 60 s by default; the whole wait never passes that ceiling.
+    The `EBUSY` text names the lock byte and the whole time waited,
+    extensions included. A disk that stalls longer (on 2026-12-12 ANVIL
+    flushed for up to 9 s before it dropped off USB) still gets an answer
+    within the ceiling.
+  - **What a waiter can see.** The byte says that the holder is inside a
+    disk sync. It does not say that the sync makes progress: nothing one
+    process can see of another shows progress inside one flush. So a sync
+    that hangs looks like a slow one until the ceiling. A dead holder needs
+    no such signal, because its locks go with it.
+  - **What does not change.** The log flush and the checkpoint still run
+    completely under the writer byte, with the same flushes in the same
+    order, so durability, crash recovery and the file format are as
+    before. Nothing is written for the byte. Moving the flush out from
+    under the writer byte would shorten the hold, but it changes the order
+    of the log (another process could append behind bytes not yet
+    durable); that is a separate change.
   - **Mixed versions.** An older BYCKR neither takes nor reads the byte. An
     older waiter behind a newer holder waits exactly as before: its busy
     timeout runs from the start of its wait, and it may still get `EBUSY`
-    during a slow checkpoint. A newer waiter behind an older holder never
-    sees the byte held, so it also waits as before. Only a newer waiter
-    behind a newer holder waits out the checkpoint.
-  - **Tests.** `byte_range_lock::tests::checkpoint_wait` (the deadline moves
-    only while the byte is held, ends at the ceiling, and ignores another
-    collection's byte, two waiters' probes do not extend each other and
-    leave nothing held, and a probe does not keep the holder from the byte),
-    and
-    `segments::container_medium::tests::checkpoint_wait::a_writer_waits_for_a_writer_inside_a_slow_checkpoint`:
-    a writer process is held inside its checkpoint at the
-    `after-checkpoint-flush` failpoint (action `hold`) for five busy
-    timeouts, and a second writer's put waits and succeeds. Before the
-    change it failed with `EBUSY` after one busy timeout.
-    `a_checkpoint_that_never_ends_still_ends_the_wait_with_ebusy` holds the
-    checkpoint past the ceiling with the same hook: the put fails with
-    `EBUSY` after at least 12 busy timeouts (3.6 s), and the text names
-    writer 0 and that wait. The `vdbx_root`
-    test keeps the default 5 s: a slow checkpoint no longer counts against
-    it.
+    during a slow sync. A newer waiter behind an older holder never sees the
+    byte held, so it waits one busy timeout and the probes, 250 ms more
+    than before. Only a newer waiter behind a newer holder waits out a sync.
+  - **Tests.** `byte_range_lock::tests::sync_wait`: the deadline moves only
+    while the byte is held, ends at the ceiling, and ignores another
+    collection's byte; a waiter whose probe falls between two syncs waits
+    for the second one; a waiter takes a writer byte let go during its
+    probes; without a sync the wait ends after the busy timeout and the
+    probes; two waiters' probes do not extend each other and leave nothing
+    held; a probe does not keep the holder from the byte.
+    `segments::container_medium::tests::sync_wait` runs a second writer
+    process held at a failpoint (action `hold`):
+    `a_writer_waits_for_a_writer_inside_a_slow_checkpoint`
+    (`after-checkpoint-flush`) and
+    `a_writer_waits_for_a_writer_inside_a_slow_log_sync`
+    (`before-log-sync`), held for five busy timeouts, where the put waits
+    and succeeds; `a_writer_whose_holder_dies_inside_a_sync_takes_the_writer_byte`,
+    where the holder is killed inside its log flush and the put succeeds;
+    `a_checkpoint_that_never_ends_still_ends_the_wait_with_ebusy`, which
+    fails after at least 12 busy timeouts (3.6 s); and
+    `a_writer_held_outside_a_sync_ends_the_wait_with_ebusy_after_its_probes`
+    (`after-log-sync`, which lies after the sync byte is let go), which
+    fails after the busy timeout and the probes but before the ceiling.
+    Both `EBUSY` texts name writer 0 and the time waited. Without the probes
+    and the log-flush mark, the two probe tests, the log-sync test and the
+    dead-holder test fail. The `vdbx_root` test keeps the default 5 s, and
+    a writer child that fails prints the last puts of every writer child,
+    with when each started and how long it took.
 
 **Filesystem requirements.** A `.vdbx` database needs only positional reads
 and writes, resizing the file, flushing the file, and exclusive create for the

@@ -5,7 +5,7 @@ use std::sync::{Arc, LazyLock};
 
 use byckr_format::{LogBodyCodec, LogRecord, PlainBody};
 
-use super::{CheckpointMark, LayoutId, RecordPosition, SlotRecord};
+use super::{LayoutId, RecordPosition, SlotRecord, SyncMark};
 use crate::{Durability, NativeRoot, NativeStorageError, NativeStorageErrorCode};
 
 /// Where one segment collection keeps its segments, generation slots and
@@ -241,11 +241,11 @@ pub(crate) trait SegmentMedium: Debug + Send + Sync {
     /// Flush the location log, if there is one.
     fn sync_location_log(&self) -> Result<(), NativeStorageError>;
 
-    /// Tell writers waiting for the collection that a checkpoint runs,
-    /// until the mark is dropped. A medium no other process writes has no
-    /// one to tell.
-    fn mark_checkpoint(&self) -> CheckpointMark {
-        CheckpointMark::none()
+    /// Tell writers waiting for the collection that its writer is inside a
+    /// disk sync, here a checkpoint, until the mark is dropped. A medium no
+    /// other process writes has no one to tell.
+    fn mark_sync(&self) -> SyncMark {
+        SyncMark::none()
     }
 
     /// Whether the medium keeps the collection's prefix index itself, as a
@@ -340,6 +340,13 @@ pub(crate) trait SegmentHandle: Debug + Send + Sync {
 
     /// Make a newly created segment's name durable, once its bytes are.
     fn sync_created(&self) -> Result<(), NativeStorageError>;
+
+    /// Tell writers waiting for the collection that its writer is inside a
+    /// disk sync, here of this segment, until the mark is dropped
+    /// ([`SegmentMedium::mark_sync`]).
+    fn mark_sync(&self) -> SyncMark {
+        SyncMark::none()
+    }
 }
 
 /// What changes whenever a schemas snapshot does

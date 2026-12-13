@@ -500,10 +500,17 @@ pub(crate) struct LogFlush {
 }
 
 impl LogFlush {
-    /// Flush the segment and, when it is new, its name. A new log segment
-    /// may sit in a new directory, so that directory's parent is flushed
-    /// too.
+    /// Flush the segment and, when it is new, its name, under the
+    /// collection's sync byte ([`SegmentHandle::mark_sync`]).
     pub(crate) fn run(&self, durability: Durability) -> Result<(), NativeStorageError> {
+        self.sync_marked(durability)?;
+        crate::write::failpoint("after-log-sync")
+    }
+
+    /// A new log segment may sit in a new directory, so that directory's
+    /// parent is flushed too.
+    fn sync_marked(&self, durability: Durability) -> Result<(), NativeStorageError> {
+        let _mark = self.handle.mark_sync();
         crate::write::failpoint("before-log-sync")?;
         self.handle.sync(durability)?;
         if self.created {
@@ -512,6 +519,6 @@ impl LogFlush {
                 sync_directory(parent)?;
             }
         }
-        crate::write::failpoint("after-log-sync")
+        Ok(())
     }
 }
