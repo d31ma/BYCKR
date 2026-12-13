@@ -30,7 +30,10 @@ export class KwyckrPin {
     static #verified(file) {
         KwyckrPin.#require(Boolean(file), 'is not on PATH')
         const version = execFileSync(file, ['--version'], { encoding: 'utf8' }).trim()
-        KwyckrPin.#require(version === KwyckrPin.PIN.version, `at ${file} reports version ${version}`)
+        KwyckrPin.#require(
+            version === KwyckrPin.PIN.version,
+            `at ${file} reports version ${version}`
+        )
         return file
     }
 

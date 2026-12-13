@@ -35,7 +35,11 @@ function onAnvil(image) {
 }
 
 test.skipIf(onWindows)('the default image on HANGAR is allowed', () => {
-    const result = place({ BYCKR_TEST_IMAGE: '', BYCKR_TEST_IMAGE_FOLDER: '', BYCKR_TEST_IMAGE_VOLUME: '' })
+    const result = place({
+        BYCKR_TEST_IMAGE: '',
+        BYCKR_TEST_IMAGE_FOLDER: '',
+        BYCKR_TEST_IMAGE_VOLUME: ''
+    })
     expect(result.status).toBe(0)
     expect(result.output).toContain('/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle')
 })

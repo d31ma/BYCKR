@@ -236,8 +236,15 @@ test('collect writes the same bytes as byckr with byckr.sha256', async () => {
     await PublishDevBuild.collect(staging, platform('windows-arm64'), commit)
     const folder = path.join(staging, 'windows-arm64')
     expect(await PublishDevBuild.sha256(path.join(folder, 'byckr.exe'))).toBe(expected)
-    expect(await readFile(path.join(folder, 'byckr.sha256'), 'utf8')).toBe(`${expected}  byckr.exe\n`)
-    expect((await readdir(folder)).sort()).toEqual(['byckr.exe', 'byckr.sha256', 'fylo.exe', 'fylo.sha256'])
+    expect(await readFile(path.join(folder, 'byckr.sha256'), 'utf8')).toBe(
+        `${expected}  byckr.exe\n`
+    )
+    expect((await readdir(folder)).sort()).toEqual([
+        'byckr.exe',
+        'byckr.sha256',
+        'fylo.exe',
+        'fylo.sha256'
+    ])
 })
 
 test('collect makes the published files read-only', async () => {

@@ -27,9 +27,7 @@ const binary = resolve(
     option('--binary') ??
         CargoArtifacts.path('release', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
 )
-const wasm = resolve(
-    option('--wasm') ?? CargoArtifacts.path('wasm32-wasip1/release/byckr.wasm')
-)
+const wasm = resolve(option('--wasm') ?? CargoArtifacts.path('wasm32-wasip1/release/byckr.wasm'))
 const output = resolve(
     option('--output') ?? CargoArtifacts.path('interchange/artifact-interchange.json')
 )
