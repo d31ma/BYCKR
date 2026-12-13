@@ -15,21 +15,33 @@
     "tac": {
         "origin": "https://fylo.del.ma",
         "names": {
-            "words": ["postgrest"]
+            "words": [
+                "postgrest"
+            ]
         },
         "application": {
             "id": "ma.del.fylo.website",
             "version": "26.45.7"
         },
-        "scripts": ["/shared/scripts/imports.js"],
-        "styles": ["/shared/assets/duvay/duvay.min.css", "/shared/assets/site.css"],
+        "scripts": [
+            "/shared/assets/duvay/duvay-wc-site.min.js",
+            "/shared/assets/duvay/duvay.min.js",
+            "/shared/scripts/imports.js"
+        ],
+        "styles": [
+            "/shared/styles/site.css",
+            "/shared/assets/site.css"
+        ],
         "styleSources": {
+            "/shared/styles/site.css": {
+                "kind": "foundation"
+            },
             "/shared/assets/duvay/duvay.min.css": {
                 "kind": "vendor",
-                "package": "@d31ma/duvay-css",
-                "version": "26.35.01-1",
+                "package": "duvay",
+                "version": "26.46.03",
                 "license": "MIT",
-                "sha256": "dd0b9a6841313bc3b4bf30da476dc1aa88821a58220d662b679f83873b92c768"
+                "sha256": "2d43cbdc11d6e47b6eb7e0f3800558fe5afc0b00c65459675867f683c6dcfc7d"
             },
             "/shared/assets/site.css": {
                 "kind": "foundation"
@@ -108,6 +120,20 @@
                 "/download": {
                     "title": "Download — BYCKR"
                 }
+            }
+        },
+        "scriptSources": {
+            "/shared/assets/duvay/duvay-wc-site.min.js": {
+                "package": "duvay",
+                "version": "26.46.03",
+                "license": "MIT",
+                "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
+            },
+            "/shared/assets/duvay/duvay.min.js": {
+                "package": "duvay",
+                "version": "26.46.03",
+                "license": "MIT",
+                "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
             }
         }
     }

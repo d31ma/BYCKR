@@ -34,7 +34,7 @@
                             "contentTypes": ["text/html"]
                         },
                         {
-                            "path": "/shared/assets/site.css",
+                            "path": "/shared/styles/site.css",
                             "contains": "--w-primary",
                             "contentTypes": ["text/css"]
                         },
@@ -71,7 +71,7 @@
                             "contentTypes": ["text/html"]
                         },
                         {
-                            "path": "/shared/assets/site.css",
+                            "path": "/shared/styles/site.css",
                             "contains": "--w-primary",
                             "contentTypes": ["text/css"]
                         },
@@ -110,7 +110,7 @@
                     "contentTypes": ["text/html"]
                 },
                 {
-                    "path": "/shared/assets/site.css",
+                    "path": "/shared/styles/site.css",
                     "contains": "--w-primary",
                     "contentTypes": ["text/css"]
                 },

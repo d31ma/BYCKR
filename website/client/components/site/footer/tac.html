@@ -93,6 +93,10 @@
             </div>
         </div>
 
+        <logic :if="page.path !== '/'">
+            <div class="footer-family"><site-family /></div>
+        </logic>
+
         <div class="footer-rule" role="separator"></div>
 
         <div class="footer-bottom">

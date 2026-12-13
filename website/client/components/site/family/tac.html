@@ -1,0 +1,22 @@
+<section class="site-family" aria-labelledby="site-family-title">
+  <h2 id="site-family-title" class="site-family__title">{data.family.title}</h2>
+  <p class="site-family__summary">{data.family.summary}</p>
+  <ul class="site-family__list">
+    <loop :for="tool of data.family.tools">
+      <li>
+        <logic :if="tool.id === data.site.id">
+          <span class="w-card w-card--variant-outlined w-card--rounded-lg site-family__tool" aria-current="true">
+            <b>{tool.name} (this site)</b>
+            <span>{tool.summary}</span>
+          </span>
+        </logic>
+        <logic :if="tool.id !== data.site.id">
+          <a class="w-card w-card--link w-card--rounded-lg site-family__tool" :href="tool.href">
+            <b>{tool.name}</b>
+            <span>{tool.summary}</span>
+          </a>
+        </logic>
+      </li>
+    </loop>
+  </ul>
+</section>

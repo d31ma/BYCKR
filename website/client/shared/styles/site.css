@@ -1,0 +1,133 @@
+@layer duvay, theme, base, components, brand, utilities;
+@import "../assets/duvay/duvay.min.css" layer(duvay);
+@import "./tailwind-properties.css";
+
+@layer brand {
+:root {
+--site-gradient: linear-gradient(120deg, var(--site-from), var(--site-to));
+  --site-line: color-mix(in srgb, var(--site-from) 18%, transparent);
+  --site-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --site-night: #07090d;
+  --page-background: var(--site-night);
+
+  --step-xs: clamp(.75rem, .72rem + .12vw, .8125rem);
+  --step-sm: clamp(.8125rem, .76rem + .15vw, .875rem);
+  --step-nav: .9375rem;
+  --step-base: 1rem;
+  --step-md: 1.0625rem;
+  --step-lg: clamp(1.0625rem, .95rem + .35vw, 1.25rem);
+  --step-xl: clamp(1.25rem, 1rem + .8vw, 1.5rem);
+  --step-2xl: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
+  --step-3xl: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  --step-hero: clamp(2.5rem, 7.5vw, 3.5rem);
+  --inline-code-size: max(.75rem, .85em);
+  --body-line-height: 1.7;
+  --text-measure: 68ch;
+
+  --gutter: clamp(1rem, .62rem + 1.9vw, 2.5rem);
+  --section-space: clamp(2.75rem, 1.4rem + 6.6vw, 7rem);
+}
+
+:root[w-theme="light"],
+:root[w-theme="auto"] {
+--site-from: #0891b2;
+  --site-to: #0d9488;
+  --w-primary: #0e7490;
+  --w-text-very-subtle: #5f6b70;
+  --w-border: color-mix(in srgb, #0e7490 20%, transparent);
+  --w-divider: color-mix(in srgb, #0e7490 14%, transparent);
+}
+
+:root[w-theme="dark"] {
+--site-from: #22d3ee;
+  --site-to: #2dd4bf;
+  --w-surface: var(--site-night);
+  --w-surface-container-low: #0a0e13;
+  --w-surface-container: #0d121a;
+  --w-surface-container-high: #10161f;
+  --w-sidebar: #0a0e13;
+  --w-toolbar: #0a0e13;
+  --w-app-bar-frosted: #07090de6;
+  --w-primary: #22d3ee;
+  --w-on-primary: #04222a;
+  --w-primary-container: #22d3ee26;
+  --w-on-primary-container: #d6f7ff;
+  --w-selected: #22d3ee26;
+  --w-selected-text: #67e8f9;
+  --w-text: #e6edf3;
+  --w-text-subtle: #9fb3c0;
+  --w-text-very-subtle: #6f8494;
+  --w-border: var(--site-line);
+  --w-divider: var(--site-line);
+  --w-hover: #22d3ee14;
+}
+
+@media (prefers-color-scheme: dark) {
+:root[w-theme="auto"] {
+--site-from: #22d3ee;
+  --site-to: #2dd4bf;
+  --w-surface: var(--site-night);
+  --w-surface-container-low: #0a0e13;
+  --w-surface-container: #0d121a;
+  --w-surface-container-high: #10161f;
+  --w-sidebar: #0a0e13;
+  --w-toolbar: #0a0e13;
+  --w-app-bar-frosted: #07090de6;
+  --w-primary: #22d3ee;
+  --w-on-primary: #04222a;
+  --w-primary-container: #22d3ee26;
+  --w-on-primary-container: #d6f7ff;
+  --w-selected: #22d3ee26;
+  --w-selected-text: #67e8f9;
+  --w-text: #e6edf3;
+  --w-text-subtle: #9fb3c0;
+  --w-text-very-subtle: #6f8494;
+  --w-border: var(--site-line);
+  --w-divider: var(--site-line);
+  --w-hover: #22d3ee14;
+}
+}
+
+:root[w-theme="dark"],
+:root[w-theme="light"],
+:root[w-theme="auto"] {
+--page-background: var(--w-surface);
+}
+
+:root[w-theme="light"] {
+--theme-icon: "\2600\FE0E";
+  --theme-name: "Theme: light";
+}
+
+:root[w-theme="dark"] {
+--theme-icon: "\263E\FE0E";
+  --theme-name: "Theme: dark";
+}
+
+:root[w-theme="auto"] {
+--theme-icon: "\25D0\FE0E";
+  --theme-name: "Theme: auto";
+}
+
+body {
+background: var(--page-background);
+  color: var(--w-text);
+  font-family: var(--w-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: var(--step-base);
+  line-height: var(--body-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-contrast: more) {
+:root {
+--site-line: color-mix(in srgb, var(--site-from) 55%, transparent);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+* {
+animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+}
+}
+}

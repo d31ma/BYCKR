@@ -1,8 +1,4 @@
 :root {
-    --w-primary: #f89b4b;
-    --w-on-primary: #1c1206;
-    --w-primary-container: rgba(248, 155, 75, 0.16);
-    --w-on-primary-container: #f89b4b;
     /* DuVay 26.27+ ships square corners by default — FYLO uses soft radii. */
     --w-radius-sm: 6px;
     --w-radius: 10px;
@@ -14,19 +10,7 @@
     --fylo-key-value: #7ab0ff;
 }
 
-html[w-theme='dark'] {
-    --w-surface: #0b0a08;
-    --w-surface-container-low: #14110c;
-    --w-surface-container-high: #1c1811;
-    --w-border: rgba(248, 155, 75, 0.14);
-    --w-divider: rgba(255, 255, 255, 0.08);
-}
-
 html[w-theme='light'] {
-    --w-primary: #b35a0a;
-    --w-on-primary: #ffffff;
-    --w-primary-container: rgba(248, 155, 75, 0.18);
-    --w-on-primary-container: #8a4304;
     --fylo-stat-top: #e07b1a;
     --fylo-key-kind: #1f7a53;
     --fylo-key-value: #1f5aa8;

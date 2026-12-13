@@ -1,0 +1,31 @@
+{
+  "company": "Vyckr",
+  "title": "One family of tools from Vyckr",
+  "summary": "Each tool works alone. Together they make a whole app in one project.",
+  "tools": [
+    {
+      "id": "kwyckr",
+      "name": "KWYCKR",
+      "summary": "Frontend: pages in the browser and as apps",
+      "href": "https://kw.yckr.dev"
+    },
+    {
+      "id": "kyckr",
+      "name": "KYCKR",
+      "summary": "Backend: REST controllers in many languages",
+      "href": "https://k.yckr.dev"
+    },
+    {
+      "id": "byckr",
+      "name": "BYCKR",
+      "summary": "Storage for your app data",
+      "href": "https://b.yckr.dev"
+    },
+    {
+      "id": "yckr",
+      "name": "YCKR",
+      "summary": "The launcher: one yckr command for all tools",
+      "href": "https://github.com/d31ma/YCKR"
+    }
+  ]
+}

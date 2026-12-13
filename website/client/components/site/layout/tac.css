@@ -1,0 +1,83 @@
+@layer brand {
+[data-site] {
+display: contents;
+  --site-gradient: linear-gradient(120deg, var(--site-from), var(--site-to));
+  --site-line: color-mix(in srgb, var(--site-from) 18%, transparent);
+}
+
+[data-site="kwyckr"] {
+--w-border: light-dark(color-mix(in srgb, #0e7490 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #0e7490 14%, transparent), var(--site-line));
+}
+
+[data-site="kyckr"] {
+--site-from: light-dark(#b45309, #fbbf24);
+  --site-to: light-dark(#c2410c, #fb923c);
+  --w-primary: light-dark(#b45309, #fbbf24);
+  --w-on-primary: light-dark(#ffffff, #2a1602);
+  --w-primary-container: light-dark(#b4530926, #fbbf2426);
+  --w-on-primary-container: light-dark(#431407, #fff3d6);
+  --w-selected: light-dark(#b4530926, #fbbf2426);
+  --w-selected-text: light-dark(#9a3412, #fcd34d);
+  --w-hover: light-dark(#b4530914, #fbbf2414);
+  --w-border: light-dark(color-mix(in srgb, #b45309 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #b45309 14%, transparent), var(--site-line));
+}
+
+[data-site="byckr"] {
+--site-from: light-dark(#7c3aed, #a78bfa);
+  --site-to: light-dark(#a21caf, #e879f9);
+  --w-primary: light-dark(#6d28d9, #c4b5fd);
+  --w-on-primary: light-dark(#ffffff, #1e1035);
+  --w-primary-container: light-dark(#6d28d926, #c4b5fd26);
+  --w-on-primary-container: light-dark(#2e1065, #ede9fe);
+  --w-selected: light-dark(#6d28d926, #c4b5fd26);
+  --w-selected-text: light-dark(#5b21b6, #ddd6fe);
+  --w-hover: light-dark(#6d28d914, #c4b5fd14);
+  --w-border: light-dark(color-mix(in srgb, #6d28d9 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #6d28d9 14%, transparent), var(--site-line));
+}
+
+@media (prefers-contrast: more) {
+[data-site] {
+--site-line: color-mix(in srgb, var(--site-from) 55%, transparent);
+}
+}
+
+.w-btn {
+font-size: var(--step-sm);
+  line-height: 1.5;
+}
+
+[id] {
+scroll-margin-top: 5rem;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 50;
+  min-height: 44px;
+  padding-inline: 1rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (pointer: coarse) {
+.w-btn,
+  w-btn > .w-btn,
+  nav a,
+  footer a {
+min-height: 44px;
+}
+}
+}
+
+/* @tachyon-generated-tailwind:start */
+/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer utilities;
+/* @tachyon-generated-tailwind:end */

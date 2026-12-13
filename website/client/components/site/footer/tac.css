@@ -3,7 +3,7 @@
 }
 
 ::selection {
-    background: rgba(248, 155, 75, 0.3);
+    background: color-mix(in srgb, var(--w-primary) 30%, transparent);
     color: var(--w-text);
 }
 
@@ -15,7 +15,7 @@
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(248, 155, 75, 0.3) transparent;
+    scrollbar-color: color-mix(in srgb, var(--w-primary) 30%, transparent) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -26,12 +26,12 @@
 ::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 999px;
-    background: rgba(248, 155, 75, 0.28);
+    background: color-mix(in srgb, var(--w-primary) 28%, transparent);
     background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(248, 155, 75, 0.5);
+    background: color-mix(in srgb, var(--w-primary) 50%, transparent);
     background-clip: content-box;
 }
 
@@ -144,4 +144,8 @@
         min-width: 44px;
         min-height: 44px;
     }
+}
+
+.footer-family {
+    margin-block: 2rem;
 }

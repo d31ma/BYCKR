@@ -1,0 +1,61 @@
+{
+  "version": "26.46.03",
+  "license_source": "https://raw.githubusercontent.com/d31ma/DUVAY/0379e23ddafccd1b288b72803266d4c4d65f923f/LICENSE",
+  "license_sha256": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
+  "assets": {
+    "/shared/assets/duvay/duvay-wc-site.min.js": {
+      "package": "duvay",
+      "version": "26.46.03",
+      "license": "MIT",
+      "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
+    },
+    "/shared/assets/duvay/duvay.min.css": {
+      "package": "duvay",
+      "version": "26.46.03",
+      "license": "MIT",
+      "sha256": "2d43cbdc11d6e47b6eb7e0f3800558fe5afc0b00c65459675867f683c6dcfc7d"
+    },
+    "/shared/assets/duvay/duvay.min.js": {
+      "package": "duvay",
+      "version": "26.46.03",
+      "license": "MIT",
+      "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
+    }
+  },
+  "build": {
+    "commit": "0379e23ddafccd1b288b72803266d4c4d65f923f",
+    "bundler": "bun 1.4.3",
+    "flags": [
+      "--target=browser",
+      "--format=esm",
+      "--minify"
+    ],
+    "modules": [
+      "src/components/base.js",
+      "src/components/duvay-motion.js",
+      "src/icons.js",
+      "src/components/btn.js",
+      "src/components/container.js",
+      "src/components/app-bar.js",
+      "src/components/divider.js",
+      "src/components/expansion-panel.js",
+      "src/components/expansion-panels.js"
+    ],
+    "inputs": {
+      "src/components/app-bar.js": "3b19aa6253738234f4b216308b605bcca2271b5c78e3419d669557cb2dc06353",
+      "src/components/base.js": "bbb766ce6691dd0e070fdd2a6a4c5b135f6af20c9c7896ce214917a294c4c7ae",
+      "src/components/btn.js": "6820613c553a4b980f025479471d37804040a9567866d97a434d43e9ca4239e2",
+      "src/components/container.js": "2d180dc78561a2ca27ca3b97ca078bf141cba98e29fd529cd6bf9cc634cb7956",
+      "src/components/divider.js": "5ba0f1696b9c187c93f9a27c65763800a3ac791452322ef9a0dc67677e3db1c4",
+      "src/components/duvay-motion.js": "0bb423af2a03dff92cebf17419382bc6474f248b6d4599ff5787e1ce357e7fe5",
+      "src/components/expansion-panel.js": "c0e7a72b7e58006ab012811db7cc475e2dabb5159f43b6c4bfb122a6942e22fa",
+      "src/components/expansion-panels.js": "72bf65127add10933083bc9a8af87e4fa3f4800da3cd22e6bb294bad07c785a9",
+      "src/components/listener-ledger.js": "d6d438bd562824963959048a768ab23da7487a2608c0d609c5f8c4869c0e1eb7",
+      "src/components/render-patch.js": "2cb2e5cd88a3c22a53d8c1fa434d7a03bf687a25edae57235a38ee72c6f4ac37",
+      "src/components/render-state.js": "8a8c7dc4b252717bf629832630ed4b0ca18d6b621d217f1166265488bb6c890f",
+      "src/components/utils.js": "00ffd3f9a778a84d86340d3160bd9b315ef6eed076921f78f19a6313303d5563",
+      "src/icons.js": "8363441825a8215b9294daac8c76f5b1e45f3a9b6aafaeeb79d863727e6f398e"
+    },
+    "output": "shared/assets/duvay/duvay-wc-site.min.js"
+  }
+}

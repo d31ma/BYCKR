@@ -10,21 +10,24 @@ const { default: LanguageService } =
     await import('../../website/client/services/LanguageService.js')
 
 describe('website DuVay dependency', () => {
-    test('vendors the checksum-pinned latest release stylesheet', async () => {
+    test('vendors DuVay from a pinned develop commit with checksums', async () => {
         const vendorRoot = path.join(root, 'website/client/shared/assets/duvay')
-        const provenance = await Bun.file(path.join(vendorRoot, 'provenance.json')).json()
-        const stylesheet = await Bun.file(path.join(vendorRoot, provenance.artifact)).arrayBuffer()
-        const checksum = createHash('sha256').update(new Uint8Array(stylesheet)).digest('hex')
+        const provenance = await Bun.file(path.join(vendorRoot, 'PROVENANCE.json')).json()
+        const manifest = await Bun.file(path.join(root, 'website/client/manifest.json')).json()
+        const sources = { ...manifest.tac.styleSources, ...manifest.tac.scriptSources }
 
-        expect(provenance).toEqual({
-            name: '@d31ma/duvay-css',
-            version: '26.35.01-1',
-            artifact: 'duvay.min.css',
-            sha256: 'dd0b9a6841313bc3b4bf30da476dc1aa88821a58220d662b679f83873b92c768',
-            source: 'https://github.com/d31ma/DUVAY/releases/tag/v26.35.01-1',
-            license: 'MIT'
-        })
-        expect(checksum).toBe(provenance.sha256)
+        expect(provenance.build.commit).toBe('0379e23ddafccd1b288b72803266d4c4d65f923f')
+        expect(Object.keys(provenance.assets).sort()).toEqual([
+            '/shared/assets/duvay/duvay-wc-site.min.js',
+            '/shared/assets/duvay/duvay.min.css',
+            '/shared/assets/duvay/duvay.min.js'
+        ])
+        for (const [asset, pin] of Object.entries(provenance.assets)) {
+            const bytes = await Bun.file(path.join(root, 'website/client', asset)).arrayBuffer()
+            const checksum = createHash('sha256').update(new Uint8Array(bytes)).digest('hex')
+            expect(checksum).toBe(pin.sha256)
+            expect(sources[asset].sha256).toBe(pin.sha256)
+        }
     })
 })
 
@@ -252,18 +255,26 @@ describe('website DuVay-derived structure', () => {
         expect(await Bun.file(path.join(root, 'website/client/pages/tac.html')).text()).toBe(
             '<page-home />\n'
         )
-        const [home, header, hero, features, layout, sidebar, toc, download] = await Promise.all([
-            Bun.file(path.join(root, 'website/client/components/page/home/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/site/header/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/home/hero/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/features/grid/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/doc/layout/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/doc/sidebar/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/components/doc/toc/tac.html')).text(),
-            Bun.file(path.join(root, 'website/client/pages/download/tac.html')).text()
-        ])
+        const [page, home, header, hero, features, layout, sidebar, toc, download, siteLayout] =
+            await Promise.all([
+                Bun.file(path.join(root, 'website/client/components/page/home/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/home/main/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/site/header/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/home/hero/tac.html')).text(),
+                Bun.file(
+                    path.join(root, 'website/client/components/features/grid/tac.html')
+                ).text(),
+                Bun.file(path.join(root, 'website/client/components/doc/layout/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/doc/sidebar/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/doc/toc/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/pages/download/tac.html')).text(),
+                Bun.file(path.join(root, 'website/client/components/site/layout/tac.html')).text()
+            ])
 
-        expect(home).toContain('<site-header />')
+        expect(page).toContain('<site-layout>')
+        expect(page).toContain('<home-main />')
+        expect(siteLayout).toContain('<site-header />')
+        expect(siteLayout).toContain('<site-footer />')
         expect(header).toContain('src="/shared/assets/fylo-mark.svg"')
         expect(header).not.toContain('aria-hidden="true">F</span>')
         expect(home).toContain('<home-hero hydrate="load" />')
@@ -279,16 +290,15 @@ describe('website DuVay-derived structure', () => {
         }
         expect(hero).toContain('Filesystem-first document store')
         expect(home).toContain('<home-quickstart />')
-        expect(home).toContain('<site-footer />')
+        expect(home).toContain('<site-family />')
         expect(hero).toContain('Query the files you already own.')
         expect(features.match(/class="feature-card"/g)).toHaveLength(6)
-        expect(layout).toContain('<site-header />')
         expect(layout).toContain('<doc-sidebar />')
-        expect(layout).toContain('<main class="doc-main doc-page">')
+        expect(layout).toContain('<div class="doc-main doc-page">')
         expect(layout).toContain('<doc-toc />')
         expect(sidebar).toContain('aria-label="Documentation"')
         expect(toc).toContain('<loop :for="heading of outline.headings">')
-        expect(download).toContain('<site-header />')
+        expect(download).toContain('<site-layout>')
     })
 
     test('wraps every documentation route in the shared layout', async () => {
@@ -304,7 +314,7 @@ describe('website DuVay-derived structure', () => {
             const source = await Bun.file(
                 path.join(root, 'website/client/components/page', component, 'tac.html')
             ).text()
-            expect(source).toContain('<doc-layout>')
+            expect(source).toContain('<site-layout>\n<doc-layout>')
             expect(source).toContain('</doc-layout>')
             expect(source).not.toContain('<div class="doc-shell">')
         }
@@ -313,13 +323,7 @@ describe('website DuVay-derived structure', () => {
     test('links the shared styles from the manifest into every page', async () => {
         const manifest = await Bun.file(path.join(root, 'website/client/manifest.json')).json()
 
-        expect(manifest.tac.styles).toEqual([
-            '/shared/assets/duvay/duvay.min.css',
-            '/shared/assets/site.css'
-        ])
-        expect(manifest.tac.styleSources['/shared/assets/duvay/duvay.min.css'].sha256).toBe(
-            'dd0b9a6841313bc3b4bf30da476dc1aa88821a58220d662b679f83873b92c768'
-        )
+        expect(manifest.tac.styles).toEqual(['/shared/styles/site.css', '/shared/assets/site.css'])
         expect(await Bun.file(path.join(root, 'website/tac.config.js')).exists()).toBe(false)
     })
 })
