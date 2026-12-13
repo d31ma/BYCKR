@@ -196,9 +196,9 @@ const SCAFFOLD = {
     },
     go: {
         open: [
-            'import fylo "yourapp/byckr"',
+            'import byckr "yourapp/byckr"',
             '',
-            'db, _ := fylo.OpenByckr("/Volumes/Data/byckr")',
+            'db, _ := byckr.OpenByckr("/Volumes/Data/byckr")',
             'defer db.Close()'
         ],
         indent: '',
@@ -279,9 +279,9 @@ $db = new Byckr(
     '/opt/byckr/bin/byckr',
     './config/application.json'
 );`,
-    go: `import fylo "yourapp/byckr"
+    go: `import byckr "yourapp/byckr"
 
-db, err := fylo.OpenWithOptions("/Volumes/Data/byckr", fylo.Options{
+db, err := byckr.OpenWithOptions("/Volumes/Data/byckr", byckr.Options{
     Binary: "/opt/byckr/bin/byckr",
     Config: "./config/application.json",
 })
