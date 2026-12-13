@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/storage/v2/namespace-lease.schema.json",
+    "$id": "https://b.yckr.dev/api/storage/v2/namespace-lease.schema.json",
     "title": "FYLO namespace lease record (DRAFT, ADR 0033 section 4; written by the root lease since L1-3)",
     "description": "Describes <drive>/<app>/.<namespace>.fylo-root-owner.lock.json. Written by temporary file and rename. The owner owns the namespace while it holds the kernel lock on .<namespace>.fylo-root-owner.lock AND this record names its ownerId and generation.",
     "type": "object",

@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/storage/v2/namespace.schema.json",
+    "$id": "https://b.yckr.dev/api/storage/v2/namespace.schema.json",
     "title": "FYLO namespace marker (DRAFT, ADR 0033 section 3, not yet built)",
     "description": "Describes <drive>/<app>/<namespace>/.fylo/namespace.json, written by createNamespace under <app>/.fylo/namespaces.lock.",
     "type": "object",

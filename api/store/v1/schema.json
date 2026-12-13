@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/store/v1/schema.json",
+    "$id": "https://b.yckr.dev/api/store/v1/schema.json",
     "title": "FYLO Store contract v1 (frozen, ADR 0035)",
     "$defs": {
         "scalar": {

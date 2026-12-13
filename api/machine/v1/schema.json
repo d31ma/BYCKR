@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/machine/v1/schema.json",
+    "$id": "https://b.yckr.dev/api/machine/v1/schema.json",
     "title": "FYLO machine protocol v1",
     "$defs": {
         "request": {

@@ -134,7 +134,7 @@ var RESERVED_NAMES = new Set([
 
 class CollectionNotFoundError extends Error {
   collection;
-  code = "FYLO_COLLECTION_NOT_FOUND";
+  code = "BYCKR_COLLECTION_NOT_FOUND";
   status = 404;
   constructor(collection) {
     super(`Collection not found: ${collection}`);

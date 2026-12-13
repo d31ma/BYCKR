@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/storage/v2/collection-descriptor.schema.json",
+    "$id": "https://b.yckr.dev/api/storage/v2/collection-descriptor.schema.json",
     "title": "FYLO collection descriptor in a namespace catalog (DRAFT, ADR 0033, not yet built)",
     "description": "Describes <drive>/<app>/<namespace>/.fylo/catalog/<collection>.json. One file per collection, so creating one collection never rewrites another's descriptor.",
     "type": "object",

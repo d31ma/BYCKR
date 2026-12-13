@@ -18,8 +18,8 @@ const RESERVED_NAMES = new Set([
 export class CollectionNotFoundError extends Error {
     /** @type {string} */
     collection
-    /** @type {'FYLO_COLLECTION_NOT_FOUND'} */
-    code = 'FYLO_COLLECTION_NOT_FOUND'
+    /** @type {'BYCKR_COLLECTION_NOT_FOUND'} */
+    code = 'BYCKR_COLLECTION_NOT_FOUND'
     /** @type {number} */
     status = 404
 

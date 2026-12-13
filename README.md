@@ -1625,7 +1625,7 @@ text.
 | `EUNKNOWN`                                                             | An engine failure without a more specific classification                                                          | Treat conservatively; inspect `error.message` diagnostically               |
 
 Storage-level failures may carry additional stable codes (for example
-`FYLO_COLLECTION_NOT_FOUND`); those retain their meaning across releases under
+`BYCKR_COLLECTION_NOT_FOUND`); those retain their meaning across releases under
 the same additive policy.
 
 #### Document model: no arrays of objects

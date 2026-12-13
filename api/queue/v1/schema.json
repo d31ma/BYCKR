@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/queue/v1/schema.json",
+    "$id": "https://b.yckr.dev/api/queue/v1/schema.json",
     "title": "FYLO embedded queue storage records v1",
     "oneOf": [
         { "$ref": "#/$defs/manifest" },

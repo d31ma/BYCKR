@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://fylo.del.ma/api/storage/v1/generation.schema.json",
+    "$id": "https://b.yckr.dev/api/storage/v1/generation.schema.json",
     "title": "FYLO collection generation state v1",
     "oneOf": [
         {

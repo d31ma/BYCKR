@@ -10,7 +10,7 @@ export class BrowserProtocolError {
             return new Error('Unknown browser protocol error')
         }
         const record = /** @type {Record<string, unknown>} */ (error)
-        if (record.code === 'FYLO_COLLECTION_NOT_FOUND') {
+        if (record.code === 'BYCKR_COLLECTION_NOT_FOUND') {
             return BrowserProtocolError.collectionNotFound(record)
         }
         return BrowserProtocolError.failure(record)

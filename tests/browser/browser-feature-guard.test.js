@@ -165,7 +165,7 @@ describe('browser client errors', () => {
         const reading = byckr.collection('ghosts').latest('4WNMX8R4TRG')
 
         await expect(reading).rejects.toMatchObject({
-            code: 'FYLO_COLLECTION_NOT_FOUND',
+            code: 'BYCKR_COLLECTION_NOT_FOUND',
             message: 'Collection not found: ghosts'
         })
     })
