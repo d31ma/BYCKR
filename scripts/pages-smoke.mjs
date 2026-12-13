@@ -12,7 +12,7 @@ async function verifyAssetSet(root, label, fetcher) {
     const expected = new Map()
     for (const line of (await checksumResponse.text()).trim().split('\n')) {
         const match = line.match(
-            /^([a-f0-9]{64})  (fylo\.js|fylo-web\.mjs|shared\.js|dedicated\.js|fylo-index\.wasm)$/
+            /^([a-f0-9]{64})  (byckr\.js|byckr-web\.mjs|shared\.js|dedicated\.js|byckr-index\.wasm)$/
         )
         if (!match) throw new Error(`Invalid ${label} SHA256SUMS entry: ${line}`)
         expected.set(match[2], match[1])

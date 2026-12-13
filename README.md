@@ -120,10 +120,10 @@ The same engine ships three ways. They share the source, the on-disk format,
 and the NDJSON machine protocol, and differ only where a platform cannot supply
 something — the handshake capabilities report which.
 
-| Artifact            | Target                   | Storage                         | Driven by                         |
-| ------------------- | ------------------------ | ------------------------------- | --------------------------------- |
-| `byckr`             | native                   | `std::fs`                       | a spawned process                 |
-| `fylo.wasm`         | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
+| Artifact             | Target                   | Storage                         | Driven by                         |
+| -------------------- | ------------------------ | ------------------------------- | --------------------------------- |
+| `byckr`              | native                   | `std::fs`                       | a spawned process                 |
+| `fylo.wasm`          | `wasm32-wasip1`          | `std::fs` over WASI preopens    | any WASI runtime                  |
 | `byckr-browser.wasm` | `wasm32-unknown-unknown` | a host table the embedder fills | a browser Worker, or any embedder |
 
 `byckr` and `fylo.wasm` are **interchangeable**: a shim spawns either, writes

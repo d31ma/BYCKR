@@ -886,7 +886,7 @@ function accessPaths(query) {
   return access.length > 0 ? access : [{ kind: "document-scan" }];
 }
 
-class FyloQueryPlanner {
+class ByckrQueryPlanner {
   prepare(input) {
     if (typeof input !== "string" || input.trim().length === 0) {
       throw new Error("SQL statement must be a non-empty string");
@@ -1229,13 +1229,13 @@ class BrowserDocuments {
   assertJsonDocumentText(text) {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new Error("FYLO document body must be a JSON object");
+      throw new Error("BYCKR document body must be a JSON object");
     }
   }
   parseJsonDocumentText(text) {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new Error("FYLO document body must be a JSON object");
+      throw new Error("BYCKR document body must be a JSON object");
     }
     return raw;
   }
@@ -3099,18 +3099,18 @@ class BrowserFeatureGuard {
   static #rejectOtherKind(kind) {
     if (kind === undefined || kind === BrowserFeatureGuard.DOCUMENT_KIND)
       return;
-    throw BrowserFeatureGuard.#unsupported(`The FYLO browser engine stores document collections only; kind "${String(kind)}" (file buckets) needs the native engine`);
+    throw BrowserFeatureGuard.#unsupported(`The BYCKR browser engine stores document collections only; kind "${String(kind)}" (file buckets) needs the native engine`);
   }
   static #rejectSchema(record) {
     if (!Object.hasOwn(record, "schema"))
       return;
-    throw BrowserFeatureGuard.#unsupported("The FYLO browser engine does not support collection schemas; use the native engine for schema validation");
+    throw BrowserFeatureGuard.#unsupported("The BYCKR browser engine does not support collection schemas; use the native engine for schema validation");
   }
   static #rejectEncryption(record) {
     const requested = BrowserFeatureGuard.ENCRYPTION_OPTIONS.filter((name) => Object.hasOwn(record, name));
     if (requested.length === 0)
       return;
-    throw BrowserFeatureGuard.#unsupported(`The FYLO browser engine does not support encryption (${requested.join(", ")}); nothing was stored`);
+    throw BrowserFeatureGuard.#unsupported(`The BYCKR browser engine does not support encryption (${requested.join(", ")}); nothing was stored`);
   }
   static #rejectBinaryItems(items) {
     for (const item of items)
@@ -3123,7 +3123,7 @@ class BrowserFeatureGuard {
   static #rejectBinary(value) {
     if (!BrowserFeatureGuard.#isBinary(value))
       return;
-    throw BrowserFeatureGuard.#unsupported("The FYLO browser engine does not store Blob, File, or URL values; document collections take plain objects");
+    throw BrowserFeatureGuard.#unsupported("The BYCKR browser engine does not store Blob, File, or URL values; document collections take plain objects");
   }
   static #isBinary(value) {
     if (typeof Blob !== "undefined" && value instanceof Blob)
@@ -3247,7 +3247,7 @@ function explicitDocumentEntry(value) {
 
 class BrowserCore {
   static MAX_WORD_FIELDS = 16;
-  planner = new FyloQueryPlanner;
+  planner = new ByckrQueryPlanner;
   constructor(options) {
     this.fs = options.fs;
     this.root = options.root ?? "/";
@@ -4040,21 +4040,21 @@ function isRecord(value) {
 function requireString(request, field) {
   const value = request[field];
   if (typeof value !== "string" || value.trim().length === 0) {
-    throw new Error(`FYLO browser request field "${String(field)}" must be a non-empty string`);
+    throw new Error(`BYCKR browser request field "${String(field)}" must be a non-empty string`);
   }
   return value;
 }
 function requireObject(request, field) {
   const value = request[field];
   if (!isRecord(value)) {
-    throw new Error(`FYLO browser request field "${String(field)}" must be an object`);
+    throw new Error(`BYCKR browser request field "${String(field)}" must be an object`);
   }
   return value;
 }
 function requireObjectArray(request, field) {
   const value = request[field];
   if (!Array.isArray(value) || value.some((item) => !isRecord(item))) {
-    throw new Error(`FYLO browser request field "${String(field)}" must be an array of objects`);
+    throw new Error(`BYCKR browser request field "${String(field)}" must be an array of objects`);
   }
   return value;
 }
@@ -4132,10 +4132,10 @@ var BROWSER_OPERATIONS = {
 };
 async function executeBrowserOperation(fylo, request) {
   if (!isBrowserRequest(request))
-    throw new Error("FYLO browser request body must be an object");
+    throw new Error("BYCKR browser request body must be an object");
   const operation = BROWSER_OPERATIONS[request.op];
   if (!operation)
-    throw new Error(`Unsupported FYLO browser operation: ${request.op}`);
+    throw new Error(`Unsupported BYCKR browser operation: ${request.op}`);
   return await operation(fylo, request);
 }
 async function runBrowserRequest(fylo, request) {
@@ -4744,15 +4744,15 @@ class WasmIndexScannerFactory {
         try {
           response = await fetch(this.url);
         } catch (cause) {
-          throw new ByckrWasmError("EWASM_FETCH", `Unable to fetch FYLO Wasm index scanner from ${this.url.href}`, { cause });
+          throw new ByckrWasmError("EWASM_FETCH", `Unable to fetch BYCKR Wasm index scanner from ${this.url.href}`, { cause });
         }
         if (!response.ok) {
-          throw new ByckrWasmError("EWASM_FETCH", `Unable to load FYLO Wasm index scanner: HTTP ${response.status}`);
+          throw new ByckrWasmError("EWASM_FETCH", `Unable to load BYCKR Wasm index scanner: HTTP ${response.status}`);
         }
         try {
           return await WebAssembly.compile(await response.arrayBuffer());
         } catch (cause) {
-          throw new ByckrWasmError("EWASM_COMPILE", "Unable to compile FYLO Wasm index scanner", { cause });
+          throw new ByckrWasmError("EWASM_COMPILE", "Unable to compile BYCKR Wasm index scanner", { cause });
         }
       })();
       MODULE_CACHE.set(key, pending);
@@ -4768,7 +4768,7 @@ class WasmIndexScannerFactory {
     } catch (cause) {
       if (cause instanceof ByckrWasmError)
         throw cause;
-      throw new ByckrWasmError("EWASM_INSTANTIATE", "Unable to instantiate FYLO Wasm index scanner", { cause });
+      throw new ByckrWasmError("EWASM_INSTANTIATE", "Unable to instantiate BYCKR Wasm index scanner", { cause });
     }
   }
 }
@@ -4777,7 +4777,7 @@ class WasmIndexScanner {
   constructor(instance) {
     const exports = instance.exports;
     if (!(exports.memory instanceof WebAssembly.Memory)) {
-      throw new ByckrWasmError("EWASM_ABI", "FYLO Wasm index scanner did not export memory");
+      throw new ByckrWasmError("EWASM_ABI", "BYCKR Wasm index scanner did not export memory");
     }
     for (const name of [
       "abi_version",
@@ -4787,12 +4787,12 @@ class WasmIndexScanner {
       "scan_queries"
     ]) {
       if (typeof exports[name] !== "function") {
-        throw new ByckrWasmError("EWASM_ABI", `FYLO Wasm index scanner did not export ${name}`);
+        throw new ByckrWasmError("EWASM_ABI", `BYCKR Wasm index scanner did not export ${name}`);
       }
     }
     const actualVersion = exports.abi_version();
     if (actualVersion !== WASM_ABI_VERSION) {
-      throw new ByckrWasmError("EWASM_ABI", `Unsupported FYLO Wasm index ABI ${actualVersion}; expected ${WASM_ABI_VERSION}`);
+      throw new ByckrWasmError("EWASM_ABI", `Unsupported BYCKR Wasm index ABI ${actualVersion}; expected ${WASM_ABI_VERSION}`);
     }
     this.memory = exports.memory;
     this.allocate = exports.allocate;
@@ -4805,7 +4805,7 @@ class WasmIndexScanner {
   loadSnapshot(snapshot) {
     const bytes = snapshot instanceof Uint8Array ? snapshot : new Uint8Array(snapshot);
     if (bytes.byteLength > MAX_SNAPSHOT_BYTES) {
-      throw new ByckrWasmError("EWASM_SNAPSHOT", `FYLO Wasm snapshot exceeds ${MAX_SNAPSHOT_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_SNAPSHOT", `BYCKR Wasm snapshot exceeds ${MAX_SNAPSHOT_BYTES} bytes`);
     }
     const pointer = this.allocateRegion(bytes.byteLength, "snapshot");
     try {
@@ -4813,11 +4813,11 @@ class WasmIndexScanner {
         try {
           new Uint8Array(this.memory.buffer, pointer, bytes.byteLength).set(bytes);
         } catch (cause) {
-          throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the FYLO index snapshot into Wasm memory", { cause });
+          throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the BYCKR index snapshot into Wasm memory", { cause });
         }
       }
       if (this.loadSnapshotExport(pointer, bytes.byteLength) === WASM_ERROR) {
-        throw new ByckrWasmError("EWASM_SNAPSHOT", "FYLO Wasm index scanner rejected the snapshot");
+        throw new ByckrWasmError("EWASM_SNAPSHOT", "BYCKR Wasm index scanner rejected the snapshot");
       }
     } finally {
       this.deallocate(pointer, bytes.byteLength);
@@ -4828,34 +4828,34 @@ class WasmIndexScanner {
     try {
       input = ENCODER4.encode(JSON.stringify(queries));
     } catch (cause) {
-      throw new ByckrWasmError("EWASM_QUERY", "Unable to encode the FYLO Wasm query", {
+      throw new ByckrWasmError("EWASM_QUERY", "Unable to encode the BYCKR Wasm query", {
         cause
       });
     }
     if (input.byteLength > MAX_QUERY_BYTES) {
-      throw new ByckrWasmError("EWASM_QUERY", `FYLO Wasm query exceeds ${MAX_QUERY_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_QUERY", `BYCKR Wasm query exceeds ${MAX_QUERY_BYTES} bytes`);
     }
     const inputPointer = this.allocateRegion(input.byteLength, "query");
     try {
       new Uint8Array(this.memory.buffer, inputPointer, input.byteLength).set(input);
     } catch (cause) {
       this.deallocate(inputPointer, input.byteLength);
-      throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the FYLO query into Wasm memory", { cause });
+      throw new ByckrWasmError("EWASM_MEMORY", "Unable to copy the BYCKR query into Wasm memory", { cause });
     }
     this.ensureOutput(Math.max(this.outputCapacity, INITIAL_OUTPUT_CAPACITY));
     try {
       let required = this.scanQueriesExport(inputPointer, input.byteLength, this.outputPointer, this.outputCapacity);
       if (required === WASM_ERROR)
-        throw new ByckrWasmError("EWASM_QUERY", "FYLO Wasm index scanner rejected the query");
+        throw new ByckrWasmError("EWASM_QUERY", "BYCKR Wasm index scanner rejected the query");
       if (required > this.outputCapacity) {
         if (required > MAX_OUTPUT_BYTES) {
-          throw new ByckrWasmError("EWASM_MEMORY", `FYLO Wasm scan output exceeds ${MAX_OUTPUT_BYTES} bytes`);
+          throw new ByckrWasmError("EWASM_MEMORY", `BYCKR Wasm scan output exceeds ${MAX_OUTPUT_BYTES} bytes`);
         }
         this.ensureOutput(required);
         required = this.scanQueriesExport(inputPointer, input.byteLength, this.outputPointer, this.outputCapacity);
       }
       if (required === WASM_ERROR || required > this.outputCapacity) {
-        throw new ByckrWasmError("EWASM_MEMORY", "FYLO Wasm index scan failed after resizing its output buffer");
+        throw new ByckrWasmError("EWASM_MEMORY", "BYCKR Wasm index scan failed after resizing its output buffer");
       }
       return DECODER4.decode(new Uint8Array(this.memory.buffer, this.outputPointer, required)).split(`
 `).filter(Boolean);
@@ -4867,7 +4867,7 @@ class WasmIndexScanner {
     if (capacity <= this.outputCapacity)
       return;
     if (capacity > MAX_OUTPUT_BYTES) {
-      throw new ByckrWasmError("EWASM_MEMORY", `FYLO Wasm output allocation exceeds ${MAX_OUTPUT_BYTES} bytes`);
+      throw new ByckrWasmError("EWASM_MEMORY", `BYCKR Wasm output allocation exceeds ${MAX_OUTPUT_BYTES} bytes`);
     }
     const pointer = this.allocateRegion(capacity, "output");
     if (this.outputPointer)
@@ -4885,7 +4885,7 @@ class WasmIndexScanner {
     } catch (cause) {
       if (cause instanceof ByckrWasmError)
         throw cause;
-      throw new ByckrWasmError("EWASM_MEMORY", `Unable to allocate Wasm memory for the FYLO ${purpose}`, { cause });
+      throw new ByckrWasmError("EWASM_MEMORY", `Unable to allocate Wasm memory for the BYCKR ${purpose}`, { cause });
     }
   }
   close() {
@@ -4906,7 +4906,7 @@ function siblingAssetUrl(path) {
 }
 
 // src/browser/worker/runtime.js
-class FyloWorkerRuntime {
+class ByckrWorkerRuntime {
   constructor() {
     this.cores = new Map;
     this.subscriptions = new Map;
@@ -4961,7 +4961,7 @@ class FyloWorkerRuntime {
     }
     const request = envelope.request;
     if (!request)
-      throw new Error("FYLO worker request envelope is missing request");
+      throw new Error("BYCKR worker request envelope is missing request");
     const response = await runBrowserRequest(await this.readyCore(envelope), request);
     this.post(port, { id: envelope.id, ...response });
   }
@@ -4983,7 +4983,7 @@ class FyloWorkerRuntime {
   async subscribe(port, envelope) {
     const collection = envelope.collection;
     if (!collection)
-      throw new Error("FYLO worker subscribe requires collection");
+      throw new Error("BYCKR worker subscribe requires collection");
     const key = `${this.coreKey(envelope)}:${collection}`;
     let ports = this.subscriptions.get(key);
     if (!ports) {
@@ -5045,7 +5045,7 @@ async function handleWorkerMessage(runtime, port, message) {
 }
 
 // src/browser/worker/shared.js
-var runtime = new FyloWorkerRuntime;
+var runtime = new ByckrWorkerRuntime;
 var sharedScope = globalThis;
 sharedScope.onconnect = (event) => {
   const port = event.ports[0];
