@@ -7,4 +7,3 @@
  */
 export { Byckr } from '../clients/node/byckr.mjs'
 export { Byckr as default } from '../clients/node/byckr.mjs'
-export { Byckr } from '../clients/node/byckr.mjs'

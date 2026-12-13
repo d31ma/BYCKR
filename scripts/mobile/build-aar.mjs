@@ -75,7 +75,14 @@ class AarBuild {
     }
 
     static publish(output) {
-        const built = join(AarBuild.PROJECT, 'byckr', 'build', 'outputs', 'aar', 'byckr-release.aar')
+        const built = join(
+            AarBuild.PROJECT,
+            'byckr',
+            'build',
+            'outputs',
+            'aar',
+            'byckr-release.aar'
+        )
         const named = join(output, `byckr-android-${AarBuild.version()}.aar`)
         copyFileSync(built, named)
         console.error(`=== aar ${named}`)
