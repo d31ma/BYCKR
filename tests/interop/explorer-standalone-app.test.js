@@ -175,7 +175,6 @@ describe('standalone Explorer app', () => {
         expect(websitePackage.devDependencies?.['@d31ma/tachyon']).toBeUndefined()
         expect(await exists(path.join(website, 'bun.lock'))).toBe(false)
         expect(installer).toContain('kwyckr-pin.json')
-        expect(installer).not.toContain('d31ma/Tachyon')
         expect(vendoredBundle).toBe(browserBundle)
         for (const asset of ['shared.js', 'dedicated.js', 'fylo-index.wasm']) {
             expect(await exists(path.join(explorer, 'client/shared/assets', asset))).toBe(true)

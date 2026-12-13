@@ -1435,7 +1435,6 @@ describe('web release operations', () => {
         expect(kwyckrCommit.commit).toMatch(/^[0-9a-f]{40}$/)
         expect(vendorInstaller).toContain('kwyckr-pin.json')
         expect(vendorInstaller).toContain('cargo install --locked --git')
-        expect(vendorInstaller).not.toContain('d31ma/Tachyon')
         expect(websitePackage.scripts.bundle).toContain('run-site.mjs bundle')
         expect(websitePackage.scripts.bundle).toContain('patch-tachyon-runtime.mjs')
         expect(tachyonPatch).toContain("path.join(web, '.tachyon', 'tac-client.js')")

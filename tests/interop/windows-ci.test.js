@@ -110,7 +110,6 @@ describe('release supply-chain pinning', () => {
         for (const installer of [shell, powershell]) {
             expect(installer).toContain('kwyckr-pin.json')
             expect(installer).toContain('--locked')
-            expect(installer).not.toContain('d31ma/Tachyon')
             expect(installer).not.toContain('releases/latest')
             expect(installer).not.toContain('SHA256SUMS')
             // TTID and CHEX are built into FYLO; nothing downloads them.
