@@ -86,7 +86,7 @@ async function deadline(promise, timeout, message) {
 }
 
 async function expectDiskPressureRecovery(filesystemProfile, failpoint) {
-    const root = await mkdtemp(path.join(testFolder(), 'fylo-native-disk-pressure-'))
+    const root = await mkdtemp(path.join(testFolder(), 'byckr-native-disk-pressure-'))
     roots.push(root)
     const identifier = '4VRNF52JPCO'
 
@@ -179,7 +179,7 @@ afterAll(async () => {
 
 describe.skipIf(!required)('exact native release root lease', () => {
     test('binds identity, canonical aliases, stale metadata, and crash takeover', async () => {
-        const root = await mkdtemp(path.join(testFolder(), 'fylo-native-release-lease-'))
+        const root = await mkdtemp(path.join(testFolder(), 'byckr-native-release-lease-'))
         roots.push(root)
         const alias = `${root}-alias`
         roots.push(alias)
@@ -232,7 +232,7 @@ describe.skipIf(!required)('exact native release root lease', () => {
     test.skipIf(process.platform === 'win32')(
         'validates schemas in-process and closes machine stdout on process exit (#89)',
         async () => {
-            const root = await mkdtemp(path.join(testFolder(), 'fylo-native-pipe-owner-'))
+            const root = await mkdtemp(path.join(testFolder(), 'byckr-native-pipe-owner-'))
             roots.push(root)
             const schema = path.join(root, 'schema')
             await mkdir(schema)
@@ -284,7 +284,7 @@ describe.skipIf(!required || !TestSettings.switch(['test', 'require', 'efsProfil
         test.skipIf(process.platform === 'win32')(
             'EFS owners contend through canonical aliases and preserve owner metadata',
             async () => {
-                const parent = await mkdtemp(path.join(testFolder(), 'fylo-efs-shared-parent-'))
+                const parent = await mkdtemp(path.join(testFolder(), 'byckr-efs-shared-parent-'))
                 roots.push(parent)
                 const root = path.join(parent, 'root')
                 await mkdir(root)
@@ -326,7 +326,7 @@ describe.skipIf(!required || !TestSettings.switch(['test', 'require', 'efsProfil
         test.skipIf(process.platform !== 'win32')(
             'Windows refuses the EFS profile because sidecars need POSIX identity',
             async () => {
-                const root = await mkdtemp(path.join(testFolder(), 'fylo-efs-windows-'))
+                const root = await mkdtemp(path.join(testFolder(), 'byckr-efs-windows-'))
                 roots.push(root)
                 const refused = new ReleaseLoop(root, {}, undefined, 'efs-sidecar-v1')
                 try {
@@ -341,7 +341,7 @@ describe.skipIf(!required || !TestSettings.switch(['test', 'require', 'efsProfil
         )
 
         test('bad profile fails before replacing the recorded owner', async () => {
-            const parent = await mkdtemp(path.join(testFolder(), 'fylo-bad-profile-owner-'))
+            const parent = await mkdtemp(path.join(testFolder(), 'byckr-bad-profile-owner-'))
             roots.push(parent)
             const root = path.join(parent, 'root')
             await mkdir(root)
@@ -410,7 +410,7 @@ describe.skipIf(!required || !TestSettings.switch(['test', 'require', 'efsProfil
         test.skipIf(process.platform === 'win32')(
             'losing the owner generation stops the EFS machine mutation',
             async () => {
-                const parent = await mkdtemp(path.join(testFolder(), 'fylo-efs-lost-owner-'))
+                const parent = await mkdtemp(path.join(testFolder(), 'byckr-efs-lost-owner-'))
                 roots.push(parent)
                 const root = path.join(parent, 'root')
                 await mkdir(root)

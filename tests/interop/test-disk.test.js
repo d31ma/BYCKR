@@ -22,7 +22,7 @@ function testDisk(words) {
 
 /** @returns {Promise<string>} */
 async function plainFolder() {
-    const folder = await mkdtemp(path.join(tmpdir(), 'fylo-test-disk-'))
+    const folder = await mkdtemp(path.join(tmpdir(), 'byckr-test-disk-'))
     folders.push(folder)
     return folder
 }
@@ -39,13 +39,13 @@ test.skipIf(onWindows)('test-disk.sh run without a command prints its usage and 
 })
 
 test.skipIf(onWindows)('test-disk.sh make refuses an image folder on HAVEN', () => {
-    const result = testDisk(['make', '--folder', '/Volumes/HAVEN/fylo-test', '--mount', '/tmp/m'])
+    const result = testDisk(['make', '--folder', '/Volumes/HAVEN/byckr-test', '--mount', '/tmp/m'])
     expect(result.status).toBe(1)
     expect(result.errors).toContain('is on a production volume (HAVEN or ATLAS)')
 })
 
 test.skipIf(onWindows)('test-disk.sh make refuses an image folder on ATLAS', () => {
-    const result = testDisk(['make', '--folder', '/Volumes/ATLAS/fylo-test', '--mount', '/tmp/m'])
+    const result = testDisk(['make', '--folder', '/Volumes/ATLAS/byckr-test', '--mount', '/tmp/m'])
     expect(result.status).toBe(1)
     expect(result.errors).toContain('is on a production volume (HAVEN or ATLAS)')
 })

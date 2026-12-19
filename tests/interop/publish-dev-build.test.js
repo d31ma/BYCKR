@@ -207,8 +207,8 @@ test('compareVersions orders glibc versions as numbers', () => {
 
 test('sha256 hashes a file', async () => {
     const file = path.join(await temporaryRoot(), 'file')
-    await writeFile(file, 'fylo')
-    expect(await PublishDevBuild.sha256(file)).toBe(digest('fylo'))
+    await writeFile(file, 'byckr')
+    expect(await PublishDevBuild.sha256(file)).toBe(digest('byckr'))
 })
 
 test('collect writes fylo.sha256 and returns the manifest entry', async () => {

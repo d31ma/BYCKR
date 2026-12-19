@@ -33,7 +33,7 @@ async function invoke(request) {
         new Response(child.stderr).text(),
         child.exited
     ])
-    expect(exitCode, `fylo.exe stderr:\n${stderr}\nstdout:\n${stdout}`).toBe(0)
+    expect(exitCode, `byckr.exe stderr:\n${stderr}\nstdout:\n${stdout}`).toBe(0)
     const response = JSON.parse(stdout)
     expect(response.ok, stdout).toBe(true)
     return response.result
@@ -64,7 +64,7 @@ describe('native Windows x64 executable', () => {
     })
 
     windowsTest('persists and reads a document through the compiled machine protocol', async () => {
-        const root = await mkdtemp(path.join(os.tmpdir(), 'fylo-windows-binary-'))
+        const root = await mkdtemp(path.join(os.tmpdir(), 'byckr-windows-binary-'))
         roots.push(root)
         const collection = 'native-windows'
 

@@ -36,9 +36,9 @@ test.skipIf(onWindows)('linux-lane.sh without a command prints its usage and exi
 })
 
 test.skipIf(onWindows)('linux-lane.sh gives each owner its own build volume', () => {
-    const result = linuxLane(['--owner', 'fylo-l1-4', '--show-volumes'])
+    const result = linuxLane(['--owner', 'byckr-l1-4', '--show-volumes'])
     expect(result.status).toBe(0)
-    expect(result.output).toBe('test fylo-test-volume\nbuild fylo-linux-lane-build-fylo-l1-4\n')
+    expect(result.output).toBe('test fylo-test-volume\nbuild fylo-linux-lane-build-byckr-l1-4\n')
 })
 
 test.skipIf(onWindows)(

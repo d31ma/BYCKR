@@ -91,7 +91,7 @@ afterAll(async () => {
     await Promise.all(roots.map((root) => rm(root, { recursive: true, force: true })))
 })
 
-describe('client shim interop via fylo exec --loop', () => {
+describe('client shim interop via byckr exec --loop', () => {
     test('every binary-backed language shim exposes bounded query continuation', async () => {
         const contracts = new Map([
             ['node/byckr.mjs', ['findDocsPage', 'findDeletedDocsPage', 'changes(collection']],
@@ -310,7 +310,7 @@ describe('client shim interop via fylo exec --loop', () => {
 
     test('Python shim drives the persistent loop', async () => {
         await requireCommand('python3')
-        const root = await tempRoot('fylo-python-shim-')
+        const root = await tempRoot('byckr-python-shim-')
         const script = `
 import asyncio, json, sys
 sys.path.insert(0, ${JSON.stringify(path.join(shimRoot, 'python'))})
@@ -371,7 +371,7 @@ with Byckr(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
 
     test('Node shim drives the persistent loop', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-shim-')
+        const root = await tempRoot('byckr-node-shim-')
         const script = `
 import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const db = new Byckr(${JSON.stringify(root)}, {
@@ -461,7 +461,7 @@ try {
 
     test('Node shim can enforce one exclusive owner for a root', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-exclusive-')
+        const root = await tempRoot('byckr-node-exclusive-')
         const script = `
 import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const first = new Byckr(${JSON.stringify(root)}, {
@@ -496,8 +496,8 @@ try {
 
     test('Node shim reads application.json without environment overrides or process mutation', async () => {
         await requireCommand('node')
-        const fileRoot = await tempRoot('fylo-node-config with spaces-')
-        const optionRoot = await tempRoot('fylo-node-config-option-')
+        const fileRoot = await tempRoot('byckr-node-config with spaces-')
+        const optionRoot = await tempRoot('byckr-node-config-option-')
         const config = path.join(fileRoot, 'application.json')
         await writeFile(
             config,
@@ -572,7 +572,7 @@ console.log(JSON.stringify({ ok: true }))
 
     test('Node shim propagates missing, malformed, and invalid application configuration failures', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-config-invalid-')
+        const root = await tempRoot('byckr-node-config-invalid-')
         const systemDisk = { allowSystemDisk: TestSettings.allowSystemDisk() }
         const cases = [
             ['missing.json', undefined],
@@ -601,7 +601,7 @@ console.log(JSON.stringify({ ok: true }))
 
     test('Node shim leaves secret resolution to the native application configuration loader', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-config-secret-')
+        const root = await tempRoot('byckr-node-config-secret-')
         const config = path.join(root, 'application.json')
         const schema = path.join(root, 'schema')
         await mkdir(path.join(schema, 'users', 'history'), { recursive: true })
@@ -685,7 +685,7 @@ try {
 
     test('Node shim keeps the compiled loop alive after a raw-file path put (#65)', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-raw-loop-')
+        const root = await tempRoot('byckr-node-raw-loop-')
         const source = path.join(root, 'hello.txt')
         await writeFile(source, 'hello attachment')
         const script = `
@@ -717,7 +717,7 @@ try {
 
     test('Ruby shim drives the persistent loop', async () => {
         await requireCommand('ruby')
-        const root = await tempRoot('fylo-ruby-shim-')
+        const root = await tempRoot('byckr-ruby-shim-')
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
 require 'byckr'
@@ -760,7 +760,7 @@ end
 
     test('Ruby shim forwards application configuration and ignores legacy setting variables', async () => {
         await requireCommand('ruby')
-        const root = await tempRoot('fylo-ruby-config-')
+        const root = await tempRoot('byckr-ruby-config-')
         const config = path.join(root, 'application.json')
         await writeFile(
             config,
@@ -808,7 +808,7 @@ const FAKE_HANDSHAKE =
  * @param {string} afterHandshake
  */
 async function fakeBinary(directory, afterHandshake) {
-    const file = path.join(directory, 'fake-fylo.sh')
+    const file = path.join(directory, 'fake-byckr.sh')
     await writeFile(
         file,
         `#!/bin/sh\nread line\nprintf '%s\\n' '${FAKE_HANDSHAKE}'\n${afterHandshake}\n`,
@@ -847,12 +847,12 @@ process.exit(0)
 `
 }
 
-describe('client shim failure contracts via fylo exec --loop', () => {
+describe('client shim failure contracts via byckr exec --loop', () => {
     test.each(['node', 'bun'])(
         'Node shim settles later calls and close after the child dies by a signal (%s)',
         async (runtime) => {
             await requireCommand(runtime)
-            const directory = await tempRoot('fylo-node-signal-')
+            const directory = await tempRoot('byckr-node-signal-')
             const binary = await fakeBinary(directory, 'read line\nkill -9 $$')
             const script = path.join(directory, 'signal.mjs')
             await writeFile(script, nodeFailureScript(runtime, binary))
@@ -871,7 +871,7 @@ describe('client shim failure contracts via fylo exec --loop', () => {
         'Node shim settles later calls and close after a malformed response frame (%s)',
         async (runtime) => {
             await requireCommand(runtime)
-            const directory = await tempRoot('fylo-node-malformed-')
+            const directory = await tempRoot('byckr-node-malformed-')
             const binary = await fakeBinary(
                 directory,
                 "while read line; do printf '%s\\n' '{not json'; done"
@@ -891,7 +891,7 @@ describe('client shim failure contracts via fylo exec --loop', () => {
 
     test('Node shim exposes the machine error code', async () => {
         await requireCommand('node')
-        const root = await tempRoot('fylo-node-code-')
+        const root = await tempRoot('byckr-node-code-')
         const script = `
 import { Byckr } from ${JSON.stringify(path.join(shimRoot, 'node', 'byckr.mjs'))}
 const db = new Byckr(${JSON.stringify(root)}, { binary: ${JSON.stringify(binaryPath)} })
@@ -913,7 +913,7 @@ try {
 
     test('Python shim runs async handlers in queue_process and exposes the error code', async () => {
         await requireCommand('python3')
-        const root = await tempRoot('fylo-python-failures-')
+        const root = await tempRoot('byckr-python-failures-')
         const script = `
 import asyncio, json, sys
 sys.path.insert(0, ${JSON.stringify(path.join(shimRoot, 'python'))})
@@ -971,7 +971,7 @@ with Byckr(${JSON.stringify(root)}, binary=${JSON.stringify(binaryPath)}) as db:
 
     test('Ruby shim exposes the machine error code', async () => {
         await requireCommand('ruby')
-        const root = await tempRoot('fylo-ruby-code-')
+        const root = await tempRoot('byckr-ruby-code-')
         const script = `
 $LOAD_PATH.unshift(${JSON.stringify(path.join(shimRoot, 'ruby'))})
 require 'byckr'
@@ -999,7 +999,7 @@ end
 
     test('PHP shim sends empty map arguments as objects and exposes the error code', async () => {
         await requireCommand('php')
-        const root = await tempRoot('fylo-php-failures-')
+        const root = await tempRoot('byckr-php-failures-')
         const script = `<?php
 require ${JSON.stringify(path.join(shimRoot, 'php', 'byckr.php'))};
 
@@ -1057,7 +1057,7 @@ try {
         'Go shim sends nil maps as objects and exposes the error code through errors.As',
         async () => {
             await requireCommand('go')
-            const directory = await tempRoot('fylo-go-failures-')
+            const directory = await tempRoot('byckr-go-failures-')
             await writeSettings(directory)
             await mkdir(path.join(directory, 'byckr'))
             await writeFile(
@@ -1143,7 +1143,7 @@ func main() {
         'Java shim rejects a multi-line raw request and exposes the error code',
         async () => {
             await requireCommand('javac')
-            const directory = await tempRoot('fylo-java-failures-')
+            const directory = await tempRoot('byckr-java-failures-')
             await writeFile(
                 path.join(directory, 'Byckr.java'),
                 await readFile(path.join(shimRoot, 'java', 'Byckr.java'))
@@ -1209,7 +1209,7 @@ public final class Probe {
         'C# shim rejects a multi-line raw request and exposes the error code',
         async () => {
             await requireCommand('dotnet')
-            const directory = await tempRoot('fylo-csharp-failures-')
+            const directory = await tempRoot('byckr-csharp-failures-')
             await writeFile(
                 path.join(directory, 'Byckr.cs'),
                 await readFile(path.join(shimRoot, 'csharp', 'Byckr.cs'))
@@ -1284,7 +1284,7 @@ Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object>
         'Dart shim fails requests fast after the child exits and exposes the error code',
         async () => {
             await requireCommand('dart')
-            const directory = await tempRoot('fylo-dart-failures-')
+            const directory = await tempRoot('byckr-dart-failures-')
             await writeFile(
                 path.join(directory, 'byckr.dart'),
                 await readFile(path.join(shimRoot, 'dart', 'byckr.dart'))

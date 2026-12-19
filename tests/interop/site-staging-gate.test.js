@@ -3,13 +3,13 @@ import { stagingDescription, waitForStagingStatus } from '../../scripts/site-sta
 
 const SHA256 = '99682b0a0ca3dc5ef7f397d8af10427180f209fb48a9ef4016ce3ed509150fdc'
 const GATE = {
-    repository: 'd31ma/FYLO',
+    repository: 'd31ma/BYCKR',
     commit: 'abc123',
     version: '26.46.01',
     sha256: SHA256,
     token: 'github-token'
 }
-const STATUSES_URL = 'https://api.github.com/repos/d31ma/FYLO/commits/abc123/statuses?per_page=100'
+const STATUSES_URL = 'https://api.github.com/repos/d31ma/BYCKR/commits/abc123/statuses?per_page=100'
 
 function status(state, description, context = 'site-staging/floci') {
     return { context, state, description }

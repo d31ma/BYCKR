@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 describe('Rust CI qualification contract', () => {
-    test('the main workflow is reusable and preserves FYLO-specific safety gates', async () => {
+    test('the main workflow is reusable and preserves BYCKR-specific safety gates', async () => {
         const workflow = await Bun.file('.github/workflows/ci.yml').text()
 
         expect(workflow).toContain('workflow_call:')

@@ -167,10 +167,10 @@ test('the invert check finds no difference when both lists match', () => {
     })
 })
 
-test('every crate in the FYLO workspace matches cargo tree --invert', () => {
-    const fylo = AffectedCrates.readWorkspace(process.cwd())
-    const names = fylo.crates.map((crate) => crate.name)
-    expect(() => AffectedCrates.check(fylo, names)).not.toThrow()
+test('every crate in the BYCKR workspace matches cargo tree --invert', () => {
+    const byckr = AffectedCrates.readWorkspace(process.cwd())
+    const names = byckr.crates.map((crate) => crate.name)
+    expect(() => AffectedCrates.check(byckr, names)).not.toThrow()
 })
 
 function run(command, args, cwd) {
@@ -203,7 +203,7 @@ async function writeCrate(root, name, dependencies) {
 }
 
 async function fixtureRepository() {
-    const root = await mkdtemp(path.join(tmpdir(), 'fylo-affected-crates-'))
+    const root = await mkdtemp(path.join(tmpdir(), 'byckr-affected-crates-'))
     roots.push(root)
     await writeFile(
         path.join(root, 'Cargo.toml'),

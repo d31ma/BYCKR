@@ -112,7 +112,7 @@ describe('release supply-chain pinning', () => {
             expect(installer).toContain('--locked')
             expect(installer).not.toContain('releases/latest')
             expect(installer).not.toContain('SHA256SUMS')
-            // TTID and CHEX are built into FYLO; nothing downloads them.
+            // TTID and CHEX are built into BYCKR; nothing downloads them.
             expect(installer).not.toContain('d31ma/TTID')
             expect(installer).not.toContain('d31ma/CHEX')
         }

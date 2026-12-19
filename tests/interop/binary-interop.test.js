@@ -94,7 +94,7 @@ afterAll(async () => {
 
 describe('compiled binary language interop', () => {
     test('compiled loop rejects array-of-object documents without partial state (#82)', async () => {
-        const root = await tempRoot('fylo-binary-array-objects-')
+        const root = await tempRoot('byckr-binary-array-objects-')
         const requests = [
             { op: 'createCollection', collection: 'events' },
             { op: 'putData', collection: 'events', data: { kind: 'e', items: [{ a: 'b' }] } },
@@ -240,7 +240,7 @@ describe('compiled binary language interop', () => {
     })
 
     test('compiled loop refuses a request that carries an access field', async () => {
-        const root = await tempRoot('fylo-binary-access-field-')
+        const root = await tempRoot('byckr-binary-access-field-')
         const requests = [
             { op: 'createCollection', collection: 'users' },
             {
@@ -272,10 +272,10 @@ describe('compiled binary language interop', () => {
         expect(found.error.code).toBe('EBADREQUEST')
     })
 
-    test('Python can drive FYLO through the machine JSON protocol', async () => {
+    test('Python can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('python3')
-        const root = await tempRoot('fylo-python-')
-        const workspace = await tempWorkspace('fylo-python-src-')
+        const root = await tempRoot('byckr-python-')
+        const workspace = await tempWorkspace('byckr-python-src-')
         const script = path.join(workspace, 'interop.py')
         await writeFile(
             script,
@@ -326,10 +326,10 @@ print(json.dumps({"ok": True, "id": doc_id}))
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Ruby can drive FYLO through the machine JSON protocol', async () => {
+    test('Ruby can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('ruby')
-        const root = await tempRoot('fylo-ruby-')
-        const workspace = await tempWorkspace('fylo-ruby-src-')
+        const root = await tempRoot('byckr-ruby-')
+        const workspace = await tempWorkspace('byckr-ruby-src-')
         const script = path.join(workspace, 'interop.rb')
         await writeFile(
             script,
@@ -372,10 +372,10 @@ puts JSON.generate({"ok" => true, "id" => doc_id})
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('PHP can drive FYLO through the machine JSON protocol', async () => {
+    test('PHP can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('php')
-        const root = await tempRoot('fylo-php-')
-        const workspace = await tempWorkspace('fylo-php-src-')
+        const root = await tempRoot('byckr-php-')
+        const workspace = await tempWorkspace('byckr-php-src-')
         const script = path.join(workspace, 'interop.php')
         await writeFile(
             script,
@@ -384,7 +384,7 @@ $binary = $argv[1];
 $root = $argv[2];
 $collection = "interop-php";
 
-function call_fylo(string $binary, array $request): mixed {
+function call_byckr(string $binary, array $request): mixed {
     $pipes = [];
     $process = proc_open(
         [$binary, "exec", "--request", json_encode($request, JSON_THROW_ON_ERROR)],
@@ -392,7 +392,7 @@ function call_fylo(string $binary, array $request): mixed {
         $pipes
     );
     if (!is_resource($process)) {
-        throw new RuntimeException("Unable to start FYLO process");
+        throw new RuntimeException("Unable to start BYCKR process");
     }
     $stdout = stream_get_contents($pipes[1]);
     $stderr = stream_get_contents($pipes[2]);
@@ -409,18 +409,18 @@ function call_fylo(string $binary, array $request): mixed {
     return $payload["result"];
 }
 
-call_fylo($binary, ["op" => "createCollection", "root" => $root, "collection" => $collection]);
-$docId = call_fylo($binary, [
+call_byckr($binary, ["op" => "createCollection", "root" => $root, "collection" => $collection]);
+$docId = call_byckr($binary, [
     "op" => "putData",
     "root" => $root,
     "collection" => $collection,
     "data" => ["language" => "php", "active" => true, "score" => 43],
 ]);
-$latest = call_fylo($binary, ["op" => "getLatest", "root" => $root, "collection" => $collection, "id" => $docId]);
+$latest = call_byckr($binary, ["op" => "getLatest", "root" => $root, "collection" => $collection, "id" => $docId]);
 if ($latest[$docId]["language"] !== "php") {
     throw new RuntimeException("getLatest did not round-trip PHP document");
 }
-$found = call_fylo($binary, [
+$found = call_byckr($binary, [
     "op" => "findDocs",
     "root" => $root,
     "collection" => $collection,
@@ -438,10 +438,10 @@ echo json_encode(["ok" => true, "id" => $docId], JSON_THROW_ON_ERROR) . PHP_EOL;
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Dart can drive FYLO through the machine JSON protocol', async () => {
+    test('Dart can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('dart')
-        const root = await tempRoot('fylo-dart-')
-        const workspace = await tempWorkspace('fylo-dart-src-')
+        const root = await tempRoot('byckr-dart-')
+        const workspace = await tempWorkspace('byckr-dart-src-')
         const script = path.join(workspace, 'interop.dart')
         await writeFile(
             script,
@@ -497,11 +497,11 @@ Future<void> main(List<String> args) async {
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Java can drive FYLO through the machine JSON protocol', async () => {
+    test('Java can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('javac')
         await requireCommand('java')
-        const root = await tempRoot('fylo-java-')
-        const workspace = await tempWorkspace('fylo-java-src-')
+        const root = await tempRoot('byckr-java-')
+        const workspace = await tempWorkspace('byckr-java-src-')
         const source = path.join(workspace, 'Interop.java')
         await writeFile(
             source,
@@ -578,10 +578,10 @@ public class Interop {
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('C# can drive FYLO through the machine JSON protocol', async () => {
+    test('C# can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('dotnet')
-        const root = await tempRoot('fylo-csharp-')
-        const workspace = await tempWorkspace('fylo-csharp-src-')
+        const root = await tempRoot('byckr-csharp-')
+        const workspace = await tempWorkspace('byckr-csharp-src-')
         await writeFile(
             path.join(workspace, 'Interop.csproj'),
             String.raw`<Project Sdk="Microsoft.NET.Sdk">
@@ -661,10 +661,10 @@ Console.WriteLine(JsonSerializer.Serialize(new { ok = true, id }));
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('C++ can drive FYLO through the machine JSON protocol', async () => {
+    test('C++ can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('c++')
-        const root = await tempRoot('fylo-cpp-')
-        const workspace = await tempWorkspace('fylo-cpp-src-')
+        const root = await tempRoot('byckr-cpp-')
+        const workspace = await tempWorkspace('byckr-cpp-src-')
         const source = path.join(workspace, 'interop.cpp')
         const executable = path.join(workspace, 'interop-cpp')
         await writeFile(
@@ -711,7 +711,7 @@ std::string call(const std::string& binary, const std::string& request) {
     std::array<char, 4096> buffer{};
     std::string output;
     FILE* pipe = popen(command.c_str(), "r");
-    if (!pipe) throw std::runtime_error("failed to start FYLO binary");
+    if (!pipe) throw std::runtime_error("failed to start BYCKR binary");
     while (fgets(buffer.data(), buffer.size(), pipe) != nullptr) output += buffer.data();
     int status = pclose(pipe);
     if (status != 0) throw std::runtime_error(output);
@@ -748,10 +748,10 @@ int main(int argc, char** argv) {
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Swift can drive FYLO through the machine JSON protocol', async () => {
+    test('Swift can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('swift')
-        const root = await tempRoot('fylo-swift-')
-        const workspace = await tempWorkspace('fylo-swift-src-')
+        const root = await tempRoot('byckr-swift-')
+        const workspace = await tempWorkspace('byckr-swift-src-')
         const source = path.join(workspace, 'interop.swift')
         await writeFile(
             source,
@@ -810,11 +810,11 @@ print("{\"ok\":true,\"id\":\"\(id)\"}")
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Kotlin can drive FYLO through the machine JSON protocol', async () => {
+    test('Kotlin can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('kotlinc')
         await requireCommand('java')
-        const root = await tempRoot('fylo-kotlin-')
-        const workspace = await tempWorkspace('fylo-kotlin-src-')
+        const root = await tempRoot('byckr-kotlin-')
+        const workspace = await tempWorkspace('byckr-kotlin-src-')
         const source = path.join(workspace, 'Interop.kt')
         const jar = path.join(workspace, 'interop.jar')
         await writeFile(
@@ -871,7 +871,7 @@ fun main(args: Array<String>) {
         expect(JSON.parse(result.stdout).ok).toBe(true)
     })
 
-    test('Rust can drive FYLO through the machine JSON protocol', async () => {
+    test('Rust can drive BYCKR through the machine JSON protocol', async () => {
         await requireCommand('rustc')
         const root = await tempRoot('byckr-')
         const workspace = await tempWorkspace('byckr-src-')
@@ -898,7 +898,7 @@ fn call(binary: &str, request: &str) -> String {
     let output = Command::new(binary)
         .args(["exec", "--request", request])
         .output()
-        .expect("failed to run fylo binary");
+        .expect("failed to run byckr binary");
     if !output.status.success() {
         panic!("{}", String::from_utf8_lossy(&output.stderr));
     }
@@ -950,7 +950,7 @@ fn main() {
     })
 
     test('persistent --loop serves many requests over one warm process', async () => {
-        const root = await tempRoot('fylo-loop-')
+        const root = await tempRoot('byckr-loop-')
         const collection = 'interop-loop'
         // Five requests down a single process: create, put, getLatest, put, findDocs.
         const requests = [
@@ -1017,8 +1017,8 @@ describe('language client shims', () => {
 
     test('Python shim drives named methods with a native dict', async () => {
         await requireCommand('python3')
-        const root = await tempRoot('fylo-shim-py-')
-        const ws = await tempWorkspace('fylo-shim-py-src-')
+        const root = await tempRoot('byckr-shim-py-')
+        const ws = await tempWorkspace('byckr-shim-py-src-')
         await cp(shimSource('python', 'byckr.py'), path.join(ws, 'byckr.py'))
         await writeFile(
             path.join(ws, 'driver.py'),
@@ -1043,8 +1043,8 @@ with Byckr(root, binary=binary) as db:
 
     test('Ruby shim drives named methods with a native Hash', async () => {
         await requireCommand('ruby')
-        const root = await tempRoot('fylo-shim-rb-')
-        const ws = await tempWorkspace('fylo-shim-rb-src-')
+        const root = await tempRoot('byckr-shim-rb-')
+        const ws = await tempWorkspace('byckr-shim-rb-src-')
         await cp(shimSource('ruby', 'byckr.rb'), path.join(ws, 'byckr.rb'))
         await writeFile(
             path.join(ws, 'driver.rb'),
@@ -1066,8 +1066,8 @@ end
     })
 
     test('Node shim drives named methods with a native object', async () => {
-        const root = await tempRoot('fylo-shim-node-')
-        const ws = await tempWorkspace('fylo-shim-node-src-')
+        const root = await tempRoot('byckr-shim-node-')
+        const ws = await tempWorkspace('byckr-shim-node-src-')
         await cp(shimSource('node', 'byckr.mjs'), path.join(ws, 'byckr.mjs'))
         await writeFile(
             path.join(ws, 'driver.mjs'),
@@ -1090,8 +1090,8 @@ console.log('{"ok":true}')
 
     test('PHP shim drives named methods with a native array', async () => {
         await requireCommand('php')
-        const root = await tempRoot('fylo-shim-php-')
-        const ws = await tempWorkspace('fylo-shim-php-src-')
+        const root = await tempRoot('byckr-shim-php-')
+        const ws = await tempWorkspace('byckr-shim-php-src-')
         await cp(shimSource('php', 'byckr.php'), path.join(ws, 'byckr.php'))
         await writeFile(
             path.join(ws, 'driver.php'),
@@ -1110,7 +1110,7 @@ $protected = $db->queuePublish(
         'op' => 'handshake',
         'topic' => 'php.overridden',
         'payload' => ['job' => 99],
-        'root' => '/tmp/fylo-queue-option-injection',
+        'root' => '/tmp/byckr-queue-option-injection',
     ],
 );
 $protectedDeliveries = $db->queueClaim(
@@ -1187,8 +1187,8 @@ echo '{"ok":true}' . "\n";
 
     test('Go shim drives named methods with a native map', async () => {
         await requireCommand('go')
-        const root = await tempRoot('fylo-shim-go-')
-        const ws = await tempWorkspace('fylo-shim-go-src-')
+        const root = await tempRoot('byckr-shim-go-')
+        const ws = await tempWorkspace('byckr-shim-go-src-')
         await mkdir(path.join(ws, 'byckr'), { recursive: true })
         await cp(shimSource('go', 'byckr.go'), path.join(ws, 'byckr', 'byckr.go'))
         await writeFile(path.join(ws, 'go.mod'), 'module interop\n\ngo 1.21\n')
@@ -1213,7 +1213,7 @@ func main() {
 	protected, err := db.QueuePublish("go.protected", map[string]any{"job": 7}, map[string]any{
 		"delayMs": 0, "idempotencyKey": "go-protected-1", "op": "handshake",
 		"topic": "go.overridden", "payload": map[string]any{"job": 99},
-		"root": "/tmp/fylo-queue-option-injection",
+		"root": "/tmp/byckr-queue-option-injection",
 	})
 	if err != nil {
 		panic(err)
@@ -1294,8 +1294,8 @@ func main() {
 
     test('Java shim drives named methods with native Maps', async () => {
         await requireCommand('javac')
-        const root = await tempRoot('fylo-shim-java-')
-        const ws = await tempWorkspace('fylo-shim-java-src-')
+        const root = await tempRoot('byckr-shim-java-')
+        const ws = await tempWorkspace('byckr-shim-java-src-')
         await cp(shimSource('java', 'Byckr.java'), path.join(ws, 'Byckr.java'))
         await writeFile(
             path.join(ws, 'Interop.java'),
@@ -1353,8 +1353,8 @@ public class Interop {
 
     test('C# shim drives named methods with a native Dictionary', async () => {
         await requireCommand('dotnet')
-        const root = await tempRoot('fylo-shim-cs-')
-        const ws = await tempWorkspace('fylo-shim-cs-src-')
+        const root = await tempRoot('byckr-shim-cs-')
+        const ws = await tempWorkspace('byckr-shim-cs-src-')
         await cp(shimSource('csharp', 'Byckr.cs'), path.join(ws, 'Byckr.cs'))
         await writeFile(
             path.join(ws, 'Interop.csproj'),
@@ -1417,8 +1417,8 @@ sealed class Worker
 
     test('Dart shim drives named methods with a native Map', async () => {
         await requireCommand('dart')
-        const root = await tempRoot('fylo-shim-dart-')
-        const ws = await tempWorkspace('fylo-shim-dart-src-')
+        const root = await tempRoot('byckr-shim-dart-')
+        const ws = await tempWorkspace('byckr-shim-dart-src-')
         await cp(shimSource('dart', 'byckr.dart'), path.join(ws, 'byckr.dart'))
         await writeFile(
             path.join(ws, 'driver.dart'),
@@ -1441,7 +1441,7 @@ Future<void> main(List<String> args) async {
     'op': 'handshake',
     'topic': 'dart.overridden',
     'payload': {'job': 99},
-    'root': '/tmp/fylo-queue-option-injection',
+    'root': '/tmp/byckr-queue-option-injection',
   }) as Map;
   final protectedDeliveries = await db.queueClaim(
     'dart.protected',

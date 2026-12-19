@@ -97,10 +97,10 @@ describe('web release operations', () => {
         try {
             const source = path.join(temporary, 'web')
             await mkdir(path.join(source, 'assets'), { recursive: true })
-            await writeFile(path.join(source, 'index.html'), '<h1>Fylo</h1>')
+            await writeFile(path.join(source, 'index.html'), '<h1>Byckr</h1>')
             await writeFile(path.join(source, 'assets', 'app.js'), 'export default 1')
             const first = await createWebArtifact(source, path.join(temporary, 'one'))
-            await writeFile(path.join(source, 'index.html'), '<h1>Fylo</h1>')
+            await writeFile(path.join(source, 'index.html'), '<h1>Byckr</h1>')
             const second = await createWebArtifact(source, path.join(temporary, 'two'))
             expect(first.checksum).toBe(second.checksum)
             expect(path.basename(first.output)).toBe(`${first.checksum}.zip`)
@@ -113,7 +113,7 @@ describe('web release operations', () => {
     test('refuses symlinks in deployment artifacts', async () => {
         const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-link-test-'))
         try {
-            await writeFile(path.join(temporary, 'index.html'), 'Fylo')
+            await writeFile(path.join(temporary, 'index.html'), 'Byckr')
             await symlink(path.join(temporary, 'index.html'), path.join(temporary, 'alias.html'))
             await expect(createWebArtifact(temporary, path.join(temporary, 'out'))).rejects.toThrow(
                 'Refusing symlink'
@@ -126,10 +126,10 @@ describe('web release operations', () => {
     test('refuses Dropbox conflict files in deployment artifacts', async () => {
         const temporary = await mkdtemp(path.join(os.tmpdir(), 'byckr-artifact-conflict-test-'))
         try {
-            await writeFile(path.join(temporary, 'index.html'), 'Fylo')
+            await writeFile(path.join(temporary, 'index.html'), 'Byckr')
             await writeFile(
                 path.join(temporary, "index (Iyor Ezenma's conflicted copy 2026-08-09).html"),
-                'stale Fylo'
+                'stale Byckr'
             )
             await expect(createWebArtifact(temporary, path.join(temporary, 'out'))).rejects.toThrow(
                 'Refusing sync-conflict file'
@@ -166,7 +166,7 @@ describe('web release operations', () => {
                 recursive: true
             })
             await mkdir(path.join(source, '.tachyon', 'view-ir'), { recursive: true })
-            await writeFile(path.join(source, 'index.html'), '<h1>Fylo</h1>')
+            await writeFile(path.join(source, 'index.html'), '<h1>Byckr</h1>')
             await writeFile(path.join(source, '.tachyon', 'islands.js'), 'export const runtime = 1')
             await writeFile(path.join(source, '.tachyon', 'build-state.json'), '{"build":true}')
             await writeFile(
@@ -201,18 +201,18 @@ describe('web release operations', () => {
 
         for (const code of ['NoSuchKey', 'NotFound']) {
             await expect(
-                readState('release-bucket', 'fylo/state/current.json', {
+                readState('release-bucket', 'byckr/state/current.json', {
                     run: failure(code)
                 })
             ).resolves.toBeNull()
         }
         await expect(
-            readState('release-bucket', 'fylo/state/current.json', {
+            readState('release-bucket', 'byckr/state/current.json', {
                 run: failure('AccessDenied')
             })
         ).rejects.toThrow('AccessDenied')
         await expect(
-            readState('release-bucket', 'fylo/state/current.json', {
+            readState('release-bucket', 'byckr/state/current.json', {
                 run: failure('', 'Could not connect to the endpoint URL')
             })
         ).rejects.toThrow('Could not connect to the endpoint URL')
@@ -220,7 +220,7 @@ describe('web release operations', () => {
 
     test('fails closed for malformed persisted release state', async () => {
         const s3 = memoryS3()
-        const key = 'fylo/state/current.json'
+        const key = 'byckr/state/current.json'
         s3.setRaw(key, '{not-json')
         await expect(readState('release-bucket', key, { run: s3.run })).rejects.toThrow(
             'Invalid release state'
@@ -679,7 +679,7 @@ describe('web release operations', () => {
             await expect(
                 archiveArtifact(
                     'release-bucket',
-                    'fylo/artifacts/hash.zip',
+                    'byckr/artifacts/hash.zip',
                     'unused.zip',
                     'a'.repeat(64),
                     {
@@ -864,7 +864,7 @@ describe('web release operations', () => {
 
     test('serializes releases, safely replaces stale leases, and rejects stale state writers', async () => {
         const s3 = memoryS3()
-        const stateKey = 'fylo/state/current.json'
+        const stateKey = 'byckr/state/current.json'
         const original = { checksum: 'a'.repeat(64) }
         s3.setJson(stateKey, original)
         const first = await acquireLease('release-bucket', stateKey, {
@@ -901,7 +901,7 @@ describe('web release operations', () => {
         ).rejects.toThrow('Release lease ownership was lost')
         expect(JSON.parse(s3.get(stateKey).body)).toEqual(concurrent)
 
-        const restoredKey = 'fylo/state/restored.json'
+        const restoredKey = 'byckr/state/restored.json'
         s3.setJson(restoredKey, original)
         const restoredLease = await acquireLease('release-bucket', restoredKey, {
             run: s3.run,
@@ -911,7 +911,7 @@ describe('web release operations', () => {
         await releaseLease('release-bucket', restoredKey, restoredLease, { run: s3.run })
         expect(JSON.parse(s3.get(restoredKey).body)).toEqual(original)
 
-        const firstDeployKey = 'fylo/state/first.json'
+        const firstDeployKey = 'byckr/state/first.json'
         const firstDeployLease = await acquireLease('release-bucket', firstDeployKey, {
             run: s3.run,
             owner: 'release-first',
@@ -930,7 +930,7 @@ describe('web release operations', () => {
             acquiredAt: '1970-01-01T00:00:00.000Z',
             expiresAt: '1970-01-01T00:00:01.000Z'
         })
-        const mutatingKey = 'fylo/state/mutating.json'
+        const mutatingKey = 'byckr/state/mutating.json'
         s3.setJson(mutatingKey, { ...state, lease: expiredLease('mutating') })
         const blocked = await acquireLease('release-bucket', mutatingKey, {
             run: s3.run,
@@ -941,7 +941,7 @@ describe('web release operations', () => {
         expect(blocked.durableLeaseRequired).toBe(true)
         expect(blocked.message).toContain('fenced by a mutating lease')
 
-        const preparingKey = 'fylo/state/preparing.json'
+        const preparingKey = 'byckr/state/preparing.json'
         s3.setJson(preparingKey, { ...state, lease: expiredLease('preparing') })
         const acquired = await acquireLease('release-bucket', preparingKey, {
             run: s3.run,
@@ -954,7 +954,7 @@ describe('web release operations', () => {
 
     test('rejects a stale ETag while moving a preparing lease to the mutating phase', async () => {
         const s3 = memoryS3()
-        const key = 'fylo/state/current.json'
+        const key = 'byckr/state/current.json'
         s3.setJson(key, { checksum: 'a'.repeat(64) })
         const lease = await acquireLease('release-bucket', key, {
             run: s3.run,
@@ -1000,7 +1000,7 @@ describe('web release operations', () => {
             return new Response(body, { status: body === undefined ? 404 : 200 })
         }
         await expect(
-            verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
+            verifyPagesRelease('https://pages.example/Byckr/', '26.29.03', fetcher)
         ).resolves.toEqual({
             version: '26.29.03',
             files: ['byckr.js', 'byckr-web.mjs', 'shared.js', 'dedicated.js', 'byckr-index.wasm']
@@ -1032,7 +1032,7 @@ describe('web release operations', () => {
         }
 
         await expect(
-            verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
+            verifyPagesRelease('https://pages.example/Byckr/', '26.29.03', fetcher)
         ).rejects.toThrow('latest byckr-web.mjs differs from immutable 26.29.03')
     })
 
@@ -1060,7 +1060,7 @@ describe('web release operations', () => {
         }
 
         await expect(
-            verifyPagesRelease('https://pages.example/Fylo/', '26.29.03', fetcher)
+            verifyPagesRelease('https://pages.example/Byckr/', '26.29.03', fetcher)
         ).rejects.toThrow('latest byckr-web.mjs returned HTTP 404')
     })
 
@@ -1554,14 +1554,14 @@ describe('web release targets', () => {
     })
 
     test('an unknown site is refused', () => {
-        expect(() => resolveSite({ sites: {} }, 'fylo-staging')).toThrow('Unknown site')
+        expect(() => resolveSite({ sites: {} }, 'byckr-staging')).toThrow('Unknown site')
     })
 })
 
 describe('prebuilt web artifacts', () => {
     async function prebuilt(content) {
-        const directory = await mkdtemp(path.join(os.tmpdir(), 'fylo-prebuilt-'))
-        const file = path.join(directory, 'fylo-site.zip')
+        const directory = await mkdtemp(path.join(os.tmpdir(), 'byckr-prebuilt-'))
+        const file = path.join(directory, 'byckr-site.zip')
         await writeFile(file, content)
         return { file, checksum: createHash('sha256').update(content).digest('hex') }
     }

@@ -32,7 +32,7 @@ class ProcessFixture {
 describe('Rust soak owned process cleanup', () => {
     test('a missing command rejects and leaves no owned process', async () => {
         const fixture = new ProcessFixture()
-        const directory = await mkdtemp(join(tmpdir(), 'fylo-soak-command-test-'))
+        const directory = await mkdtemp(join(tmpdir(), 'byckr-soak-command-test-'))
         try {
             await expect(
                 fixture.processes.command([join(directory, 'missing-command')], {

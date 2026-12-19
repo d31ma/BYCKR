@@ -16,7 +16,7 @@ afterAll(async () => {
 })
 
 async function fixture() {
-    const root = await mkdtemp(path.join(tmpdir(), 'fylo-tachyon-patch-'))
+    const root = await mkdtemp(path.join(tmpdir(), 'byckr-tachyon-patch-'))
     roots.push(root)
     const web = path.join(root, 'dist', 'web')
     await mkdir(path.join(web, '.tachyon'), { recursive: true })

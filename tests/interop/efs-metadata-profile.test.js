@@ -114,7 +114,7 @@ class ProfileLoop {
 }
 
 async function freshRoot() {
-    const root = await mkdtemp(path.join(testFolder(), 'fylo-efs-contract-'))
+    const root = await mkdtemp(path.join(testFolder(), 'byckr-efs-contract-'))
     roots.push(root)
     return root
 }

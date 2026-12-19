@@ -10,7 +10,7 @@ class SoakRun {
 
     static async start(mode, arguments_ = []) {
         const run = new SoakRun()
-        run.directory = await mkdtemp(join(tmpdir(), 'fylo-soak-runner-test-'))
+        run.directory = await mkdtemp(join(tmpdir(), 'byckr-soak-runner-test-'))
         run.output = join(run.directory, 'report.json')
         run.eventsPath = join(run.directory, 'events.jsonl')
         run.binary = join(run.directory, 'test-engine')

@@ -16,15 +16,15 @@ class NativeChangeFeedSamples {
             CargoArtifacts.path('debug', process.platform === 'win32' ? 'byckr.exe' : 'byckr')
     )
 
-    /** @param {string} root @param {(fylo: Byckr) => Promise<void>} body */
+    /** @param {string} root @param {(byckr: Byckr) => Promise<void>} body */
     static async withNative(root, body) {
         const binary = NativeChangeFeedSamples.binary
-        const fylo = new Byckr(root, { binary, config, exclusiveRoot: true })
-        await fylo.ready
+        const byckr = new Byckr(root, { binary, config, exclusiveRoot: true })
+        await byckr.ready
         try {
-            await body(fylo)
+            await body(byckr)
         } finally {
-            await fylo.close()
+            await byckr.close()
         }
     }
 
@@ -51,7 +51,7 @@ class NativeChangeFeedSamples {
     }
 }
 
-const root = await createTestRoot('fylo-native-feed-')
+const root = await createTestRoot('byckr-native-feed-')
 const settings = await mkdtemp(path.join(testFolder(), 'byckr-settings-'))
 const config = path.join(settings, 'application.json')
 await writeFile(
@@ -68,11 +68,11 @@ afterAll(async () => {
 describe('the JavaScript change feed over a root the native engine writes', () => {
     test('reports native puts, updates and deletes once, and its own writes after them', async () => {
         const ids = []
-        await NativeChangeFeedSamples.withNative(root, async (fylo) => {
-            await fylo.createCollection(collection)
-            ids.push(await fylo.putData(collection, { title: 'first' }))
-            ids.push(await fylo.putData(collection, { title: 'second' }))
-            ids.push(await fylo.putData(collection, { title: 'third' }))
+        await NativeChangeFeedSamples.withNative(root, async (byckr) => {
+            await byckr.createCollection(collection)
+            ids.push(await byckr.putData(collection, { title: 'first' }))
+            ids.push(await byckr.putData(collection, { title: 'second' }))
+            ids.push(await byckr.putData(collection, { title: 'third' }))
         })
 
         const browser = await NativeChangeFeedSamples.browser(root)
@@ -86,10 +86,10 @@ describe('the JavaScript change feed over a root the native engine writes', () =
         await browser.close()
 
         let added = ''
-        await NativeChangeFeedSamples.withNative(root, async (fylo) => {
-            await fylo.patchDoc(collection, ids[1], { title: 'second, changed' })
-            await fylo.delDoc(collection, ids[2])
-            added = await fylo.putData(collection, { title: 'fourth' })
+        await NativeChangeFeedSamples.withNative(root, async (byckr) => {
+            await byckr.patchDoc(collection, ids[1], { title: 'second, changed' })
+            await byckr.delDoc(collection, ids[2])
+            added = await byckr.putData(collection, { title: 'fourth' })
         })
 
         const reopened = await NativeChangeFeedSamples.browser(root)
