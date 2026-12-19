@@ -27,6 +27,12 @@
 //! document collections and, in a directory root, the queue. A protected
 //! `.vdbx` database (ADR 0021) opens with an application identity and a
 //! trusted anchor ([`OpenOptions::with_identity`]).
+//!
+//! # Where a root may live
+//!
+//! A root lives on a local disk that is not the system disk (ADR 0032). An
+//! app that keeps its root in its own data folder names itself with
+//! [`OpenOptions::with_app_id`].
 
 mod collection;
 mod collection_recovery;
@@ -40,8 +46,8 @@ use std::path::{Path, PathBuf};
 
 use byckr_engine::{ReadOnlyEngine, WriteEngine};
 use byckr_storage_native::{
-    CollectionKind, DatabaseIdentity, FilesystemProfile, NativeQueue, NativeRoot, NativeWriteRoot,
-    RootLease, RootOpenOptions,
+    AppId, CollectionKind, DatabaseIdentity, FilesystemProfile, NativeQueue, NativeRoot,
+    NativeWriteRoot, RootLease, RootOpenOptions, RootPlacement,
 };
 use collection_recovery::CollectionRecovery;
 
@@ -73,9 +79,12 @@ pub struct OpenOptions {
     config: EngineConfig,
     identity: Option<DatabaseIdentity>,
     database_key: Option<DatabaseKey>,
+    placement: Option<RootPlacement>,
 }
 
 impl OpenOptions {
+    const BAD_APP_ID: &'static str = "EBADREQUEST";
+
     /// Use these engine settings for every write through the root.
     #[must_use]
     pub const fn with_config(mut self, config: EngineConfig) -> Self {
@@ -103,6 +112,34 @@ impl OpenOptions {
         self.database_key = Some(key);
         self
     }
+
+    /// Open a root that lives in the data folder of the app `app_id` on the
+    /// system disk (ADR 0032 section 3.2):
+    /// `~/Library/Application Support/<id>` on macOS, `%LOCALAPPDATA%\<id>`
+    /// or `%APPDATA%\<id>` on Windows, and `$XDG_DATA_HOME/<id>` (default
+    /// `~/.local/share/<id>`) on Linux. Without an app id, a root there is
+    /// refused with `ESYSTEMDISK`.
+    ///
+    /// The id counts for this open only. It is not a setting of the process,
+    /// so two open roots may use two different ids, and an open without an id
+    /// is judged as before. It replaces a placement the host installed for
+    /// the process, the opt-out for the system disk included. A root on
+    /// another local disk is still admitted, and a root on a network folder
+    /// is still refused with `EREMOTEROOT`.
+    ///
+    /// [`DatabaseCreation::create`] takes no options, so it does not know the
+    /// id: it makes a new `.vdbx` file only where the process may keep one.
+    ///
+    /// # Errors
+    ///
+    /// `EBADREQUEST` when `app_id` is not a bundle id or package name such as
+    /// `com.example.app`: 1 to 255 ASCII letters, digits, `.`, `-` and `_`,
+    /// with no empty part. So an id can never leave its folder.
+    pub fn with_app_id(mut self, app_id: &str) -> Result<Self, Error> {
+        let app = AppId::parse(app_id).map_err(|reason| Error::new(Self::BAD_APP_ID, reason))?;
+        self.placement = Some(RootPlacement::AppOwned(app));
+        Ok(self)
+    }
 }
 
 /// One open BYCKR root, owned by this process until it is closed or dropped.
@@ -115,6 +152,7 @@ pub struct Root {
     config: EngineConfig,
     identity: Option<DatabaseIdentity>,
     database_key: Option<DatabaseKey>,
+    placement: Option<RootPlacement>,
 }
 
 impl Root {
@@ -130,13 +168,14 @@ impl Root {
     /// hosts that refuse symlinked roots canonicalize first.
     pub fn open(path: impl AsRef<Path>, options: OpenOptions) -> Result<Self, Error> {
         let path = path.as_ref().to_path_buf();
-        let lease = Self::lease_for(&path)?;
+        let lease = Self::lease_for(&path, options.placement.clone())?;
         let root = Self {
             path,
             lease,
             config: options.config,
             identity: options.identity,
             database_key: options.database_key,
+            placement: options.placement,
         };
         root.check_lease()?;
         root.refuse_branch_worktree()?;
@@ -255,13 +294,17 @@ impl Root {
     }
 
     /// A directory root's lease; none for a `.vdbx` database.
-    fn lease_for(path: &Path) -> Result<Option<RootLease>, Error> {
+    fn lease_for(
+        path: &Path,
+        placement: Option<RootPlacement>,
+    ) -> Result<Option<RootLease>, Error> {
         if NativeRoot::names_database(path) {
             return Ok(None);
         }
-        Ok(Some(RootLease::acquire_with_profile(
+        Ok(Some(RootLease::acquire_placed(
             path,
             FilesystemProfile::Native,
+            placement,
         )?))
     }
 
@@ -269,7 +312,8 @@ impl Root {
         let options = RootOpenOptions::new(&self.path).with_profile(FilesystemProfile::Native);
         let options = self.add_lease(options);
         let options = self.add_identity(options);
-        self.add_database_key(options)
+        let options = self.add_database_key(options);
+        options.with_placement(self.placement.clone())
     }
 
     fn add_lease(&self, options: RootOpenOptions) -> RootOpenOptions {

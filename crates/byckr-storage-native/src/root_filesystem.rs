@@ -1,10 +1,12 @@
+#[cfg(not(target_family = "wasm"))]
+use crate::PlacementKind;
 use crate::network_roots::NetworkRoots;
 use crate::system_disk::RootRole;
 #[cfg(not(target_family = "wasm"))]
 use crate::system_disk::{SystemDiskRule, VolumeRoot};
-use crate::{FilesystemProfile, NativeStorageError, NativeStorageErrorCode, PlacementReport};
-#[cfg(not(target_family = "wasm"))]
-use crate::{PlacementKind, RootPlacement};
+use crate::{
+    FilesystemProfile, NativeStorageError, NativeStorageErrorCode, PlacementReport, RootPlacement,
+};
 use std::path::{Path, PathBuf};
 
 /// The filesystem that holds a root, and the rule that a root never lives on
@@ -48,10 +50,24 @@ impl RootFilesystem {
     /// Returns `EREMOTEROOT` for a native root on a network filesystem, or
     /// `ENATIVE_IO` when the path's volume cannot be described.
     pub fn admit(path: &Path, profile: FilesystemProfile) -> Result<Self, NativeStorageError> {
-        Self::admit_as(path, profile, RootRole::Primary)
+        Self::admit_placed(path, profile, None)
     }
 
-    /// As [`Self::admit`], for a branch worktree inside an admitted
+    /// As [`Self::admit`], judged by `placement` when the open chose its own,
+    /// else by the placement of the process.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::admit`].
+    pub fn admit_placed(
+        path: &Path,
+        profile: FilesystemProfile,
+        placement: Option<&RootPlacement>,
+    ) -> Result<Self, NativeStorageError> {
+        Self::detect(path)?.admitted(path, profile, (RootRole::Primary, placement))
+    }
+
+    /// As [`Self::admit_placed`], for a branch worktree inside an admitted
     /// repository root: the repository root carries the mount-point test
     /// (ADR 0033 section 5.1), so only the worktree's disk is judged.
     ///
@@ -61,22 +77,25 @@ impl RootFilesystem {
     pub fn admit_worktree(
         path: &Path,
         profile: FilesystemProfile,
+        placement: Option<&RootPlacement>,
     ) -> Result<Self, NativeStorageError> {
-        Self::admit_as(path, profile, RootRole::Worktree)
+        Self::detect(path)?.admitted(path, profile, (RootRole::Worktree, placement))
     }
 
-    fn admit_as(
+    /// This filesystem as the admitted home of the root at `path`. The
+    /// network rule comes first: no placement admits a network root.
+    fn admitted(
+        self,
         path: &Path,
         profile: FilesystemProfile,
-        role: RootRole,
+        (role, placement): (RootRole, Option<&RootPlacement>),
     ) -> Result<Self, NativeStorageError> {
-        let filesystem = Self::detect(path)?;
-        filesystem.refuse_remote(path, profile, NetworkRoots::ADMITTED)?;
-        let placement = filesystem.admit_placement(path, role)?;
+        self.refuse_remote(path, profile, NetworkRoots::ADMITTED)?;
+        let placement = self.admit_placement(path, role, placement)?;
         Ok(Self {
             placement,
             volume: Self::volume_of(path),
-            ..filesystem
+            ..self
         })
     }
 
@@ -154,11 +173,14 @@ impl RootFilesystem {
         &self,
         path: &Path,
         role: RootRole,
+        own: Option<&RootPlacement>,
     ) -> Result<PlacementReport, NativeStorageError> {
         if self.remote && !NetworkRoots::ADMITTED {
             return Ok(PlacementReport::admitted(None, PlacementKind::DataDisk));
         }
-        let placement = RootPlacement::current()
+        let placement = own
+            .cloned()
+            .map_or_else(RootPlacement::current, Ok)
             .map_err(|reason| SystemDiskRule::setting_error(path, reason))?;
         SystemDiskRule::admit(path, &placement, role)
     }
@@ -185,6 +207,7 @@ impl RootFilesystem {
         &self,
         _path: &Path,
         _role: RootRole,
+        _own: Option<&RootPlacement>,
     ) -> Result<PlacementReport, NativeStorageError> {
         Ok(PlacementReport::default())
     }
@@ -234,7 +257,8 @@ impl RootFilesystem {
 #[cfg(test)]
 mod tests {
     use super::RootFilesystem;
-    use crate::{FilesystemProfile, NativeStorageErrorCode};
+    use crate::system_disk::RootRole;
+    use crate::{AppId, FilesystemProfile, NativeStorageErrorCode, OptOutSource, RootPlacement};
     use std::path::Path;
 
     fn remote() -> RootFilesystem {
@@ -243,6 +267,24 @@ mod tests {
             remote: true,
             placement: crate::PlacementReport::default(),
             volume: None,
+        }
+    }
+
+    #[test]
+    fn no_placement_of_one_open_admits_a_network_root() {
+        let app = AppId::parse("com.example.app").unwrap();
+        for placement in [
+            RootPlacement::AppOwned(app),
+            RootPlacement::AllowSystemDisk(OptOutSource::Flag),
+        ] {
+            let error = remote()
+                .admitted(
+                    Path::new("/mnt/share/root"),
+                    FilesystemProfile::Native,
+                    (RootRole::Primary, Some(&placement)),
+                )
+                .unwrap_err();
+            assert_eq!(error.code().as_str(), "EREMOTEROOT", "{placement:?}");
         }
     }
 

@@ -8,7 +8,9 @@ use super::lease_takeover::LeaseTakeover;
 use super::lease_target::LeaseTarget;
 use super::lease_timing::LeaseTiming;
 use crate::layout::{NamespaceName, RootLayout};
-use crate::{FilesystemProfile, NativeStorageError, NativeStorageErrorCode, RootFilesystem};
+use crate::{
+    FilesystemProfile, NativeStorageError, NativeStorageErrorCode, RootFilesystem, RootPlacement,
+};
 use byckr_vfs::{File, OpenOptions};
 use std::fs::TryLockError;
 use std::path::{Path, PathBuf};
@@ -32,6 +34,7 @@ pub(super) struct RootLeaseInner {
     record_path: PathBuf,
     kernel_enforced: bool,
     filesystem: RootFilesystem,
+    placement: Option<RootPlacement>,
     heartbeat: LeaseHeartbeat,
     record_lock: Arc<Mutex<()>>,
 }
@@ -49,6 +52,25 @@ impl RootLeaseInner {
     ) -> Result<Self, NativeStorageError> {
         let timing = LeaseTiming::current();
         Self::acquire_timed(root.as_ref(), profile, timing, None)
+    }
+
+    /// Take the root as [`Self::acquire_with_profile`] does, judged by
+    /// `placement` when it names one, and keep it with the lease.
+    pub(super) fn acquire_placed(
+        root: &Path,
+        profile: FilesystemProfile,
+        placement: Option<RootPlacement>,
+    ) -> Result<Self, NativeStorageError> {
+        Self::refuse_database(root)?;
+        let filesystem = RootFilesystem::admit_placed(root, profile, placement.as_ref())?;
+        let settings = (profile, LeaseTiming::current());
+        let mut lease = Self::acquire_admitted(root, filesystem, settings, None)?;
+        lease.placement = placement;
+        Ok(lease)
+    }
+
+    pub(super) const fn placement(&self) -> Option<&RootPlacement> {
+        self.placement.as_ref()
     }
 
     /// Try the root again after growing pauses while another owner holds
@@ -91,6 +113,16 @@ impl RootLeaseInner {
         Self::refuse_database(root)?;
         // Refused before the root or its lock file is created (ADR 0029).
         let filesystem = RootFilesystem::admit(root, profile)?;
+        Self::acquire_admitted(root, filesystem, (profile, timing), deadline)
+    }
+
+    /// Create the admitted root when it is missing, then take it.
+    fn acquire_admitted(
+        root: &Path,
+        filesystem: RootFilesystem,
+        (profile, timing): (FilesystemProfile, LeaseTiming),
+        deadline: Option<Instant>,
+    ) -> Result<Self, NativeStorageError> {
         Self::prepare_root(root, profile)?;
         let canonical = byckr_vfs::canonicalize(root).map_err(NativeStorageError::io)?;
         crate::profile_manifest::ProfileManifest::admit_selection(&canonical, profile)?;
@@ -178,6 +210,7 @@ impl RootLeaseInner {
             record_path: target.record_path,
             kernel_enforced,
             filesystem,
+            placement: None,
             heartbeat,
             record_lock,
         })

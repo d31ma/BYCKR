@@ -1758,6 +1758,8 @@ admits a root inside the app's own data folder, which BYCKR computes from the
 OS: `~/Library/Application Support/<id>` (or the sandbox container) on macOS,
 `%LOCALAPPDATA%\<id>` and `%APPDATA%\<id>` on Windows, `$XDG_DATA_HOME/<id>`
 (default `~/.local/share/<id>`) on Linux. iOS and Android apps need nothing.
+In Rust, an app names itself for each open with
+`byckr::OpenOptions::default().with_app_id("<id>")?`.
 The opt-out also waives the mount-point rule. Neither setting admits a
 network root. The handshake reports
 `storage.rootLock.systemDisk` and `storage.rootLock.placement` (`dataDisk`,

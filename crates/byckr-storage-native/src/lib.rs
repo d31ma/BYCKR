@@ -320,6 +320,8 @@ pub struct NativeRoot {
     reuses_checks: bool,
     /// The temp-disk read tier this root's document reads go through.
     tier: temp_tier::TierLink,
+    /// Where this root may live, when its open chose that itself.
+    placement: Option<RootPlacement>,
 }
 
 impl NativeRoot {
@@ -361,7 +363,8 @@ impl NativeRoot {
         let path = options.root.as_path();
         let repository_root = options.repository.as_deref().unwrap_or(path);
         let canonical = ReadScope::canonicalize(path).map_err(NativeStorageError::io)?;
-        Self::admit_root(&canonical, options.repository.as_deref(), options.profile)?;
+        let placement = options.own_placement();
+        Self::admit_root(&canonical, &options, placement.as_ref())?;
         let metadata = fs::metadata(&canonical).map_err(NativeStorageError::io)?;
         if metadata.is_file() {
             return Self::open_database(canonical, options);
@@ -374,7 +377,12 @@ impl NativeRoot {
         }
         let repository_root =
             ReadScope::canonicalize(repository_root).map_err(NativeStorageError::io)?;
-        Self::admit_repository(&canonical, &repository_root, options.profile)?;
+        Self::admit_repository(
+            &canonical,
+            &repository_root,
+            options.profile,
+            placement.as_ref(),
+        )?;
         if !fs::metadata(&repository_root)
             .map_err(NativeStorageError::io)?
             .is_dir()
@@ -430,6 +438,7 @@ impl NativeRoot {
             database: None,
             reuses_checks: true,
             tier,
+            placement,
         })
     }
 
@@ -439,14 +448,16 @@ impl NativeRoot {
     /// judged in full.
     fn admit_root(
         canonical: &Path,
-        repository: Option<&Path>,
-        profile: FilesystemProfile,
+        options: &RootOpenOptions,
+        placement: Option<&RootPlacement>,
     ) -> Result<(), NativeStorageError> {
+        let profile = options.profile;
+        let repository = options.repository.as_deref();
         let repository = repository.and_then(|root| ReadScope::canonicalize(root).ok());
         if repository.is_some_and(|root| root != canonical) {
-            return RootFilesystem::admit_worktree(canonical, profile).map(drop);
+            return RootFilesystem::admit_worktree(canonical, profile, placement).map(drop);
         }
-        RootFilesystem::admit(canonical, profile).map(drop)
+        RootFilesystem::admit_placed(canonical, profile, placement).map(drop)
     }
 
     /// A worktree's separate repository root may sit on another filesystem,
@@ -455,11 +466,12 @@ impl NativeRoot {
         canonical: &Path,
         repository_root: &Path,
         profile: FilesystemProfile,
+        placement: Option<&RootPlacement>,
     ) -> Result<(), NativeStorageError> {
         if repository_root == canonical {
             return Ok(());
         }
-        RootFilesystem::admit(repository_root, profile).map(drop)
+        RootFilesystem::admit_placed(repository_root, profile, placement).map(drop)
     }
 
     /// Open the `.vdbx` database at `canonical`. It is its own catalog and
@@ -488,6 +500,7 @@ impl NativeRoot {
             options.database_key.as_ref(),
             options.identity.as_ref(),
         )?;
+        let placement = options.own_placement();
         Ok(Self {
             catalog_root: canonical.clone(),
             repository_root: canonical.clone(),
@@ -498,6 +511,7 @@ impl NativeRoot {
             database: Some(database),
             reuses_checks: true,
             tier: temp_tier::TierLink::default(),
+            placement,
         })
     }
 
@@ -803,7 +817,7 @@ impl NativeRoot {
         if let Some(lease) = self.owning_lease() {
             options = options.with_lease(lease);
         }
-        options
+        options.with_placement(self.placement.clone())
     }
 
     /// Return the canonical root identity.

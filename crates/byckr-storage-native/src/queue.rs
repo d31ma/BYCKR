@@ -55,7 +55,7 @@ use super::platform_companion::read_dir_without_companions;
 use super::write::{ensure_directory, unix_millis};
 use super::{
     ExpectedType, NativeRoot, NativeStorageError, NativeStorageErrorCode, RootLease,
-    is_scratch_file, path_exists_no_follow,
+    RootOpenOptions, is_scratch_file, path_exists_no_follow,
 };
 
 const QUEUE_FORMAT: &str = "fylo.queue.v1";
@@ -239,7 +239,9 @@ impl NativeQueue {
     pub fn open_with_lease(lease: RootLease) -> Result<Self, NativeStorageError> {
         lease.assert_owned()?;
         Ok(Self {
-            root: NativeRoot::open(lease.root())?,
+            root: NativeRoot::open_profiled(
+                RootOpenOptions::new(lease.root()).with_placement(lease.placement().cloned()),
+            )?,
             lease,
         })
     }

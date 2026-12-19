@@ -1,0 +1,238 @@
+//! A host opens a root in its own app's data folder on the system disk with
+//! `OpenOptions::with_app_id` (ADR 0032, "Amendment: BY-G3"). The app id
+//! counts for one open, never for the whole process.
+//!
+//! Every test installs the placement of a host that asked for nothing,
+//! because the repository's test profile allows the system disk otherwise.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use byckr::{ClaimOptions, DatabaseCreation, OpenOptions, PublishOptions, Root};
+use byckr_storage_native::{AppId, NativeWriteRoot, RootPlacement};
+use serde_json::{Map, Value, json};
+
+/// The data folder of a throwaway app, removed when the test ends.
+struct App {
+    id: String,
+    folder: PathBuf,
+    /// The installed placement belongs to the process, so tests that share a
+    /// process take turns.
+    _turn: MutexGuard<'static, ()>,
+}
+
+impl App {
+    const REFUSED: &'static str = "ESYSTEMDISK";
+    const REMOTE_ROOT: &'static str = "EREMOTEROOT";
+    const NETWORK_ROOTS: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
+
+    fn new() -> Self {
+        static TURN: Mutex<()> = Mutex::new(());
+        let turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+        RootPlacement::DataDisk.install();
+        let id = Self::unused_id();
+        let folder = Self::data_home().join(&id);
+        fs::create_dir_all(&folder).unwrap();
+        Self {
+            id,
+            folder,
+            _turn: turn,
+        }
+    }
+
+    fn unused_id() -> String {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        format!(
+            "com.example.byckr-g3-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        )
+    }
+
+    #[cfg(target_os = "macos")]
+    fn data_home() -> PathBuf {
+        std::env::home_dir()
+            .unwrap()
+            .join("Library/Application Support")
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    fn data_home() -> PathBuf {
+        std::env::var_os("XDG_DATA_HOME").map_or_else(
+            || std::env::home_dir().unwrap().join(".local/share"),
+            PathBuf::from,
+        )
+    }
+
+    #[cfg(windows)]
+    fn data_home() -> PathBuf {
+        PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap())
+    }
+
+    fn options(&self) -> OpenOptions {
+        OpenOptions::default().with_app_id(&self.id).unwrap()
+    }
+
+    fn network_bases() -> Vec<PathBuf> {
+        std::env::var_os(Self::NETWORK_ROOTS)
+            .map(|list| std::env::split_paths(&list).collect())
+            .unwrap_or_default()
+    }
+
+    fn refusal(path: &Path, options: OpenOptions) -> String {
+        Root::open(path, options).unwrap_err().code().to_owned()
+    }
+}
+
+impl Drop for App {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.folder);
+    }
+}
+
+fn fields(value: &Value) -> Map<String, Value> {
+    value.as_object().unwrap().clone()
+}
+
+#[test]
+fn a_root_in_the_apps_data_folder_keeps_its_data_between_opens() {
+    let app = App::new();
+    let path = app.folder.join("store");
+    let root = Root::open(&path, app.options()).unwrap();
+    root.create_collection("answers").unwrap();
+    let answer = fields(&json!({"question": "why", "score": 1}));
+    let id = root.collection("answers").put(answer.clone()).unwrap();
+    root.close().unwrap();
+
+    let root = Root::open(&path, app.options()).unwrap();
+
+    assert_eq!(root.collection("answers").get(&id).unwrap(), Some(answer));
+    root.close().unwrap();
+}
+
+#[test]
+fn without_an_app_id_the_same_folder_is_refused() {
+    let app = App::new();
+    let path = app.folder.join("store");
+    Root::open(&path, app.options()).unwrap().close().unwrap();
+
+    assert_eq!(App::refusal(&path, OpenOptions::default()), App::REFUSED);
+    let unused = app.folder.join("unused");
+    assert_eq!(App::refusal(&unused, OpenOptions::default()), App::REFUSED);
+    assert!(!unused.exists(), "a refused root is never created");
+}
+
+#[test]
+fn a_folder_outside_the_apps_data_folder_is_refused() {
+    let app = App::new();
+    let outside = App::data_home().join(format!("{}-outside", app.id));
+
+    let refused = Root::open(&outside, app.options()).unwrap_err();
+
+    assert_eq!(refused.code(), App::REFUSED, "{refused}");
+    let reason = format!("is outside the folder of app {}", app.id);
+    assert!(refused.message().contains(&reason), "{refused}");
+    assert!(!outside.exists(), "a refused root is never created");
+}
+
+#[test]
+fn an_app_id_that_leaves_its_folder_is_refused() {
+    for id in ["../x", "a/../b", "a/b", "a\\b", "..", ""] {
+        let refused = OpenOptions::default().with_app_id(id).unwrap_err();
+        assert_eq!(refused.code(), "EBADREQUEST", "{refused}");
+        assert!(refused.message().contains("app id"), "{refused}");
+    }
+}
+
+/// Opt-in, as in `byckr-cli`'s `system_disk.rs`: every folder in
+/// `BYCKR_TEST_NETWORK_ROOTS` is on a network share. The unit tests of
+/// `RootFilesystem` prove the same rule without a share.
+#[test]
+fn a_network_folder_is_refused_with_an_app_id() {
+    let app = App::new();
+    for base in App::network_bases() {
+        let path = base.join(&app.id);
+        assert_eq!(App::refusal(&path, app.options()), App::REMOTE_ROOT);
+        assert!(!path.exists(), "a refused root is never created");
+    }
+}
+
+#[test]
+fn two_open_roots_keep_their_own_app_ids() {
+    let first = App::new();
+    let second_id = App::unused_id();
+    let second_folder = App::data_home().join(&second_id);
+    let second_options = || OpenOptions::default().with_app_id(&second_id).unwrap();
+    let one = Root::open(first.folder.join("store"), first.options()).unwrap();
+    let two = Root::open(second_folder.join("store"), second_options()).unwrap();
+
+    one.create_collection("records").unwrap();
+    two.create_collection("records").unwrap();
+    one.collection("records")
+        .put(fields(&json!({"n": 1})))
+        .unwrap();
+    two.collection("records")
+        .put(fields(&json!({"n": 2})))
+        .unwrap();
+    let crossed = App::refusal(&first.folder.join("other"), second_options());
+
+    one.close().unwrap();
+    two.close().unwrap();
+    fs::remove_dir_all(&second_folder).unwrap();
+    assert_eq!(crossed, App::REFUSED);
+}
+
+/// A closing process opens each root again to checkpoint its logs.
+#[test]
+fn the_logs_of_a_root_in_the_apps_data_folder_are_checkpointed() {
+    let app = App::new();
+    let root = Root::open(app.folder.join("store"), app.options()).unwrap();
+    root.create_collection("records").unwrap();
+    root.collection("records")
+        .put(fields(&json!({"n": 1})))
+        .unwrap();
+    let canonical = fs::canonicalize(root.path()).unwrap();
+
+    NativeWriteRoot::close_logs_under(canonical).unwrap();
+
+    root.close().unwrap();
+}
+
+#[test]
+fn a_queue_works_in_the_apps_data_folder() {
+    let app = App::new();
+    let root = Root::open(app.folder.join("store"), app.options()).unwrap();
+    let jobs = root.queue("jobs");
+    jobs.publish(json!({"n": 1}), &PublishOptions::default())
+        .unwrap();
+
+    let claimed = jobs.claim("worker", ClaimOptions::default()).unwrap();
+
+    assert_eq!(claimed.len(), 1);
+    drop(claimed);
+    root.close().unwrap();
+}
+
+#[test]
+fn an_existing_database_file_opens_in_the_apps_data_folder() {
+    let app = App::new();
+    let path = app.folder.join("store.vdbx");
+    RootPlacement::AppOwned(AppId::parse(&app.id).unwrap()).install();
+    DatabaseCreation::Plain.create(&path).unwrap();
+    RootPlacement::DataDisk.install();
+
+    assert_eq!(App::refusal(&path, OpenOptions::default()), App::REFUSED);
+    let root = Root::open(&path, app.options()).unwrap();
+    root.create_collection("records").unwrap();
+    let id = root
+        .collection("records")
+        .put(fields(&json!({"n": 1})))
+        .unwrap();
+    root.close().unwrap();
+    let root = Root::open(&path, app.options()).unwrap();
+
+    assert!(root.collection("records").get(&id).unwrap().is_some());
+    root.close().unwrap();
+}

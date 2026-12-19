@@ -647,3 +647,31 @@ proves that a release build of `byckr-cli` and `byckr-ffi` has no
 the release binary refuses a system-disk root with the old variable set. The
 table rows above that name `.cargo/config.toml`, the workflow `env:` keys and
 the variable are history.
+
+## Amendment: BY-G3 (2026-12-19)
+
+`RootPlacement::install()` sets the placement of the **whole process**: one
+slot, which every later open reads again. The last call wins. That fits the
+`byckr` program, which resolves its flags once. It does not fit a library
+host: two parts of one program could each install their own app id, and the
+root opened first would then be refused at its next call.
+
+So the `byckr` crate takes the app id **for one open**:
+`OpenOptions::with_app_id("com.example.app")`.
+
+- The id is validated there. A wrong id is refused with `EBADREQUEST`, before
+  any path is built.
+- The open root keeps the placement, and so does its lease
+  (`RootLease::acquire_placed`). Every engine, queue and log checkpoint that
+  opens the root again is judged by it. Nothing is installed for the process.
+- It replaces the placement of the process for that root, the opt-out
+  included: an open that names an app never falls back to "any folder on the
+  system disk".
+- An open without an app id is judged as before.
+- The network rule (ADR 0029) runs first, so no app id admits a network root.
+- The alternative, a refusal when two opens use different ids, was not taken:
+  it keeps one setting for the process and gives a host nothing back.
+
+Not covered: `DatabaseCreation::create` and the maintenance commands that
+write a new `.vdbx` file (pack, rekey, salvage) take no open options. They
+still follow the placement of the process.

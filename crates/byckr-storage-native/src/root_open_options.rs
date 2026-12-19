@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::temp_tier::TierLink;
-use crate::{DatabaseIdentity, DatabaseKey, FilesystemProfile, RootLease};
+use crate::{DatabaseIdentity, DatabaseKey, FilesystemProfile, RootLease, RootPlacement};
 
 /// Additive root admission options, separate from the existing `RootConfig`.
 #[derive(Clone, Debug)]
@@ -13,6 +13,7 @@ pub struct RootOpenOptions {
     pub(crate) database_key: Option<DatabaseKey>,
     pub(crate) identity: Option<DatabaseIdentity>,
     pub(crate) tier: TierLink,
+    pub(crate) placement: Option<RootPlacement>,
 }
 
 impl RootOpenOptions {
@@ -27,6 +28,7 @@ impl RootOpenOptions {
             database_key: None,
             identity: None,
             tier: TierLink::default(),
+            placement: None,
         }
     }
 
@@ -91,6 +93,24 @@ impl RootOpenOptions {
     #[must_use]
     pub fn database_key(&self) -> Option<&DatabaseKey> {
         self.database_key.as_ref()
+    }
+
+    /// Judge where this root may live by `placement`, not by the placement
+    /// of the process ([`RootPlacement::install`]). With `None`, the placement
+    /// the attached lease was taken with counts, then the process's (ADR
+    /// 0032, "Amendment: BY-G3").
+    #[must_use]
+    pub fn with_placement(mut self, placement: Option<RootPlacement>) -> Self {
+        self.placement = placement;
+        self
+    }
+
+    /// The placement chosen for this open, if any.
+    pub(crate) fn own_placement(&self) -> Option<RootPlacement> {
+        self.placement
+            .as_ref()
+            .or_else(|| self.lease.as_ref().and_then(RootLease::placement))
+            .cloned()
     }
 
     /// Selected filesystem root before canonicalization.

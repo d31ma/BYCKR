@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- **A Rust program opens a root in its own app's data folder with
+  `byckr::OpenOptions::with_app_id`.** The app id counts for that open only,
+  not for the whole process, so two open roots may use two ids. A wrong id is
+  refused with `EBADREQUEST`. Without an id, a root on the system disk is
+  still refused with `ESYSTEMDISK`, and a network root is always refused with
+  `EREMOTEROOT` (ADR 0032, "Amendment: BY-G3").
+
 ### Fixed
 
 - **A `.vdbx` writer no longer fails with `EBUSY` while another writer of the

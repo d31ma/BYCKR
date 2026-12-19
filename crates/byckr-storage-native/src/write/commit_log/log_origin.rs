@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::NativeWriteRoot;
 use crate::lease::WeakRootLease;
-use crate::{FilesystemProfile, NativeStorageError, RootOpenOptions};
+use crate::{FilesystemProfile, NativeStorageError, RootOpenOptions, RootPlacement};
 
 /// The root and collection a log belongs to, and how its writer opened the
 /// root, so a closing process can checkpoint the log through the same
@@ -15,6 +15,7 @@ pub(crate) struct LogOrigin {
     collection: String,
     profile: FilesystemProfile,
     lease: Option<WeakRootLease>,
+    placement: Option<RootPlacement>,
 }
 
 impl LogOrigin {
@@ -25,6 +26,7 @@ impl LogOrigin {
             collection: collection.to_owned(),
             profile: writer.filesystem_profile(),
             lease: writer.owning_lease().map(|lease| lease.downgrade()),
+            placement: writer.root.placement.clone(),
         }
     }
 
@@ -41,7 +43,8 @@ impl LogOrigin {
     /// recovers the log then.
     pub(crate) fn reopen(&self) -> Result<Option<NativeWriteRoot>, NativeStorageError> {
         if self.profile == FilesystemProfile::Native {
-            return NativeWriteRoot::open(&self.root).map(Some);
+            let options = RootOpenOptions::new(&self.root).with_placement(self.placement.clone());
+            return NativeWriteRoot::open_profiled(options).map(Some);
         }
         self.lease
             .as_ref()

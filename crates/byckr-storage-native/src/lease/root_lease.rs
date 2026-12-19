@@ -2,7 +2,9 @@ use super::lease_timing::LeaseTiming;
 use super::root_lease_inner::RootLeaseInner;
 use super::root_turn::RootTurn;
 use crate::layout::{NamespaceName, RootLayout};
-use crate::{FilesystemProfile, NativeStorageError, NativeStorageErrorCode, RootFilesystem};
+use crate::{
+    FilesystemProfile, NativeStorageError, NativeStorageErrorCode, RootFilesystem, RootPlacement,
+};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
@@ -43,6 +45,28 @@ impl RootLease {
         Ok(Self {
             inner: Arc::new(RootLeaseInner::acquire_with_profile(root, profile)?),
         })
+    }
+
+    /// [`RootLease::acquire_with_profile`], judging where the root may live
+    /// by `placement`, not by the placement of the process. Every root opened
+    /// with this lease follows it (ADR 0032, "Amendment: BY-G3").
+    ///
+    /// # Errors
+    /// As [`RootLease::acquire_with_profile`].
+    pub fn acquire_placed(
+        root: impl AsRef<Path>,
+        profile: FilesystemProfile,
+        placement: Option<RootPlacement>,
+    ) -> Result<Self, NativeStorageError> {
+        let inner = RootLeaseInner::acquire_placed(root.as_ref(), profile, placement)?;
+        Ok(Self {
+            inner: Arc::new(inner),
+        })
+    }
+
+    /// The placement this lease was taken with, if it chose its own.
+    pub(crate) fn placement(&self) -> Option<&RootPlacement> {
+        self.inner.placement()
     }
 
     /// Acquire a root owner, waiting until `wait_until` while another
