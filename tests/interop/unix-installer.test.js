@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { chmod, mkdir, mkdtemp, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -7,8 +7,8 @@ const root = path.resolve(import.meta.dir, '../..')
 const installer = path.join(root, 'website/client/shared/assets/install.sh')
 const roots = []
 
-async function fixture(checksums, prefix = 'fylo') {
-    const directory = await mkdtemp(path.join(os.tmpdir(), 'fylo-install-test-'))
+async function fixture(checksums, prefix = 'byckr') {
+    const directory = await mkdtemp(path.join(os.tmpdir(), 'byckr-install-test-'))
     roots.push(directory)
     const release = path.join(directory, 'release')
     const destination = path.join(directory, 'bin')
@@ -21,8 +21,8 @@ async function fixture(checksums, prefix = 'fylo') {
     await writeFile(path.join(release, asset), bytes)
     const digest = new Bun.CryptoHasher('sha256').update(bytes).digest('hex')
     await writeFile(path.join(release, 'SHA256SUMS'), checksums({ asset, digest }))
-    await writeFile(path.join(destination, 'fylo'), 'prior executable')
-    await chmod(path.join(destination, 'fylo'), 0o755)
+    await writeFile(path.join(destination, 'byckr'), 'prior executable')
+    await chmod(path.join(destination, 'byckr'), 0o755)
     return { directory, release, destination, asset }
 }
 
@@ -42,26 +42,33 @@ afterEach(async () => {
 })
 
 describe('Unix installer integrity', () => {
-    test('installs the byckr asset as byckr, with fylo as a link to it', async () => {
-        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
-        expect(await run(input)).toBe(0)
-        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
-            'verified replacement'
-        )
-        expect(await readlink(path.join(input.destination, 'fylo'))).toBe('byckr')
-    })
-
-    test('a release with only the fylo asset installs it under both names', async () => {
+    test('installs the byckr asset as byckr and nothing else', async () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         expect(await run(input)).toBe(0)
+        expect(await readdir(input.destination)).toEqual(['byckr'])
         expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
             'verified replacement'
         )
-        expect(await readlink(path.join(input.destination, 'fylo'))).toBe('byckr')
+    })
+
+    test('a release with only the old asset name installs it as byckr', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'fylo')
+        expect(await run(input)).toBe(0)
+        expect(await readdir(input.destination)).toEqual(['byckr'])
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'verified replacement'
+        )
+    })
+
+    test('an update removes the old link that an earlier installer made', async () => {
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
+        await symlink('byckr', path.join(input.destination, 'fylo'))
+        expect(await run(input)).toBe(0)
+        expect(await readdir(input.destination)).toEqual(['byckr'])
     })
 
     test('the environment does not choose the release or the folder', async () => {
-        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         const elsewhere = path.join(input.directory, 'elsewhere')
         await mkdir(elsewhere)
         const child = Bun.spawn(['/bin/sh', installer, ...flags(input)], {
@@ -81,7 +88,7 @@ describe('Unix installer integrity', () => {
     })
 
     test('an unknown flag stops the installer', async () => {
-        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`, 'byckr')
+        const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         const child = Bun.spawn(['/bin/sh', installer, ...flags(input), '--release-base', 'x'], {
             stdout: 'pipe',
             stderr: 'pipe'
@@ -93,11 +100,11 @@ describe('Unix installer integrity', () => {
     test('installs only after an exact, valid asset checksum', async () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         expect(await run(input)).toBe(0)
-        expect(await Bun.file(path.join(input.destination, 'fylo')).text()).toBe(
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
             'verified replacement'
         )
         expect(
-            (await readdir(input.destination)).some((name) => name.startsWith('.fylo-install.'))
+            (await readdir(input.destination)).some((name) => name.startsWith('.byckr-install.'))
         ).toBe(false)
     })
 
@@ -110,12 +117,12 @@ describe('Unix installer integrity', () => {
         test(`${name} aborts and preserves the prior executable`, async () => {
             const input = await fixture(sums)
             expect(await run(input)).not.toBe(0)
-            expect(await Bun.file(path.join(input.destination, 'fylo')).text()).toBe(
+            expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
                 'prior executable'
             )
             expect(
                 (await readdir(input.destination)).some((entry) =>
-                    entry.startsWith('.fylo-install.')
+                    entry.startsWith('.byckr-install.')
                 )
             ).toBe(false)
         })
@@ -135,24 +142,16 @@ describe('Unix installer integrity', () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         await rm(path.join(input.release, 'SHA256SUMS'))
         expect(await run(input)).not.toBe(0)
-        expect(await Bun.file(path.join(input.destination, 'fylo')).text()).toBe('prior executable')
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'prior executable'
+        )
     })
 
     test('missing hash tools abort before replacing the prior executable', async () => {
         const input = await fixture(({ asset, digest }) => `${digest}  ${asset}\n`)
         const tools = path.join(input.directory, 'tools')
         await mkdir(tools)
-        for (const command of [
-            'uname',
-            'mkdir',
-            'mktemp',
-            'rm',
-            'curl',
-            'awk',
-            'chmod',
-            'mv',
-            'ln'
-        ]) {
+        for (const command of ['uname', 'mkdir', 'mktemp', 'rm', 'curl', 'awk', 'chmod', 'mv']) {
             const candidates = [`/usr/bin/${command}`, `/bin/${command}`]
             const source = candidates.find((candidate) => Bun.file(candidate).size > 0)
             if (source) await symlink(source, path.join(tools, command))
@@ -166,6 +165,8 @@ describe('Unix installer integrity', () => {
             stderr: 'pipe'
         })
         expect(await child.exited).not.toBe(0)
-        expect(await Bun.file(path.join(input.destination, 'fylo')).text()).toBe('prior executable')
+        expect(await Bun.file(path.join(input.destination, 'byckr')).text()).toBe(
+            'prior executable'
+        )
     })
 })

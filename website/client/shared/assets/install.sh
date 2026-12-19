@@ -2,10 +2,10 @@
 # BYCKR installer for macOS and Linux.
 #   curl -fsSL https://b.yckr.dev/install.sh | sh
 # Downloads the right binary from the latest GitHub release, verifies its
-# checksum, and installs it to a directory on your PATH as `byckr`, with
-# `fylo` beside it as a link for scripts that still call the old name.
-# A release from before the rename has only fylo-* assets; then the fylo
-# asset is installed under both names.
+# checksum, and installs it to a directory on your PATH as `byckr`.
+# A release from before the rename has only fylo-* assets; then that asset
+# is downloaded and installed as `byckr`. An old `fylo` command in the same
+# directory is removed.
 set -eu
 
 REPO="d31ma/BYCKR"
@@ -112,9 +112,8 @@ fi
 chmod +x "$tmp/byckr"
 mv -f "$tmp/byckr" "$dest/byckr"
 rm -f "$dest/fylo"
-ln -s byckr "$dest/fylo"
 
-echo "Installed byckr to ${dest}/byckr (and ${dest}/fylo, a link to it)"
+echo "Installed byckr to ${dest}/byckr"
 case ":$PATH:" in
     *":$dest:"*) : ;;
     *) echo "Note: ${dest} is not on your PATH. Add it, e.g.:"; echo "  export PATH=\"${dest}:\$PATH\"" ;;
