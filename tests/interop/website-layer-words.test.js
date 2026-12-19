@@ -4,10 +4,7 @@ import { spawnSync } from 'node:child_process'
 class WebsiteLayerWords {
     static OLD_WORDS = [['T', 'ac'].join(''), ['Y', 'on'].join('')]
 
-    static VENDORED_CODE = [
-        'website/vendor/duvay/',
-        'website/client/shared/assets/duvay/'
-    ]
+    static VENDORED_CODE = ['website/vendor/duvay/', 'website/client/shared/assets/duvay/']
 
     static hits() {
         const words = WebsiteLayerWords.OLD_WORDS.flatMap((word) => [word, word.toUpperCase()])

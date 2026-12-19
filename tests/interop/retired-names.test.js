@@ -48,7 +48,7 @@ class RetiredNames {
         { prefix: 'scripts/', slice: 'N4', lines: 198 },
         { prefix: 'src/', slice: 'N4', lines: 80 },
         { prefix: 'tests/', slice: 'N4', lines: 282 },
-        { prefix: 'website/', slice: 'N3', lines: 33 }
+        { prefix: 'website/', slice: 'N3', lines: 29 }
     ]
 
     static hits() {
