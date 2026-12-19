@@ -1,1 +1,0 @@
-type Receipt = { Total: int }

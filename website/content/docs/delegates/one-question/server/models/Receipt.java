@@ -1,1 +1,0 @@
-record Receipt(int total) {}
