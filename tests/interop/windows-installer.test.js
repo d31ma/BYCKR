@@ -11,6 +11,10 @@ const behaviorTest = powershell ? test : test.skip
 const roots = []
 
 class InstallerRun {
+    static ASSET = 'byckr-windows-x64.exe'
+    static LEGACY_ASSET = 'fylo-windows-x64.exe'
+    static BINARY = 'application/octet-stream'
+    static TEXT = 'text/plain'
     static PATH_SCOPE = "[Environment]::GetEnvironmentVariable('Path', 'User')"
     static SET_PATH = "[Environment]::SetEnvironmentVariable('Path', $env:NEW_USER_PATH, 'User')"
 
@@ -20,17 +24,24 @@ class InstallerRun {
         return temp
     }
 
-    static release(asset, bytes, digest) {
+    static release(asset, bytes, checksums, checksumsType = InstallerRun.BINARY) {
         return Bun.serve({
             hostname: '127.0.0.1',
             port: 0,
             fetch(request) {
                 const pathname = new URL(request.url).pathname
                 if (pathname === `/${asset}`) return new Response(bytes)
-                if (pathname === '/SHA256SUMS') return new Response(`${digest}  ${asset}\n`)
+                if (pathname === '/SHA256SUMS') {
+                    return new Response(checksums, { headers: { 'Content-Type': checksumsType } })
+                }
                 return new Response('not found', { status: 404 })
             }
         })
+    }
+
+    static checksumLine(asset, bytes) {
+        const digest = new Bun.CryptoHasher('sha256').update(bytes).digest('hex')
+        return `${digest}  ${asset}\n`
     }
 
     static async install(localAppData, port) {
@@ -101,7 +112,8 @@ describe('Windows installer integrity', () => {
         'fails closed on a checksum mismatch without installing or printing success',
         async () => {
             const temp = await InstallerRun.folder()
-            const server = InstallerRun.release('byckr-windows-x64.exe', 'tampered', '0'.repeat(64))
+            const checksums = InstallerRun.checksumLine(InstallerRun.ASSET, 'original')
+            const server = InstallerRun.release(InstallerRun.ASSET, 'tampered', checksums)
             try {
                 const result = await InstallerRun.install(temp, server.port)
                 expect(result.exitCode).not.toBe(0)
@@ -114,16 +126,35 @@ describe('Windows installer integrity', () => {
         }
     )
 
-    for (const asset of ['byckr-windows-x64.exe', 'fylo-windows-x64.exe']) {
-        behaviorTest(`installs ${asset} as byckr.exe and removes the old install`, async () => {
+    behaviorTest('fails closed when the checksum file does not list the program', async () => {
+        const temp = await InstallerRun.folder()
+        const checksums = InstallerRun.checksumLine('byckr-linux-x64', 'unlisted')
+        const server = InstallerRun.release(InstallerRun.LEGACY_ASSET, 'unlisted', checksums)
+        try {
+            const result = await InstallerRun.install(temp, server.port)
+            expect(result.exitCode).not.toBe(0)
+            expect(result.output).toContain('Checksum metadata does not contain')
+            expect(result.output).not.toContain('Installed byckr to')
+            expect(await readdir(path.join(temp, 'Byckr'))).toEqual([])
+        } finally {
+            server.stop(true)
+        }
+    })
+
+    for (const [asset, checksumsType] of [
+        [InstallerRun.ASSET, InstallerRun.BINARY],
+        [InstallerRun.LEGACY_ASSET, InstallerRun.BINARY],
+        [InstallerRun.ASSET, InstallerRun.TEXT]
+    ]) {
+        behaviorTest(`installs ${asset} with checksums sent as ${checksumsType}`, async () => {
             const temp = await InstallerRun.folder()
             const oldFolder = path.join(temp, 'Fylo')
             await mkdir(oldFolder)
             await writeFile(path.join(oldFolder, 'fylo.exe'), 'old')
             await writeFile(path.join(oldFolder, 'byckr.exe'), 'old')
             const bytes = 'verified replacement'
-            const digest = new Bun.CryptoHasher('sha256').update(bytes).digest('hex')
-            const server = InstallerRun.release(asset, bytes, digest)
+            const checksums = InstallerRun.checksumLine(asset, bytes)
+            const server = InstallerRun.release(asset, bytes, checksums, checksumsType)
             const before = await InstallerRun.userPath()
             try {
                 await InstallerRun.setUserPath(`${before};${oldFolder}`)
@@ -149,8 +180,8 @@ describe('Windows installer integrity', () => {
         await mkdir(oldFolder)
         await writeFile(path.join(oldFolder, 'fylo.exe'), 'old')
         await writeFile(path.join(oldFolder, 'notes.txt'), 'mine')
-        const digest = new Bun.CryptoHasher('sha256').update('new').digest('hex')
-        const server = InstallerRun.release('byckr-windows-x64.exe', 'new', digest)
+        const checksums = InstallerRun.checksumLine(InstallerRun.ASSET, 'new')
+        const server = InstallerRun.release(InstallerRun.ASSET, 'new', checksums)
         const before = await InstallerRun.userPath()
         try {
             const result = await InstallerRun.install(temp, server.port)

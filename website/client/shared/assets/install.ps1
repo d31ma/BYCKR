@@ -28,6 +28,7 @@ $download = Join-Path $dest "byckr-$([Guid]::NewGuid().ToString('N')).download"
 
 try {
     $sums = (Invoke-WebRequest -Uri "$base/SHA256SUMS" -UseBasicParsing).Content
+    if ($sums -is [byte[]]) { $sums = [Text.Encoding]::ASCII.GetString($sums) }
     $lines = $sums -split "`n"
     $asset = 'byckr-windows-x64.exe'
     $attestationRepo = $repo
