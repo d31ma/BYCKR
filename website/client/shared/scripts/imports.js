@@ -30,7 +30,7 @@ if (typeof document !== 'undefined') {
     // Match the DuVay site structure: light by default, with a persisted choice.
     applyTheme(currentTheme())
 
-    // Delegated toggles — survive any Tac rerender since nothing is bound to nodes.
+    // Delegated toggles — survive any client rerender since nothing is bound to nodes.
     document.addEventListener('click', (event) => {
         if (event.target.closest('[w-theme-toggle]')) {
             applyTheme(currentTheme() === 'dark' ? 'light' : 'dark')
@@ -53,7 +53,7 @@ if (typeof document !== 'undefined') {
     }
     const currentPath = () => location.pathname.replace(/\/$/, '') || '/'
     // Highlight the docs sidebar entry for the current route. Delegated from
-    // here rather than bound in the component, so it survives Tac rerenders.
+    // here rather than bound in the component, so it survives client rerenders.
     const syncDocNav = () => {
         const here = currentPath()
         for (const link of document.querySelectorAll('.doc-nav-list a')) {
@@ -90,7 +90,7 @@ if (typeof document !== 'undefined') {
     })
     syncRoute()
 
-    // Tac rerenders can rebuild the header (and its [w-theme-icon] span) — keep it in sync.
+    // client rerenders can rebuild the header (and its [w-theme-icon] span) — keep it in sync.
     new MutationObserver(() => {
         const theme = currentTheme()
         for (const el of document.querySelectorAll('[w-theme-icon]')) {
