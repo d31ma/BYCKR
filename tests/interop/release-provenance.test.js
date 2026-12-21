@@ -62,6 +62,7 @@ describe('release recovery and supply-chain gates', () => {
         expect(canRunPrivilegedAssets('refs/heads/main', 'main')).toBe(true)
         expect(canRunPrivilegedAssets('refs/heads/feature/queue', 'main')).toBe(false)
         expect(canRunPrivilegedAssets('refs/tags/v26.33.02', 'main')).toBe(false)
+        expect(canRunPrivilegedAssets('refs/tags/v26.12.03.07', 'main')).toBe(false)
     })
 
     test('keeps the Windows filesystem capability behind native NTFS tests', async () => {

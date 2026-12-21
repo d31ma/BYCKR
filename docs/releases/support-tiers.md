@@ -167,6 +167,10 @@ silently skipped.
 ## Relationship to CalVer
 
 BYCKR's CalVer identifies a release; it does not encode support level.
+New releases use `YY.MM.WW.DD` from the UTC release date (week of the month
+01 to 06, weeks start on Monday, ISO weekday); package files use `YY.MM.WWDD`.
+Old `YY.WW.DD` tags stay valid. Releases are ordered by date, never by number,
+with `scripts/release/release-version.mjs`.
 Support-level and compatibility changes are stated in:
 
 - the release manifest;

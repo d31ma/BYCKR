@@ -1,3 +1,4 @@
+import { ReleaseVersion } from './release/release-version.mjs'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
 import { createHash } from 'node:crypto'
 import {
@@ -276,14 +277,7 @@ function assert(value, message) {
 }
 
 function compareCalVer(left, right) {
-    const parse = (value) => value.split(/[.-]/).map((part) => Number(part))
-    const a = parse(left)
-    const b = parse(right)
-    for (let index = 0; index < Math.max(a.length, b.length); index++) {
-        const delta = (a[index] ?? 0) - (b[index] ?? 0)
-        if (delta !== 0) return delta
-    }
-    return 0
+    return ReleaseVersion.compare(ReleaseVersion.parse(left), ReleaseVersion.parse(right))
 }
 
 function requiredOption(name) {

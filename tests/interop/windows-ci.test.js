@@ -66,6 +66,7 @@ describe('native Windows release gate', () => {
         expect(workflow).toContain('(cd explorer && bun run bundle:release)')
         expect(workflow).toContain('bun scripts/web-artifact.mjs explorer/dist/web release-assets')
         expect(workflow).toContain('byckr-explorer-${VERSION}.zip')
+        expect(workflow).toContain('node scripts/release/release-version.mjs check "$VERSION"')
         expect(workflow).toContain('unzip -tq "$archive"')
         expect(workflow).toContain("grep -Fq 'FX | BYCKR Explorer'")
         expect(workflow).toContain('sha256sum --check SHA256SUMS')

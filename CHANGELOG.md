@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Release versions take the new CalVer form `YY.MM.WW.DD`** (package files
+  `YY.MM.WWDD`). Old `YY.WW.DD` tags are still read. Develop build labels,
+  the Pages smoke check, the rollback check and the Explorer release gate order
+  and check versions by their UTC date with the shared
+  `scripts/release/release-version.mjs`.
 - **A Rust program opens a root in its own app's data folder with
   `byckr::OpenOptions::with_app_id`.** The app id counts for that open only,
   not for the whole process, so two open roots may use two ids. A wrong id is

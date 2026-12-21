@@ -554,6 +554,12 @@ Known users on 2026-11-14:
 ## CHANGELOG entry (draft)
 
 ```markdown
+
+Amendment (2026-12-21, BY-VER1): new releases use the CalVer form
+`YY.MM.WW.DD` (package files `YY.MM.WWDD`); old `YY.WW.DD` tags stay valid.
+Versions are ordered by their UTC date, never by number
+(`scripts/release/release-version.mjs`). There is still no major number.
+
 ### Breaking Changes
 
 - **A root on the system disk is refused (ADR 0032).** BYCKR keeps its data

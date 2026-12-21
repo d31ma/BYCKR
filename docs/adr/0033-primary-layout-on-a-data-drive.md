@@ -771,6 +771,12 @@ For the layout release, after the S5 release. Not added to `CHANGELOG.md`
 yet, because its `Unreleased` section is the S5 release.
 
 ```markdown
+
+Amendment (2026-12-21, BY-VER1): new releases use the CalVer form
+`YY.MM.WW.DD` (package files `YY.MM.WWDD`); old `YY.WW.DD` tags stay valid.
+Versions are ordered by their UTC date, never by number
+(`scripts/release/release-version.mjs`). There is still no major number.
+
 ### Breaking Changes
 
 - **New on-disk layout: `<drive>/<app>/<namespace>/<collection>/<TTID>.json`

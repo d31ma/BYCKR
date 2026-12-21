@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { ReleaseVersion } from './release/release-version.mjs'
 
 /**
  * The version a FYLO build reports (`BYCKR_BUILD_VERSION`).
@@ -12,7 +13,7 @@ import { readFile } from 'node:fs/promises'
  */
 export class BuildVersion {
     static RELEASE_KIND = 'release'
-    static TAG_PATTERN = /^v(\d+\.\d+\.\d+(?:-\d+)?)$/
+    static TAG_PATTERN = /^v(\d+\.\d+\.\d+(?:\.\d+)?(?:-\d+)?)$/
     static SHORT_COMMIT_LENGTH = 7
     static DEVELOP_LABEL = 'develop'
 
@@ -49,9 +50,18 @@ export class BuildVersion {
         const tags = await BuildVersion.git(['tag', '--list', 'v[0-9]*'])
         let newest
         for (const tag of tags.split('\n')) {
-            newest = BuildVersion.newer(newest, BuildVersion.TAG_PATTERN.exec(tag.trim())?.[1])
+            newest = BuildVersion.newer(newest, BuildVersion.releaseFromTag(tag))
         }
         return newest
+    }
+
+    /**
+     * @param {string} tag
+     * @returns {string | undefined}
+     */
+    static releaseFromTag(tag) {
+        const version = BuildVersion.TAG_PATTERN.exec(tag.trim())?.[1]
+        return version !== undefined && ReleaseVersion.isValid(version) ? version : undefined
     }
 
     /**
@@ -76,19 +86,12 @@ export class BuildVersion {
     }
 
     /**
-     * CalVer `YY.WW.DD` with an optional same-day `-N`, compared as numbers.
-     *
      * @param {string} left
      * @param {string} right
      * @returns {number}
      */
     static compare(left, right) {
-        const a = left.split(/[.-]/).map(Number)
-        const b = right.split(/[.-]/).map(Number)
-        const length = Math.max(a.length, b.length)
-        let index = 0
-        while (index < length && (a[index] ?? 0) === (b[index] ?? 0)) index++
-        return (a[index] ?? 0) - (b[index] ?? 0)
+        return ReleaseVersion.compare(ReleaseVersion.parse(left), ReleaseVersion.parse(right))
     }
 
     /**

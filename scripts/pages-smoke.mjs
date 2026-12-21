@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
 import { createHash } from 'node:crypto'
+import { ReleaseVersion } from './release/release-version.mjs'
 
 const FILES = ['byckr.js', 'byckr-web.mjs', 'shared.js', 'dedicated.js', 'byckr-index.wasm']
 
@@ -31,7 +32,7 @@ async function verifyAssetSet(root, label, fetcher) {
 }
 
 export async function verifyPagesRelease(baseUrl, version, fetcher = fetch) {
-    if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Invalid release version: ${version}`)
+    if (!ReleaseVersion.isValid(version)) throw new Error(`Invalid release version: ${version}`)
     const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
     const immutableRoot = new URL(`version/${version}/`, base)
     const latestRoot = new URL('version/latest/', base)
