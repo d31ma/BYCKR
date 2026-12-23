@@ -60,7 +60,7 @@
     "output": "shared/assets/duvay/duvay-wc-site.min.js",
     "styleOutput": "shared/assets/duvay/vy-components.css",
     "inputs": {
-      "ui/vy-family-strip/vy-family-strip.js": "edd4e0b6341d11535e5af89d9d8f4ec7606a6d12f40edd1454573d4414a6f886",
+      "ui/vy-family-strip/vy-family-strip.js": "88833bcd6f45865b08b5e360caddd08f108df4a69b17c482c0fcac8882d49dc7",
       "vendor/duvay/sdk/runtime.js": "5f2f7937c8e366dc43baad9b2188e366a00ed907d4333b6dedb3e654549b46cd",
       "vendor/duvay/src/components/app-bar.js": "3b19aa6253738234f4b216308b605bcca2271b5c78e3419d669557cb2dc06353",
       "vendor/duvay/src/components/base.js": "bbb766ce6691dd0e070fdd2a6a4c5b135f6af20c9c7896ce214917a294c4c7ae",
