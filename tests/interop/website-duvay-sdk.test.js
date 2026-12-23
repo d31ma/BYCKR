@@ -3,6 +3,7 @@ import path from 'node:path'
 
 class DuvaySdk {
     static WEBSITE = path.resolve(import.meta.dir, '../../website')
+    static CHECK = [process.execPath, 'vendor/duvay/sdk/duvay-sdk.js', 'check', '--no-tests']
 
     /**
      * @param {string[]} command
@@ -15,12 +16,12 @@ class DuvaySdk {
 
     /** @returns {string} */
     static check() {
-        return DuvaySdk.output([
-            process.execPath,
-            'vendor/duvay/sdk/duvay-sdk.js',
-            'check',
-            '--no-tests'
-        ])
+        return DuvaySdk.output(DuvaySdk.CHECK)
+    }
+
+    /** @returns {number} */
+    static exitCode() {
+        return Bun.spawnSync(DuvaySdk.CHECK, { cwd: DuvaySdk.WEBSITE }).exitCode
     }
 
     /**
@@ -33,6 +34,14 @@ class DuvaySdk {
 }
 
 describe('DuVay SDK in the website', () => {
+    test('the SDK source matches the pinned checksum', () => {
+        expect(DuvaySdk.check()).toContain('DuVay source matches the pin: ok')
+    })
+
+    test('the whole check passes', () => {
+        expect(DuvaySdk.exitCode()).toBe(0)
+    })
+
     test('every component has its five files', () => {
         expect(DuvaySdk.check()).toContain('five files per component: ok')
     })
