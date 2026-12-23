@@ -157,7 +157,8 @@ exact Rust version. To build the program:
 git clone --branch develop https://github.com/d31ma/BYCKR.git
 cd BYCKR
 cargo build --release --locked -p byckr-cli --bin byckr
-./target/release/byckr --help
+export PATH="$PWD/target/release:$PATH"   # finds byckr in this terminal
+byckr --help
 ```
 
 The tests and the other checks also need [Bun](https://bun.sh) in the version
