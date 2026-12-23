@@ -10,8 +10,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use byckr::{ClaimOptions, DatabaseCreation, OpenOptions, PublishOptions, Root};
-use byckr_storage_native::{AppId, NativeWriteRoot, RootPlacement};
+use byckr::{
+    AccessTrust, ClaimOptions, DatabaseCreation, DatabaseKey, Identity, KeyReference, OpenOptions,
+    PublishOptions, Root,
+};
+use byckr_storage_native::{
+    AppId, CollectionKind, DatabaseIdentity, DatabaseRekey, DocumentRekey, FieldKeys,
+    NativeWriteRoot, PutDocumentOptions, RecordAccessMigration, RootOpenOptions, RootPlacement,
+};
 use serde_json::{Map, Value, json};
 
 /// The data folder of a throwaway app, removed when the test ends.
@@ -25,6 +31,7 @@ struct App {
 
 impl App {
     const REFUSED: &'static str = "ESYSTEMDISK";
+    const RECORD: &'static str = "4UUB32VGUDW";
     const REMOTE_ROOT: &'static str = "EREMOTEROOT";
     const NETWORK_ROOTS: &'static str = "BYCKR_TEST_NETWORK_ROOTS";
 
@@ -73,6 +80,106 @@ impl App {
 
     fn options(&self) -> OpenOptions {
         OpenOptions::default().with_app_id(&self.id).unwrap()
+    }
+
+    fn placement(&self) -> RootPlacement {
+        RootPlacement::AppOwned(AppId::parse(&self.id).unwrap())
+    }
+
+    /// Every pair of settings that must place a file in this app's folder:
+    /// the one of the process, and the one of the open. The open's counts
+    /// first, then the process's.
+    fn settings(&self) -> [(RootPlacement, Option<RootPlacement>); 3] {
+        let other = RootPlacement::AppOwned(AppId::parse(&Self::unused_id()).unwrap());
+        [
+            (RootPlacement::DataDisk, Some(self.placement())),
+            (other, Some(self.placement())),
+            (self.placement(), None),
+        ]
+    }
+
+    /// Run `operation` in a new folder of the app under each of the
+    /// [`Self::settings`].
+    fn under_each_setting(&self, operation: impl Fn(&Path, Option<RootPlacement>)) {
+        for (index, (process, own)) in self.settings().into_iter().enumerate() {
+            let folder = self.folder.join(index.to_string());
+            fs::create_dir(&folder).unwrap();
+            process.install();
+            operation(&folder, own);
+        }
+        RootPlacement::DataDisk.install();
+    }
+
+    /// A folder root named `store` in `folder` with one record.
+    fn filled(folder: &Path, own: Option<RootPlacement>) -> NativeWriteRoot {
+        let path = folder.join("store");
+        fs::create_dir(&path).unwrap();
+        let root = Self::writer(&path, own);
+        Self::add_record(&root);
+        root
+    }
+
+    /// A database named `store.vdbx` in `folder` with one record, opened
+    /// with `add`'s access.
+    fn database(
+        folder: &Path,
+        creation: &DatabaseCreation,
+        own: Option<RootPlacement>,
+        add: impl Fn(RootOpenOptions) -> RootOpenOptions,
+    ) -> NativeWriteRoot {
+        let path = folder.join("store.vdbx");
+        creation
+            .create_with_options(&path, &Self::open_options(own.as_ref()))
+            .unwrap();
+        let options = add(RootOpenOptions::new(&path).with_placement(own));
+        let root = NativeWriteRoot::open_profiled(options).unwrap();
+        Self::add_record(&root);
+        root
+    }
+
+    fn open_options(own: Option<&RootPlacement>) -> OpenOptions {
+        match own {
+            Some(RootPlacement::AppOwned(app)) => {
+                OpenOptions::default().with_app_id(app.as_str()).unwrap()
+            }
+            _ => OpenOptions::default(),
+        }
+    }
+
+    fn writer(path: &Path, own: Option<RootPlacement>) -> NativeWriteRoot {
+        NativeWriteRoot::open_profiled(RootOpenOptions::new(path).with_placement(own)).unwrap()
+    }
+
+    fn add_record(root: &NativeWriteRoot) {
+        root.create_collection("records", CollectionKind::Document, None)
+            .unwrap();
+        root.put_document(
+            "records",
+            Self::RECORD,
+            br#"{"n":1}"#,
+            PutDocumentOptions::default(),
+        )
+        .unwrap();
+    }
+
+    fn key_reference(folder: &Path) -> KeyReference {
+        let file = folder.join("admin.pem");
+        KeyReference::parse(&format!("file:{}", file.display())).unwrap()
+    }
+
+    /// A new identity whose key file is in the app's folder.
+    fn identity(folder: &Path) -> Identity {
+        Identity::create(&Self::key_reference(folder)).unwrap()
+    }
+
+    fn saved_identity(folder: &Path) -> Identity {
+        Identity::open(&Self::key_reference(folder)).unwrap()
+    }
+
+    fn pinned(folder: &Path) -> DatabaseIdentity {
+        let admin = Self::identity(folder);
+        let anchor = AccessTrust::Pinned(admin.id().clone());
+        DatabaseIdentity::new(admin, anchor)
     }
 
     fn network_bases() -> Vec<PathBuf> {
@@ -219,9 +326,9 @@ fn a_queue_works_in_the_apps_data_folder() {
 fn an_existing_database_file_opens_in_the_apps_data_folder() {
     let app = App::new();
     let path = app.folder.join("store.vdbx");
-    RootPlacement::AppOwned(AppId::parse(&app.id).unwrap()).install();
-    DatabaseCreation::Plain.create(&path).unwrap();
-    RootPlacement::DataDisk.install();
+    DatabaseCreation::Plain
+        .create_with_options(&path, &app.options())
+        .unwrap();
 
     assert_eq!(App::refusal(&path, OpenOptions::default()), App::REFUSED);
     let root = Root::open(&path, app.options()).unwrap();
@@ -235,4 +342,155 @@ fn an_existing_database_file_opens_in_the_apps_data_folder() {
 
     assert!(root.collection("records").get(&id).unwrap().is_some());
     root.close().unwrap();
+}
+
+/// The documents hold no encrypted value, so a rekey writes them as they are.
+struct UnchangedDocuments;
+
+impl DocumentRekey for UnchangedDocuments {
+    fn rekey_document(&self, _: &str, body: &[u8], _: &FieldKeys) -> Result<Vec<u8>, String> {
+        Ok(body.to_vec())
+    }
+}
+
+fn shared_key(label: &str) -> DatabaseKey {
+    DatabaseKey::new(label.repeat(32))
+}
+
+#[test]
+fn a_new_database_file_is_made_in_the_apps_data_folder() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let creations = [
+            DatabaseCreation::Plain,
+            DatabaseCreation::Encrypted(shared_key("a")),
+            DatabaseCreation::Protected(App::identity(folder)),
+        ];
+        for (index, creation) in creations.iter().enumerate() {
+            let path = folder.join(format!("{index}.vdbx"));
+            creation
+                .create_with_options(&path, &App::open_options(own.as_ref()))
+                .unwrap();
+            assert!(path.is_file());
+        }
+    });
+}
+
+#[test]
+fn a_new_database_file_outside_the_apps_data_folder_is_refused() {
+    let app = App::new();
+    let outside = App::data_home().join(format!("{}-outside.vdbx", app.id));
+
+    let refused = DatabaseCreation::Plain
+        .create_with_options(&outside, &app.options())
+        .unwrap_err();
+
+    assert_eq!(refused.code(), App::REFUSED, "{refused}");
+    assert!(!outside.exists(), "a refused database is never created");
+}
+
+#[test]
+fn a_pack_writes_its_database_in_the_apps_data_folder() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let root = App::filled(folder, own);
+        let out = |name: &str| folder.join(name);
+        let admin = App::pinned(folder);
+        root.pack_database(&out("plain.vdbx")).unwrap();
+        root.pack_encrypted_database(&out("encrypted.vdbx"), &shared_key("a"))
+            .unwrap();
+        root.pack_sealed_database(&out("sealed.vdbx"), None)
+            .unwrap();
+        let access = (RecordAccessMigration::Refuse, &[][..]);
+        root.pack_protected_database(&out("protected.vdbx"), &admin, access)
+            .unwrap();
+        for name in ["plain", "encrypted", "sealed", "protected"] {
+            assert!(out(&format!("{name}.vdbx")).is_file(), "{name}");
+        }
+    });
+}
+
+#[test]
+fn a_pack_outside_the_apps_data_folder_is_refused() {
+    let app = App::new();
+    let root = App::filled(&app.folder, Some(app.placement()));
+    let outside = App::data_home().join(format!("{}-outside.vdbx", app.id));
+
+    let refused = root.pack_database(&outside).unwrap_err();
+
+    assert_eq!(refused.code().as_str(), App::REFUSED, "{refused}");
+    assert!(!outside.exists(), "a refused database is never created");
+}
+
+#[test]
+fn a_sealed_pack_of_a_protected_database_is_written_in_the_apps_data_folder() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let admin = App::pinned(folder);
+        let creation = DatabaseCreation::Protected(App::saved_identity(folder));
+        let root = App::database(folder, &creation, own, |options| {
+            options.with_identity(admin.clone())
+        });
+        let out = folder.join("sealed.vdbx");
+
+        root.pack_sealed_database(&out, None).unwrap();
+
+        assert!(out.is_file());
+    });
+}
+
+#[test]
+fn a_database_in_the_apps_data_folder_gets_another_key() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let (old, new) = (shared_key("a"), shared_key("b"));
+        let creation = DatabaseCreation::Encrypted(old.clone());
+        let root = App::database(folder, &creation, own.clone(), |options| {
+            options.with_database_key(old.clone())
+        });
+
+        root.rekey_database(DatabaseRekey::Rotate(&new)).unwrap();
+
+        let path = folder.join("store.vdbx");
+        let options = App::open_options(own.as_ref()).with_database_key(new);
+        let root = Root::open(&path, options).unwrap();
+        let record = root.collection("records").get(App::RECORD).unwrap();
+        assert_eq!(record, Some(fields(&json!({"n": 1}))));
+        root.close().unwrap();
+    });
+}
+
+#[test]
+fn a_protected_database_in_the_apps_data_folder_gets_fresh_keys() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let admin = App::pinned(folder);
+        let creation = DatabaseCreation::Protected(App::saved_identity(folder));
+        let root = App::database(folder, &creation, own, |options| {
+            options.with_identity(admin.clone())
+        });
+
+        let report = root
+            .rekey_protected_database(None, &UnchangedDocuments)
+            .unwrap();
+
+        assert_eq!(report.collections.len(), 1);
+    });
+}
+
+#[test]
+fn a_salvage_writes_its_folder_in_the_apps_data_folder() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let plain = DatabaseCreation::Plain;
+        let root = App::database(folder, &plain, own.clone(), |options| options);
+        let out = folder.join("salvaged");
+
+        root.salvage_database(&out).unwrap();
+
+        let root = Root::open(&out, App::open_options(own.as_ref())).unwrap();
+        let record = root.collection("records").get(App::RECORD).unwrap();
+        assert_eq!(record, Some(fields(&json!({"n": 1}))));
+        root.close().unwrap();
+    });
 }
