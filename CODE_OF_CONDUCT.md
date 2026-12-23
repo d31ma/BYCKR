@@ -19,8 +19,10 @@ official project capacity.
 
 ## Reporting and enforcement
 
-Report conduct concerns privately to the repository maintainers. Security
-vulnerabilities use the separate route in `SECURITY.md`. Maintainers will
+Report a conduct concern in private through the repository's
+[private reporting form](https://github.com/d31ma/BYCKR/security/advisories/new)
+and start the title with "Conduct". Only you and the maintainers can read it.
+Security vulnerabilities use the same form, as `SECURITY.md` describes. Maintainers will
 protect reporter confidentiality as far as reasonably possible, investigate
 consistently, and may edit or remove content, issue a warning, temporarily
 restrict participation, or permanently remove a participant.

@@ -19,8 +19,11 @@
 
 ## Table of Contents
 
-- [Why BYCKR?](#why-fylo)
+- [Project status](#project-status)
+- [Why BYCKR?](#why-byckr)
 - [Quick Start](#quick-start)
+- [Build and test](#build-and-test)
+- [Supported platforms](#supported-platforms)
 - [Architecture](#architecture)
 - [Browser access](#browser-access)
 - [Configuration](#configuration)
@@ -35,7 +38,22 @@
 - [Recovery & Rebuild](#recovery--rebuild)
 - [EFS metadata candidate](#efs-metadata-candidate)
 - [Limitations](#limitations)
+- [Documentation](#documentation)
+- [Contributing, support and security](#contributing-support-and-security)
 - [License](#license)
+
+---
+
+## Project status
+
+BYCKR is in active development. **There is no release under the name BYCKR
+yet.** The newest published release, 26.45.07, is from before the project took
+this name: its program, clients and settings have other names, so the examples
+below do not work with it. Until the first BYCKR release,
+[build the program from source](#build-and-test).
+
+Work happens on the `develop` branch. The `main` branch holds the last release.
+Read the [limitations](#limitations) before you store data you cannot replace.
 
 ---
 
@@ -57,14 +75,26 @@ BYCKR trades complexity for clarity. Documents are plain JSON files on disk. Ind
 
 ## Quick Start
 
-BYCKR ships as a single self-contained `byckr` binary via
-[GitHub Releases](https://github.com/d31ma/BYCKR/releases) — not npm. Install it
-onto your `PATH`. [CHEX](https://github.com/d31ma/CHEX) schema validation and
-[TTID](https://github.com/d31ma/TTID) identifiers are built in, so there is
-nothing else to install:
+BYCKR is one program, `byckr`. Schema validation (CHEX) and document
+identifiers (TTID) are built in, so there is nothing else to install. It is not
+on npm.
+
+[Build it from source](#build-and-test), then store and read a document:
 
 ```bash
-# byckr (macOS / Linux)
+byckr exec --root ./data --allow-system-disk --request '{"op":"createCollection","collection":"users"}'
+byckr exec --root ./data --allow-system-disk --request '{"op":"putData","collection":"users","data":{"name":"Ada","role":"admin"}}'
+byckr sql "SELECT * FROM users WHERE role = 'admin'" --root ./data --allow-system-disk
+```
+
+BYCKR normally refuses a data folder on the system disk;
+`--allow-system-disk` is for trying it out and for tests. See
+[Where a root may live](#where-a-root-may-live).
+
+From the first BYCKR release on, an installer puts the program on your `PATH`:
+
+```bash
+# macOS / Linux
 curl -fsSL https://github.com/d31ma/BYCKR/releases/latest/download/install.sh | sh
 ```
 
@@ -72,18 +102,16 @@ Pass `--verify-provenance` to the installer to require signed
 GitHub artifact provenance in addition to the release checksum. This opt-in
 requires an authenticated GitHub CLI and fails closed before installation; see
 the [release provenance runbook](docs/operations/release-provenance.md).
-Maintainers can reproduce the pull-request gates from the
-[CI qualification runbook](docs/operations/ci-qualification.md).
 After a crash of the storage under a root, follow the
 [after a storage crash runbook](docs/operations/after-a-storage-crash.md).
 
-Then drive it from your language through a thin, dependency-free
+You can also drive it from your language through a thin, dependency-free
 [client shim](clients/). Node example:
 
 ```ts
 import { Byckr } from './clients/node/byckr.mjs' // spawns the `byckr` binary
 
-const db = new Byckr('/mnt/fylo')
+const db = new Byckr('/mnt/byckr')
 await db.createCollection('users')
 
 const id = await db.putData('users', { name: 'Ada', role: 'admin' })
@@ -101,14 +129,66 @@ through `ByckrKit` and the `byckr-android` AAR — see [`clients/`](clients/).
 
 ### Web Applications
 
-The marketing website and BYCKR Explorer are separate KWYCKR applications.
-Run either one from its own root:
+The website and BYCKR Explorer are separate
+[KWYCKR](https://github.com/d31ma/KWYCKR) applications. Each one runs from its
+own folder. To start the Explorer:
 
 ```bash
-git clone https://github.com/d31ma/BYCKR.git
-cd BYCKR/website && bun install --frozen-lockfile && bun run serve
-cd ../explorer && bun install --frozen-lockfile && bun run serve
+bun install --frozen-lockfile
+cd explorer && bun install --frozen-lockfile && bun run serve
 ```
+
+This builds the browser engine first, so it needs the build tools listed under
+[Build and test](#build-and-test), with `wasm-opt`. The website also needs the
+`yckr` command on your `PATH`; then run `bun run serve` in `website/`.
+
+---
+
+## Build and test
+
+You need Git and [rustup](https://rustup.rs). `rust-toolchain.toml` selects the
+exact Rust version. To build the program:
+
+```bash
+git clone --branch develop https://github.com/d31ma/BYCKR.git
+cd BYCKR
+cargo build --release --locked -p byckr-cli --bin byckr
+./target/release/byckr --help
+```
+
+The tests and the other checks also need [Bun](https://bun.sh) in the version
+that `.bun-version` names:
+
+```bash
+bun install --frozen-lockfile
+bun run rust:test      # all Rust tests
+bun run test           # Rust tests, then the browser client tests
+bun run rust:clippy    # Rust lint
+bun run typecheck      # JavaScript types
+bun run lint           # JavaScript and README format
+```
+
+To test one crate only, run `cargo test --locked -p byckr-query`. The browser
+build (`bun run build:web:wasm`) also needs `wasm-opt`; see
+[Browser access](#browser-access). [CONTRIBUTING.md](CONTRIBUTING.md) lists
+every check a change must pass.
+
+---
+
+## Supported platforms
+
+| Platform | What is built                    | Tested in CI on                       |
+| -------- | -------------------------------- | ------------------------------------- |
+| macOS    | arm64 and x64 programs           | macOS 15                              |
+| Linux    | arm64 and x64 programs           | Ubuntu 24.04                          |
+| Windows  | x64 program                      | Windows Server 2022 and 2025          |
+| Browser  | WebAssembly module and JS client | Chromium, Firefox, WebKit             |
+| Android  | `byckr-android` library          | emulator, when a release is prepared  |
+| iOS      | `ByckrKit` Swift package         | simulator, when a release is prepared |
+
+A target that builds is not a support promise. The
+[support tiers](docs/releases/support-tiers.md) and the
+[artifact matrix](docs/releases/artifact-matrix.md) say what each claim means.
 
 ---
 
@@ -291,7 +371,8 @@ released as an asset) that reads and writes a browser-local store directly.
 There is no network access and no backend — each browser owns its own
 database.
 
-Add the version-pinned loader to the document head:
+Add the version-pinned loader to the document head. The `version/` addresses
+in this section start to work with the first release under the name BYCKR:
 
 ```html
 <script src="https://d31ma.github.io/BYCKR/version/26.45.07/byckr.js"></script>
@@ -343,8 +424,7 @@ const db = await SingleFileDatabase.open(
   (`EBROWSER_UNSUPPORTED`).
 - A database created this way is **unprotected**: it has no identities and no
   access policy (ADR 0021). Anyone with the key reads and writes all of it.
-  This is a recorded exception to ADR 0021's "protected by default" rule,
-  agreed by the user on 2026-11-11.
+  This is a recorded exception to ADR 0021's "protected by default" rule.
 - A key shorter than 32 bytes, or a wrong key, fails with `EKEY`.
 - An AES-GCM `CryptoKey` is refused with `EBROWSER_UNSUPPORTED`: using it for
   every record would need a cross-origin isolated page.
@@ -513,8 +593,8 @@ The CLI discovers `application.json` in its working directory, or accepts
 configuration file for its own BYCKR child:
 
 ```js
-const db = new Byckr('/mnt/fylo', {
-    binary: '/opt/fylo/bin/fylo',
+const db = new Byckr('/mnt/byckr', {
+    binary: '/opt/byckr/bin/byckr',
     config: './config/mail/application.json'
 })
 ```
@@ -608,7 +688,7 @@ it with `getFileData` the same way.
 ```js
 import { Byckr } from './byckr.mjs'
 
-const db = new Byckr('/mnt/fylo')
+const db = new Byckr('/Volumes/Data/byckr')
 
 await db.assets.create('file')
 
@@ -666,7 +746,7 @@ corruption is found, so a cron line is all a weekly audit needs:
 
 ```cron
 # Weekly integrity audit, Sunday 03:00 — mail/alert fires on non-zero exit
-0 3 * * 0  byckr verify assets --root /mnt/fylo --json || notify "byckr: corruption detected"
+0 3 * * 0  byckr verify assets --root /mnt/byckr --json || notify "byckr: corruption detected"
 ```
 
 BYCKR stores the bytes unchanged at:
@@ -755,7 +835,7 @@ The machine request behind `putFile` takes the file as a tagged absolute path
 ```json
 {
     "op": "putData",
-    "root": "/mnt/fylo",
+    "root": "/mnt/byckr",
     "collection": "assets",
     "file": {
         "path": "/uploads/greeting.txt",
@@ -769,7 +849,7 @@ returns the content, in either of the two shapes the handshake advertises as
 `documentBuckets.getOutputs`:
 
 ```json
-{ "op": "getFileData", "root": "/mnt/fylo", "collection": "assets", "id": "4VU2UX8MC3K" }
+{ "op": "getFileData", "root": "/mnt/byckr", "collection": "assets", "id": "4VU2UX8MC3K" }
 ```
 
 ```json
@@ -791,7 +871,7 @@ create — and an inline read that would not fit the frame is refused with
 ```json
 {
     "op": "getFileData",
-    "root": "/mnt/fylo",
+    "root": "/mnt/byckr",
     "collection": "assets",
     "id": "4VU2UX8MC3K",
     "path": "/tmp/greeting.txt"
@@ -886,7 +966,7 @@ page = await db.messages.page({ ...query, $after: page.nextCursor })
 ### SQL Support
 
 ```ts
-const db = new Byckr('/mnt/fylo')
+const db = new Byckr('/mnt/byckr')
 
 await db.sql`CREATE TABLE posts`
 const id = await db.sql`INSERT INTO posts (title, published) VALUES (${'Hello'}, ${true})`
@@ -914,7 +994,7 @@ const plan = await db.executeSQL("EXPLAIN SELECT * FROM posts WHERE title = 'Hel
 The CLI accepts the same syntax:
 
 ```bash
-byckr sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /mnt/fylo
+byckr sql "EXPLAIN SELECT * FROM posts WHERE published = true" --root /mnt/byckr
 ```
 
 ### Access control: application identities
@@ -1152,8 +1232,8 @@ and by what it was committed. The collection's catalog descriptor records the
 head version.
 
 ```bash
-byckr schema push article --schema-dir ./schemas --root /mnt/fylo   # commit new versions
-byckr schema pull article --out ./schemas-copy --root /mnt/fylo     # write the folder layout back out
+byckr schema push article --schema-dir ./schemas --root /mnt/byckr   # commit new versions
+byckr schema pull article --out ./schemas-copy --root /mnt/byckr     # write the folder layout back out
 ```
 
 - `byckr schema push` (`schemaPush`) commits, in manifest order, each version of
@@ -1278,30 +1358,30 @@ byckr "SELECT * FROM posts WHERE published = true"
 byckr sql "SELECT * FROM posts" --page-size 25
 
 # Admin
-byckr inspect posts --root /mnt/fylo --json
-byckr rebuild posts --root /mnt/fylo
-byckr reshard posts --width 2 --root /mnt/fylo --json  # move to a wider shard layout
-byckr verify assets --root /mnt/fylo --json  # integrity audit; exits 1 on corruption
-byckr get posts 4UUB32VGUDW --root /mnt/fylo --json
-byckr deleted posts --root /mnt/fylo --json
-byckr restore posts 4UUB32VGUDW --root /mnt/fylo --json
+byckr inspect posts --root /mnt/byckr --json
+byckr rebuild posts --root /mnt/byckr
+byckr reshard posts --width 2 --root /mnt/byckr --json  # move to a wider shard layout
+byckr verify assets --root /mnt/byckr --json  # integrity audit; exits 1 on corruption
+byckr get posts 4UUB32VGUDW --root /mnt/byckr --json
+byckr deleted posts --root /mnt/byckr --json
+byckr restore posts 4UUB32VGUDW --root /mnt/byckr --json
 
 # Document version control
-byckr checkout -b feature/docs --root /mnt/fylo
-byckr commit -m "snapshot feature docs" --root /mnt/fylo
-byckr branch --root /mnt/fylo
-byckr log --root /mnt/fylo
-byckr status --root /mnt/fylo
-byckr diff --root /mnt/fylo
-byckr restore-commit 4UUB32VGUDW --root /mnt/fylo --force
-byckr merge feature/docs -m "merge feature docs" --root /mnt/fylo
-byckr checkout main --root /mnt/fylo
+byckr checkout -b feature/docs --root /mnt/byckr
+byckr commit -m "snapshot feature docs" --root /mnt/byckr
+byckr branch --root /mnt/byckr
+byckr log --root /mnt/byckr
+byckr status --root /mnt/byckr
+byckr diff --root /mnt/byckr
+byckr restore-commit 4UUB32VGUDW --root /mnt/byckr --force
+byckr merge feature/docs -m "merge feature docs" --root /mnt/byckr
+byckr checkout main --root /mnt/byckr
 
 # Schema
 byckr schema inspect article --schema-dir ./schemas --json
 byckr schema doctor article --schema-dir ./schemas
 byckr schema validate article @article.json --schema-dir ./schemas --json
-byckr schema mode article warn --root /mnt/fylo        # off, warn or strict
+byckr schema mode article warn --root /mnt/byckr        # off, warn or strict
 byckr schema check article --schema-dir ./schemas --json  # documents the head rejects
 byckr schema push article --schema-dir ./schemas          # commit new versions to the registry
 byckr schema pull article --out ./schemas-copy            # write the registry back out
@@ -1430,7 +1510,7 @@ visibility lease, a 30-day delay, and 1,000 dead letters returned per read.
 ### Machine Interface (cross-language)
 
 ```bash
-echo '{"op":"inspectCollection","root":"/mnt/fylo","collection":"posts"}' | byckr exec --request -
+echo '{"op":"inspectCollection","root":"/mnt/byckr","collection":"posts"}' | byckr exec --request -
 ```
 
 ```json
@@ -1456,7 +1536,7 @@ reading its index or documents:
 
 ```bash
 printf '%s\n' '{"op":"collectionExists","collection":"posts"}' '{"op":"listCollections"}' \
-    | byckr exec --loop --root /mnt/fylo
+    | byckr exec --loop --root /mnt/byckr
 ```
 
 They answer `{"collection":"posts","exists":true}` and
@@ -1469,7 +1549,7 @@ and discover its framing contract:
 ```bash
 byckr --version
 byckr version --output json
-printf '%s\n' '{"op":"handshake"}' | byckr exec --loop --root /mnt/fylo
+printf '%s\n' '{"op":"handshake"}' | byckr exec --loop --root /mnt/byckr
 ```
 
 `version --output json` and the `handshake` result share one stable identity:
@@ -1509,7 +1589,7 @@ not count. A supervisor may lower or raise them, up to 64 MiB, and then confirm
 the effective values in the handshake:
 
 ```bash
-byckr exec --loop --root /mnt/fylo \
+byckr exec --loop --root /mnt/byckr \
   --max-request-bytes 1048576 \
   --max-response-bytes 8388608
 ```
@@ -1673,7 +1753,7 @@ Processes that each answer one request can share a root with
 stdin:
 
 ```bash
-byckr exec --loop --root /mnt/fylo --exclusive-root
+byckr exec --loop --root /mnt/byckr --exclusive-root
 ```
 
 If another process owns the root, the session answers its first request with
@@ -1787,7 +1867,7 @@ root with invocation mode:
 
 ```bash
 echo '{"op":"putData","collection":"posts","id":"4VRNF52JPCO","data":{"title":"Hi"}}' |
-  byckr exec --invocation --root /mnt/fylo --request - \
+  byckr exec --invocation --root /mnt/byckr --request - \
     --deadline-ms 3000 --cleanup-reserve-ms 500
 ```
 
@@ -1825,7 +1905,7 @@ const result = await db.posts.rebuild()
 ```
 
 ```bash
-byckr rebuild posts --root /mnt/fylo --json
+byckr rebuild posts --root /mnt/byckr --json
 ```
 
 Use `db.<collection>.rebuild()` after operator-level recovery or when external
@@ -1923,6 +2003,28 @@ local fixture, mount or infrastructure plan is not a production support claim.
 
 ---
 
+## Documentation
+
+- [Configuration](docs/configuration.md)
+- [Language clients](clients/README.md)
+- [Machine protocol](api/machine/v1/README.md)
+- [Architecture decision records](docs/adr/)
+- [Domain words used in this project](CONTEXT.md)
+- [Changelog](CHANGELOG.md)
+
+---
+
+## Contributing, support and security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make and check a change.
+- [SUPPORT.md](SUPPORT.md) says where to ask questions.
+- [SECURITY.md](SECURITY.md) explains how to report a security problem in
+  private. Do not open a public issue for one.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [GOVERNANCE.md](GOVERNANCE.md)
+  describe how people work together here.
+
+---
+
 ## License
 
-MIT © D31MA
+BYCKR is released under the [MIT License](LICENSE).

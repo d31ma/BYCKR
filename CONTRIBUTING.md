@@ -3,10 +3,30 @@
 BYCKR stores user data directly on disk. Correctness, compatibility,
 recoverability, and bounded resource use take priority over feature volume.
 
+Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report a security problem as [SECURITY.md](SECURITY.md) says, never in a public
+issue or pull request.
+
+## Branches
+
+- Start from the newest `develop`, on a branch named `feat/<name>` or
+  `fix/<name>`. Outside contributors do this in a fork.
+- Open the pull request against `develop`.
+- `main` holds the last release. Only a release pull request goes there.
+- Do not rewrite a branch that you have pushed.
+
+```bash
+git clone --branch develop https://github.com/d31ma/BYCKR.git
+cd BYCKR
+git switch -c fix/<name>
+```
+
 ## Prerequisites
 
 - Bun from `.bun-version`;
-- Rust from `rust-toolchain.toml`;
+- Rust from `rust-toolchain.toml` ([rustup](https://rustup.rs) selects it);
+- [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) for
+  `bun run rust:deny`, and cargo-nextest for the targeted gate;
 - for browser engine builds, binaryen's `wasm-opt` from `.binaryen-version`
   (`brew install binaryen`, or `sh scripts/install-binaryen.sh`, which checks
   a pinned digest);
@@ -15,7 +35,9 @@ recoverability, and bounded resource use take priority over feature volume.
 
 ## Local gate
 
-Run the smallest relevant test first, then:
+For a change to documents only, `bun run lint` and
+`bun test tests/interop/retired-names.test.js tests/interop/pages-publish.test.js`
+are enough. For a code change, run the smallest relevant test first, then:
 
 ```bash
 bun install --frozen-lockfile
@@ -30,6 +52,7 @@ bun run rust:clippy:wasm
 bun run rust:test
 bun run rust:deny
 bun run typecheck
+bun run lint
 bun run test
 bun run build:exe
 bun ./scripts/ci/test-settings-local.mjs test.skip.binaryBuild=true
@@ -82,8 +105,8 @@ report so anyone can rerun the same gates. The script's tests are
 
 ### Development builds of `develop`
 
-Products that use BYCKR (TACHYON, Mesail) test against `develop` before a
-release. `scripts/ci/publish-dev-build.mjs` builds the `byckr` executable for
+This section is for maintainers. Products that use BYCKR test against
+`develop` before a release. `scripts/ci/publish-dev-build.mjs` builds the `byckr` executable for
 one `develop` commit on the maintainers' build Mac and publishes it:
 
 ```bash
@@ -270,7 +293,7 @@ volumes), and the build Mac's lane folders (`/Volumes/HANGAR/fylo-test`,
 
 ## Pull requests
 
-Describe:
+Open the pull request against `develop`. Describe:
 
 1. the invariant and behavior changed;
 2. failure modes and compatibility impact;

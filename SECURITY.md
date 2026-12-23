@@ -3,19 +3,20 @@
 ## Supported versions
 
 The native Rust engine is the public executable implementation. The current
-BYCKR release follows the support window published with that release; security
-fixes are prioritized on the default branch.
+BYCKR release follows the support window published with that release. Security
+fixes go to `develop` first and reach users with the next release.
 
 | Surface | Security support |
 | --- | --- |
 | Current BYCKR release | Published release window |
-| Unreleased Rust candidate | Best effort; no production claim |
+| Unreleased `develop` branch | Best effort; no production claim |
 | Historical previews | No guaranteed backports |
 
 ## Reporting a vulnerability
 
 Do not open a public issue for a suspected vulnerability. Use the repository's
 [private vulnerability reporting form](https://github.com/d31ma/BYCKR/security/advisories/new).
+Only you and the maintainers can read the report. You need a GitHub account.
 
 Include:
 

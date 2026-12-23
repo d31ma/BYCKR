@@ -26,11 +26,12 @@ environment approval, and signing identities where infrastructure permits.
 
 ## Change approval
 
-All changes target the default branch through a pull request. Storage,
-security, native platform, and release changes require review from their
-CODEOWNERS. A change may merge only when required checks are current, review
-threads are resolved, compatibility and rollback impact are explicit, and no
-unowned critical security finding remains.
+Changes from contributors target `develop` through a pull request. A release
+goes from `develop` into `main`. Storage, security, native platform, and
+release changes require review from their CODEOWNERS. A change may merge only
+when required checks are current, review threads are resolved, compatibility
+and rollback impact are explicit, and no unowned critical security finding
+remains.
 
 Experimental implementation does not create a support promise. Promotion uses
 the vocabulary and evidence in `docs/releases/support-tiers.md`.

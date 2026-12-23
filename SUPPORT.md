@@ -2,10 +2,10 @@
 
 ## Getting help
 
-Use GitHub Discussions or a focused GitHub issue for installation, API,
-compatibility, and operational questions. Include the BYCKR version, operating
-system, architecture, filesystem, runtime version, minimal reproduction, and
-the complete safe error code/message.
+Open a focused [GitHub issue](https://github.com/d31ma/BYCKR/issues) for
+installation, API, compatibility, and operational questions. Include the BYCKR
+version, operating system, architecture, filesystem, runtime version, minimal
+reproduction, and the complete safe error code/message.
 
 Do not attach production data, credentials, encryption keys, private endpoint
 details, or unredacted roots. Suspected vulnerabilities must be reported
@@ -18,10 +18,9 @@ browser APIs, and deployment profile listed in its compatibility matrix.
 Compiler target availability and cross-compilation do not prove runtime
 support.
 
-The Rust rewrite is currently experimental/read-only preview work. It must not
-be used as an authoritative writer until its transaction, recovery,
-compatibility, security, and native release gates pass. The existing
-JavaScript engine remains the compatibility oracle during migration.
+The native engine is the Rust workspace under `crates/`; see
+[Native Rust engine](docs/releases/native-engine.md). The `develop` branch is
+unreleased: use it for testing, not as the only copy of important data.
 
 Network shares, synchronized folders, unqualified S3-compatible providers,
 translated/emulated targets, and browser APIs outside the published matrix are
@@ -37,8 +36,7 @@ Before upgrades or repair:
 4. test restore into a new empty root;
 5. follow the release-specific upgrade and rollback guidance.
 
-Never run JavaScript and Rust writers against the same root. Differential
-write tests use cloned roots.
+Never let two versions of BYCKR write the same root at the same time.
 
 ## Lifecycle
 
