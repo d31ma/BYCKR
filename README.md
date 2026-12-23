@@ -52,6 +52,10 @@ this name: its program, clients and settings have other names, so the examples
 below do not work with it. Until the first BYCKR release,
 [build the program from source](#build-and-test).
 
+Published versions have the form `YY.WW.DD` (year, week, day of the week); the
+first releases, up to 2.3.0, had ordinary version numbers. The next release
+uses `YY.MM.WW.DD` (year, month, week of the month, day of the week) in UTC.
+
 Work happens on the `develop` branch. The `main` branch holds the last release.
 Read the [limitations](#limitations) before you store data you cannot replace.
 
