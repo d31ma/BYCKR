@@ -97,6 +97,7 @@ mod legacy_access_warning;
 mod log_position;
 mod namespaces;
 mod network_roots;
+mod new_database;
 mod platform_companion;
 #[cfg(windows)]
 mod process_start_time;
@@ -218,6 +219,7 @@ pub use filesystem_profile::FilesystemProfile;
 pub use lease::{LeaseTiming, RootLease};
 pub use log_position::LogPosition;
 pub use namespaces::NamespaceAdmin;
+pub use new_database::NewDatabase;
 pub use platform_companion::is_platform_companion;
 pub use queue::{
     NativeQueue, QueueAckResult, QueueClaimOptions, QueueDeadLetter, QueueDelivery,
@@ -521,7 +523,7 @@ impl NativeRoot {
     ///
     /// Returns an error when `path` exists or the file cannot be created.
     pub fn create_database(path: impl AsRef<Path>) -> Result<(), NativeStorageError> {
-        container_database::ContainerDatabase::create(path.as_ref(), None)
+        container_database::ContainerDatabase::create(path.as_ref(), NewDatabase::Plain, None)
     }
 
     /// Create an empty, encrypted `.vdbx` database at `path`, which must not
@@ -539,7 +541,11 @@ impl NativeRoot {
         path: impl AsRef<Path>,
         key: &DatabaseKey,
     ) -> Result<(), NativeStorageError> {
-        container_database::ContainerDatabase::create(path.as_ref(), Some(key))
+        container_database::ContainerDatabase::create(
+            path.as_ref(),
+            NewDatabase::Encrypted(key),
+            None,
+        )
     }
 
     /// Create an empty, protected `.vdbx` database at `path`, which must not
@@ -556,7 +562,28 @@ impl NativeRoot {
         path: impl AsRef<Path>,
         admin: &byckr_identity::Identity,
     ) -> Result<(), NativeStorageError> {
-        container_database::ContainerDatabase::create_protected(path.as_ref(), admin)
+        container_database::ContainerDatabase::create(
+            path.as_ref(),
+            NewDatabase::Protected(admin),
+            None,
+        )
+    }
+
+    /// Create the empty `.vdbx` database `new` at `path`, which must not
+    /// exist, judged by `placement` when the caller chose its own, else by
+    /// the placement of the process, as [`Self::open_profiled`] judges an
+    /// open (ADR 0032, "Amendment: BY-APPDIR1").
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::create_database`], [`Self::create_encrypted_database`] and
+    /// [`Self::create_protected_database`].
+    pub fn create_database_placed(
+        path: impl AsRef<Path>,
+        new: NewDatabase<'_>,
+        placement: Option<&RootPlacement>,
+    ) -> Result<(), NativeStorageError> {
+        container_database::ContainerDatabase::create(path.as_ref(), new, placement)
     }
 
     /// Close this process's handle on the `.vdbx` database at `path`: give
@@ -810,14 +837,21 @@ impl NativeRoot {
         self.descriptor.as_ref().map(|value| (value.uid, value.gid))
     }
 
+    /// Options for a file or folder at `path` that this root's maintenance
+    /// writes: it may live where this root may.
+    pub(crate) fn output_options(&self, path: &Path) -> RootOpenOptions {
+        RootOpenOptions::new(path).with_placement(self.placement.clone())
+    }
+
     pub(crate) fn options_for(&self, path: &Path) -> RootOpenOptions {
-        let mut options = RootOpenOptions::new(path)
+        let mut options = self
+            .output_options(path)
             .with_repository(&self.repository_root)
             .with_profile(self.profile);
         if let Some(lease) = self.owning_lease() {
             options = options.with_lease(lease);
         }
-        options.with_placement(self.placement.clone())
+        options
     }
 
     /// Return the canonical root identity.

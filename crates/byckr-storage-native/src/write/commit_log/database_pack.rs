@@ -18,7 +18,7 @@ use crate::platform_companion::{read_dir_without_companions, remove_companion};
 use crate::segments::LocationState;
 use crate::{
     DICTIONARY_TRAINING_BYTES, DatabaseKey, NativeCollection, NativeRoot, NativeStorageError,
-    NativeStorageErrorCode, RootOpenOptions, path_exists_no_follow,
+    NativeStorageErrorCode, NewDatabase, path_exists_no_follow,
 };
 
 /// Converts between a directory root and a `.vdbx` database (ADR 0016
@@ -293,7 +293,7 @@ impl NativeWriteRoot {
         key: Option<&DatabaseKey>,
     ) -> Result<crate::ContainerSealedReport, NativeStorageError> {
         let blocks = Self::write_sealed(staging, sealing, key)?;
-        let mut options = RootOpenOptions::new(sealing);
+        let mut options = self.root.output_options(sealing);
         if let Some(key) = key {
             options = options.with_database_key(key.clone());
         }
@@ -331,7 +331,7 @@ impl NativeWriteRoot {
         if let Some(database) = self.root.database() {
             database.require_key()?;
         }
-        let unpacked = Self::writing(Self::empty_output(out)?);
+        let unpacked = Self::writing(self.empty_output(out)?);
         let outcome = self.unpack_into(&unpacked, &names);
         if outcome.is_err() {
             // `out` was empty, so everything in it is this unpack's.
@@ -450,14 +450,12 @@ impl NativeWriteRoot {
         key: Option<&DatabaseKey>,
         sealed: bool,
     ) -> Result<DatabasePackReport, NativeStorageError> {
-        let mut options = RootOpenOptions::new(staging);
-        match key {
-            Some(key) => {
-                NativeRoot::create_encrypted_database(staging, key)?;
-                options = options.with_database_key(key.clone());
-            }
-            None => NativeRoot::create_database(staging)?,
+        let mut options = self.root.output_options(staging);
+        if let Some(key) = key {
+            options = options.with_database_key(key.clone());
         }
+        let new = key.map_or(NewDatabase::Plain, NewDatabase::Encrypted);
+        NativeRoot::create_database_placed(staging, new, self.root.placement.as_ref())?;
         let outcome = Self::open_profiled(options).and_then(|packed| {
             let mut report = DatabasePackReport::default();
             for collection in collections {

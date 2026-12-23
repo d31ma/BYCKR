@@ -305,7 +305,9 @@ and the documents they held as lost; a collection's registry keeps the
 schema versions up to the first one missing. The superblock, the map and
 the directory must still read: a file whose structures are damaged is not
 opened, and scanning its extents without them is left for later. An
-encrypted database needs its key and is salvaged as a plain root.
+encrypted database needs its key and is salvaged as a plain root. `<root>`
+may be where the database's own open may keep a root: in the app's data folder
+when the open names an app, else where the process may (ADR 0032).
 
 ## Encryption and codecs
 
@@ -538,7 +540,9 @@ shrinking"; sealed files are in "Sealed packs".
 ADR 0016 section 11, as `NativeWriteRoot::pack_database` and
 `unpack_database` and the CLI's `byckr pack` and `byckr unpack`. Like
 `byckr export`, they take an output path and so are not machine protocol
-operations.
+operations. The output, and the staging file beside it, may be where the
+source's own open may keep a root: in the app's data folder when the open names
+an app, else where the process may (ADR 0032).
 
 **`byckr pack <root> --out db.vdbx`** copies every document collection of
 a directory root, in the file or the segment layout, into a new database.
@@ -682,7 +686,8 @@ ADR 0016 section 9, as `NativeWriteRoot::rekey_database`
   meanwhile fails with `EROOTLEASELOST` and nothing changed.
 - **Copy.** As a pack of a live database: every collection with its
   documents, deleted documents, schema versions, shard width and validation
-  mode goes to `.<name>.pack-staging` beside the database, encrypted with
+  mode goes to `.<name>.pack-staging` beside the database (allowed wherever
+  the open of the database is, ADR 0032), encrypted with
   the new secret under a salt drawn for it (or plain for `--decrypt`), with
   its dictionaries trained afresh and its indexes rebuilt; then it is
   checked against the source with the pack oracle, flushed, and the

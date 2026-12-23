@@ -15,6 +15,12 @@
   refused with `EBADREQUEST`. Without an id, a root on the system disk is
   still refused with `ESYSTEMDISK`, and a network root is always refused with
   `EREMOTEROOT` (ADR 0032, "Amendment: BY-G3").
+- **A Rust program also makes and maintains `.vdbx` files in its app's data
+  folder.** `DatabaseCreation::create_with_options` takes the same
+  `OpenOptions` as `Root::open`. A pack, a rekey, a salvage, an unpack and an
+  export write where the open of their root may keep a root. Without an app id
+  they follow the setting of the process, as before (ADR 0032, "Amendment:
+  BY-APPDIR1").
 
 ### Fixed
 

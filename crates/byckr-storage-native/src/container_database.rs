@@ -35,7 +35,7 @@ use crate::segments::{ContainerMedium, ContainerOpen, ContainerOpenFile, SlotWri
 use crate::{
     ContainerCollection, ContainerError, ContainerFile, DatabaseIdentity, DatabaseKey,
     GenerationState, GenerationStatus, NativeCollection, NativeStorageError,
-    NativeStorageErrorCode,
+    NativeStorageErrorCode, NewDatabase, RootPlacement,
 };
 
 /// A handle on one `.vdbx` database this process has open.
@@ -159,49 +159,49 @@ impl ContainerDatabase {
         ))
     }
 
-    /// Create an empty database at `path`, which must not exist, and make
-    /// its name durable. With `key` it is encrypted (ADR 0016 section 9);
-    /// without, plain. What this process kept of a file of the same name,
-    /// since removed, is forgotten.
-    pub(crate) fn create(path: &Path, key: Option<&DatabaseKey>) -> Result<(), NativeStorageError> {
-        Self::admit_new(path)?;
-        match key {
-            Some(key) => ContainerFile::create_keyed(path, Self::EXTENT_SHIFT, key),
-            None => ContainerFile::create(path, Self::EXTENT_SHIFT),
+    /// Create the empty database `new` at `path`, which must not exist, and
+    /// make its name durable. `placement` judges where it may live, else the
+    /// placement of the process. What this process kept of a file of the same
+    /// name, since removed, is forgotten.
+    pub(crate) fn create(
+        path: &Path,
+        new: NewDatabase<'_>,
+        placement: Option<&RootPlacement>,
+    ) -> Result<(), NativeStorageError> {
+        Self::admit_new(path, placement)?;
+        match new {
+            NewDatabase::Plain => ContainerFile::create(path, Self::EXTENT_SHIFT),
+            NewDatabase::Encrypted(key) => {
+                ContainerFile::create_keyed(path, Self::EXTENT_SHIFT, key)
+            }
+            NewDatabase::Protected(admin) => {
+                ContainerFile::create_protected(path, Self::EXTENT_SHIFT, admin)
+            }
         }
         .map_err(ContainerMedium::error)?;
         Self::settle_created(path)
     }
 
-    /// Create an empty protected database at `path`, which must not exist,
-    /// with `admin` as its admin and trust anchor (ADR 0021), and make its
-    /// name durable.
-    pub(crate) fn create_protected(
-        path: &Path,
-        admin: &byckr_identity::Identity,
-    ) -> Result<(), NativeStorageError> {
-        Self::admit_new(path)?;
-        ContainerFile::create_protected(path, Self::EXTENT_SHIFT, admin)
-            .map_err(ContainerMedium::error)?;
-        Self::settle_created(path)
-    }
-
     /// Create the new file of a protected `byckr rekey` at `path`, which must
-    /// not exist, from `plan` (ADR 0021 section 7), and make its name
-    /// durable.
+    /// not exist, from `plan` (ADR 0021 section 7), judged as
+    /// [`Self::create`] judges it, and make its name durable.
     pub(crate) fn create_rekeyed(
         path: &Path,
         plan: &crate::database_access::RekeyPlan,
+        placement: Option<&RootPlacement>,
     ) -> Result<(), NativeStorageError> {
-        Self::admit_new(path)?;
+        Self::admit_new(path, placement)?;
         ContainerFile::create_rekeyed(path, Self::EXTENT_SHIFT, plan)
             .map_err(ContainerMedium::error)?;
         Self::settle_created(path)
     }
 
-    /// Refuse to create a database on a network filesystem (ADR 0029).
-    fn admit_new(path: &Path) -> Result<(), NativeStorageError> {
-        crate::RootFilesystem::admit(path, crate::FilesystemProfile::Native).map(drop)
+    /// Refuse to create a database on a network filesystem (ADR 0029), or
+    /// where neither `placement` nor, without one, the process may keep one
+    /// (ADR 0032).
+    fn admit_new(path: &Path, placement: Option<&RootPlacement>) -> Result<(), NativeStorageError> {
+        crate::RootFilesystem::admit_placed(path, crate::FilesystemProfile::Native, placement)
+            .map(drop)
     }
 
     /// Forget what this process kept of a file of the same name, and make

@@ -136,7 +136,7 @@ impl NativeWriteRoot {
         self.root.assert_profile_owned()?;
         let collection = self.root.collection(name)?;
         SegmentCompactor::require_segments(&collection)?;
-        let root = Self::empty_output(out)?;
+        let root = self.empty_output(out)?;
         let images = {
             let _lock = self.lock_collection(&collection)?;
             self.recover_locked(&collection)?;
@@ -193,11 +193,14 @@ impl NativeWriteRoot {
         self.root.assert_profile_owned()?;
         let collection = self.root.collection(name)?;
         SegmentCompactor::require_segments(&collection)?;
-        Self::empty_output(out)?;
+        self.empty_output(out)?;
         SegmentInspection::salvage(&collection, out)
     }
 
+    /// Open the new or empty folder `out` as a root that may live where this
+    /// root may.
     pub(super) fn empty_output(
+        &self,
         out: &std::path::Path,
     ) -> Result<crate::NativeRoot, NativeStorageError> {
         byckr_vfs::create_dir_all(out).map_err(NativeStorageError::io)?;
@@ -213,6 +216,6 @@ impl NativeWriteRoot {
                 format!("output directory {} is not empty", out.display()),
             ));
         }
-        crate::NativeRoot::open(out)
+        crate::NativeRoot::open_profiled(self.root.output_options(out))
     }
 }

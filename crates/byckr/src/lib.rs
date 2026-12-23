@@ -127,8 +127,8 @@ impl OpenOptions {
     /// another local disk is still admitted, and a root on a network folder
     /// is still refused with `EREMOTEROOT`.
     ///
-    /// [`DatabaseCreation::create`] takes no options, so it does not know the
-    /// id: it makes a new `.vdbx` file only where the process may keep one.
+    /// [`DatabaseCreation::create_with_options`] makes a new `.vdbx` file in
+    /// that folder with the same options.
     ///
     /// # Errors
     ///

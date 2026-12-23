@@ -10,7 +10,7 @@ use crate::database_access::{RekeyPlan, RekeyScope};
 use crate::segments::ContainerMedium;
 use crate::{
     DatabaseAccess, DocumentRekey, NativeCollection, NativeRoot, NativeStorageError,
-    NativeStorageErrorCode, RootOpenOptions,
+    NativeStorageErrorCode,
 };
 
 /// `byckr rekey <db.vdbx>` and `byckr rekey <db.vdbx> --collection <name>`
@@ -127,9 +127,12 @@ impl NativeWriteRoot {
         (plan, access): (&RekeyPlan, &DatabaseAccess),
         rekey: &dyn DocumentRekey,
     ) -> Result<DatabasePackReport, NativeStorageError> {
-        ContainerDatabase::create_rekeyed(staging, plan)?;
+        ContainerDatabase::create_rekeyed(staging, plan, self.root.placement.as_ref())?;
         let identity = access.pinned_identity();
-        let options = RootOpenOptions::new(staging).with_identity(identity.clone());
+        let options = self
+            .root
+            .output_options(staging)
+            .with_identity(identity.clone());
         let built = Self::open_profiled(options).and_then(|packed| {
             packed.inherit_keys(plan)?;
             let mut report = DatabasePackReport::default();

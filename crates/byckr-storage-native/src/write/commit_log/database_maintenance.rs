@@ -175,7 +175,7 @@ impl NativeWriteRoot {
         self.root.assert_profile_owned()?;
         let database = self.require_database("byckr salvage <db.vdbx>")?;
         database.require_key()?;
-        let salvaged = Self::writing(Self::empty_output(out)?);
+        let salvaged = Self::writing(self.empty_output(out)?);
         let mut report = DatabaseSalvageReport::default();
         let outcome = database
             .collection_names()

@@ -7,7 +7,7 @@ use super::record_access_migration::RecordAccessMigration;
 use crate::segments::ContainerMedium;
 use crate::{
     AccessGrantRequest, ContainerFile, DatabaseIdentity, NativeCollection, NativeRoot,
-    NativeStorageError, NativeStorageErrorCode, RootOpenOptions,
+    NativeStorageError, NativeStorageErrorCode, NewDatabase,
 };
 
 /// `byckr pack --protect` (ADR 0021, phase 6): a directory root, or a
@@ -100,8 +100,12 @@ impl NativeWriteRoot {
         admin: &DatabaseIdentity,
         (record_access, grants): (RecordAccessMigration, &[AccessGrantRequest]),
     ) -> Result<DatabasePackReport, NativeStorageError> {
-        NativeRoot::create_protected_database(staging, admin.identity())?;
-        let options = RootOpenOptions::new(staging).with_identity(admin.clone());
+        let new = NewDatabase::Protected(admin.identity());
+        NativeRoot::create_database_placed(staging, new, self.root.placement.as_ref())?;
+        let options = self
+            .root
+            .output_options(staging)
+            .with_identity(admin.clone());
         let built = Self::open_profiled(options).and_then(|packed| {
             let report = self.copy_protected(&packed, collections, record_access)?;
             packed.grant_all(grants)?;

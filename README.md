@@ -1759,7 +1759,11 @@ OS: `~/Library/Application Support/<id>` (or the sandbox container) on macOS,
 `%LOCALAPPDATA%\<id>` and `%APPDATA%\<id>` on Windows, `$XDG_DATA_HOME/<id>`
 (default `~/.local/share/<id>`) on Linux. iOS and Android apps need nothing.
 In Rust, an app names itself for each open with
-`byckr::OpenOptions::default().with_app_id("<id>")?`.
+`byckr::OpenOptions::default().with_app_id("<id>")?`, and
+`DatabaseCreation::create_with_options` takes the same options to make a new
+`.vdbx` file there. `byckr create`, `pack`, `rekey` and `salvage` follow the
+same rule: see
+[Where these commands write](docs/configuration.md#where-these-commands-write).
 The opt-out also waives the mount-point rule. Neither setting admits a
 network root. The handshake reports
 `storage.rootLock.systemDisk` and `storage.rootLock.placement` (`dataDisk`,

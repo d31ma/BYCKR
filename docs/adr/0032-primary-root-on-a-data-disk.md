@@ -678,6 +678,24 @@ So the `byckr` crate takes the app id **for one open**:
 - The alternative, a refusal when two opens use different ids, was not taken:
   it keeps one setting for the process and gives a host nothing back.
 
-Not covered: `DatabaseCreation::create` and the maintenance commands that
-write a new `.vdbx` file (pack, rekey, salvage) take no open options. They
-still follow the placement of the process.
+BY-G3 did not cover a new `.vdbx` file, a pack, a rekey or a salvage. The next
+amendment does.
+
+## Amendment: BY-APPDIR1 (2026-12-23)
+
+A new database, a pack, a rekey and a salvage are now judged as an open is: the
+placement of the call first, then the placement of the process. One function
+decides, `RootFilesystem::admit_placed`.
+
+- **Create.** `DatabaseCreation::create_with_options` takes the `OpenOptions`
+  of `Root::open` and uses their app id. `DatabaseCreation::create` takes none
+  and follows the process, as before. Both call
+  `NativeRoot::create_database_placed`.
+- **Pack, rekey and salvage** take no new setting. Their output follows the
+  placement of the root they run on (`RootOpenOptions::with_placement`), and so
+  do the staging files. Unpack and export write through the same code, so they
+  follow it too.
+- An output outside the app's folder on the system disk is refused with
+  `ESYSTEMDISK`.
+- The `byckr` program does not change: it installs `--app-id` or
+  `byckr.appId` for its process.

@@ -87,6 +87,33 @@ as `byckr export` writes it. Pack refuses a root with buckets, version
 control or the embedded queue, which a database does not hold yet, and
 never replaces an existing file (ADR 0016).
 
+### Where these commands write
+
+Each command writes exactly at the path you give it. BYCKR never moves the
+file to another folder; it checks that the path is allowed, by the same rule
+as an open (ADR 0032):
+
+| Command         | What it writes                                              |
+| --------------- | ----------------------------------------------------------- |
+| `byckr create`  | the new database, at the path you name                      |
+| `byckr pack`    | the new database, at `--out`                                |
+| `byckr rekey`   | the new file beside the database, then renamed over it      |
+| `byckr salvage` | the rescued documents, in the `--out` folder                |
+
+A path on the system disk is refused with `ESYSTEMDISK`. To write in your
+app's own data folder, pass `--app-id <id>` or set `byckr.appId`:
+
+```bash
+byckr create "$HOME/Library/Application Support/com.example.app/app.vdbx" \
+    --unprotected --app-id com.example.app
+```
+
+In Rust, give the app id to the call: `DatabaseCreation::create_with_options`
+takes the same `OpenOptions` as `Root::open`. A pack, a rekey and a salvage
+follow the placement their root was opened with
+(`RootOpenOptions::with_placement`). The app id of the call counts first. Only
+without one does the setting of the whole program count.
+
 ## Encrypted databases
 
 A `.vdbx` database is plain unless you ask for encryption: it is opt-in per

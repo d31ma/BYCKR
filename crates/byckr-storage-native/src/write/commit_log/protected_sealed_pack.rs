@@ -6,7 +6,7 @@ use super::document_image::DocumentImage;
 use crate::database_access::{RekeyPlan, RekeyScope};
 use crate::{
     DatabaseAccess, DatabaseIdentity, DocumentRekey, FieldKeys, NativeCollection, NativeRoot,
-    NativeStorageError, RootOpenOptions,
+    NativeStorageError,
 };
 
 /// `byckr pack <db.vdbx> --out <copy.vdbx> --sealed` of a protected
@@ -61,7 +61,7 @@ impl NativeWriteRoot {
         let identity = access.pinned_identity();
         let blocks = Self::write_sealed_protected(staging, sealing, &identity)?;
         Self::remove_staging(staging)?;
-        Self::require_sealed_copy(collections, sealing, &identity)?;
+        self.require_sealed_copy(collections, sealing, &identity)?;
         Self::verify_protected(sealing, &identity)?;
         Self::flush_staging(sealing)?;
         failpoint("after-pack-staging")?;
@@ -100,11 +100,15 @@ impl NativeWriteRoot {
     /// Check every collection the sealed file holds against `collections`,
     /// the source, reading it through its blocks as the admin.
     fn require_sealed_copy(
+        &self,
         collections: &[NativeCollection],
         sealing: &Path,
         identity: &DatabaseIdentity,
     ) -> Result<(), NativeStorageError> {
-        let options = RootOpenOptions::new(sealing).with_identity(identity.clone());
+        let options = self
+            .root
+            .output_options(sealing)
+            .with_identity(identity.clone());
         let outcome = NativeRoot::open_profiled(options).and_then(|packed| {
             for source in collections {
                 let images = DocumentImage::read_collection(source)?;
