@@ -415,6 +415,54 @@ fn app_mode_admits_a_root_in_the_app_folder_only() {
     let _ = fs::remove_dir_all(&folder);
 }
 
+/// `byckr create`, `pack`, `rekey` and `salvage` write in the app's folder
+/// with `--app-id`, and are refused there without it.
+#[test]
+fn app_mode_makes_and_maintains_databases_in_the_app_folder() {
+    let place = Place::temp();
+    let (folder, variables) = app_folder(&place.0);
+    let app = folder.file_name().unwrap().to_string_lossy().into_owned();
+    fs::create_dir_all(folder.join("root")).unwrap();
+    let path = |name: &str| folder.join(name).to_string_lossy().into_owned();
+    let (root, made, packed, salvaged) = (
+        path("root"),
+        path("made.vdbx"),
+        path("packed.vdbx"),
+        path("salvaged"),
+    );
+    let commands: [&[&str]; 4] = [
+        &["create", &made, "--unprotected"],
+        &["pack", &root, "--out", &packed],
+        &["rekey", &made, "--encrypt", "--new-key", "${NEW_KEY}"],
+        &["salvage", &packed, "--out", &salvaged],
+    ];
+    let run = |arguments: &[&str], flags: &[&str]| {
+        place
+            .command(arguments)
+            .args(flags)
+            .envs(variables.iter().map(|(name, value)| (*name, value)))
+            .env("NEW_KEY", "k".repeat(40))
+            .output()
+            .unwrap()
+    };
+    for arguments in commands {
+        let output = run(arguments, &["--app-id", &app]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success(), "{arguments:?}: {stderr}");
+    }
+    for name in [&made, &packed, &salvaged] {
+        assert!(Path::new(name).exists(), "{name}");
+    }
+    fs::remove_file(&made).unwrap();
+    fs::remove_file(&packed).unwrap();
+    for arguments in &commands[..2] {
+        let output = run(arguments, &[]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains(Place::SYSTEM_DISK), "{stderr}");
+    }
+    let _ = fs::remove_dir_all(&folder);
+}
+
 /// Opt-in, like ADR 0029's network tests: every folder in
 /// `BYCKR_TEST_NETWORK_ROOTS` is on a network share. Neither the opt-out
 /// nor app mode admits a root there.

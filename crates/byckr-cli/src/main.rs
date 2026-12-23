@@ -1825,6 +1825,7 @@ fn required_positional<'a>(
 fn positionals(arguments: &[String]) -> Vec<String> {
     const VALUE_FLAGS: &[&str] = &[
         "--config",
+        "--app-id",
         "--filesystem-profile",
         "--shard-width",
         "--namespace",

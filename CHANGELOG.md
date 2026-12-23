@@ -24,6 +24,8 @@
 
 ### Fixed
 
+- **`byckr salvage <db.vdbx> --app-id <id>` works.** The program read the id
+  as a second name, so it did not find the database.
 - **A `.vdbx` writer no longer fails with `EBUSY` while another writer of the
   same collection waits for a slow disk.** The writer holds a new sync lock
   byte during each log flush and checkpoint, and a waiting writer counts its
