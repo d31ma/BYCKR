@@ -31,6 +31,8 @@ AGENTS.md
 !examples/**/*.md
 !examples/db/
 !examples/db/**
+!website/ui/**/*.spec.md
+!website/vendor/duvay/**/*.md
 .claude
 .codex
 dist-web
