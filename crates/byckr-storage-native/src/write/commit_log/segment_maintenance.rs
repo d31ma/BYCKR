@@ -193,16 +193,19 @@ impl NativeWriteRoot {
         self.root.assert_profile_owned()?;
         let collection = self.root.collection(name)?;
         SegmentCompactor::require_segments(&collection)?;
-        self.empty_output(out)?;
-        SegmentInspection::salvage(&collection, out)
+        let root = self.empty_output(out)?;
+        SegmentInspection::salvage(&collection, &root)
     }
 
     /// Open the new or empty folder `out` as a root that may live where this
-    /// root may.
+    /// root may. A refused folder is never created.
     pub(super) fn empty_output(
         &self,
         out: &std::path::Path,
     ) -> Result<crate::NativeRoot, NativeStorageError> {
+        let options = self.root.output_options(out);
+        let placement = options.own_placement();
+        crate::RootFilesystem::admit_placed(out, options.profile, placement.as_ref())?;
         byckr_vfs::create_dir_all(out).map_err(NativeStorageError::io)?;
         // The platform's companions are not output, so they leave the
         // directory empty.
@@ -216,6 +219,6 @@ impl NativeWriteRoot {
                 format!("output directory {} is not empty", out.display()),
             ));
         }
-        crate::NativeRoot::open_profiled(self.root.output_options(out))
+        crate::NativeRoot::open_profiled(options)
     }
 }

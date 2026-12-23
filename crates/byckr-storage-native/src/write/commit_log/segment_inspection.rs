@@ -86,13 +86,11 @@ impl SegmentInspection {
 
     pub(crate) fn salvage(
         collection: &NativeCollection,
-        out: &Path,
+        root: &NativeRoot,
     ) -> Result<SalvageReport, NativeStorageError> {
         let (mut report, images, versions) = Self::salvage_documents(collection)?;
-        byckr_vfs::create_dir_all(out).map_err(NativeStorageError::io)?;
-        let root = NativeRoot::open(out)?;
-        FileExport::build(&root, &root.canonical, &images, collection)?;
-        report.schema_versions = Self::write_schemas(out, &versions)?;
+        FileExport::build(root, &root.canonical, &images, collection)?;
+        report.schema_versions = Self::write_schemas(&root.canonical, &versions)?;
         Ok(report)
     }
 

@@ -26,6 +26,12 @@
 
 - **`byckr salvage <db.vdbx> --app-id <id>` works.** The program read the id
   as a second name, so it did not find the database.
+- **`byckr layout --to <layout> <collection>` and `byckr reshard --width <n>
+  <collection>` work.** The program read the value of the option as the
+  collection name when the option came first.
+- **A salvage, an unpack or an export to a refused folder leaves nothing
+  behind.** The folder is judged before it is created. The salvage of one
+  collection now also follows the app id its root was opened with.
 - **A `.vdbx` writer no longer fails with `EBUSY` while another writer of the
   same collection waits for a slow disk.** The writer holds a new sync lock
   byte during each log flush and checkpoint, and a waiting writer counts its

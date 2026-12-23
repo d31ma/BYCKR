@@ -1828,6 +1828,8 @@ fn positionals(arguments: &[String]) -> Vec<String> {
         "--app-id",
         "--filesystem-profile",
         "--shard-width",
+        "--width",
+        "--to",
         "--namespace",
         "--root",
         "--schema-dir",
