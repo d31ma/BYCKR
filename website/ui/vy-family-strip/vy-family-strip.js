@@ -21,7 +21,7 @@ class VyFamilyStrip extends WElement {
     return wParseRecords(this._dataAttr('tools', ''));
   }
 
-  /** @param {Array<Record<string, string>> | string | null} value @returns {void} */
+  /** @param {Array<Record<string, string>> | string | null} value */
   set tools(value) {
     this._setData('tools', value);
   }
