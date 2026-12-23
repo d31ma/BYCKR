@@ -200,8 +200,7 @@ mod tests {
             image: PathBuf::from("/home/me/data.dmg"),
         });
         assert!(
-            image
-                .contains("disk image (disk9) whose file /home/me/data.dmg is on the system disk")
+            image.contains("disk image (disk9) whose file /home/me/data.dmg is on the system disk")
         );
         let unknown = message(&SystemDiskRefusal::CouldNotTell {
             reason: "hdiutil timed out after 15 s".to_owned(),

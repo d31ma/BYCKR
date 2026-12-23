@@ -144,8 +144,8 @@ mod tests {
 
     #[test]
     fn a_nested_root_is_refused_and_names_the_nearest_mount_point() {
-        let refusal = VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/roots/job/app"))
-            .unwrap_err();
+        let refusal =
+            VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/roots/job/app")).unwrap_err();
         assert_eq!(
             refusal,
             SystemDiskRefusal::NotVolumeRoot {

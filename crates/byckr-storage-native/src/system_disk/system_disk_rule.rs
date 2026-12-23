@@ -348,10 +348,7 @@ mod tests {
     const IMAGES: &[(&str, &str)] = &[
         ("data/image-system", "/system/home/me/data.dmg"),
         ("data/image-local", "/other/images/data.dmg"),
-        (
-            "data/image-share",
-            "/share/App/app-test.sparsebundle",
-        ),
+        ("data/image-share", "/share/App/app-test.sparsebundle"),
         ("data/image-nested", "/data/image-nested/inner.dmg"),
     ];
 
