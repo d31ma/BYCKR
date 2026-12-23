@@ -530,21 +530,29 @@ fn a_refused_output_folder_is_never_created() {
     let plain = DatabaseCreation::Plain;
     let database = App::database(&app.folder, &plain, own, |options| options);
     let outside = App::data_home().join(format!("{}-outside", app.id));
-    let out = outside.join("documents");
+    let out = |operation: &str| outside.join(operation);
 
     let refusals = [
-        database.salvage_database(&out).unwrap_err(),
-        database.unpack_database(&out).unwrap_err(),
-        root.salvage_collection("records", &out).unwrap_err(),
-        root.export_collection("records", &out).unwrap_err(),
+        database.salvage_database(&out("salvage")).unwrap_err(),
+        database.unpack_database(&out("unpack")).unwrap_err(),
+        root.salvage_collection("records", &out("salvage-collection"))
+            .unwrap_err(),
+        root.export_collection("records", &out("export"))
+            .unwrap_err(),
     ];
-    let left = outside.exists();
+    let left: Vec<_> = fs::read_dir(&outside)
+        .into_iter()
+        .flatten()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    let parent_left = outside.exists();
     let _ = fs::remove_dir_all(&outside);
 
     for refused in refusals {
         assert_eq!(refused.code().as_str(), App::REFUSED, "{refused}");
     }
-    assert!(!left, "a refused output folder is never created");
+    assert!(left.is_empty(), "refused folders were created: {left:?}");
+    assert!(!parent_left, "the parent of a refused folder was created");
 }
 
 #[test]

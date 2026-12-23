@@ -179,21 +179,29 @@ fn seeded_root(fixture: &Fixture, root: &str) -> String {
 }
 
 #[test]
-fn reshard_and_layout_read_the_collection_after_their_option() {
-    let fixture = Fixture::new("option-order");
+fn reshard_reads_the_collection_after_its_width() {
+    let fixture = Fixture::new("reshard-order");
     let identifier = seeded_root(&fixture, "data");
 
     let reshard = fixture.run(&["reshard", "--width", "3", "users", "--root", "data"]);
-    assert!(reshard.status.success(), "{reshard:?}");
-    let layout = fixture.run(&["layout", "--to", "segments", "users", "--root", "data"]);
-    assert!(layout.status.success(), "{layout:?}");
 
-    let report = json(&layout);
-    assert_eq!(report["collection"], "users");
-    assert_eq!(report["layout"], "segments");
+    assert!(reshard.status.success(), "{reshard:?}");
     let got = fixture.run(&["get", "users", &identifier, "--root", "data", "--json"]);
     assert!(got.status.success(), "{got:?}");
     assert_eq!(json(&got)[&identifier]["name"], "ada");
+}
+
+#[test]
+fn layout_reads_the_collection_after_its_target() {
+    let fixture = Fixture::new("layout-order");
+    seeded_root(&fixture, "data");
+
+    let layout = fixture.run(&["layout", "--to", "segments", "users", "--root", "data"]);
+
+    assert!(layout.status.success(), "{layout:?}");
+    let report = json(&layout);
+    assert_eq!(report["collection"], "users");
+    assert_eq!(report["layout"], "segments");
 }
 
 #[test]
