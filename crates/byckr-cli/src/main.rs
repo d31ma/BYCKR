@@ -859,11 +859,6 @@ fn run_compat_cli(arguments: &[String], application: &ApplicationConfig) -> Resu
     let command = values.first().map(String::as_str).unwrap_or_default();
     let root = compat_root(arguments, application)?;
     let profile = filesystem_profile(arguments)?;
-    // A root named `*.vdbx` is a database, not a directory to create; the
-    // machine protocol opens it, or creates it protected (ADR 0021, P5-1).
-    if profile == FilesystemProfile::Native && !NativeRoot::names_database(&root) {
-        create_admitted_root(&root, profile)?;
-    }
     let mut request = Map::new();
     let mut sql = None;
     match command {
@@ -1003,6 +998,11 @@ fn run_compat_cli(arguments: &[String], application: &ApplicationConfig) -> Resu
                 .map(ToOwned::to_owned);
         }
         _ => return Err(format!("unknown command: {command}\n{}", usage())),
+    }
+    // A root named `*.vdbx` is a database, not a directory to create; the
+    // machine protocol opens it, or creates it protected (ADR 0021, P5-1).
+    if profile == FilesystemProfile::Native && !NativeRoot::names_database(&root) {
+        create_admitted_root(&root, profile)?;
     }
     let options = machine_options(Some(root), profile, application)?;
     let result = machine_result(&Value::Object(request), options, application)?;

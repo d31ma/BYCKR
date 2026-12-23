@@ -24,6 +24,9 @@
 
 ### Fixed
 
+- **A direct command with a missing argument leaves no empty root folder
+  behind.** `byckr get users --root <new folder>` made the folder before it
+  said that the document id is missing. The arguments are read first now.
 - **`byckr salvage <db.vdbx> --app-id <id>` works.** The program read the id
   as a second name, so it did not find the database.
 - **`byckr layout --to <layout> <collection>` and `byckr reshard --width <n>
