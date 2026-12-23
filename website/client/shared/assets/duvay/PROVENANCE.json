@@ -22,7 +22,7 @@
       "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
     },
     "/shared/assets/duvay/vy-components.css": {
-      "package": "vy-family-strip",
+      "package": "site-ui",
       "version": "26.46.03",
       "license": "MIT",
       "sha256": "74bc5345c75b44eb70220368022cd5845f160f5554dc848a8242670d8445fd57"

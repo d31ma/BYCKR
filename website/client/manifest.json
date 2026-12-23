@@ -63,7 +63,7 @@
             },
             "/shared/assets/duvay/vy-components.css": {
                 "kind": "vendor",
-                "package": "vy-family-strip",
+                "package": "site-ui",
                 "version": "26.46.03",
                 "license": "MIT",
                 "sha256": "74bc5345c75b44eb70220368022cd5845f160f5554dc848a8242670d8445fd57"
