@@ -71,11 +71,13 @@ check (`RootFilesystem::admit`), right after the network check:
 - when a folder root or a `.vdbx` database is opened (`NativeRoot`,
   `NativeWriteRoot` and everything built on them);
 - when a `.vdbx` database is created (`byckr create`, `pack --out`), and when
-  `unpack --out` makes a folder root.
+  `unpack --out` makes a folder root;
+- when `export --out` or `salvage --out` makes its output folder. The output
+  is judged by the placement of the root that is read (see "Amendment:
+  BY-APPDIR1"), before the folder is created.
 
-`export --out` and `salvage --out` write plain document trees, not roots,
-and are not checked. The ADR 0030 temp cache (tier 2) is meant to live on
-the system disk and is never a root, so it is not checked either.
+The ADR 0030 temp cache (tier 2) is meant to live on the system disk and is
+never a root, so it is not checked.
 Temp-tier code (ADR 0030 slices S2, S3 and later) opens its cache files
 through `RootFilesystem::of` or plain file opens, never through
 `RootFilesystem::admit` or a root open.
