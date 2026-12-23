@@ -51,7 +51,7 @@
   them.
 - **FYLO is now BYCKR.** The repository is `d31ma/BYCKR`, the crates are
   `byckr-*` and the command is `byckr` (run it as `yckr --b <command>`
-  through the Vyckr dispatcher, or call the `byckr` program directly).
+  through the `yckr` dispatcher, or call the `byckr` program directly).
   - **Settings:** the `application.json` section is `"yckr"`, and every
     setting is named `yckr.*` (for example `yckr.root`,
     `yckr.encryption.key`). A file that still has a `"fylo"` section is
