@@ -22,7 +22,7 @@ use byckr_machine::{ApplicationConfig, FrameLimits, serve_application, serve_pro
 use byckr_query::{QueryLimits, ScanQuery, StructuredQuery, prepare_sql};
 use byckr_storage_native::{
     FilesystemProfile, NativeRoot, NativeWriteRoot, PlacementSettings, RecordAccessMigration,
-    RootLease, RootOpenOptions, RootPlacement, TempCacheMode,
+    RootFilesystem, RootLease, RootOpenOptions, RootPlacement, TempCacheMode,
 };
 use serde_json::{Map, Value, json};
 
@@ -840,6 +840,13 @@ fn uses_compat_cli(arguments: &[String]) -> bool {
     }
 }
 
+/// Create the root folder of a direct command. A refused folder is never
+/// created (ADR 0032).
+fn create_admitted_root(root: &Path, profile: FilesystemProfile) -> Result<(), String> {
+    RootFilesystem::admit(root, profile).map_err(|error| error.to_string())?;
+    fs::create_dir_all(root).map_err(|error| format!("cannot create BYCKR root: {error}"))
+}
+
 // The compatibility surface is deliberately visible in one exhaustive match;
 // splitting it across registries would make command-to-protocol drift harder
 // to review against the JavaScript CLI.
@@ -855,7 +862,7 @@ fn run_compat_cli(arguments: &[String], application: &ApplicationConfig) -> Resu
     // A root named `*.vdbx` is a database, not a directory to create; the
     // machine protocol opens it, or creates it protected (ADR 0021, P5-1).
     if profile == FilesystemProfile::Native && !NativeRoot::names_database(&root) {
-        fs::create_dir_all(&root).map_err(|error| format!("cannot create BYCKR root: {error}"))?;
+        create_admitted_root(&root, profile)?;
     }
     let mut request = Map::new();
     let mut sql = None;

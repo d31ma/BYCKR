@@ -339,6 +339,26 @@ fn an_invalid_old_variable_value_is_ignored() {
     assert!(!stderr.contains(Place::OLD_VARIABLE), "{stderr}");
 }
 
+/// The root lies directly below `/`, on the system disk, where a test may not
+/// write. So a command that made the folder before it judged the disk fails
+/// with the error of the folder, not with the refusal.
+#[cfg(unix)]
+#[test]
+fn a_direct_command_judges_the_root_before_it_creates_the_folder() {
+    let place = Place::temp();
+    let root = PathBuf::from(format!("/byckr-refused-root-{}", std::process::id()));
+    let output = place
+        .command(&["inspect", "users"])
+        .arg("--root")
+        .arg(&root)
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(stderr.starts_with(Place::SYSTEM_DISK), "{stderr}");
+    assert!(!root.exists());
+}
+
 #[test]
 fn an_app_id_that_escapes_its_folder_stops_the_command() {
     let place = Place::temp();
