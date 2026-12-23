@@ -570,7 +570,7 @@
   exported, and FYLO asks the TPM to sign and to agree. On a machine
   without a TPM, `create` and `show` fail with `EIDENTITY_UNSUPPORTED`
   ("no TPM is available on this machine"). Only that path is tested
-  (`windows-vm` has no TPM); the success path is untested on hardware.
+  (the Windows VM has no TPM); the success path is untested on hardware.
 - **Session certificates for hardware identities (ADR 0021 section 8,
   phase 8).** A writer whose identity is a hardware key (`enclave:`, and
   `tpm:` where available) now signs records with a fresh in-memory session
@@ -1158,7 +1158,7 @@
 - **A writer no longer waits a minute for a `.vdbx` lease a crashed writer on
   the same machine left (ADR 0016 section 7).** Where the lock-free lease is
   used (SMB, NFS, exclusive mode), a writer killed with `kill -9` kept every
-  other writer out for 65 s on the ATLAS share. The lease owner now holds a
+  other writer out for 65 s on the NAS share. The lease owner now holds a
   lock on a marker file in the system temporary directory, which the OS lets
   go when the process stops, so the next writer on that machine takes the
   lease over at once. A crashed writer on another machine is still waited

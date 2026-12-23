@@ -437,8 +437,8 @@ stays because a sidecar can hold the access descriptor.
 | Query (interposer)                                 | Before calls | After calls | Before per row | After per row |
 | -------------------------------------------------- | -----------: | ----------: | -------------: | ------------: |
 | Broad, 100 rows, 200-doc root, local APFS          |        6,368 |         663 |           63.7 |           6.6 |
-| Broad, 2,500 rows, 5k root, APFS image on ATLAS    |      185,197 |      15,054 |           74.1 |           6.0 |
-| Broad, 250 rows, 500-doc root, raw ATLAS SMB share |       17,176 |       1,551 |           68.7 |           6.2 |
+| Broad, 2,500 rows, 5k root, APFS image on the NAS  |      185,197 |      15,054 |           74.1 |           6.0 |
+| Broad, 250 rows, 500-doc root, raw SMB share       |       17,176 |       1,551 |           68.7 |           6.2 |
 
 **Mac, local APFS.** Measured on an Apple M4 with 16 GiB, macOS 27.2, Rust
 1.97.1, release opt-level 3, with fixtures on the internal disk. This used the
@@ -475,14 +475,14 @@ index snapshot. Writes were not the target of this change. A durable write still
 lists a shard once after each generation change, and there is no same-day 25k
 write baseline.
 
-**ATLAS.** Read-only checks ran on copies of one fixture with the same before
+**NAS share.** Read-only checks ran on copies of one fixture with the same before
 and after binaries, under a one-minute load of 25 to 42 from other builds. These
 are p50 values with 30 samples on the image and 10 on the raw share.
 
 | Read check (ms, p50)                        |    Before |     After |
 | ------------------------------------------- | --------: | --------: |
-| APFS image on ATLAS, 5k: selective, 50 rows |   102.759 |     1.516 |
-| APFS image on ATLAS, 5k: broad, 2,500 rows  | 5,256.582 |   124.257 |
+| NAS APFS image, 5k: selective, 50 rows      |   102.759 |     1.516 |
+| NAS APFS image, 5k: broad, 2,500 rows       | 5,256.582 |   124.257 |
 | Raw SMB share, 500: selective, 5 rows       |    24.767 |    17.941 |
 | Raw SMB share, 500: broad, 250 rows         | 1,855.649 | 1,803.560 |
 
@@ -492,8 +492,8 @@ one open (about 2.2 ms) and one `flistxattr` (about 3 ms) per row, and both go
 to the server. Removing those needs the engine next to its disk, or packed
 segment files, not fewer path checks.
 
-Raw results, traces, logs with load samples, and the run scripts are in
-`/Volumes/FORGE/Logs/BYCKR/fylo-path-verify/`.
+Raw results, traces, logs with load samples, and the run scripts are in the
+maintainers' log folder `fylo-path-verify/`.
 
 ## Write latency after the write-ahead log, 2026-10-28
 
@@ -501,8 +501,8 @@ Document writes now commit through the collection write-ahead log
 ([ADR 0013](adr/0013-collection-write-ahead-log.md)): one append and one
 `fsync` per commit instead of 23 to 28. Same harness as the 2026-10-11
 baselines (`end-to-end.rs` SHA-256 `e65d46c0…`), release build, 30 samples per
-operation. Logs, load samples and raw JSON are in
-`/Volumes/FORGE/Logs/BYCKR/fylo-wal/`.
+operation. Logs, load samples and raw JSON are in the
+maintainers' log folder `fylo-wal/`.
 
 **Mac internal APFS, 5,000 documents per collection, median of three runs
 (load 3.5 to 4.7):**
@@ -519,7 +519,7 @@ the one-call path checks, which account for part of the patch and delete
 gain; on the log alone, before rebasing, put measured 0.93 ms, patch 1.54 ms
 and delete 1.42 ms.
 
-**APFS sparse bundle on ATLAS, 5,000 documents, one run:**
+**APFS sparse bundle on the NAS, 5,000 documents, one run:**
 
 | Operation (ms) | develop p50 | log p50 | develop p95 | log p95 |
 | -------------- | ----------: | ------: | ----------: | ------: |
@@ -555,11 +555,11 @@ learn its kind, with or without the hot set.
 develop at `cf52abf` (with the write-ahead log); after is this change, with the
 hot set on (64 MiB) and off (`--hot-set-bytes 0`). Fixtures follow the
 2026-10-11 workload (two collections, `group = n % 100`, 912-byte body): 5,000
-documents per collection in an APFS sparse image stored on ATLAS, and 500 per
-collection copied to the raw ATLAS SMB share. The one-minute load was 2.2 to 6
+documents per collection in an APFS sparse image stored on the NAS, and 500 per
+collection copied to the raw SMB share. The one-minute load was 2.2 to 6
 during the in-process runs and 2.8 to 8 during the network runs. Every sample
-checked its row count. Raw results, load samples and the bench sources are in
-`/Volumes/FORGE/Logs/BYCKR/fylo-hotset/`.
+checked its row count. Raw results, load samples and the bench sources are in the
+maintainers' log folder `fylo-hotset/`.
 
 **In process.** Time for `FrameSession::answer`: request parsing, dispatch,
 the read and the encoded response. 200 samples per run (30 on the raw share),
@@ -654,9 +654,9 @@ build matched develop to within noise.
 | Durable patch                             |    0.579 |       0.425 |     0.578 |        0.410 |
 | Durable delete                            |    0.563 |       0.394 |     0.584 |        0.387 |
 
-**ATLAS.** These are read checks with `readcheck`, on fixtures built
-locally and copied across: the APFS image on ATLAS uses 30 samples (10 at
-25k), and the raw SMB share uses 10. Other threads loaded CITADEL during the
+**NAS share.** These are read checks with `readcheck`, on fixtures built
+locally and copied across: the APFS image on the NAS uses 30 samples (10 at
+25k), and the raw SMB share uses 10. Other threads loaded the NAS during the
 raw-share runs (load 3 to 25), so the file-layout numbers there are upper
 bounds.
 
@@ -693,13 +693,14 @@ on macOS and 562 on Windows recovered to one valid state each. That
 includes every ordinary mutation on a segment collection, compaction, and
 migration in both directions.
 
-Logs, scripts and raw JSON are in `/Volumes/FORGE/Logs/BYCKR/fylo-segments/`.
+Logs, scripts and raw JSON are in the
+maintainers' log folder `fylo-segments/`.
 
-## Single-file `.vdbx` databases on ATLAS, 2026-10-29
+## Single-file `.vdbx` databases on the NAS, 2026-10-29
 
 ADR 0016 spikes 1 and 2: the segment-layout fixtures above, built locally
 with the same generator (two collections of 5,000 or 25,000 documents),
-packed into one `.vdbx` each and read on the raw ATLAS SMB share. Apple M4,
+packed into one `.vdbx` each and read on the raw SMB share. Apple M4,
 16 GiB, macOS 27.2, Rust 1.97.1, release build of develop `512879d`, with
 a harness of `readcheck`'s queries plus a range scan and puts. Other builds
 kept the one-minute load at 5 to 8. Every run checked the identifier and
@@ -749,7 +750,7 @@ through one handle, and the SMB client caches it.
 **Open and first query.** The segment layout paid 1.9 s (5k) and 5.4 s
 (25k) for the first query after opening on the share. No `purge` was
 available (sudo asks for a password), so a cold read was forced by
-touching the file and dropping CITADEL's page cache over SSH before each
+touching the file and dropping the NAS's page cache before each
 fresh process. The first such read after the copy was the slowest; the
 next two were close to a fresh process with the client cache warm, so the
 Mac's SMB client may still have held pages.
@@ -801,9 +802,9 @@ share:
 On local APFS, for comparison, the same steps let all three writers write
 together through byte-range locks.
 
-Logs, scripts, the harness source and raw JSON are in
-`/Volumes/FORGE/Logs/BYCKR/fxdb-atlas/`. The `spike1-unpatched`,
-`spike1-patched-packfail` and `atlas-smb-*` folders hold the runs that hit
+Logs, scripts, the harness source and raw JSON are in the
+maintainers' log folder `fxdb-nas/`. The `spike1-unpatched`,
+`spike1-patched-packfail` and `nas-smb-*` folders hold the runs that hit
 the two defects.
 
 ## Cloud Run and Azure Functions, local only, 2026-10-11

@@ -17,7 +17,7 @@
 ## Context
 
 A BYCKR root on a network filesystem is slow because every operation becomes
-hundreds of remote file calls. The 2026-10-28 ATLAS measurements put a durable
+hundreds of remote file calls. The 2026-10-28 NAS measurements put a durable
 put at about 490 file calls, each one an SMB round trip. Network filesystems
 also weaken the lock, permission and path-identity guarantees BYCKR relies on.
 

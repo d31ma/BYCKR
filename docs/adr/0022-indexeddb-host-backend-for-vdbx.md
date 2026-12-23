@@ -5,7 +5,7 @@
 - Owners: **BYCKR maintainers**
 - Builds on: ADR 0008 (the portable WebAssembly engine) and ADR 0016
   section 10 (single-file hosts in the browser).
-- Requested by: Mesail (CADUCEUS), request F1.
+- Requested by: a client application, request F1.
 
 ## Context
 

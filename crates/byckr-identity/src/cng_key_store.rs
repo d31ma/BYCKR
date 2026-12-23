@@ -624,7 +624,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs a Windows machine without a TPM, such as windows-vm"]
+    #[ignore = "needs a Windows machine without a TPM, such as a Windows VM"]
     fn without_a_tpm_create_says_so() {
         let reference = KeyReference::Tpm(format!("fylo-test-{}", std::process::id()));
         let error = crate::Identity::create(&reference).unwrap_err();
@@ -633,7 +633,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs a Windows machine without a TPM, such as windows-vm"]
+    #[ignore = "needs a Windows machine without a TPM, such as a Windows VM"]
     fn without_a_tpm_show_says_so() {
         let reference = KeyReference::Tpm(format!("fylo-test-show-{}", std::process::id()));
         let error = crate::Identity::open(&reference).unwrap_err();

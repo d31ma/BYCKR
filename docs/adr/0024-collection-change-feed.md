@@ -3,13 +3,13 @@
 - Status: **Accepted** (built 2026-11-11; the subscription in section 6 is designed, not built; section 7 amended 2026-11-11)
 - Date: **2026-11-11**
 - Owners: **BYCKR maintainers**
-- Request: Mesail's F4 (CADUCEUS), part 1
+- Request: a client application's F4, part 1
 - Related: ADR 0007 (replication stays outside BYCKR), ADR 0013, ADR 0015,
   ADR 0016
 
 ## Context
 
-Mesail syncs devices from a log of changes per conversation. Today its
+The client application syncs devices from a log of changes per conversation. Today its
 `messaging` service writes that log itself, because BYCKR has no way to ask
 "what changed in this collection since I last looked?".
 

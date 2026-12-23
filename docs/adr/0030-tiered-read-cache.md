@@ -743,8 +743,8 @@ process, all reads answered from the tier):
 
 | Root | `getDoc` off | `getDoc` auto | `findDocs` off | `findDocs` auto |
 | --- | --- | --- | --- | --- |
-| ANVIL, NFSv3 over Thunderbolt | 18.6 / 14.8 | 9.9 / 10.2 (35 to 45% less) | 416 / 357 | 111 / 66 (70 to 80% less) |
-| CITADEL, NFSv4 over Ethernet | 27.4 / 17.5 | 13.8 / 9.0 (about 50% less) | 1,093 / 801 | 185 / 163 (about 80% less) |
+| A second Mac, NFSv3 over Thunderbolt | 18.6 / 14.8 | 9.9 / 10.2 (35 to 45% less) | 416 / 357 | 111 / 66 (70 to 80% less) |
+| A NAS, NFSv4 over Ethernet | 27.4 / 17.5 | 13.8 / 9.0 (about 50% less) | 1,093 / 801 | 185 / 163 (about 80% less) |
 
 Both pass the 30% rule. A hit still costs about 9 to 14 ms on NFS: the
 per-request work (the lease, `state.json`, the collection open) remains.
@@ -786,12 +786,12 @@ a snapshot that already holds it gives the same keys, so a read during a
 checkpoint never misses one (a review found this before merge; it also
 fixes the same race for reads without the tier).
 
-**Measured** (2026-11-21, ANVIL NFSv3, EFS-profile root, same benchmark as
+**Measured** (2026-11-21, NFSv3 over Thunderbolt, EFS-profile root, same benchmark as
 S4; `auto`, second process): repeated `findDocs` p50 52 ms (S4: 66 to 111
 ms; `off`: 300 to 333 ms); `getDoc` unchanged (9.2 to 9.7 ms). There is no second NFS measurement:
-HAVEN and ATLAS are production volumes and are not used for tests (the
-user's rule, 2026-11-21); a later measurement needs a test export on ANVIL
-or HANGAR.
+The NAS shares are production volumes and are not used for tests (the
+user's rule, 2026-11-21); a later measurement needs a test export on another
+disk.
 
 **Tests.** `byckr-machine/tests/temp_tier_reads.rs` adds index tests on
 native and EFS roots: queries read the index from the tier; a document

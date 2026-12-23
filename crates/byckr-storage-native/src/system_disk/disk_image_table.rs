@@ -223,7 +223,7 @@ mod tests {
 			<key>autodiskmount</key>
 			<false/>
 			<key>image-path</key>
-			<string>/Volumes/ATLAS/Mesail/mesail-fylo-test.sparsebundle</string>
+			<string>/Volumes/Share/App/app-test.sparsebundle</string>
 			<key>system-entities</key>
 			<array>
 				<dict>
@@ -236,7 +236,7 @@ mod tests {
 					<key>dev-entry</key>
 					<string>/dev/disk9s1</string>
 					<key>mount-point</key>
-					<string>/Users/me/Developer/AtlasFylo/mesail</string>
+					<string>/home/me/mounts/app</string>
 				</dict>
 			</array>
 			<key>writeable</key>
@@ -251,7 +251,7 @@ mod tests {
 				</dict>
 			</array>
 			<key>image-path</key>
-			<string>/Users/me/a &amp; b.dmg</string>
+			<string>/home/me/a &amp; b.dmg</string>
 		</dict>
 	</array>
 </dict>
@@ -261,12 +261,12 @@ mod tests {
     #[test]
     fn each_image_names_its_file_and_its_disks() {
         let table = DiskImageTable::parse(ATTACHED).unwrap();
-        let mesail = Path::new("/Volumes/ATLAS/Mesail/mesail-fylo-test.sparsebundle");
-        assert_eq!(table.backing_of("disk9"), Some(mesail));
-        assert_eq!(table.backing_of("disk8"), Some(mesail));
+        let image = Path::new("/Volumes/Share/App/app-test.sparsebundle");
+        assert_eq!(table.backing_of("disk9"), Some(image));
+        assert_eq!(table.backing_of("disk8"), Some(image));
         assert_eq!(
             table.backing_of("disk11"),
-            Some(Path::new("/Users/me/a & b.dmg"))
+            Some(Path::new("/home/me/a & b.dmg"))
         );
     }
 

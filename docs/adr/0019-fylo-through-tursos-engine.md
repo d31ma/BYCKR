@@ -295,7 +295,7 @@ through one long-lived `byckr exec --loop` subprocess (TACHYON ADR 0032).
     The patch grew by the open hook and two SQLite behaviours a
     virtual-table write was missing (`changes()` and `last_insert_rowid()`):
     9 files, +184/−33 lines. The binding patch is 5 files, +27/−86.
-  - Artifacts, built cold on the ANVIL SSD with sccache warm: the JS addon
+  - Artifacts, built cold on an external SSD with sccache warm: the JS addon
     `turso.darwin-arm64.node` 20 MB in 159 s (stock 16.7 MB), and tursogo's
     `libturso_sync_sdk_kit.dylib` 18 MB in 95 s (stock 15.8 MB).
   - Conformance (`bindings/turso/conformance/run.sh`), with
@@ -338,7 +338,7 @@ SDK kit per target).
   the suite also checks that without it tursogo cannot load the link.
 - The `byckr link` unit tests pass on Linux arm64.
 
-Built by `bindings/turso/ci-windows.ps1` in `windows-vm` (Windows 11 Pro on
+Built by `bindings/turso/ci-windows.ps1` in the Windows VM (Windows 11 Pro on
 ARM64, MSVC 14.44, Rust 1.97.1), in a clone inside the VM. aarch64 uses the
 ARM64-hosted MSVC tools. The VM has no ARM64-hosted x64 tools, so x86_64
 uses vcvarsall's `x64` environment, whose x64-hosted compiler and linker
@@ -406,8 +406,8 @@ SHA-1) or NuGet.
   Python, JDK or .NET, and the Windows VM's JDK and .NET are ARM64, which
   cannot load an x64 library. The x64 Java and Python artifacts were built
   and not run; .NET uses the SDK kit, which the Go runs exercised.
-- Logs: `/Volumes/ANVIL/Logs/BYCKR/fylo-link-platforms/` (`mac-final-7.log`,
-  `linux-4.log`, `windows-5.log`).
+- Logs, in the maintainers' log folder: `mac-final-7.log`,
+  `linux-4.log`, `windows-5.log`.
 - A failing statement inside a transaction already ends it, so a later
   `ROLLBACK` reports "no transaction is active"; the Python, Java and .NET
   checks accept that and verify the transaction's write is gone (Go's

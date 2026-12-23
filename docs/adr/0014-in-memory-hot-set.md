@@ -20,7 +20,7 @@ was still file calls: every `getDoc` and `findDocs` opened the root and the
 collection, read `state.json` twice for a stable generation, listed every
 document and tombstone in the collection only to learn whether it holds
 documents or files, re-read the index snapshot to verify its bytes, and then
-made about six calls per row. On the raw ATLAS share each of those calls is an
+made about six calls per row. On the raw NAS share each of those calls is an
 SMB round trip.
 
 `docs/QUERY_INDEX_REUSE.md` explains why a generation number alone was never

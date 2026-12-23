@@ -4,10 +4,8 @@
 > [ADR 0019](../0019-fylo-through-tursos-engine.md) and
 > [ADR 0020](../0020-turso-engine-and-binding-builds.md); where they differ,
 > the ADRs are authoritative. It was written on 2026-11-01 and is kept as the
-> record of the study (revisions 1-6). Paths and machine names in it are from
-> that day: `/Volumes/HAVEN/Developer` is now `/Volumes/HAVEN/Repositories`,
-> worktrees moved from `~/Developer/Worktrees` to `/Volumes/ANVIL/Worktrees`,
-> WIN11-VM is now HANGAR and UBUNTU-VM is now ANVIL.
+> record of the study (revisions 1-6). Paths in it are from
+> that day; private paths and machine names were replaced later.
 >
 > **Superseded (2026-11-21).** [ADR 0035](../0035-fylos-own-sdk-in-the-store-shape.md)
 > replaced this design: Turso's engine, the `byckr` crate's `sql` feature,
@@ -1149,7 +1147,7 @@ Minor, with defaults the plan follows unless the user says otherwise:
 
 ## 12. Experiments run on this Mac (2026-11-01)
 
-These ran in `/private/tmp/claude-501/-Volumes-HAVEN-Developer-DELMA-BYCKR/e3e41c1a-613b-44c9-ae24-6671fc084723/scratchpad/symlink-tests`.
+These ran in a scratch folder outside the repository.
 No Turso or libSQL package was installed or run. TACHYON was only read.
 
 | # | Test | Result |

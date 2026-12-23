@@ -8,7 +8,7 @@
   Proposed.
 - Amends: ADR 0004 (one more `unsafe` boundary, and the `jni` dependency),
   ADR 0021 (two key references, and a key given as a value).
-- Request: Mesail's F2 (an offline-first client on iOS and Android).
+- Request: a client application's F2 (an offline-first client on iOS and Android).
 
 ## Context
 
@@ -97,7 +97,7 @@ operating system protects.
 
 - `x86_64-apple-ios` is not built: Xcode's Macs are Apple silicon.
 - Android libraries are linked with 16 KB page alignment.
-- The minimum OS versions follow Mesail's shells (D8). The
+- The minimum OS versions follow the client application's shells (D8). The
   `android-keystore:` store needs Android 12 (API 31) whatever the `.aar`'s
   minimum is.
 - `.vdbx` single-file databases are the supported layout on phones.
@@ -169,4 +169,4 @@ operating system protects.
 | D5 | Key as a value | At least 32 bytes; 32 random bytes by default in the wrappers; an encrypted database is created only when the app sets `create.mode`; the browser engine's rules and codes |
 | D6 | Panics | Catch, return `BYCKR_PANIC`, mark the handle dead |
 | D7 | Mac setup | Download the iOS simulator runtime when the simulator work starts, with enough disk; `x86_64` Android tested in the release job |
-| D8 | Minimum OS versions | Mesail's shells' versions |
+| D8 | Minimum OS versions | The client application's shells' versions |

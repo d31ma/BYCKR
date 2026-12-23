@@ -346,11 +346,11 @@ mod tests {
     }
 
     const IMAGES: &[(&str, &str)] = &[
-        ("data/image-system", "/system/Users/me/data.dmg"),
+        ("data/image-system", "/system/home/me/data.dmg"),
         ("data/image-local", "/other/images/data.dmg"),
         (
             "data/image-share",
-            "/share/Mesail/mesail-fylo-test.sparsebundle",
+            "/share/App/app-test.sparsebundle",
         ),
         ("data/image-nested", "/data/image-nested/inner.dmg"),
     ];
@@ -405,7 +405,7 @@ mod tests {
         assert!(matches!(
             SystemDiskRule::data_disk(
                 &disks,
-                Path::new("/system/Users/me/root"),
+                Path::new("/system/home/me/root"),
                 RootRole::Primary,
                 false
             ),
@@ -417,7 +417,7 @@ mod tests {
     fn a_home_folder_root_is_refused_for_its_folder_first() {
         let disks = FakeDisks::new(IMAGES);
         assert!(matches!(
-            verdict(&disks, "/system/Users/me/root"),
+            verdict(&disks, "/system/home/me/root"),
             Err(SystemDiskRefusal::NotVolumeRoot { .. })
         ));
     }
@@ -436,7 +436,7 @@ mod tests {
     fn a_root_below_a_folder_of_a_network_share_is_refused() {
         let disks = FakeDisks::new(IMAGES);
         assert!(matches!(
-            verdict(&disks, "/share/Mesail/root"),
+            verdict(&disks, "/share/App/root"),
             Err(SystemDiskRefusal::NotVolumeRoot { .. })
         ));
     }
@@ -463,7 +463,7 @@ mod tests {
             verdict(&disks, "/data/image-system/root"),
             Err(SystemDiskRefusal::ImageOnSystemDisk {
                 disk: "data/image-system".to_owned(),
-                image: PathBuf::from("/system/Users/me/data.dmg"),
+                image: PathBuf::from("/system/home/me/data.dmg"),
             })
         );
     }

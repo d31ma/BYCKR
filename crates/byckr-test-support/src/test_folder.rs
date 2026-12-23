@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The folder BYCKR's tests create their roots in: `BYCKR_TEST_ROOT` when it
-/// is set (the macOS test image on HANGAR, made by
+/// is set (the macOS test image on an external SSD, made by
 /// `scripts/ci/test-image.sh run`), else the OS temporary folder.
 pub struct TestFolder;
 

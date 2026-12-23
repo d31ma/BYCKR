@@ -132,19 +132,19 @@ mod tests {
 
     #[test]
     fn a_root_directly_below_a_mount_point_is_admitted() {
-        let mount = VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/mesail")).unwrap();
+        let mount = VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/app")).unwrap();
         assert_eq!(mount, PathBuf::from("/Volumes/Data"));
     }
 
     #[test]
     fn a_root_directly_below_a_network_mount_point_is_admitted() {
-        let mount = VolumeRoot::check(&FakeMounts, Path::new("/mnt/share/mesail")).unwrap();
+        let mount = VolumeRoot::check(&FakeMounts, Path::new("/mnt/share/app")).unwrap();
         assert_eq!(mount, PathBuf::from("/mnt/share"));
     }
 
     #[test]
     fn a_nested_root_is_refused_and_names_the_nearest_mount_point() {
-        let refusal = VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/roots/job/mesail"))
+        let refusal = VolumeRoot::check(&FakeMounts, Path::new("/Volumes/Data/roots/job/app"))
             .unwrap_err();
         assert_eq!(
             refusal,
@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     fn a_root_in_the_top_folder_passes_this_rule() {
-        let mount = VolumeRoot::check(&FakeMounts, Path::new("/mesail")).unwrap();
+        let mount = VolumeRoot::check(&FakeMounts, Path::new("/app")).unwrap();
         assert_eq!(mount, PathBuf::from("/"));
     }
 

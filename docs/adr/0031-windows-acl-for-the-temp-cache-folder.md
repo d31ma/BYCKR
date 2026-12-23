@@ -111,7 +111,7 @@ Miri cannot run foreign calls; Clippy runs on the Windows target.
 
 ### Tests
 
-In `temp_tier::private_folder` (run in `windows-vm`, ARM64 Windows 11):
+In `temp_tier::private_folder` (run in the Windows VM, ARM64 Windows 11):
 
 - a folder is private as it is created: right after `create_private`, its
   DACL grants only the current user and `is_private` is true, and a second

@@ -364,12 +364,12 @@ The former `env` file/map option is replaced by `config`:
 Each component can choose its own configuration file:
 
 ```js
-const mail = new Byckr('/var/lib/caduceus/mail', {
+const mail = new Byckr('/var/lib/example/mail', {
     binary: '/opt/byckr/bin/byckr',
     config: './config/mail/application.json'
 })
 
-const identity = new Byckr('/var/lib/caduceus/identity', {
+const identity = new Byckr('/var/lib/example/identity', {
     binary: '/opt/byckr/bin/byckr',
     config: './config/identity/application.json'
 })

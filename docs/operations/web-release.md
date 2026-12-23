@@ -247,13 +247,13 @@ bun scripts/web-smoke.mjs byckr
 ## Automatic deployment from a release
 
 A release deploys the website by itself. Staging (`staging.b.yckr.dev`) is hosted on Floci on
-kestrel and is reachable only on the tailnet and the CITADEL LAN; production is the Amplify app.
+the maintainers' own server and is reachable only on their private network; production is the Amplify app.
 
 1. `Release`'s `release-assets` job builds the website once and adds `byckr-site-<version>.zip`
    (with `site-version.json` = `{"version", "commit"}` at its root) and its `.sha256` to the
    release assets. Both are listed in `SHA256SUMS` and covered by the release attestation, like
    every other asset.
-2. kestrel's pull deployer deploys that zip to staging, probes it, and sets the commit status
+2. The server's pull deployer deploys that zip to staging, probes it, and sets the commit status
    `site-staging/floci` on the release commit, with the description
    `<version> <first 12 hex of the zip SHA-256>`.
 3. When the `Release` run succeeds and its commit carries the release tag, `Site Deploy`

@@ -60,11 +60,11 @@ to the same question.
 | N11 Memory file systems | "Keep refusing (Rec.)" |
 | N12 Staying correct on any file system | "Test drive once (Rec.)" |
 | N13 What turns the temp tier on | "Network file system (Rec.)" |
-| N14 Test images where ATLAS cannot be reached (replaced, see "Test images" below) | "Local image in each, but also look into figuring out a way to mount ATLAS on Linux and Windows VMs on the mac" |
-| N15 windows-vm test images (replaced, see "Test images" below) | "figure out how to mount ATLAS volume on windows VM" |
+| N14 Test images where the NAS cannot be reached (replaced, see "Test images" below) | "Local image in each, but also look into figuring out a way to mount [the NAS] on Linux and Windows VMs on the mac" |
+| N15 Windows VM test images (replaced, see "Test images" below) | "figure out how to mount [the NAS] volume on windows VM" |
 | N16 What "external drive" means | "Not the boot disk (Rec.)" |
 | Q4 Tests and CI | "Real disk images" |
-| Test images (replaces N4 "On the ATLAS drive", N14 and N15 for test images) | "actually i've changed my mind, for testing lets create a virtual disk image that can be used for all BYCKR testing instead of ATLAS as ATLAS is used for production data"; where the file lives: "HANGAR SSD (Rec.)" |
+| Test images (replaces N4 "On the [NAS] drive", N14 and N15 for test images) | "actually i've changed my mind, for testing lets create a virtual disk image that can be used for all BYCKR testing instead of [the NAS] as [the NAS] is used for production data"; where the file lives: "[external] SSD (Rec.)" |
 | N17 One image for all testing, or one per system | "One image per system (Rec.)" |
 
 Facts that decide the design:
@@ -75,20 +75,20 @@ Facts that decide the design:
   `/mnt` (Linux, often read-only in containers). So the root is
   `<drive>/<app>`, and every lease file lives inside the drive.
 - **What operating systems report** (spec section 12, measured on this Mac,
-  inside the Mesail dev host, and from the Windows documentation): "external"
+  inside the client application's dev host, and from the Windows documentation): "external"
   is reported only for physical USB or Thunderbolt disks, and every disk
   image is called "external". Inside VMs, containers, cloud machines, CI
   runners and Lambda no disk is ever "external". Every OS reports **which
   disk it boots from**. This is why N16 is "not the boot disk".
 - **Kernel file locks are not enough on every file system.** On an unfsd
-  NFSv3 mount, two machines both held the root lock and both wrote (Mesail
-  trial, 2026-11-12, ADR 0029). On ATLAS over NFSv4 the lock worked. BYCKR
+  NFSv3 mount, two machines both held the root lock and both wrote (a client
+  application's trial, 2026-11-12, ADR 0029). On the NAS over NFSv4 the lock worked. BYCKR
   cannot tell these cases apart from the client. So "do not care about the
   type" (N5) needs a lease that is safe without trusting the kernel lock.
 - **Users pass one full root path per app today.** TACHYON:
-  `byckr exec --loop --root <path>` from `fylo://<path>`. Mesail:
+  `byckr exec --loop --root <path>` from `fylo://<path>`. The client application:
   `fylo:///mnt/data/<service>`. Keeping `--root <drive>/<app>` keeps both.
-- **Mesail's parallel gate slices** each start their own `byckr` process. They
+- **The client application's parallel gate slices** each start their own `byckr` process. They
   become namespaces of one app (Q2b), so two processes must be able to own
   two namespaces of one app at the same time (N9).
 
@@ -146,7 +146,7 @@ Rules:
 
 - **The app name is the root's last folder name** (Q5): `--root
   /mnt/data/chat` means drive `/mnt/data` and app `chat`. There is no `--app`
-  flag. TACHYON's `fylo://` URLs and Mesail's `/mnt/data/<service>` roots
+  flag. TACHYON's `fylo://` URLs and the client application's `/mnt/data/<service>` roots
   keep their form. The name is read after the path is made canonical
   (symbolic links resolved).
 - **One rule for app, namespace and collection names:**
@@ -207,7 +207,7 @@ Q1: "its basically the equivalent of a `schema` in Postgres".
     `<app>/.fylo/trash/<random>`, release the lease, then delete it. A crash
     leaves at most a folder in the trash; the next open of the app deletes
     it.
-  - Callers that delete namespace folders with `rm -rf` (Mesail's gate
+  - Callers that delete namespace folders with `rm -rf` (the client application's gate
     scripts today) switch to `byckr namespace drop`, which refuses while the
     namespace is in use.
 - **Permissions.** Folder roots have none. A protected `.vdbx` (ADR 0021) is
@@ -312,7 +312,7 @@ Two details of the build (slice L1-3):
   owner gone. An unreadable record waits the takeover time; the claim files
   then give the last generation.
 - An NFS client can serve the record up to its attribute cache time late
-  (measured on this Mac's ANVIL NFSv3 mount: up to 5.0 s, both for a record
+  (measured on this Mac's NFSv3 mount: up to 5.0 s, both for a record
   replaced by rename and for one rewritten in place). The takeover time must
   exceed the heartbeat plus that delay; the defaults leave 10 s of margin.
   Measured costs on that mount (EFS profile, 40 samples): open 5.6 ms p50,
@@ -429,7 +429,7 @@ README).
 
 Q7: "Yes, several (Rec.)". Each app folder is its own set of namespaces and
 leases. BYCKR touches only app folders and the files inside them, never other
-folders on the drive (Mesail keeps `/mnt/data/blobs` there). BYCKR refuses to
+folders on the drive (the client application keeps `/mnt/data/blobs` there). BYCKR refuses to
 adopt an existing, non-empty folder that has no `.fylo/format.json`, with the
 new code `ENOTBYCKRROOT`, instead of writing into it. An empty folder, or a
 missing one, becomes a new app folder.
@@ -596,45 +596,45 @@ Q9: "Offline copy command (Rec.)".
   --out <drive>/<app> --namespace <ns>`. The name `migrateLayout` stays for
   ADR 0015's segments operation.
 
-### 12. Tests and CI: real disk images on HANGAR
+### 12. Tests and CI: real disk images on the external SSD
 
 Q4: "Real disk images". Then the user changed where the images live, quoted
 exactly: "actually i've changed my mind, for testing lets create a virtual
-disk image that can be used for all BYCKR testing instead of ATLAS as ATLAS is
-used for production data", with the file on "HANGAR SSD (Rec.)". N17: "One
+disk image that can be used for all BYCKR testing instead of [the NAS] as [the NAS] is
+used for production data", with the file on "[external] SSD (Rec.)". N17: "One
 image per system (Rec.)". This replaces the earlier answers N4 ("On the
-ATLAS drive"), N14 and N15 for test images. **Nothing BYCKR tests lives on
-ATLAS**; ATLAS is for production data.
+[NAS] drive"), N14 and N15 for test images. **Nothing BYCKR tests lives on
+the NAS**; the NAS is for production data.
 
-**It passes the drive rule.** HANGAR is a USB SSD that is not the boot disk,
-so an image whose file is on HANGAR passes section 5 with no waiver (ADR
+**It passes the drive rule.** That disk is a USB SSD that is not the boot disk,
+so an image whose file is on the external SSD passes section 5 with no waiver (ADR
 0032 section 2.2 follows an image to its file).
 
 **One file system, one system at a time.** An image that holds one file
-system is never attached to two systems at once (the Mac and windows-vm, or
+system is never attached to two systems at once (the Mac and the Windows VM, or
 the Mac and Colima): each OS caches the file system in its own memory, and
 two writers corrupt it. BYCKR's leases work on files, below that cache, so
 they cannot prevent it. No file system is native to all three systems (only
 exFAT, which has no extended attributes or hard links, so BYCKR's normal mode
 would never be tested). So each system has **its own reusable test image,
-all on HANGAR**:
+all on the external SSD**:
 
 | System | The test image | Attached by | File system |
 | ------ | -------------- | ----------- | ----------- |
-| macOS lane (this Mac, jobq jobs, the nightly) | a sparsebundle on HANGAR, in a folder Platform confirms when slice L1-11 is near | the test helper, `hdiutil attach -nobrowse` at a fixed mount point, kept attached between jobs | APFS |
-| windows-vm | one reusable sparse raw image `/Volumes/HANGAR/fylo-test/windows-vm.raw` (made by Platform), the VM's second NVMe disk (serial `TEST-DISK`) | **only `testvm`** (Platform's change), at boot, under the `vm-windows` lock | NTFS |
-| Linux lane (Colima) | no image file: a named Docker volume (for example `fylo-test-volume`) mounted at `/data` in BYCKR's test container. Colima's data disk is itself a file on HANGAR and is not the VM's boot disk, so it passes. No `--privileged` and no loop devices are needed. | Docker | ext4 |
+| macOS lane (this Mac, queued jobs, the nightly) | a sparsebundle on the external SSD, in a folder agreed when slice L1-11 is near | the test helper, `hdiutil attach -nobrowse` at a fixed mount point, kept attached between jobs | APFS |
+| Windows VM | one reusable sparse raw image `/Volumes/TestDisk/fylo-test/windows.raw` (made by Platform), the VM's second NVMe disk (serial `TEST-DISK`) | **only `testvm`** (Platform's change), at boot, under the `vm-windows` lock | NTFS |
+| Linux lane (Colima) | no image file: a named Docker volume (for example `fylo-test-volume`) mounted at `/data` in BYCKR's test container. Colima's data disk is itself a file on the external SSD and is not the VM's boot disk, so it passes. No `--privileged` and no loop devices are needed. | Docker | ext4 |
 | Laptops away from home, GitHub Linux and Windows runners | a small image the test helper makes on a disk that is not the boot disk (GitHub: `/mnt`, `D:`) | the test helper, per run | native |
 | GitHub macOS runners | one disk only | - | **open**; to be asked again when the CI slice (L1-11) is near |
 
 Rules that keep each image safe:
 
 1. **Each image belongs to exactly one system.** The Mac never attaches the
-   windows-vm image, and the other way round. The test helper refuses to
+   Windows VM image, and the other way round. The test helper refuses to
    attach any image under the test-disk folders except the Mac lane's own,
    and checks `hdiutil info` so it never attaches it twice.
 2. **The Mac image is attached and detached under one lock**
-   (`~/Library/Caches/mac-locks/fylo-test-image`). A write-and-delete probe
+   (`BYCKR_TEST_IMAGE_LOCK`). A write-and-delete probe
    runs after every attach and before every job, because an attach can be
    read-only and still return 0; never trust the exit code alone.
 3. **Many jobs share one system's image at once** without waiting for each
@@ -647,14 +647,13 @@ Rules that keep each image safe:
    folders older than 24 hours whose leases are not held (leftovers of
    crashed jobs).
 5. **Space.** Each image is sparse with a maximum of **8 GiB**, so the Mac
-   and windows-vm images together never take more than 16 GiB of HANGAR. The
+   and Windows VM images together never take more than 16 GiB of the external SSD. The
    helper refuses to start a job when the image has under 1 GiB free inside.
-   Freed space goes back to HANGAR: `hdiutil compact` on the Mac image about
+   Freed space goes back to the external SSD: `hdiutil compact` on the Mac image about
    once a week, when no job holds it; Windows trim and `testvm`'s
-   `discard=unmap` for the windows-vm image.
+   `discard=unmap` for the Windows VM image.
 
-Attach only inside `mac-heavy`/jobq jobs; the Bash tool's sandbox cannot be
-relied on. The nightly run uses the same images.
+Attach only inside queued jobs. The nightly run uses the same images.
 
 The ADR 0032 opt-out stays available for tests of other projects (TACHYON's
 temporary folders) and for tests of the drive rule itself. Tests of the rule
@@ -665,8 +664,8 @@ image exists before this ADR is built, so tests stop using the system disk
 now:
 
 - `scripts/ci/test-image.sh` makes and attaches
-  `/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle` (8 GiB maximum)
-  at `~/Developer/FyloTestImage`, under the lock named in rule 2.
+  `/Volumes/TestDisk/fylo-test/fylo-macos-test.sparsebundle` (8 GiB maximum)
+  at a fixed folder, under the lock named in rule 2.
   `run -- <command>` gives each job the folder
   `<mount>/roots/<owner>-<pid>` as `BYCKR_TEST_ROOT` and removes it at the
   end. Rust tests read it through `byckr_test_support::TestFolder::path()`,
@@ -717,7 +716,7 @@ and `placement`. A plain `exec --loop` handshake reports these without
 opening the app folder, so a host can check a root before use.
 
 **Release.** This ships in its own release after the next BYCKR release (the
-S5 release), never together with it. TACHYON and Mesail test against a
+S5 release), never together with it. TACHYON and the client application test against a
 `develop` build first (the release rule): their work starts when L1-5 is on
 `develop`.
 
@@ -756,7 +755,7 @@ after L1-5 is on `develop`):
   `crates/tachyon-core/src/storage/tests/byckr_documents.rs` stops reading
   `.collections/hd-events/docs`. Its tests keep `--allow-system-disk`. No
   `efs-sidecar-v1` setting is needed any more.
-- **Mesail:** gate roots move from `<image>/slice-<id>/<app>` to
+- **The client application:** gate roots move from `<image>/slice-<id>/<app>` to
   `<image>/<app>` with the namespace `slice-<id>`; native runs use
   `<owner>-native`; slice and owner ids must fit the name rule; `gates.sh`
   and `scripts/native/run-all.sh` use `byckr namespace drop`; persistent
@@ -816,7 +815,7 @@ Versions are ordered by their UTC date, never by number
 - The visible tree is the user's format: a person or a backup tool sees
   apps, namespaces, collections and `<TTID>.json` files, with images and
   videos beside them.
-- One process per app still works (TACHYON, Mesail Lambdas), and parallel
+- One process per app still works (TACHYON, the client application's Lambdas), and parallel
   test slices work as namespaces of one app.
 - Network shares become usable roots. The price is a heartbeat write every
   5 s, one small read per commit, and a wait of up to 20 s after a crash.
@@ -826,10 +825,10 @@ Versions are ordered by their UTC date, never by number
 - Paths change once for a collection when it reaches 10,000 entries. Tools
   must allow for both shapes or ask BYCKR.
 - Tests need a real mounted image, which costs a few seconds per job and
-  needs the rules of section 12. windows-vm waits for Platform's `testvm`
-  change that adds its second disk from HANGAR.
+  needs the rules of section 12. The Windows VM waits for Platform's `testvm`
+  change that adds its second disk from the external SSD.
 - The break needs a migration of every persistent root, and changes in
-  TACHYON and Mesail (L1-13).
+  TACHYON and the client application (L1-13).
 - Two layouts are read by one release (the new one, and the old one
   read-only), until a later release removes the old read path.
 
@@ -838,14 +837,14 @@ Versions are ordered by their UTC date, never by number
 - **The drive's top folder as the root.** Its lease files would have no
   writable parent on macOS, Windows and many containers. Rejected.
 - **An `--app` flag** (the user's first Q5 answer). It would give the app
-  name twice next to `--root`, and change TACHYON's and Mesail's arguments.
+  name twice next to `--root`, and change TACHYON's and the client application's arguments.
   The user replaced it with "Folder name = app".
 - **One lease per app.** Simpler, and cross-namespace reads always work, but
-  Mesail's parallel gate slices would collide. The user chose one lock per
+  the client application's parallel gate slices would collide. The user chose one lock per
   namespace (N9).
 - **"The OS reports the disk as external"** (N16 B) or a mixed rule (N16 C).
   Every root inside VMs, containers, cloud servers and CI runners would be
-  refused, including Mesail's whole deployment. The user chose "Not the boot
+  refused, including the client application's whole deployment. The user chose "Not the boot
   disk".
 - **One mode for every file system** (sidecars everywhere, N12 B). One code
   path, but local disks would pay two files per item with metadata. The user
@@ -861,7 +860,7 @@ Versions are ordered by their UTC date, never by number
 Each slice proves its part, in its own gates:
 
 - **L1-1 drive rule:** admitted and refused cases of section 5.1 on macOS
-  (the test image on HANGAR, the boot disk, an image whose file is on the
+  (the test image on the external SSD, the boot disk, an image whose file is on the
   boot disk, a nested folder), Linux (a Docker volume on
   the VM's data disk, `tmpfs`, overlay) and Windows; the opt-out waives every
   check and still prints its warning; app mode admits the OS app folder.
@@ -870,7 +869,7 @@ Each slice proves its part, in its own gates:
 - **L1-3 lease:** a crash matrix of the takeover (kill at every step); two
   processes on two namespaces at once; a paused owner stops with
   `EROOTLEASELOST` before it writes; the takeover on an NFS mount where the
-  kernel lock binds one machine only (the 2026-11-12 Mesail case).
+  kernel lock binds one machine only (the 2026-11-12 trial).
 - **L1-4 probe:** attributes chosen on APFS, ext4 and NTFS; sidecars chosen
   where attributes fail; `EFSPROBE` when a copied app folder loses them.
 - **L1-5 to L1-8:** the vertical path, files and links, the automatic
@@ -888,8 +887,8 @@ Each slice proves its part, in its own gates:
 - Decisions: the user, 2026-11-21, five rounds through the hub (quoted in
   "Context").
 - Changed after the first merge, the same day: section 12 now puts test
-  images on HANGAR, one per system (the user's change of mind and N17), in
-  place of ATLAS. The decision was not built yet.
+  images on the external SSD, one per system (the user's change of mind and N17), in
+  place of the NAS. The decision was not built yet.
 - Reviewed by the hub on 2026-11-21: details 1-5 accepted; detail 5 with the
   key/nonce rule of ADR 0034 section 4 (a key is never used twice with the
   same nonce). The details are section 4's claim file, section 7's schema

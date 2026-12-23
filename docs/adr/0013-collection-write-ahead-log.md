@@ -1,6 +1,6 @@
 # ADR 0013: Collection write-ahead log with group commit
 
-- Status: **Accepted** (approved by Samuel, 2026-10-28)
+- Status: **Accepted** (approved by the maintainer, 2026-10-28)
 - Date: **2026-10-28**
 - To be amended by [ADR 0035](0035-fylos-own-sdk-in-the-store-shape.md) (accepted, not yet built): a client's one-collection transaction (`storeTransaction`, `transactionBegin`/`Commit`) commits as one log record.
 - Amended by the namespace log for transactions over several collections
@@ -21,7 +21,7 @@ marker, publishes a `stable` generation and removes the transaction directory.
 Each of those steps is made durable on its own, and the collection lock adds
 two more flushes.
 
-The 2026-10-28 syscall trace (report "BYCKR on ATLAS: tests, speed and the
+The 2026-10-28 syscall trace (report "BYCKR on a NAS: tests, speed and the
 latency gap") counted, per operation:
 
 | Operation | File calls | fsync | rename |
@@ -30,10 +30,10 @@ latency gap") counted, per operation:
 | Patch     |        659 |    25 |      9 |
 | Delete    |        627 |    28 |     11 |
 
-Flushing was 53 to 90% of write time in the APFS image on ATLAS, where one
+Flushing was 53 to 90% of write time in the APFS image on the NAS, where one
 flush costs 0.86 ms. On the Mac's internal SSD a flush is cheaper, and the
 cost moves elsewhere. The 2026-10-28 rerun on develop fe2f1b7 (internal APFS,
-load 4 to 9, logs in `/Volumes/FORGE/Logs/BYCKR/fylo-wal/bench-before-mac`)
+load 4 to 9, logs in the maintainers' log folder)
 measured a durable put at 6.0 to 6.6 ms p50 on a 5,000-document root, patch
 at 8.4 to 8.8 ms and delete at 7.7 to 8.0 ms. One traced put (7.1 ms) breaks
 down as:
@@ -475,7 +475,7 @@ Costs:
   duplicated writes.
 - Benchmarks on the Mac's APFS with the 2026-10-11 harness: durable put under
   1 ms p50, with patch and delete reported beside it, and the syscall trace
-  showing one flush per commit. The ATLAS sparse-bundle write numbers are
+  showing one flush per commit. The NAS sparse-bundle write numbers are
   re-measured against the report's table.
 
 ## Operations
@@ -531,8 +531,8 @@ file (ADR 0010's format). Section 1 above still kept the
 `EfsSidecarV1` profile, today's sidecar store, on the undo journal. A network
 share has no usable extended attributes (on macOS NFS a `setxattr` writes an
 AppleDouble `._` file that other machines do not see), so a share gets
-sidecars, and Mesail's production root on ATLAS is such a share. Measured on
-ANVIL's NFS mount, one sidecar-store put on the journal made 1,053 file
+sidecars, and the client application's production root on the NAS is such a share. Measured on
+an NFS mount, one sidecar-store put on the journal made 1,053 file
 calls (180 opens, 27 flushes, 11 renames, 11 removals); a put on the log
 makes about 110 calls with one flush. A send of 25 documents took 25 such
 puts, because a batch needs the log.
@@ -589,14 +589,14 @@ rollback. Before this amendment a sidecar-store put read it about 55 times.
 
 **Apply.** The applier sets a file's time and mode through the handle that
 wrote it. An NFS client flushes written data before it sets times, so the
-time the server keeps is the one the step names (checked on ANVIL from the
+time the server keeps is the one the step names (checked on an NFS mount from the
 server side for 100 B to 3 MB files).
 
 ## Amendment 3 (2026-11-21): one commit over several collections (BYCKR-TXN2)
 
 - Status: **Accepted 2026-11-21 (BYCKR Build Coordinator)**
-- Asked for by: the user ("Yes, several"), for TACHYON and Mesail: one
-  commit per user action, such as a message and its outbox entry. Mesail's
+- Asked for by: the user ("Yes, several"), for TACHYON and the client application: one
+  commit per user action, such as a message and its outbox entry. The client application's
   largest action (a chat send) writes 6 to 8 collections and about 25
   documents in one namespace.
 - Contract: ADR 0035, Amendment "Several collections".
@@ -606,8 +606,8 @@ server side for 100 B to 3 MB files).
 Every collection has its own log, and one commit is one record in one
 collection's log. A transaction over collections A and B therefore needs one
 point at which all of its writes become durable together, and a recovery
-that never applies only part of it. On a network share (Mesail's production
-data on ATLAS) each flush costs about 30 to 230 ms, so the number of flushes
+that never applies only part of it. On a network share (the client application's production
+data on the NAS) each flush costs about 30 to 230 ms, so the number of flushes
 per commit decides the cost.
 
 #### Options compared
@@ -627,8 +627,8 @@ per commit decides the cost.
 
 **Decision: (i).** It is the only option with one flush per action, and
 each collection's own replay stays independent of the namespace file except
-for one final step. (ii) costs N + 1 flushes (8 to 9 for Mesail's chat send,
-about 0.3 to 2 s on ATLAS) and adds undecided state to every collection log.
+for one final step. (ii) costs N + 1 flushes (8 to 9 for the client application's chat send,
+about 0.3 to 2 s on the NAS) and adds undecided state to every collection log.
 Building on L1-3b's namespace journal (the undo journal for catalog
 operations) was also rejected: an undo journal needs before-images and
 flushes per step, which is what ADR 0013 replaced.
@@ -795,7 +795,7 @@ reader must not serve that older state. The rule:
   write, or `byckr recover`) and that the read can then run again. A
   collection the log does not hold back reads normally meanwhile.
 
-#### Limits (answers for Mesail and TACHYON)
+#### Limits (answers for the client application and TACHYON)
 
 - **Collections per transaction:** no limit of its own. The transaction's
   limits bound it: 1,000 writes, 8 MiB of documents, and one record of at
@@ -842,7 +842,7 @@ finds its target missing.
 - Recovery reads the namespace log once per collection it recovers.
 - Measured (release build, 25 writes, 20 rounds; 2026-11-21): one
   transaction over 7 collections costs about the same as 7 separate commits
-  (internal disk p50 14.9 ms against 12.0 ms; ANVIL NFS p50 179 ms against
+  (internal disk p50 14.9 ms against 12.0 ms; NFS p50 179 ms against
   157 ms). The gain is all or nothing and the stated order, not speed: per
   collection there are still two `state.json` renames, and each part's
   bytes are written twice (namespace record and collection copy).

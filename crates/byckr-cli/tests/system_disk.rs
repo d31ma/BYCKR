@@ -498,7 +498,7 @@ fn network_roots_are_never_admitted_by_the_opt_out_or_app_mode() {
 
 /// Opt-in: every folder in `BYCKR_TEST_DATA_DISK_ROOTS` is the mount point
 /// of a local disk that is not the system disk (on this Mac: the BYCKR test
-/// image on HANGAR). A root directly below it is admitted as a data disk,
+/// image on an external SSD). A root directly below it is admitted as a data disk,
 /// and the handshake names the mount point. While the mount-point rule is
 /// off (until slice L1-5), a root one folder deeper is admitted too.
 #[test]

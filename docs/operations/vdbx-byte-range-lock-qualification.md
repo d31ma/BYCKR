@@ -147,12 +147,12 @@ file, with `--sync` so each holder flushes its data before releasing, and
 `--start-at` so they start together:
 
 ```sh
-byckr-lock-harness prepare --file /Volumes/ATLAS/locktest.vdbx    # once
-byckr-lock-harness share --file /Volumes/ATLAS/locktest.vdbx --machines 2 --machine 0 \
+byckr-lock-harness prepare --file /Volumes/Share/locktest.vdbx    # once
+byckr-lock-harness share --file /Volumes/Share/locktest.vdbx --machines 2 --machine 0 \
     --start-at 1793000000 --sync --json 0.json                   # machine 0
 byckr-lock-harness share --file <same file> --machines 2 --machine 1 \
     --start-at 1793000000 --sync --json 1.json                   # machine 1
-byckr-lock-harness verify --file /Volumes/ATLAS/locktest.vdbx 0.json 1.json
+byckr-lock-harness verify --file /Volumes/Share/locktest.vdbx 0.json 1.json
 ```
 
 `verify` sums every machine's entries and compares them with the counters in
@@ -175,27 +175,27 @@ flags without a `--`.
 | tmpfs, Linux 6.18 (x86_64)          | cloud container         | 2026-10-29 | passed  | 1.2 ms       | 157,772 exclusive entries, 0 overlaps; control caught 245,836 | no                          |
 | ext4 stress (16 × 4, 8 writers, 60 s) | cloud container       | 2026-10-29 | passed  |              | 1,144,672 exclusive entries, 0 overlaps; longest wait 471 ms | |
 | APFS, macOS 27.2                    | Mac Mini (M4, 10 cores) | 2026-10-29 | passed  | 1.1 ms       | 207,669 exclusive entries, 0 overlaps; control caught 306,385; longest wait 91 ms | **yes**, as expected        |
-| SMB 3.1.1 (`smbfs`, CITADEL HAVEN share), macOS | Mac Mini   | 2026-10-29 | lease fallback | | the probe lock was refused, so the lock checks are skipped | |
+| SMB 3.1.1 (`smbfs`, NAS share 1), macOS | Mac Mini   | 2026-10-29 | lease fallback | | the probe lock was refused, so the lock checks are skipped | |
 | NFS 4.1, local nfsd, one client     | Linux 7.0 client in Docker on the Mac Mini | 2026-10-29 | passed | 1.1 ms | 35,120 exclusive entries, 0 overlaps; control caught 21,230; longest wait 257 ms | no |
 | NFS 4.1, local nfsd, two clients    | two Linux clients in Docker on the Mac Mini | 2026-10-29 | passed, one unexplained overlap | | 10 of 10 runs passed (15 s, 4 × 2 per client, `--sync`): ext4 export 45,428 exclusive entries, tmpfs export 101,418, 0 overlaps; one earlier tmpfs run had 1 overlap and 1 lost update in 23,700 entries | |
 | NTFS, Windows 11 26H2 (ARM64)      | Surface (Snapdragon X, 10 cores) | 2026-10-29 | passed | 1.6 ms | 34,244 exclusive entries, 0 overlaps; control caught 84,300; longest wait 6.0 s | no |
-| SMB 3.1.1 (`smbfs`, CITADEL ATLAS share), macOS | Mac Mini, two writer processes | 2026-10-29 | lease fallback | lease taken over 65 s after `kill -9` | the probe lock was refused, so the lock checks are skipped; writers 2 and 3 got `EBUSY` after 5.0 s while writer 1 held the lease; a reader ran 23,333 checked queries meanwhile with 0 failures | |
-| exFAT, macOS 27.2 (FSKit, 2 GiB image on HAVEN) | Mac Mini (M4, 10 cores) | 2026-10-29 | passed; not in `QUALIFIED`, so a writer uses the lease | 1.3 ms | 239,431 exclusive entries, 0 overlaps; control caught 357,022; longest wait 70 ms | **yes**, as expected |
+| SMB 3.1.1 (`smbfs`, NAS share 2), macOS | Mac Mini, two writer processes | 2026-10-29 | lease fallback | lease taken over 65 s after `kill -9` | the probe lock was refused, so the lock checks are skipped; writers 2 and 3 got `EBUSY` after 5.0 s while writer 1 held the lease; a reader ran 23,333 checked queries meanwhile with 0 failures | |
+| exFAT, macOS 27.2 (FSKit, 2 GiB image on a NAS share) | Mac Mini (M4, 10 cores) | 2026-10-29 | passed; not in `QUALIFIED`, so a writer uses the lease | 1.3 ms | 239,431 exclusive entries, 0 overlaps; control caught 357,022; longest wait 70 ms | **yes**, as expected |
 | NTFS, Windows 11 26H2 (ARM64), second drive (F:) | Surface (Snapdragon X, 10 cores) | 2026-10-29 | passed | 1.2 ms | 34,047 exclusive entries, 0 overlaps; control caught 82,499; longest wait 3.3 s | no |
 | ext4, Android 15 emulator (arm64, Linux 6.6), `/data/local/tmp` | Mac Mini (M4), Android emulator `tachyon-gate` | 2026-11-11 | passed | 3.4 ms | 76,261 exclusive entries, 0 overlaps; control caught 74,524; longest wait 249 ms | no |
 
-On the ATLAS share, writing a `.vdbx` first needed two fixes, both on
+On the NAS share, writing a `.vdbx` first needed two fixes, both on
 develop: the lease file is flushed with `fsync`, because `smbfs` refuses
 `F_FULLFSYNC` (`0a65795`), and `byckr pack` falls back to a rename when the
 filesystem refuses hard links with any error (`9f666cd`). Numbers and the
 full sequence are in `docs/QUERY_RELEASE_QUALIFICATION.md`, "Single-file
-`.vdbx` databases on ATLAS".
+`.vdbx` databases on the NAS".
 
 ### Database checks on exFAT and NTFS
 
 Beyond the lock harness, each of these filesystems ran a whole database
 through the release CLI and the spike harness
-(`/Volumes/FORGE/Logs/BYCKR/fxdb-atlas/scripts/fxdbcheck.rs`), at develop
+(`fxdbcheck.rs`, in the maintainers' log folder), at develop
 `70d468b`. The checks:
 
 - **CLI round trip:** `create`, `createCollection`, three `INSERT`s, then
@@ -263,8 +263,8 @@ Known failures:
   allocated, so another filesystem error at that point could leave the same
   mismatch.
 
-Logs and raw JSON: `/Volumes/FORGE/Logs/BYCKR/fxdb-atlas/exfat/` and
-`/Volumes/FORGE/Logs/BYCKR/fxdb-atlas/ntfs/`. The run at `7f7d1ec`, before
+Logs and raw JSON, in the maintainers' log folder: `fxdb-nas/exfat/` and
+`fxdb-nas/ntfs/`. The run at `7f7d1ec`, before
 the ENOTTY fix, is in `exfat-7f7d1ec/`.
 
 A filesystem joins `QUALIFIED` in

@@ -128,7 +128,7 @@ describe('web release operations', () => {
         try {
             await writeFile(path.join(temporary, 'index.html'), 'Byckr')
             await writeFile(
-                path.join(temporary, "index (Iyor Ezenma's conflicted copy 2026-08-09).html"),
+                path.join(temporary, "index (Sample User's conflicted copy 2026-08-09).html"),
                 'stale Byckr'
             )
             await expect(createWebArtifact(temporary, path.join(temporary, 'out'))).rejects.toThrow(

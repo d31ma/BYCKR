@@ -2,7 +2,7 @@
 
 **Frozen on 2026-11-21 by [ADR 0035](../../../docs/adr/0035-fylos-own-sdk-in-the-store-shape.md).
 Not built yet; slices SDK-2 and SDK-3 build it, and it ships in the next BYCKR
-release.** TACHYON and Mesail code against this text. A change needs an
+release.** Client applications are written against this text. A change needs an
 amendment to ADR 0035 and a notice to their Build Coordinators.
 Amendment 1 (2026-11-21, ADR 0035): `ne` never matches `null` or a missing
 field, and `storeSave` takes `requireExisting`.

@@ -299,10 +299,10 @@ fn execute_sql_binds_placeholders_into_a_mutation() {
 }
 
 #[test]
-fn execute_sql_keeps_mesails_literal_shapes() {
+fn execute_sql_keeps_client_literal_shapes() {
     let fixture = Fixture::new();
     fixture.with_one_post();
-    // Mesail's devicebox renders `$1`/`$2` to literals and sends `executeSQL`
+    // A client application renders `$1`/`$2` to literals and sends `executeSQL`
     // with no `parameters` field, so these all reach BYCKR as placeholder-free
     // statements. They must keep executing unchanged (no EQUERY_INVALID).
     let shapes = [

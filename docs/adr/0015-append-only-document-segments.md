@@ -1,6 +1,6 @@
 # ADR 0015: Append-only document segments
 
-- Status: **Accepted** (approved by Samuel, 2026-10-28)
+- Status: **Accepted** (approved by the maintainer, 2026-10-28)
 - Date: **2026-10-28**
 - Owners: **BYCKR maintainers**
 - Amends: the "one canonical JSON file per document" layout in `README.md`
@@ -18,10 +18,10 @@ still creates a temporary file, renames it over the document and sets its
 extended attributes. Local numbers are good: 5k broad equality in 59 ms, a
 durable put in 0.70 ms.
 
-On the raw ATLAS SMB share the per-row calls are the whole cost. Each row is
+On the raw SMB share the per-row calls are the whole cost. Each row is
 one open (about 2.2 ms) and one `flistxattr` (about 3 ms), both round trips to
-CITADEL, so 250 rows take 1.8 s, and path verification could not move it
-(`docs/QUERY_RELEASE_QUALIFICATION.md`, "ATLAS"). The same per-file shape
+the NAS, so 250 rows take 1.8 s, and path verification could not move it
+(`docs/QUERY_RELEASE_QUALIFICATION.md`, "NAS share"). The same per-file shape
 costs 6 calls per row on every filesystem, a directory entry and an inode per
 document, and a temporary file and a rename per write.
 
@@ -481,8 +481,8 @@ Costs:
 - The concurrency suite and the multi-process load harness, with a compactor
   running beside writers and readers.
 - **Benchmarks:** selective, broad and range queries and durable
-  put/patch/delete at 5k and 25k on the Mac, in the APFS image on ATLAS and on
-  the raw ATLAS share, before and after, with the 2026-10-11 harness and the
+  put/patch/delete at 5k and 25k on the Mac, in the APFS image on the NAS and on
+  the raw NAS share, before and after, with the 2026-10-11 harness and the
   load average recorded around each run.
 
 ## Operations

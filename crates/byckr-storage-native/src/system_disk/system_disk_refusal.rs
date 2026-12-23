@@ -106,7 +106,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     fn message(refusal: &SystemDiskRefusal) -> String {
-        let error = refusal.error(Path::new("/Users/me/root"));
+        let error = refusal.error(Path::new("/home/me/root"));
         assert_eq!(error.code(), NativeStorageErrorCode::SystemDisk);
         assert_eq!(error.code().as_str(), "ESYSTEMDISK");
         error.to_string()
@@ -124,7 +124,7 @@ mod tests {
         let text = message(&SystemDiskRefusal::SystemDisk {
             disk: "disk3".to_owned(),
         });
-        assert!(text.contains("BYCKR root /Users/me/root is on the system disk (disk3)."));
+        assert!(text.contains("BYCKR root /home/me/root is on the system disk (disk3)."));
         names_the_opt_out(&text);
     }
 
@@ -132,7 +132,7 @@ mod tests {
     fn every_variant_names_the_opt_out() {
         let image = SystemDiskRefusal::ImageOnSystemDisk {
             disk: "disk9".to_owned(),
-            image: PathBuf::from("/Users/me/data.dmg"),
+            image: PathBuf::from("/home/me/data.dmg"),
         };
         let unknown = SystemDiskRefusal::CouldNotTell {
             reason: "hdiutil timed out after 15 s".to_owned(),
@@ -155,19 +155,19 @@ mod tests {
     #[test]
     fn a_root_below_a_deeper_folder_is_refused_with_its_own_code() {
         let refusal = SystemDiskRefusal::NotVolumeRoot {
-            parent: PathBuf::from("/Volumes/HANGAR/roots"),
-            mount: PathBuf::from("/Volumes/HANGAR"),
+            parent: PathBuf::from("/Volumes/TestDisk/roots"),
+            mount: PathBuf::from("/Volumes/TestDisk"),
         };
-        let error = refusal.error(Path::new("/Volumes/HANGAR/roots/mesail"));
+        let error = refusal.error(Path::new("/Volumes/TestDisk/roots/app"));
         assert_eq!(error.code(), NativeStorageErrorCode::NotVolumeRoot);
         assert_eq!(error.code().as_str(), "ENOTVOLUMEROOT");
         let text = error.to_string();
         assert!(
-            text.contains("its parent /Volumes/HANGAR/roots is not a mount point"),
+            text.contains("its parent /Volumes/TestDisk/roots is not a mount point"),
             "{text}"
         );
         assert!(
-            text.contains("the nearest mount point above it is /Volumes/HANGAR."),
+            text.contains("the nearest mount point above it is /Volumes/TestDisk."),
             "{text}"
         );
         names_the_opt_out(&text);
@@ -180,11 +180,11 @@ mod tests {
             app: "com.example.app".to_owned(),
             folders: "/x/com.example.app".to_owned(),
             inner: Box::new(SystemDiskRefusal::NotVolumeRoot {
-                parent: PathBuf::from("/Volumes/HANGAR/roots"),
-                mount: PathBuf::from("/Volumes/HANGAR"),
+                parent: PathBuf::from("/Volumes/TestDisk/roots"),
+                mount: PathBuf::from("/Volumes/TestDisk"),
             }),
         };
-        let error = refusal.error(Path::new("/Volumes/HANGAR/roots/mesail"));
+        let error = refusal.error(Path::new("/Volumes/TestDisk/roots/app"));
         assert_eq!(error.code(), NativeStorageErrorCode::NotVolumeRoot);
         assert!(
             error
@@ -197,11 +197,11 @@ mod tests {
     fn the_variants_say_why() {
         let image = message(&SystemDiskRefusal::ImageOnSystemDisk {
             disk: "disk9".to_owned(),
-            image: PathBuf::from("/Users/me/data.dmg"),
+            image: PathBuf::from("/home/me/data.dmg"),
         });
         assert!(
             image
-                .contains("disk image (disk9) whose file /Users/me/data.dmg is on the system disk")
+                .contains("disk image (disk9) whose file /home/me/data.dmg is on the system disk")
         );
         let unknown = message(&SystemDiskRefusal::CouldNotTell {
             reason: "hdiutil timed out after 15 s".to_owned(),

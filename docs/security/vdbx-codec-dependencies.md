@@ -1,6 +1,6 @@
 # Dependency review: `.vdbx` record codecs
 
-ADR 0004 review for the three crates ADR 0016 section 8 adds. Samuel chose the
+ADR 0004 review for the three crates ADR 0016 section 8 adds. The maintainer chose the
 codec split on 2026-10-29 from spike 4 (`vdbx/spike-4-codec.md` in the project
 files). All three are used only by `crates/byckr-storage-native/src/container_codec.rs`,
 which `segments/container_frames.rs` calls for every record frame of a `.vdbx`

@@ -35,21 +35,21 @@ laptops use the opt-out.
 Facts that decide the design:
 
 1. A path prefix says nothing reliable. On macOS `/Volumes` holds local
-   disks, network shares (HAVEN and ATLAS on this Mac are NFS) and, through
+   disks, network shares (two on this Mac are NFS) and, through
    `/Volumes/Macintosh HD`, the system volume itself. Firmlinks put `/Users`
    on the Data volume. On Linux the system disk can be bind-mounted under
    `/mnt`. On Windows the system drive is not always `C:`.
 2. Measured on this Mac (the hub, 2026-11-14): `/` is `/dev/disk3s1s1` and
    `/System/Volumes/Data` is `/dev/disk3s5`. They are different volumes in
-   one APFS container, `disk3`. `/Volumes/HANGAR` is `/dev/disk7s1`,
+   one APFS container, `disk3`. `/Volumes/TestDisk` is `/dev/disk7s1`,
    container `disk7`. So comparing volumes (`st_dev`) is not enough; BYCKR
    must compare the disk (on macOS the APFS container).
 3. TACHYON runs BYCKR only inside `ty` (`ty start`, `ty dev`, `ty preview`,
    `ty handler invoke`), with an absolute root from `application.json`. Its
    tests and CI lanes put roots in the OS temp folder, on the system disk.
    No TACHYON native app runs BYCKR today.
-4. Mesail keeps its gate and nightly test data on a local APFS sparse disk
-   image (`~/Developer/AtlasFylo/mesail`) whose image file is on ATLAS
+4. The client application keeps its gate and nightly test data on a local APFS sparse disk
+   image (`~/mounts/app`) whose image file is on the NAS
    (NFS). Its dev host keeps roots on the Lima VM's ext4 data disk, and its
    Lambdas use the EFS profile under `/mnt/data`.
 5. On iOS and Android the system disk is the only disk.
@@ -179,7 +179,7 @@ and says it could not tell. The opt-out admits such a root.
 
 A disk image counts as the disk it presents, **but the system-disk check
 follows the image to its backing file** (the hub's review, confirmed by the
-user for Mesail's case). Otherwise any `.dmg`, `.sparseimage`, loop file or
+user for the client application's case). Otherwise any `.dmg`, `.sparseimage`, loop file or
 `.vhdx` kept on the system disk would get around the rule.
 
 When the root's disk is a disk image, BYCKR finds the image's backing file
@@ -195,9 +195,9 @@ and applies the system-disk test to that file's disk:
 A network-backed image is admitted on purpose. The volume BYCKR sees is a
 local filesystem with local locks, and macOS attaches an image read-write on
 one machine at a time, so ADR 0029's two-owner failure cannot happen through
-it. Its durability is that of the image file's storage. For Mesail's image on
-ATLAS that is CITADEL's async NFS export, a risk the user accepted for HAVEN
-and ATLAS on 2026-11-11. The user approved this case.
+it. Its durability is that of the image file's storage. For the client application's image on
+the NAS that is an async NFS export, a risk the user accepted for the NAS
+shares on 2026-11-11. The user approved this case.
 
 An image inside an image is followed down, at most 4 levels; deeper is
 "could not tell".
@@ -208,7 +208,7 @@ How the backing file is found:
   no shell, no arguments from input) and reads each attached image's
   `image-path` and the `dev-entry` of its `system-entities`. The root's disk
   is an image when its `diskN` is one of those entries (an APFS image lists
-  both the image disk and its container, for example Mesail's image as
+  both the image disk and its container, for example the client application's image as
   `disk8` and `disk9`). This adds no unsafe code. It runs at most once per
   process, only when the root's disk is not the system disk and the opt-out
   is off, and its answer is kept for the process. Measured on this Mac:
@@ -486,7 +486,7 @@ New tests:
   while the production path is a constant that a test asserts). Unit tests
   use recorded `hdiutil info -plist` output, Linux sysfs
   trees and Windows dependency answers; real tests: on macOS an image made by
-  the test in the temp folder (system disk, refused) and Mesail's ATLAS
+  the test in the temp folder (system disk, refused) and the client application's NAS
   image (network, admitted, opt-in); on Linux a loop device on a file in the
   VM's root disk (refused) and on its data disk (admitted), where the gate
   can attach loops.
@@ -494,12 +494,12 @@ New tests:
   every mode with nothing written; the flag, the environment variable and the
   config key each admit it; the handshake fields; app mode on the host OS.
   Opt-in, like ADR 0029: roots named in `BYCKR_TEST_DATA_DISK_ROOTS` must be
-  admitted with `placement:"dataDisk"`. On this Mac: Mesail's sparse image
-  (`~/Developer/AtlasFylo/mesail`, the network-backed image case) and a
-  folder on HANGAR. On Linux in Colima: the VM's data disk. On Windows: a
+  admitted with `placement:"dataDisk"`. On this Mac: the client application's sparse image
+  (`~/mounts/app`, the network-backed image case) and a
+  folder on the external SSD. On Linux in Colima: the VM's data disk. On Windows: a
   small VHDX attached as a second drive by the gate script (needs Platform's
   OK for the VM change).
-- The Mesail cases: the sparse image (admitted), a `$TMPDIR` root (refused,
+- The client application's cases: the sparse image (admitted), a `$TMPDIR` root (refused,
   admitted with the opt-out), an ext4 data disk that is not the VM's root
   disk (admitted), and the EFS profile under `/mnt/data` (admitted).
 
@@ -547,7 +547,7 @@ Known users on 2026-11-14:
   lanes and nightly set `YCKR_ALLOW_SYSTEM_DISK=1`. `ty start` does not: a
   real server on the system disk turns on the setting itself. TACHYON maps
   `ESYSTEMDISK` to its message TY2160.
-- **Mesail:** gate and nightly data on the sparse image needs nothing;
+- **The client application:** gate and nightly data on the sparse image needs nothing;
   `$TMPDIR` fallback roots need the opt-out; the dev host and Lambdas need
   nothing.
 
@@ -608,7 +608,7 @@ Versions are ordered by their UTC date, never by number
       buffer sizes and handles are valid;
     - `docs/security/unsafe-inventory.md` gets a row for each unsafe
       function in the module, each citing ADR 0032;
-    - its tests run in `windows-vm`;
+    - its tests run in the Windows VM;
     - the module's SAFETY summary goes to the hub for review before merge.
 
 ## Review (the hub, 2026-11-14)
@@ -619,7 +619,7 @@ Approved. The hub's answers:
 2. Refuse `tmpfs` and `ramfs`: yes.
 3. Disk images: changed. The check follows an image to its backing file; an
    image file on the system disk is refused; on another local disk or a
-   network share it is admitted (section 2.2; the user approved Mesail's
+   network share it is admitted (section 2.2; the user approved the client application's
    case).
 4. Fail closed when the disk cannot be told, with a message that names the
    opt-out: yes.

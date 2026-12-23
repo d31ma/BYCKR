@@ -3,14 +3,14 @@
 - Status: **Accepted** (built 2026-11-11)
 - Date: **2026-11-11**
 - Owners: **BYCKR maintainers**
-- Request: Mesail's F4 (CADUCEUS), part 2
+- Request: a client application's F4, part 2
 - Amends: ADR 0021 decision P5-1 and Q2 (an exception, the user's OK on
   2026-11-11), ADR 0016 section 10
 - Related: ADR 0016 section 9 (shared-key encryption)
 
 ## Context
 
-Mesail keeps a copy of each user's recent mail and chat on the device, in a
+The client application keeps a copy of each user's recent mail and chat on the device, in a
 WebView or a browser tab. That copy must be encrypted at rest, and the page
 cannot always turn on cross-origin isolation (COOP and COEP): WebView shells
 and pages that embed third-party content often cannot.
@@ -89,7 +89,7 @@ With `create: true` and a key, a missing OPFS working copy is created as an
 section 9, with no identities, no policy and no signed records.
 
 - This is an exception to ADR 0021's "protected by default" (Q2, P5-1),
-  agreed by the user on 2026-11-11 for Mesail's device store. ADR 0021
+  agreed by the user on 2026-11-11 for the client application's device store. ADR 0021
   section 5 records it.
 - The browser never creates a plain database. Without a key, nothing is
   created, as before.
@@ -146,7 +146,7 @@ plain create path. The size is checked by
 
 ## Consequences
 
-- Mesail's device store can be encrypted in any current browser and WebView
+- The client application's device store can be encrypted in any current browser and WebView
   with OPFS, with no isolation headers.
 - One new module export, `byckr_set_database_key` (module ABI stays 2: the
   export is optional for hosts that do not encrypt).

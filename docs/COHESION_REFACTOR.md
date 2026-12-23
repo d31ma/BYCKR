@@ -49,7 +49,7 @@ remain re-exported from the crate root. No data migration is involved.
 - No active build or soak was found before starting. No designated remote build
   host was found in the repository's instructions or operations documentation.
 - Use the pinned Rust toolchain through `bun scripts/run-rust.mjs cargo ...`,
-  wrapped in `/Users/iyor/.local/bin/annex-dev`.
+  wrapped in the machine's job runner.
 - Only one heavy local verification job at a time.
 - Plan usage was 40% with nearly six days remaining in the weekly window;
   no additional parallel agents are launched while usage is ahead of pace.

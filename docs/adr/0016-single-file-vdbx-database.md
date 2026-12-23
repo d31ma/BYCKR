@@ -1,6 +1,6 @@
 # ADR 0016: Single-file `.vdbx` databases
 
-- Status: **Accepted** (Samuel, 2026-10-29; spike results are added as they
+- Status: **Accepted** (the maintainer, 2026-10-29; spike results are added as they
   arrive and may only settle the codec and the lock qualification list)
 - Later decisions: [ADR 0033](0033-primary-layout-on-a-data-drive.md) (one `.vdbx` per namespace) and [ADR 0034](0034-large-objects-in-vdbx.md) (large objects, the follow-up named in section 1), both accepted, not yet built.
 - Date: **2026-10-29**
@@ -17,7 +17,7 @@
 A BYCKR root is a directory tree. Even with ADR 0015's segments, a collection is
 a folder of segment files, a slot file, two location files, a prefix index and
 lock files, and a root holds one such folder per collection plus a catalog and
-a transaction journal. Samuel asked for a database to be **one file** with its
+a transaction journal. The maintainer asked for a database to be **one file** with its
 own extension that:
 
 1. holds the database's documents and indexes;
@@ -25,7 +25,7 @@ own extension that:
 3. is compressed but read in place, without extracting it first;
 4. grows and shrinks with the data, as a sparse disk image does.
 
-Two measurements point the same way. On the raw ATLAS SMB share the cost of a
+Two measurements point the same way. On the raw SMB share the cost of a
 query is round trips: an open is about 2.2 ms and an `flistxattr` about 3 ms,
 so a 250-row query over per-document files took 1.8 s. Inside an APFS sparse
 image stored on the same share, which is one file to the SMB client, a
@@ -114,7 +114,7 @@ extent (each collection's segments, location, index and schemas snapshots and
 dictionary, plus the superblock region, the directory and two map copies), so
 the extent size sets the floor of a small database. At 8 MiB the 5k fixture
 (two collections of 5,000 documents) packed into 96 MiB against a 47 MiB
-folder on ATLAS, holding about 7 MiB of data, and an empty database took
+folder on the NAS, holding about 7 MiB of data, and an empty database took
 24 MiB; on a filesystem without sparse files (FAT, exFAT, NTFS unless the file
 is marked sparse) every byte of that is allocated. New databases, from
 `byckr create`, `NativeRoot::create_database` and `byckr pack`, now take 2 MiB
@@ -304,7 +304,7 @@ drifts toward the front of the file. Space is returned to the disk two ways:
 
 ### 7. Locking and processes
 
-- **Embedded, like SQLite** (Samuel, 2026-10-29). There is no BYCKR server
+- **Embedded, like SQLite** (the maintainer, 2026-10-29). There is no BYCKR server
   and no `byckr serve`: every process that uses a database opens the file
   itself, as it would a `.db` or `.sqlite` file. A server that reads a
   `.vdbx` file is just another such process, and BYCKR runs one only in tests.
@@ -319,8 +319,8 @@ drifts toward the front of the file. Space is returned to the disk two ways:
   files and the `hard_link` path for `.vdbx` databases.
 - Byte-range locks are enabled on a filesystem only after the multi-process
   load harness passes on it. The qualification list starts with APFS and NTFS
-  locally, the ATLAS SMB share, and the local NFS 4.1 server.
-- **Any other filesystem still works** (Samuel, 2026-10-29: BYCKR must not
+  locally, the NAS SMB share, and the local NFS 4.1 server.
+- **Any other filesystem still works** (the maintainer, 2026-10-29: BYCKR must not
   depend on EFS or any one filesystem). Where locks are unqualified, or the
   filesystem refuses them (`ENOLCK`, `EOPNOTSUPP`), one process at a time
   writes the database. It holds a numbered lease file beside it,
@@ -343,7 +343,7 @@ drifts toward the front of the file. Space is returned to the disk two ways:
   more than twice the takeover time ago, by its writer's clock, is taken over
   at once.
 - **A crashed writer on the same host is taken over at once** (2026-10-29).
-  On the ATLAS share a writer killed with `kill -9` held the others up for
+  On the NAS share a writer killed with `kill -9` held the others up for
   65 s: a contender gives up after its 5 s busy timeout, long before it has
   watched the lease for the 30 s takeover time, so only the twice-the-takeover
   rule on the writer's clock let the next process in. The lease owner now
@@ -572,8 +572,8 @@ drifts toward the front of the file. Space is returned to the disk two ways:
     stuck in one sync ends it with `EBUSY` at `SYNC_WAIT_FACTOR` (12) busy
     timeouts, 60 s by default; the whole wait never passes that ceiling.
     The `EBUSY` text names the lock byte and the whole time waited,
-    extensions included. A disk that stalls longer (on 2026-12-12 ANVIL
-    flushed for up to 9 s before it dropped off USB) still gets an answer
+    extensions included. A disk that stalls longer (on 2026-12-12 a USB SSD
+    flushed for up to 9 s before it dropped off the bus) still gets an answer
     within the ceiling.
   - **What a waiter can see.** The byte says that the holder is inside a
     disk sync. It does not say that the sync makes progress: nothing one
@@ -637,7 +637,7 @@ extent, and named by id in each frame. A later dictionary is trained at
 compaction when it improves the ratio by at least 10%; records keep the
 dictionary they were written with until compaction rewrites them.
 
-**Codecs (decided by Samuel, 2026-10-29, from spike 4).** Each frame's codec
+**Codecs (decided by the maintainer, 2026-10-29, from spike 4).** Each frame's codec
 byte names how it was compressed: `0` none, `1` zstd, `2` LZ4.
 
 - Native writers use **zstd level 3** with the collection's dictionary,
@@ -772,30 +772,30 @@ incompatible flag with `EFORMATUNSUPPORTED`. Downgrading a database means
 
 ## Spikes before implementation
 
-These run on the Mac Mini after the timed ATLAS benchmarks finish. Their
+These run on the Mac Mini after the timed NAS benchmarks finish. Their
 results are added here as they arrive.
 
 | Spike | Question                                                                                    | Decides                                          |
 | ----- | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1     | Cold `pread` latency on one long-open file on the raw ATLAS share, with and without caching | whether a cold read under 1 ms is possible there |
-| 2     | Byte-range locks between two machines on CITADEL, and on the local NFS 4.1 server           | **Partly done 2026-10-29:** see below            |
-| 3     | Whether `F_PUNCHHOLE` from macOS frees space on the ATLAS share                             | **Done 2026-10-29:** it does not; see below      |
+| 1     | Cold `pread` latency on one long-open file on the raw NAS share, with and without caching | whether a cold read under 1 ms is possible there |
+| 2     | Byte-range locks between two machines on the NAS, and on the local NFS 4.1 server           | **Partly done 2026-10-29:** see below            |
+| 3     | Whether `F_PUNCHHOLE` from macOS frees space on the NAS share                             | **Done 2026-10-29:** it does not; see below      |
 | 4     | `lz4_flex` and zstd with a dictionary on the 5k fixture: ratio, decode time and code size   | **Done 2026-10-29:** section 8's codecs          |
 
-**Spikes 2 and 3 on CITADEL from macOS 27.2 (SMB 3.1.1, Samba, one client).**
+**Spikes 2 and 3 on the NAS from macOS 27.2 (SMB 3.1.1, Samba, one client).**
 Every `fcntl` lock call on an `smbfs` mount, `F_SETLK`, `F_SETLKW` and
 `F_OFD_SETLK` alike, fails with `ENOTSUP`, so the probe in section 7 finds no
 locks and a macOS writer on the share uses the lease. The only server-side
 byte-range lock the macOS client offers is its own `fsctl`, which is exclusive
 only, held per handle, mandatory (other handles cannot read the locked bytes)
 and released when the process closes any other read-write handle on the file;
-each operation costs a round trip, 8 to 25 ms median while the ATLAS
+each operation costs a round trip, 8 to 25 ms median while the NAS
 benchmarks ran. BYCKR does not use it. `F_PUNCHHOLE` also fails with `ENOTSUP`
 and frees nothing (on local APFS it freed exactly the punched 8 MiB), so a
 `.vdbx` on the share returns space only by tail truncation (`byckr compact
 --shrink`). Still open: locks between two client machines on the share, and
-the local NFS 4.1 server. Scripts and the full report are in
-`vdbx-spikes/REPORT.md` on HAVEN.
+the local NFS 4.1 server. The scripts and the full report
+are not in this repository.
 
 ## Consequences
 
@@ -831,7 +831,7 @@ Costs:
   and it replaces ADR 0013 and ADR 0015 with a new engine.
 - **SQLite as the container.** A C dependency and a format BYCKR does not own,
   and SQLite's documentation warns against its locking on network
-  filesystems, which is ATLAS and EFS.
+  filesystems, which is a NAS share and EFS.
 - **A band bundle, like a macOS sparse bundle.** The safest on network storage
   (a freed band is a deleted file), but it is a folder, not one file.
 - **One `.vdbx` per collection.** No consistent snapshot across collections
@@ -865,7 +865,7 @@ Costs:
 - **Multi-process:** the load harness with byte-range locks on each
   filesystem before it is qualified (section 7).
 - **Benchmarks:** point, selective, broad and range reads and durable writes
-  at 5k and 25k on the Mac, in the APFS image on ATLAS, on the raw ATLAS
+  at 5k and 25k on the Mac, in the APFS image on the NAS, on the raw NAS
   share and from the Surface, against the ADR 0015 layout, with load recorded.
 
 ## Operations

@@ -1,6 +1,6 @@
 # ADR 0018: JSON-only schema migrations
 
-- Status: **Accepted** (Samuel, 2026-10-29)
+- Status: **Accepted** (the maintainer, 2026-10-29)
 - Date: **2026-10-29**
 - Owners: **BYCKR maintainers**
 - Amends: ADR 0017 section 5 (migrations), and the parts of sections 6 and 7
@@ -19,7 +19,7 @@ only reason ADR 0017 needs:
 - a rule that the WebAssembly builds never run code carried by a database
   file.
 
-Samuel asked (2026-10-29) whether migrations can be JSON only.
+The maintainer asked (2026-10-29) whether migrations can be JSON only.
 
 ## Decision
 

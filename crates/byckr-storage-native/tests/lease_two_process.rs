@@ -444,8 +444,8 @@ fn a_crash_after_a_clean_stop_record_is_taken_at_once_from_any_machine() {
     assert_eq!(scratch.generation(), before + 2);
 }
 
-/// A second machine that sees the same folder under another path: kestrel
-/// mounts ANVIL locally, this Mac reaches it over NFS with local-only kernel
+/// A second machine that sees the same folder under another path: one
+/// Mac mounts the disk locally, this Mac reaches it over NFS with local-only kernel
 /// locks, so the kernel lock binds one machine only.
 struct RemoteMachine {
     host: String,
@@ -456,7 +456,7 @@ struct RemoteMachine {
 impl RemoteMachine {
     const HEARTBEAT_SECONDS: &str = "0.5";
     // An NFS client may serve the record up to its attribute cache time
-    // late (5 s on this Mac's ANVIL mount, measured), so the takeover time
+    // late (5 s on this Mac's NFS mount, measured), so the takeover time
     // must leave room for a heartbeat plus that delay.
     const TAKEOVER_SECONDS: &str = "15";
     const TAKEOVER: Duration = Duration::from_secs(15);

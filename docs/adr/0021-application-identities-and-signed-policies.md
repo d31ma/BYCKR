@@ -231,7 +231,7 @@ What a protected `.vdbx` file holds, in addition to ADR 0016:
   imported from PKCS#8 with an export policy so BYCKR signs in software;
   `crates/byckr-identity/src/cng_key_store.rs` is that crate's one `unsafe`
   module (`docs/security/unsafe-inventory.md`). Checked for the Windows
-  target; it runs only on the `windows-vm` lane.
+  target; it runs only on the Windows VM lane.
 - **Browser and Explorer (phase 5, decisions P5-3 and P5-5).** The
   browser build keeps P-256, ECDSA and HPKE out of `fylo-browser.wasm`. A
   `webcrypto:<name>` identity is one P-256 key pair kept in the origin's
@@ -302,7 +302,7 @@ Each was decided as recommended. Phase 5 starts when the user says so.
 | P5-4 | Session certificates                                                             | **Wait for phase 8** (hardware keys)                                                                                                                                                                                                                            | With software keys they cost the same per signature and need storage (section 4, "Signed records")                       |
 | P5-5 | How does the browser engine sign and check records with a `webcrypto:` identity? | A **crypto bridge Worker** calls WebCrypto with the origin's non-extractable key, and the engine waits on a `SharedArrayBuffer` with `Atomics.wait`, as the OPFS bridge does; the browser gets full read and write, and the engine stays within its size budget | WebCrypto is asynchronous, and the engine signs and checks each record synchronously                                     |
 | P5-6 | SQL over `.vdbx`                                                                 | **Built before phase 6**, protected and unprotected, so Turso-SDK apps reached through `byckr link` open protected databases                                                                                                                                     | `byckr link` is how most applications reach BYCKR (ADR 0019)                                                               |
-| P5-7 | Run `cng:` on Windows                                                            | **Yes**, on the `windows-vm` lane under the shared VM lock, then stop the VMs                                                                                                                                                                                   | It is the only way to run the one `unsafe` module                                                                        |
+| P5-7 | Run `cng:` on Windows                                                            | **Yes**, on the Windows VM lane under the shared VM lock, then stop the VMs                                                                                                                                                                                   | It is the only way to run the one `unsafe` module                                                                        |
 | P5-8 | Phase 6: `byckr pack --protect` and per-record access descriptors                 | **Refuse** unless `--drop-record-access` or `--keep-record-access-as-metadata` is given                                                                                                                                                                         | A silent drop would lose access rules the old root enforced                                                              |
 
 **Exception to P5-1 and Q2 (the user, 2026-11-11; ADR 0025).** The browser
@@ -632,7 +632,7 @@ enclave:<label>` makes a P-256 key inside the Secure Enclave
       Base Services stopped, the provider not ready) fails `create` and
       `show` with `EIDENTITY_UNSUPPORTED`, "needs a TPM 2.0, and no TPM is
       available on this machine", naming the CNG status.
-    - **Tested:** only that path. `windows-vm` (QEMU on Hypervisor.framework)
+    - **Tested:** only that path. The Windows VM (QEMU on Hypervisor.framework)
       has no TPM: `tpm-tis-device` fails there with `HV_BAD_ARGUMENT`, and
       upstream QEMU has no `tpm-crb-device` for this machine. The success
       path (create, sign, agree, open again, a protected database with a

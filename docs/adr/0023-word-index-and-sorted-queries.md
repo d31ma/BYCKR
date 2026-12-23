@@ -3,7 +3,7 @@
 - Status: **Accepted** (the user's choices, through the Build Coordinator, 2026-11-11)
 - Date: **2026-11-11**
 - Owners: **BYCKR maintainers**
-- Request: Mesail (CADUCEUS) feature request F3, "Full-text search and
+- Request: a client application's feature request F3, "Full-text search and
   ordered, limited queries on an indexed field".
 - Builds on: the prefix index (`README.md`, "Index keys"), ADR 0008 (the
   portable WebAssembly engine), ADR 0013 (index write-ahead log), ADR 0016
@@ -12,7 +12,7 @@
 
 ## Context
 
-Mesail keeps messages and mail in BYCKR on its servers and, later, on each
+The client application keeps messages and mail in BYCKR on its servers and, later, on each
 device. It needs two queries that BYCKR cannot answer well today:
 
 1. **Search by word prefix** in a body, subject, sender or file name: the
@@ -193,7 +193,7 @@ of the encoded word. A prefix search is therefore one key range.
 - `$sort` is an object with exactly one field path and `"asc"` or `"desc"`.
 - **Order** is the field's numeric value under JavaScript `Number()`
   coercion, the same value the `n` keys hold: numbers, numeric strings
-  (`"42"`, ISO dates are not numeric), booleans and `null`. Mesail's
+  (`"42"`, ISO dates are not numeric), booleans and `null`. The client application's
   timestamps are epoch milliseconds, which fits. Ties are broken by document
   id, ascending, in both directions. **A document whose field has no numeric
   value (missing, a non-numeric string, an empty array) is not returned by a
@@ -344,7 +344,7 @@ did.
 
 ## Consequences
 
-- Mesail's two queries are served from the index in the native engine, in
+- The client application's two queries are served from the index in the native engine, in
   `.vdbx` and OPFS roots in the browser's WebAssembly engine, and in the
   JavaScript engine, with one query syntax and one cursor format.
 - Word fields cost index space (section 3) and one rebuild to enable.

@@ -69,7 +69,7 @@ What the spec found (BYCKR `develop` 7f0a190):
   crate; it runs `byckr exec --loop`.
 - Turso brings 96 packages into `Cargo.lock` that nothing else needs (among
   them `chrono`, whose advisory RUSTSEC-2026-0543 `deny.toml` ignores only
-  for Turso, and `aegis`, the reason windows-vm keeps LLVM), plus 389,002
+  for Turso, and `aegis`, the reason the Windows VM keeps LLVM), plus 389,002
   lines of vendored Rust and a patch to rebase.
 - TACHYON's `Store` is a contract (like a Spring Data repository): a
   Repository base (`findById`, `findAll`, `save`, `deleteById`) and derived or
@@ -122,7 +122,7 @@ segments, identities, verify and rebuild.
   shape.
 - The v2 contract is frozen in `api/machine/v2` before SDK-3 lands. A change
   after the freeze needs an amendment to this ADR and a notice to TACHYON's
-  and Mesail's Build Coordinators.
+  and the client application's Build Coordinators.
 
 ### 3. SQL: BYCKR's own thin layer (`api/sql/v1`)
 
@@ -198,12 +198,12 @@ segments, identities, verify and rebuild.
 
 - Everything here ships in the next BYCKR release, with ADRs 0033 and 0034.
 - The old operations go last (SDK-10), only after TACHYON's branch (TAC-FL1,
-  TAC-FY2) and Mesail's branch (MSL-K30) have passed against a BYCKR
+  TAC-FY2) and the client application's branch have passed against a BYCKR
   `develop` build that has both the Store operations and the old ones.
 - BYCKR publishes `develop` builds for that
-  (`~/Developer/AnvilTargets/fylo-builds/<fylo-sha>/<platform>/fylo`, with
+  (`<builds root>/<fylo-sha>/<platform>/fylo`, with
   `fylo.sha256`, for `macos-arm64`, `linux-arm64` and `windows-arm64`).
-  TACHYON and Mesail keep their `develop` pinned to BYCKR 26.45.07 and merge
+  TACHYON and the client application keep their `develop` pinned to BYCKR 26.45.07 and merge
   their switches together with the pin bump right after the release.
 
 ### Amendment 1 (2026-11-21): `ne` and `null`; `storeSave` with `requireExisting`
@@ -243,9 +243,9 @@ ship in the same release (DB-2 builds).
 
 ### Amendment 2 (2026-11-21): SQL that works today keeps working
 
-Mesail's devicebox app sends raw SQL to `fylo://` through TACHYON, and it
+One of the client application's programs sends raw SQL to `fylo://` through TACHYON, and it
 works on BYCKR today. What a user depends on today must keep working, so
-`api/sql/v1` gains three rules. Built in SDK-4, whose tests run Mesail's
+`api/sql/v1` gains three rules. Built in SDK-4, whose tests run the client application's
 statements unchanged.
 
 1. **Dotted field paths.** `<f>` may be a dotted path into nested objects
@@ -254,7 +254,7 @@ statements unchanged.
 2. **Bound `LIMIT` and `OFFSET`.** Both accept a parameter (TACHYON sends
    `LIMIT ?2`), checked against the same bounds.
 3. **Case.** Keywords and the literals `TRUE`, `FALSE` and `NULL` are
-   case-insensitive (Mesail writes `true`).
+   case-insensitive (the client application writes `true`).
 
 ### Amendment 3 (2026-11-21): additions to the frozen v2 contract
 
@@ -277,7 +277,7 @@ Additive; no existing operation, request or result changes.
 
 The user answered "Yes, several": one transaction may write several
 collections of the same namespace, all or nothing, in the coordinated
-release. TACHYON and Mesail want one commit per user action (for example a
+release. TACHYON and the client application want one commit per user action (for example a
 message and its outbox entry), which removes their repair code for
 half-saved actions. On a network share each commit costs about 30-230 ms, so
 one flush per action matters. This replaces "one collection" in section 5
@@ -333,10 +333,10 @@ instead of `ETXNSCOPE`. `api/store/v1` and `api/machine/v2` carry it.
   `is_fylo_root` gone; the crate's `Root`/`Collection` replaced by
   `Database`/`Store`; the Rust shim and the WebView hosts gone.
 - TACHYON's BYCKR adapter becomes a pass-through and drops its own scan, sort,
-  paging and 10,000 bound (TAC-FY2). Mesail's devicebox test and Floci
-  capture steps move to the Store operations (MSL-K30).
+  paging and 10,000 bound (TAC-FY2). The client application's test and Floci
+  capture steps move to the Store operations.
 - `Cargo.lock` loses 96 packages; `cargo deny` no longer needs the chrono
-  exception; Platform may drop LLVM from windows-vm.
+  exception; Platform may drop LLVM from the Windows VM.
 - New error codes (`api/store/v1`) enter `api/errors/v1.json` in the slice
   that first emits them.
 

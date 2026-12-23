@@ -16,16 +16,16 @@ unsupported. Nothing enforced the second rule. The root lease is a kernel
 advisory lock on a file next to the root. On a network filesystem that lock
 may bind only the processes of one machine.
 
-Evidence (Mesail trial, 2026-11-12, develop 9d5d7f2):
+Evidence (a client application's trial, 2026-11-12, develop 9d5d7f2):
 
 - The root was on an NFSv3 export mounted on the Mac with `locallocks`
-  (kestrel's `/Volumes/ANVIL/Builds/targets`, served by unfsd).
-- kestrel held the root with `byckr exec --loop --exclusive-root`.
+  (a folder of a second Mac, served by unfsd).
+- The second Mac held the root with `byckr exec --loop --exclusive-root`.
 - At the same time the Mac's `byckr exec --invocation` also took the root and
   wrote to it.
 - Both handshakes reported `rootLock {owned:true, kernelEnforced:true,
   remoteQualified:false}`. Two owners wrote one root.
-- On ATLAS (NFSv4) the second owner got `EROOTLOCKED`, because that server
+- On the NAS (NFSv4) the second owner got `EROOTLOCKED`, because that server
   forwards locks. BYCKR cannot tell such mounts apart from the client.
 
 On SMB the only refusal people saw was extended attributes failing with
@@ -121,7 +121,7 @@ filesystem the lease found. `kernelEnforced` is never `true` when `remote` is
   invocation, a one-shot request, an existing root, a new and a copied
   `.vdbx`, each with nothing written, and admits the EFS profile. On
   2026-11-12 it passed on an NFSv3 mount (unfsd, `locallocks`) and an NFSv4
-  mount (CITADEL) from macOS, on an NFS 4.1 mount and a virtiofs share in a
+  mount (a NAS) from macOS, on an NFS 4.1 mount and a virtiofs share in a
   Linux container (Colima), and on a UNC path (`\\localhost\C$\...`) in
   Windows 11 on ARM64. The EFS profile has no Windows form, so that part runs
   on Unix only.
