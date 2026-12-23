@@ -107,10 +107,11 @@ report so anyone can rerun the same gates. The script's tests are
 
 This section is for maintainers. Products that use BYCKR test against
 `develop` before a release. `scripts/ci/publish-dev-build.mjs` builds the `byckr` executable for
-one `develop` commit on the maintainers' build Mac and publishes it:
+one `develop` commit on a build Mac and publishes it:
 
 ```bash
-bun scripts/ci/publish-dev-build.mjs <develop commit> --gate-log <file> [--contains <commit>]...
+bun scripts/ci/publish-dev-build.mjs <develop commit> --gate-log <file> \
+    --builds-root <folder> --clone <repository> [--contains <commit>]...
 ```
 
 Name the log of the BYCKR gates that passed for the commit with `--gate-log`,
@@ -118,9 +119,9 @@ or pass `--ungated` to publish a commit whose gates have not run; exactly one
 is required. `--contains` records an earlier commit whose changes the build
 includes (it must be an ancestor of the commit).
 
-It reads the commit from the git clone `--clone <repository>` names (default
-`~/Developer/AnvilTargets/git/FYLO`) and writes one folder per commit under
-`--builds-root <folder>` (default `~/Developer/AnvilTargets/fylo-builds`):
+It reads the commit from the git clone `--clone` names and writes one folder
+per commit under `--builds-root`. Both are required. Its worktree and its cargo
+target go beside the builds root:
 
 ```text
 <full sha>/macos-arm64/fylo        <full sha>/macos-arm64/fylo.sha256
@@ -134,8 +135,8 @@ It reads the commit from the git clone `--clone <repository>` names (default
   `<newest release>-develop.<short sha>` and the exact commit.
 - macOS builds natively; Linux builds in an Ubuntu 24.04 container in Colima
   and must need glibc 2.39 or older; Windows builds natively in the ARM64
-  test VM. Each build runs as its own `mac-heavy` job (coordinator `fylo`),
-  the Linux and Windows ones under their VM's lock.
+  test VM. Each build runs as its own job of the build Mac's queue
+  command (`mac-heavy`), the Linux and Windows ones under their VM's lock.
 - `fylo.sha256` uses `shasum`'s format. `manifest.json` records the commit,
   the commits it contains, whether it is gated and the gate log, the build
   time, the version, the Rust compiler, and for each platform the Rust target
@@ -150,9 +151,11 @@ It reads the commit from the git clone `--clone <repository>` names (default
   whole build or nothing. A published folder is never replaced: running the
   script again for the same commit does nothing. Only one publisher runs at a
   time (`.publish.lock` in the builds root).
-- The builds root is refused on the production volumes HAVEN and ATLAS.
+- `--production-volume <folder>` names a volume with production data; it can be
+  given more than once. A builds root on such a volume is refused.
 
-Logs go to `$LOG_ROOT/BYCKR/publish-<time>-<short sha>/`. The script's tests are
+Logs go to `publish-<time>-<short sha>/` in the project's folder under
+`$LOG_ROOT` (default `~/Library/Logs/local`). The script's tests are
 `bun test tests/interop/publish-dev-build.test.js`.
 
 ### The system-disk opt-out in a checkout
@@ -188,18 +191,20 @@ their dedicated qualification profiles.
 
 ### Test roots on the macOS test image
 
-On the maintainers' Mac, tests open their roots in BYCKR's macOS test image,
+On a build Mac, tests open their roots in BYCKR's macOS test image,
 not on the system disk ([ADR 0033](docs/adr/0033-primary-layout-on-a-data-drive.md)
-section 12). Run a test command through the image helper, inside a
-`mac-heavy` or jobq job:
+section 12). Name the external volume that holds the image, and run a test
+command through the image helper:
 
 ```bash
+export BYCKR_TEST_IMAGE_VOLUME=/Volumes/TestDisk
 scripts/ci/test-image.sh run --owner <name> -- cargo nextest run --workspace --all-targets --all-features --locked
 ```
 
 - `run` attaches the image when it is not attached
-  (`/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle`, at
-  `~/Developer/FyloTestImage`; it is made once, 8 GiB maximum). It gives the
+  (a sparse bundle in the volume's `fylo-test` folder; it is made once, 8 GiB
+  maximum). `BYCKR_TEST_IMAGE_FOLDER` names another folder and
+  `BYCKR_TEST_IMAGE_MOUNT` another mount point. It gives the
   command its own folder `<mount>/roots/<owner>-<pid>` as `BYCKR_TEST_ROOT`
   and removes the folder when the command ends.
 - Rust tests take their folder from `byckr_test_support::TestFolder::path()`,
@@ -207,11 +212,13 @@ scripts/ci/test-image.sh run --owner <name> -- cargo nextest run --workspace --a
   `BYCKR_TEST_ROOT` (GitHub CI, the VMs, a laptop) both use the OS temp
   folder. `TMPDIR` never changes. Files that are not roots, such as the
   container lease markers and the temp tier, stay in the OS temp folder.
+- `BYCKR_PRODUCTION_VOLUMES` lists volumes with production data, separated by
+  colons. The test scripts refuse to put an image there.
 - There is no fallback. When the image cannot be used, the helper prints
   `BYCKR test image not attached: <reason>` and exits 1.
 - `scripts/ci/test-image.sh status` shows the image; `detach` works only when
   no job and no process uses it; `compact` (only on a detached image) gives
-  freed space back to the HANGAR SSD.
+  freed space back to the volume.
 
 ### Running the tests in a container
 
@@ -248,9 +255,9 @@ to another folder.
 
 | Where | Test disk | Script |
 | ----- | --------- | ------ |
-| The build Mac, macOS lane | sparse APFS image on the HANGAR SSD | `scripts/ci/test-image.sh run -- <command>` |
-| The build Mac, Linux lane (Colima) | the Docker volume `fylo-test-volume` at `/data`, on Colima's data disk | `scripts/ci/linux-lane.sh -- <command>` inside `mac-heavy --vm=colima` |
-| The build Mac, windows-vm | the reusable raw image `/Volumes/HANGAR/fylo-test/windows-vm.raw` (made by Platform), attached only by `testvm` as the VM's second NVMe disk (serial `TEST-DISK`), formatted NTFS on first use, drive `T:` | `scripts/ci/windows-lane.sh -- <script.ps1>` inside `mac-heavy --vm=windows` |
+| The build Mac, macOS lane | sparse APFS image on an external SSD | `scripts/ci/test-image.sh run -- <command>` |
+| The build Mac, Linux lane (Colima) | the Docker volume `fylo-test-volume` at `/data`, on Colima's data disk | `scripts/ci/linux-lane.sh -- <command>` |
+| The build Mac, Windows VM | the reusable raw image that `BYCKR_WINDOWS_TEST_DISK` names, attached only by `testvm` as the VM's second NVMe disk (serial `TEST-DISK`), formatted NTFS on first use, drive `T:` | `scripts/ci/windows-lane.sh -- <script.ps1>` |
 | Laptops and GitHub runners (Linux, macOS) | a sparse ext4 or APFS image the script makes on a disk that is not the boot disk (GitHub Linux: `/mnt`) | `scripts/ci/test-disk.sh make --folder <dir> --mount <dir>`, then `scripts/ci/test-disk.sh run --mount <dir> -- <command>` |
 | Laptops and GitHub runners (Windows) | a dynamically expanding VHDX on a disk other than the Windows disk (GitHub: `D:`) | `scripts/ci/test-disk.ps1 -Action Make -Folder D:\fylo-test -Letter T`, then `-Action Run -Letter T -Script <file.ps1>` |
 
@@ -263,17 +270,16 @@ worktree built from other sources. Until 2026-11-22 all owners shared one
 volume, `fylo-linux-lane-build`, which could give a run another worktree's
 crates. `scripts/ci/linux-lane.sh --owner <name> --show-volumes` prints the
 volumes a run uses. Remove a finished owner's volume, and the old shared one,
-with Colima running (inside `mac-heavy --vm=colima`):
+with Colima running:
 
 ```bash
-source ~/.local/share/tachyon-ci/docker-linux/colima-env.zsh
 docker volume ls --filter name=fylo-linux-lane-build
 docker volume rm fylo-linux-lane-build fylo-linux-lane-build-<owner>
 ```
 
-`make` refuses a folder on the boot disk, on HAVEN or ATLAS (production
-volumes), and the build Mac's lane folders (`/Volumes/HANGAR/fylo-test`,
-`/Volumes/HANGAR/test-disks`). On Linux it needs `sudo` for the loop mount.
+`make` refuses a folder on the boot disk, on a volume in
+`BYCKR_PRODUCTION_VOLUMES`, and in the build Mac's lane folders (`fylo-test` and
+`test-disks` on any volume in `/Volumes`). On Linux it needs `sudo` for the loop mount.
 `detach --mount <dir> --folder <dir> --delete` (`-Action Detach -Folder
 <dir> -Delete` on Windows) removes the image when it is no longer needed.
 

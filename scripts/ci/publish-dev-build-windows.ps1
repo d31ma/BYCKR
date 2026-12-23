@@ -1,4 +1,4 @@
-# Builds the windows-arm64 fylo.exe for one develop commit in windows-vm.
+# Builds the windows-arm64 fylo.exe for one develop commit in the Windows VM.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File publish-dev-build-windows.ps1 -Sha <40-character commit>
 # Run by scripts/ci/publish-dev-build.mjs over SSH. Writes %USERPROFILE%\fylo-publish\out\fylo.exe and lane.json;
 # the clone and cargo target stay in %USERPROFILE%\fylo-publish between runs.

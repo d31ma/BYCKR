@@ -13,10 +13,15 @@ afterAll(async () => {
 
 /**
  * @param {string[]} words
+ * @param {Record<string, string>} [settings]
  * @returns {{ status: number, errors: string }}
  */
-function testDisk(words) {
-    const result = Bun.spawnSync(['bash', script, ...words], { stdout: 'pipe', stderr: 'pipe' })
+function testDisk(words, settings = {}) {
+    const result = Bun.spawnSync(['bash', script, ...words], {
+        env: { ...process.env, ...settings },
+        stdout: 'pipe',
+        stderr: 'pipe'
+    })
     return { status: result.exitCode, errors: result.stderr.toString() }
 }
 
@@ -38,23 +43,23 @@ test.skipIf(onWindows)('test-disk.sh run without a command prints its usage and 
     expect(result.status).toBe(2)
 })
 
-test.skipIf(onWindows)('test-disk.sh make refuses an image folder on HAVEN', () => {
-    const result = testDisk(['make', '--folder', '/Volumes/HAVEN/byckr-test', '--mount', '/tmp/m'])
-    expect(result.status).toBe(1)
-    expect(result.errors).toContain('is on a production volume (HAVEN or ATLAS)')
-})
-
-test.skipIf(onWindows)('test-disk.sh make refuses an image folder on ATLAS', () => {
-    const result = testDisk(['make', '--folder', '/Volumes/ATLAS/byckr-test', '--mount', '/tmp/m'])
-    expect(result.status).toBe(1)
-    expect(result.errors).toContain('is on a production volume (HAVEN or ATLAS)')
-})
+test.skipIf(onWindows).each(['ProductionA', 'ProductionB'])(
+    'test-disk.sh make refuses an image folder on the production volume %s',
+    (volume) => {
+        const folder = `/Volumes/${volume}/byckr-test`
+        const result = testDisk(['make', '--folder', folder, '--mount', '/tmp/m'], {
+            BYCKR_PRODUCTION_VOLUMES: '/Volumes/ProductionA:/Volumes/ProductionB'
+        })
+        expect(result.status).toBe(1)
+        expect(result.errors).toContain('is on a production volume (BYCKR_PRODUCTION_VOLUMES)')
+    }
+)
 
 test.skipIf(onWindows)("test-disk.sh make refuses the build Mac's lane image folders", () => {
     const result = testDisk([
         'make',
         '--folder',
-        '/Volumes/HANGAR/test-disks/windows-vm',
+        '/Volumes/TestDisk/test-disks/windows',
         '--mount',
         '/tmp/m'
     ])

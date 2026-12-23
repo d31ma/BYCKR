@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
  * @typedef {{ runtimeVersion: string, commit: string, buildKind: string, buildTarget: string }} BuildIdentity
  * @typedef {{ sha256: string, rustc: string, target: string, glibc?: string, identity: BuildIdentity }} LaneReport
  * @typedef {{ file: string, alias: string, sha256: string, bytes: number, rustc: string, rustTarget: string, version: string, buildTarget: string, glibc?: string }} PlatformEntry
- * @typedef {{ mode: string, commit: string, platform: string, out: string, logs: string, gateLog: string, ungated: boolean, contains: string[], buildsRoot: string, clone: string }} Options
+ * @typedef {{ mode: string, commit: string, platform: string, out: string, logs: string, gateLog: string, ungated: boolean, contains: string[], buildsRoot: string, clone: string, productionVolumes: string[] }} Options
  * @typedef {{ gateLog: string, contains: string[] }} Provenance
  * @typedef {{ root: string, clone: string, worktree: string, target: string, colimaEnvironment: string, logRoot: string }} Settings
  * @typedef {{ cwd?: string, env?: Record<string, string | undefined>, log?: string, prefix?: string }} StreamOptions
@@ -63,7 +63,6 @@ export class PublishDevBuild {
     static MAX_GLIBC = '2.39'
     static COMMIT_PATTERN = /^[0-9a-f]{40}$/
     static HASH_PATTERN = /^[0-9a-f]{64}$/
-    static PRODUCTION_VOLUMES = ['/Volumes/HAVEN', '/Volumes/ATLAS']
     static DEVELOP_REF = 'origin/develop'
     static COORDINATOR = 'fylo'
     static OWNER_PREFIX = 'fylo-publish-'
@@ -98,16 +97,18 @@ export class PublishDevBuild {
         '--gate-log',
         '--contains',
         '--builds-root',
-        '--clone'
+        '--clone',
+        '--production-volume'
     ]
     static UNGATED_FLAG = '--ungated'
     static SIGNAL_EXIT = 143
     static USAGE =
         'Usage: bun scripts/ci/publish-dev-build.mjs <develop commit> (--gate-log <file> | --ungated)\n' +
-        '           [--contains <commit>]... [--builds-root <folder>] [--clone <repository>]\n' +
-        'Builds fylo for macos-arm64, linux-arm64 and windows-arm64 and publishes them to\n' +
-        '<builds root>/<sha> (default ~/Developer/AnvilTargets/fylo-builds/<sha>).\n' +
-        '--clone names the git clone the commit is read from (default ~/Developer/AnvilTargets/git/FYLO).'
+        '           --builds-root <folder> --clone <repository> [--contains <commit>]...\n' +
+        '           [--production-volume <folder>]...\n' +
+        'Builds byckr for macos-arm64, linux-arm64 and windows-arm64 and publishes them to\n' +
+        '<builds root>/<sha>. --clone names the git clone the commit is read from.\n' +
+        'A builds root on a --production-volume is refused.'
     static SCRIPT = fileURLToPath(import.meta.url)
     static SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url))
     static HOME = homedir()
@@ -136,7 +137,8 @@ export class PublishDevBuild {
             ungated: false,
             contains: [],
             buildsRoot: '',
-            clone: ''
+            clone: '',
+            productionVolumes: []
         }
         PublishDevBuild.#readArguments(argv, options)
         PublishDevBuild.#requireOptions(options)
@@ -148,12 +150,12 @@ export class PublishDevBuild {
      * @returns {Settings}
      */
     static settings(options) {
-        const anvil = path.join(PublishDevBuild.HOME, 'Developer', 'AnvilTargets')
+        const parent = path.dirname(options.buildsRoot)
         return {
-            root: options.buildsRoot || path.join(anvil, 'fylo-builds'),
-            clone: options.clone || path.join(anvil, 'git', 'FYLO'),
-            worktree: path.join(anvil, 'work', 'FYLO', 'publish-build'),
-            target: path.join(anvil, 'targets', 'publish'),
+            root: options.buildsRoot,
+            clone: options.clone,
+            worktree: path.join(parent, 'work', 'FYLO', 'publish-build'),
+            target: path.join(parent, 'targets', 'publish'),
             colimaEnvironment: path.join(
                 PublishDevBuild.HOME,
                 '.local/share/tachyon-ci/docker-linux/colima-env.zsh'
@@ -164,16 +166,15 @@ export class PublishDevBuild {
 
     /**
      * @param {string} directory
+     * @param {string[]} volumes
      * @returns {Promise<void>}
      */
-    static async refuseProductionVolume(directory) {
+    static async refuseProductionVolume(directory, volumes) {
         const real = await PublishDevBuild.#existingRealPath(directory)
-        const production = PublishDevBuild.PRODUCTION_VOLUMES.some((volume) =>
-            PublishDevBuild.#isInside(real, volume)
-        )
+        const production = volumes.some((volume) => PublishDevBuild.#isInside(real, volume))
         PublishDevBuild.#require(
             !production,
-            `${real} is on HAVEN or ATLAS, which hold production data; publish builds to ANVIL`
+            `${real} is on a production volume; publish builds to another disk`
         )
     }
 
@@ -315,9 +316,10 @@ export class PublishDevBuild {
      * @returns {Promise<number>}
      */
     static async #publish(options) {
+        PublishDevBuild.#requirePlaces(options)
         const settings = PublishDevBuild.settings(options)
         await mkdir(settings.root, { recursive: true })
-        await PublishDevBuild.refuseProductionVolume(settings.root)
+        await PublishDevBuild.refuseProductionVolume(settings.root, options.productionVolumes)
         const commit = PublishDevBuild.#resolveCommit(settings.clone, options.commit)
         const provenance = await PublishDevBuild.#provenance(settings.clone, commit, options)
         const final = path.join(settings.root, commit)
@@ -403,6 +405,8 @@ export class PublishDevBuild {
             commit,
             '--out',
             path.join(staging, platform.name),
+            '--builds-root',
+            path.dirname(staging),
             '--logs',
             logs
         ]
@@ -868,9 +872,23 @@ export class PublishDevBuild {
             case '--clone':
                 options.clone = path.resolve(value)
                 break
+            case '--production-volume':
+                options.productionVolumes.push(path.resolve(value))
+                break
             default:
                 options.logs = path.resolve(value)
         }
+    }
+
+    /**
+     * @param {Options} options
+     * @returns {void}
+     */
+    static #requirePlaces(options) {
+        PublishDevBuild.#require(
+            options.buildsRoot !== '' && options.clone !== '',
+            `--builds-root and --clone are required\n${PublishDevBuild.USAGE}`
+        )
     }
 
     /**
@@ -1284,10 +1302,8 @@ export class PublishDevBuild {
 
     /** @returns {string} */
     static #logRoot() {
-        const anvil = '/Volumes/ANVIL/Logs'
         const fallback = path.join(PublishDevBuild.HOME, 'Library', 'Logs', 'local')
-        if (process.env.LOG_ROOT) return process.env.LOG_ROOT
-        return spawnSync('test', ['-w', anvil]).status === 0 ? anvil : fallback
+        return process.env.LOG_ROOT || fallback
     }
 
     /**

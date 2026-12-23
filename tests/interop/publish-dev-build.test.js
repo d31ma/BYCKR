@@ -7,6 +7,7 @@ import { PublishDevBuild } from '../../scripts/ci/publish-dev-build.mjs'
 
 const commit = 'a'.repeat(40)
 const otherCommit = 'b'.repeat(40)
+const productionVolumes = ['/Volumes/ProductionA', '/Volumes/ProductionB']
 const roots = []
 
 afterAll(async () => {
@@ -64,7 +65,8 @@ test('parse reads the commit and gate log for a publish', () => {
         ungated: false,
         contains: [],
         buildsRoot: '',
-        clone: ''
+        clone: '',
+        productionVolumes: []
     })
 })
 
@@ -77,16 +79,17 @@ test('the builds root and the clone come from flags, never the environment', () 
             '88c31fa',
             '--ungated',
             '--builds-root',
-            '/anvil/byckr-builds',
+            '/builds-disk/byckr-builds',
             '--clone',
-            '/anvil/git/BYCKR'
+            '/builds-disk/git/BYCKR'
         ])
         const settings = PublishDevBuild.settings(options)
-        expect(settings.root).toBe('/anvil/byckr-builds')
-        expect(settings.clone).toBe('/anvil/git/BYCKR')
-        const defaults = PublishDevBuild.settings(PublishDevBuild.parse(['88c31fa', '--ungated']))
-        expect(defaults.root.endsWith(path.join('AnvilTargets', 'fylo-builds'))).toBe(true)
-        expect(defaults.clone.endsWith(path.join('AnvilTargets', 'git', 'FYLO'))).toBe(true)
+        expect(settings.root).toBe('/builds-disk/byckr-builds')
+        expect(settings.clone).toBe('/builds-disk/git/BYCKR')
+        expect(settings.target).toBe('/builds-disk/targets/publish')
+        const without = PublishDevBuild.settings(PublishDevBuild.parse(['88c31fa', '--ungated']))
+        expect(without.root).toBe('')
+        expect(without.clone).toBe('')
     } finally {
         process.env = before
     }
@@ -131,7 +134,8 @@ test('parse reads a lane run', () => {
         ungated: false,
         contains: [],
         buildsRoot: '',
-        clone: ''
+        clone: '',
+        productionVolumes: []
     })
 })
 
@@ -174,27 +178,42 @@ test('the platforms match the TACHYON_CI_FYLO_BUILD layout', () => {
     ])
 })
 
-test('the builds root is refused on HAVEN', async () => {
-    await expect(PublishDevBuild.refuseProductionVolume('/Volumes/HAVEN/builds')).rejects.toThrow(
-        'HAVEN or ATLAS'
-    )
+test('a publish without a builds root and a clone is refused', () => {
+    const script = path.resolve('scripts/ci/publish-dev-build.mjs')
+    const result = Bun.spawnSync([process.execPath, script, '88c31fa', '--ungated'], {
+        stdout: 'pipe',
+        stderr: 'pipe'
+    })
+    expect(result.exitCode).toBe(1)
+    expect(`${result.stdout}${result.stderr}`).toContain('--builds-root and --clone are required')
 })
 
-test('the builds root is refused on ATLAS', async () => {
-    await expect(PublishDevBuild.refuseProductionVolume('/Volumes/ATLAS')).rejects.toThrow(
-        'HAVEN or ATLAS'
-    )
+test('parse reads each production volume', () => {
+    const argv = ['88c31fa', '--ungated', '--production-volume', '/a', '--production-volume', '/b']
+    expect(PublishDevBuild.parse(argv).productionVolumes).toEqual(['/a', '/b'])
+})
+
+test('the builds root is refused inside a production volume', async () => {
+    await expect(
+        PublishDevBuild.refuseProductionVolume('/Volumes/ProductionB/builds', productionVolumes)
+    ).rejects.toThrow('is on a production volume')
+})
+
+test('the builds root is refused on a production volume itself', async () => {
+    await expect(
+        PublishDevBuild.refuseProductionVolume('/Volumes/ProductionA', productionVolumes)
+    ).rejects.toThrow('is on a production volume')
 })
 
 test('the builds root is accepted elsewhere', async () => {
     await expect(
-        PublishDevBuild.refuseProductionVolume(await temporaryRoot())
+        PublishDevBuild.refuseProductionVolume(await temporaryRoot(), productionVolumes)
     ).resolves.toBeUndefined()
 })
 
-test('a volume that only starts with HAVEN is not refused', async () => {
+test('a volume that only starts with a production name is not refused', async () => {
     await expect(
-        PublishDevBuild.refuseProductionVolume('/Volumes/HAVEN-copy/builds')
+        PublishDevBuild.refuseProductionVolume('/Volumes/ProductionA-copy/b', productionVolumes)
     ).resolves.toBeUndefined()
 })
 

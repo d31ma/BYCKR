@@ -2,13 +2,16 @@
 # shellcheck shell=bash
 #
 # BYCKR's Windows lane on the build Mac (ADR 0033 section 12): runs a
-# PowerShell script in windows-vm, with BYCKR's NTFS test disk as drive T:.
+# PowerShell script in the Windows VM (BYCKR_WINDOWS_HOST names its SSH
+# host), with BYCKR's NTFS test disk as drive T:.
 #
 #   MAC_HEAVY_COORDINATOR=fylo mac-heavy --owner <name> --vm=windows -- \
 #     scripts/ci/windows-lane.sh [--owner <name>] -- <script.ps1> [<argument>...]
 #
-# The test disk is one reusable sparse raw image on the HANGAR SSD
-# (BYCKR_WINDOWS_TEST_DISK, default below), made by Platform. Only testvm
+# The test disk is one reusable sparse raw image on an external SSD.
+# BYCKR_WINDOWS_TEST_DISK is required and names the file, such as
+# /Volumes/TestDisk/fylo-test/windows.raw. It is refused on each volume in
+# BYCKR_PRODUCTION_VOLUMES (separated by colons). Only testvm
 # attaches it, as the VM's second NVMe disk with serial TEST-DISK for this
 # boot (TESTVM_TEST_DISK), so the vm-windows lock makes it one boot at a time.
 # The Mac never attaches it. Windows formats it NTFS on first use only, when
@@ -23,7 +26,11 @@
 set -o pipefail
 
 byckr_win_test_disk() {
-  echo "${BYCKR_WINDOWS_TEST_DISK:-/Volumes/HANGAR/fylo-test/windows-vm.raw}"
+  echo "${BYCKR_WINDOWS_TEST_DISK:-}"
+}
+
+byckr_win_host() {
+  echo "${BYCKR_WINDOWS_HOST:-windows-vm}"
 }
 
 byckr_win_letter() {
@@ -47,11 +54,21 @@ byckr_win_fail() {
   return 1
 }
 
+byckr_win_on_production() {
+  local folder="$1/" volume volumes
+  IFS=: read -r -a volumes <<< "${BYCKR_PRODUCTION_VOLUMES:-}"
+  for volume in "${volumes[@]}"; do
+    case "$folder" in "${volume%/}"/*) return 0 ;; esac
+  done
+  return 1
+}
+
 byckr_win_place_problem() {
+  if byckr_win_on_production "$1"; then echo "$1 is on a production volume (BYCKR_PRODUCTION_VOLUMES)"; return; fi
   case "$1" in
-    /Volumes/HAVEN/* | /Volumes/ATLAS/*) echo "$1 is on a production volume (HAVEN or ATLAS)" ;;
-    /Volumes/HANGAR/fylo-test/*.raw) echo none ;;
-    *) echo "$1 is not a .raw file in /Volumes/HANGAR/fylo-test" ;;
+    "") echo "BYCKR_WINDOWS_TEST_DISK is not set; name the .raw file of the Windows test disk" ;;
+    /Volumes/*/fylo-test/*.raw) echo none ;;
+    *) echo "$1 is not a .raw file in the fylo-test folder of a volume in /Volumes" ;;
   esac
 }
 
@@ -60,7 +77,7 @@ byckr_win_require_disk() {
   problem="$(byckr_win_place_problem "$disk")"
   [ "$problem" = none ] || { byckr_win_fail "$problem"; return 1; }
   [ -f "$disk" ] && return 0
-  byckr_win_fail "$disk does not exist (Platform makes it)"
+  byckr_win_fail "$disk does not exist; make a sparse raw image there first"
 }
 
 byckr_win_pack() {
@@ -103,8 +120,8 @@ byckr_win_retry() {
 byckr_win_copy() {
   local stage="$1" remote
   remote="$(byckr_win_remote_folder)"
-  byckr_win_retry ssh windows-vm "New-Item -ItemType Directory -Force $remote | Out-Null" || return 1
-  byckr_win_retry scp -q "$stage/src.tar" "$stage/inner.ps1" "$stage/run.ps1" "windows-vm:$remote/"
+  byckr_win_retry ssh "$(byckr_win_host)" "New-Item -ItemType Directory -Force $remote | Out-Null" || return 1
+  byckr_win_retry scp -q "$stage/src.tar" "$stage/inner.ps1" "$stage/run.ps1" "$(byckr_win_host):$remote/"
 }
 
 byckr_win_quote() {
@@ -133,20 +150,20 @@ byckr_win_remote_command() {
 byckr_win_boot() {
   local disk="$1"
   testvm profile ci windows || return 1
-  byckr_win_say "booting windows-vm with test disk $disk"
+  byckr_win_say "booting the Windows VM with test disk $disk"
   TESTVM_TEST_DISK="$disk" testvm start windows
 }
 
 byckr_win_shutdown() {
-  byckr_win_say "stopping windows-vm"
+  byckr_win_say "stopping the Windows VM"
   testvm stop windows
   testvm profile idle windows
 }
 
 byckr_win_run_booted() {
   local stage="$1"
-  byckr_win_copy "$stage" || { byckr_win_fail "could not copy the worktree to windows-vm"; return 1; }
-  byckr_win_retry ssh windows-vm "$(byckr_win_remote_command)"
+  byckr_win_copy "$stage" || { byckr_win_fail "could not copy the worktree to the Windows VM"; return 1; }
+  byckr_win_retry ssh "$(byckr_win_host)" "$(byckr_win_remote_command)"
 }
 
 byckr_win_run() {
@@ -163,7 +180,7 @@ byckr_win_run() {
     status=$?
   else
     status=1
-    byckr_win_fail "windows-vm did not start with the test disk"
+    byckr_win_fail "the Windows VM did not start with the test disk"
   fi
   byckr_win_shutdown
   rm -rf "$stage"
@@ -172,7 +189,7 @@ byckr_win_run() {
 }
 
 byckr_win_usage() {
-  sed -n '7,8p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '8,9p' "$0" | sed 's/^# \{0,1\}//' >&2
   return 2
 }
 

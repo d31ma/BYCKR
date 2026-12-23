@@ -10,7 +10,7 @@
 # on a disk other than the Windows disk (GitHub runners: D:), attaches it,
 # formats it NTFS and gives it drive letter -Letter. Laptops and GitHub runners.
 #
-# Online: windows-vm's test disk, attached by Platform's testvm as a second
+# Online: the Windows VM's test disk, attached by the VM tool as a second
 # disk. Finds the disk whose serial number starts with -Serial (QEMU reports
 # TEST-DISK as "TEST-DISK _00000001.") (or, for a USB test disk, the only
 # USB disk), brings it online and writable, and on first use only (a disk with

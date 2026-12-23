@@ -2,32 +2,35 @@
 # shellcheck shell=bash
 #
 # BYCKR's macOS test image (ADR 0033 section 12): one sparse APFS disk image on
-# the HANGAR SSD, attached once at a fixed mount point and kept attached
+# an external SSD, attached once at a fixed mount point and kept attached
 # between jobs. Tests create their roots under BYCKR_TEST_ROOT, which `run`
 # sets to <mount>/roots/<owner>-<pid> for one job and removes afterwards.
 #
 #   scripts/ci/test-image.sh run [--owner <name>] -- <command> [<argument>...]
 #   scripts/ci/test-image.sh attach | status | detach | compact | place
 #
-# BYCKR_TEST_IMAGE_FOLDER and BYCKR_TEST_IMAGE_VOLUME move the image to another
-# folder on HANGAR or ANVIL; `place` only checks that the image may go there.
+# BYCKR_TEST_IMAGE_VOLUME is required: the mounted volume that holds the image,
+# such as /Volumes/TestDisk. BYCKR_TEST_IMAGE_FOLDER names another folder on that
+# volume, BYCKR_TEST_IMAGE another file in the folder. An image is refused on
+# each volume in BYCKR_PRODUCTION_VOLUMES (separated by colons). `place` only
+# checks that the image may go there.
 #
-# Run it inside a mac-heavy or jobq job. It never falls back to another
+# Run heavy commands through your machine's build queue. It never falls back to another
 # folder: when the image cannot be used it prints
 # "BYCKR test image not attached: <reason>" and exits 1.
 
 set -o pipefail
 
 byckr_image_file() {
-  echo "${BYCKR_TEST_IMAGE:-/Volumes/HANGAR/fylo-test/fylo-macos-test.sparsebundle}"
+  echo "${BYCKR_TEST_IMAGE:-$(byckr_image_allowed_folder)/fylo-macos-test.sparsebundle}"
 }
 
 byckr_image_allowed_folder() {
-  echo "${BYCKR_TEST_IMAGE_FOLDER:-/Volumes/HANGAR/fylo-test}"
+  echo "${BYCKR_TEST_IMAGE_FOLDER:-$(byckr_image_volume)/fylo-test}"
 }
 
 byckr_image_volume() {
-  echo "${BYCKR_TEST_IMAGE_VOLUME:-/Volumes/HANGAR}"
+  echo "${BYCKR_TEST_IMAGE_VOLUME%/}"
 }
 
 byckr_image_mount_point() {
@@ -105,12 +108,31 @@ byckr_image_mounted() {
   mount | grep -qF " on $(byckr_image_real_mount_point) ("
 }
 
+byckr_image_on_production() {
+  local folder="$1/" volume volumes
+  IFS=: read -r -a volumes <<< "${BYCKR_PRODUCTION_VOLUMES:-}"
+  for volume in "${volumes[@]}"; do
+    case "$folder" in "${volume%/}"/*) return 0 ;; esac
+  done
+  return 1
+}
+
+byckr_image_volume_problem() {
+  case "$(byckr_image_volume)" in
+    "") echo "BYCKR_TEST_IMAGE_VOLUME is not set; name the mounted volume that holds the test image, such as /Volumes/TestDisk" ;;
+    /Volumes/?*) echo none ;;
+    *) echo "$(byckr_image_volume) is not a volume in /Volumes; a test image never goes on the internal disk" ;;
+  esac
+}
+
 byckr_image_place_problem() {
-  local image="$1"
+  local image="$1" problem
+  problem="$(byckr_image_volume_problem)"
+  if [ "$problem" != none ]; then echo "$problem"; return; fi
+  if byckr_image_on_production "$image"; then echo "$image is on a production volume (BYCKR_PRODUCTION_VOLUMES)"; return; fi
   case "$image" in
-    /Volumes/HAVEN/* | /Volumes/ATLAS/*) echo "$image is on a production volume (HAVEN or ATLAS)" ;;
-    /Volumes/HANGAR/* | /Volumes/ANVIL/*) byckr_image_folder_problem "$image" ;;
-    *) echo "$image is not on HANGAR or ANVIL; a test image never goes on the internal disk" ;;
+    "$(byckr_image_volume)"/*) byckr_image_folder_problem "$image" ;;
+    *) echo "$image is not on the test volume $(byckr_image_volume)" ;;
   esac
 }
 

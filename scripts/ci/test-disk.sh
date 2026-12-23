@@ -12,7 +12,7 @@
 # macOS) and attaches it at <mount>. The folder must be on a disk that is not
 # the boot disk (GitHub Linux runners: /mnt). Used on laptops and GitHub
 # runners. The lanes on the build Mac never use it: the macOS lane uses
-# scripts/ci/test-image.sh, windows-vm gets its disk from testvm, and the
+# scripts/ci/test-image.sh, the Windows VM has its own disk, and the
 # Linux lane mounts a Docker volume (scripts/ci/linux-lane.sh).
 #
 # run: runs one job on a mounted test disk. It checks that <mount> is a mount
@@ -22,7 +22,8 @@
 # that folder on every exit path.
 #
 # On failure it prints "BYCKR test disk not ready: <reason>" and exits 1. It
-# never falls back to another folder.
+# never falls back to another folder. An image folder is refused on each volume
+# in BYCKR_PRODUCTION_VOLUMES (separated by colons).
 
 set -o pipefail
 
@@ -86,10 +87,19 @@ byckr_disk_real_path() {
   (cd "$1" 2> /dev/null && pwd -P)
 }
 
+byckr_disk_on_production() {
+  local folder="$1/" volume volumes
+  IFS=: read -r -a volumes <<< "${BYCKR_PRODUCTION_VOLUMES:-}"
+  for volume in "${volumes[@]}"; do
+    case "$folder" in "${volume%/}"/*) return 0 ;; esac
+  done
+  return 1
+}
+
 byckr_disk_production_problem() {
+  if byckr_disk_on_production "$1"; then echo "$1 is on a production volume (BYCKR_PRODUCTION_VOLUMES)"; return; fi
   case "$1/" in
-    /Volumes/HAVEN/* | /Volumes/ATLAS/*) echo "$1 is on a production volume (HAVEN or ATLAS)" ;;
-    /Volumes/HANGAR/fylo-test/* | /Volumes/HANGAR/test-disks/*) echo "$1 holds the build Mac's lane images; each lane attaches only its own image" ;;
+    /Volumes/*/fylo-test/* | /Volumes/*/test-disks/*) echo "$1 holds the build Mac's lane images; each lane attaches only its own image" ;;
     *) echo none ;;
   esac
 }

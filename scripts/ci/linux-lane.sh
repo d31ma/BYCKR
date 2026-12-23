@@ -10,7 +10,7 @@
 #
 # The test disk is the named Docker volume fylo-test-volume. Docker keeps its
 # volumes on Colima's data disk (/mnt/lima-colima), which is a file on the
-# HANGAR SSD and not the VM's boot disk, so it passes the drive rule. No image
+# external SSD and not the VM's boot disk, so it passes the drive rule. No image
 # file, no loop device and no --privileged are needed.
 #
 # The command runs in a copy of this worktree's files (tracked and untracked,
