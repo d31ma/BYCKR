@@ -53,7 +53,7 @@ impl App {
     fn unused_id() -> String {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         format!(
-            "com.example.byckr-g3-{}-{}",
+            "com.example.byckr-app-folder-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         )
