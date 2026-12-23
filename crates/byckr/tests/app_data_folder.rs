@@ -15,8 +15,8 @@ use byckr::{
     PublishOptions, Root,
 };
 use byckr_storage_native::{
-    AppId, CollectionKind, DatabaseIdentity, DatabaseRekey, DocumentRekey, FieldKeys,
-    NativeWriteRoot, PutDocumentOptions, RecordAccessMigration, RootOpenOptions, RootPlacement,
+    AppId, CollectionKind, CollectionLayout, DatabaseIdentity, DatabaseRekey, DocumentRekey,
+    FieldKeys, NativeWriteRoot, PutDocumentOptions, RecordAccessMigration, RootOpenOptions, RootPlacement,
 };
 use serde_json::{Map, Value, json};
 
@@ -116,6 +116,14 @@ impl App {
         fs::create_dir(&path).unwrap();
         let root = Self::writer(&path, own);
         Self::add_record(&root);
+        root
+    }
+
+    /// As [`Self::filled`], with the record in the segment layout.
+    fn segmented(folder: &Path, own: Option<RootPlacement>) -> NativeWriteRoot {
+        let root = Self::filled(folder, own);
+        root.migrate_layout("records", CollectionLayout::Segments)
+            .unwrap();
         root
     }
 
@@ -493,4 +501,63 @@ fn a_salvage_writes_its_folder_in_the_apps_data_folder() {
         assert_eq!(record, Some(fields(&json!({"n": 1}))));
         root.close().unwrap();
     });
+}
+
+#[test]
+fn a_collection_salvage_and_an_export_write_in_the_apps_data_folder() {
+    let app = App::new();
+    app.under_each_setting(|folder, own| {
+        let root = App::segmented(folder, own);
+
+        let salvaged = root
+            .salvage_collection("records", &folder.join("salvaged"))
+            .unwrap();
+        let exported = root
+            .export_collection("records", &folder.join("exported"))
+            .unwrap();
+
+        assert_eq!(salvaged.recovered, 1);
+        assert_eq!(exported.documents, 1);
+    });
+}
+
+#[test]
+fn a_refused_output_folder_is_never_created() {
+    let app = App::new();
+    let own = Some(app.placement());
+    let root = App::segmented(&app.folder, own.clone());
+    let plain = DatabaseCreation::Plain;
+    let database = App::database(&app.folder, &plain, own, |options| options);
+    let outside = App::data_home().join(format!("{}-outside", app.id));
+    let out = outside.join("documents");
+
+    let refusals = [
+        database.salvage_database(&out).unwrap_err(),
+        database.unpack_database(&out).unwrap_err(),
+        root.salvage_collection("records", &out).unwrap_err(),
+        root.export_collection("records", &out).unwrap_err(),
+    ];
+    let left = outside.exists();
+    let _ = fs::remove_dir_all(&outside);
+
+    for refused in refusals {
+        assert_eq!(refused.code().as_str(), App::REFUSED, "{refused}");
+    }
+    assert!(!left, "a refused output folder is never created");
+}
+
+#[test]
+fn a_refused_output_folder_that_exists_is_kept() {
+    let app = App::new();
+    let plain = DatabaseCreation::Plain;
+    let own = Some(app.placement());
+    let database = App::database(&app.folder, &plain, own, |options| options);
+    let outside = App::data_home().join(format!("{}-outside", app.id));
+    fs::create_dir(&outside).unwrap();
+
+    let refused = database.salvage_database(&outside).unwrap_err();
+    let kept = fs::remove_dir(&outside).is_ok();
+
+    assert_eq!(refused.code().as_str(), App::REFUSED, "{refused}");
+    assert!(kept, "the folder is still there and empty");
 }

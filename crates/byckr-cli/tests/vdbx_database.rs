@@ -179,6 +179,24 @@ fn seeded_root(fixture: &Fixture, root: &str) -> String {
 }
 
 #[test]
+fn reshard_and_layout_read_the_collection_after_their_option() {
+    let fixture = Fixture::new("option-order");
+    let identifier = seeded_root(&fixture, "data");
+
+    let reshard = fixture.run(&["reshard", "--width", "3", "users", "--root", "data"]);
+    assert!(reshard.status.success(), "{reshard:?}");
+    let layout = fixture.run(&["layout", "--to", "segments", "users", "--root", "data"]);
+    assert!(layout.status.success(), "{layout:?}");
+
+    let report = json(&layout);
+    assert_eq!(report["collection"], "users");
+    assert_eq!(report["layout"], "segments");
+    let got = fixture.run(&["get", "users", &identifier, "--root", "data", "--json"]);
+    assert!(got.status.success(), "{got:?}");
+    assert_eq!(json(&got)[&identifier]["name"], "ada");
+}
+
+#[test]
 fn pack_and_unpack_carry_a_root_through_a_database() {
     let fixture = Fixture::new("pack");
     let identifier = seeded_root(&fixture, "data");
