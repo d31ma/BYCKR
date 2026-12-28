@@ -35,7 +35,9 @@ The marketing/docs site is built with the KWYCKR frontend binary `kwyckr` (run a
 picks the folder). `scripts/run-site.mjs` runs the site tool through the `yckr` launcher. `--yckr <file>` names the launcher
 (default: `yckr` on `PATH`). For a local KWYCKR build, pass `--kw-path <file>` and `--kw-commit <sha>`: the
 script refuses a commit other than the pinned one and runs `yckr --kw --kw-path <file>`. Without `--kw-path` it runs
-`yckr --kw`, which uses the release in `yckr.lock`. The same three values may be saved as `yckr`, `kwPath` and
+`yckr --kw`, which uses the release in `yckr.lock`. `scripts/yckr-pin.json` pins the launcher in the same way, and
+`sh ./scripts/prepare-site-tools.sh` builds both and saves their paths and the KWYCKR commit in the settings file below,
+so a site build downloads no release. The workflow jobs that build the site run it first. The same three values may be saved as `yckr`, `kwPath` and
 `kwCommit` in `scripts/site-tools.local.json` (not tracked), so `bun run bundle` picks them up. Nothing downloads from the old repository of the site tool.
 When KWYCKR publishes releases, the installer should download a verified release asset instead of
 compiling.
@@ -210,7 +212,7 @@ Install the root dependencies plus the verified toolchain, then build and valida
 before deployment. The website has no npm dependency or lockfile:
 
 ```sh
-sh ./scripts/install-vendor-bins.sh
+sh ./scripts/prepare-site-tools.sh
 export PATH="$HOME/.local/bin:$PATH"
 (cd website && bun install --frozen-lockfile && bun run bundle)
 bun test tests/interop/web-release-ops.test.js \

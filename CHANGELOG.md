@@ -24,6 +24,11 @@
 
 ### Fixed
 
+- **The workflows install the launcher that builds the website.** The site build
+  starts `yckr`, but no job installed it, so the interop tests and the release
+  website step would have stopped. `scripts/yckr-pin.json` pins the launcher by
+  commit. `scripts/prepare-site-tools.sh` builds it and the pinned `kwyckr`, and
+  names both for the site build, so no engine is downloaded.
 - **A direct command with a missing argument leaves no empty root folder
   behind.** `byckr get users --root <new folder>` made the folder before it
   said that the document id is missing. The arguments are read first now.
