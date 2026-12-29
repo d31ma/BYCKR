@@ -807,10 +807,11 @@ jobs:
               run: |
                   set -euo pipefail
                   # The yckr dispatcher downloads <asset>.sha256 beside each binary
-                  # and compares the whole file, trimmed, with the SHA-256 in hex.
+                  # and compares its first word with the SHA-256 in hex.
                   for binary in byckr-linux-arm64 byckr-linux-x64 byckr-macos-arm64 byckr-macos-x64 byckr-windows-x64.exe; do
-                    sha256sum "$binary" | awk '{print $1}' > "$binary.sha256"
+                    sha256sum "$binary" > "$binary.sha256"
                   done
+                  sha256sum --check --strict -- *.sha256
 
             - name: Checksum and verify release assets
               working-directory: release-assets

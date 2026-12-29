@@ -188,6 +188,9 @@
   deployment by hand after the release is public:
   `gh workflow run site-deploy.yml -f action=deploy -f version=<version>`.
   The deploy, probe and rollback steps did not change.
+- **Every `.sha256` file of a release has the form that `sha256sum` writes and
+  checks:** the hash, two spaces and the file name. The files of the
+  executables held only the hash.
 - **The website builds with TACHYON 26.46.** The site moved from
   `tac.config.js` to `website/client/manifest.json` (TACHYON ADR 0052). Its
   page and component scripts became services (ADR 0029, 0030), and shared
