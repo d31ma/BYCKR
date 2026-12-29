@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { SlowDiskLimit } from '../helpers/slow-disk-limit.js'
 
 class RetiredNames {
     static OLD_STORAGE = ['fy', 'lo'].join('')
@@ -101,16 +102,20 @@ class RetiredNames {
 }
 
 describe('retired names', () => {
-    test('old names appear only in history files, kept on-disk names and the shrinking list', () => {
-        const counts = RetiredNames.countsByPrefix(RetiredNames.hits())
-        const allowed = Object.fromEntries(
-            RetiredNames.STILL_TO_REMOVE.map((entry) => [entry.prefix, entry.lines])
-        )
-        const over = Object.entries(counts).filter(
-            ([prefix, lines]) => lines > (allowed[prefix] ?? 0)
-        )
-        expect(over).toEqual([])
-    })
+    test(
+        'old names appear only in history files, kept on-disk names and the shrinking list',
+        () => {
+            const counts = RetiredNames.countsByPrefix(RetiredNames.hits())
+            const allowed = Object.fromEntries(
+                RetiredNames.STILL_TO_REMOVE.map((entry) => [entry.prefix, entry.lines])
+            )
+            const over = Object.entries(counts).filter(
+                ([prefix, lines]) => lines > (allowed[prefix] ?? 0)
+            )
+            expect(over).toEqual([])
+        },
+        SlowDiskLimit.MANY_FILES_FROM_A_NETWORK_DISK_MS
+    )
 
     test('this test file names no old word directly', async () => {
         const source = await Bun.file(import.meta.path).text()

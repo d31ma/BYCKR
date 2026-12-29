@@ -2,6 +2,7 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { SlowDiskLimit } from '../helpers/slow-disk-limit.js'
 import { SharedParts } from '../../website/scripts/shared-parts.mjs'
 
 class SharedPartsFixture {
@@ -38,9 +39,13 @@ class SharedPartsFixture {
 afterEach(() => SharedPartsFixture.clean())
 
 describe('shared site parts', () => {
-    test('the shared parts of this site match the recorded checksums', () => {
-        expect(SharedParts.changed(SharedParts.website, SharedParts.recorded())).toEqual([])
-    })
+    test(
+        'the shared parts of this site match the recorded checksums',
+        () => {
+            expect(SharedParts.changed(SharedParts.website, SharedParts.recorded())).toEqual([])
+        },
+        SlowDiskLimit.MANY_FILES_FROM_A_NETWORK_DISK_MS
+    )
 
     test('every shared part is in this site and has a recorded checksum', () => {
         expect(SharedParts.missing(SharedParts.website)).toEqual([])
