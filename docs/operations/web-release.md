@@ -246,9 +246,16 @@ For an independent health check:
 bun scripts/web-smoke.mjs byckr
 ```
 
-## Automatic deployment from a release
+## Deployment of a released website
 
-A release deploys the website by itself. Staging (`staging.b.yckr.dev`) is hosted on Floci on
+A release does not deploy the website to production. A maintainer starts that deployment by hand
+after the release is public. `<version>` is the release tag without its `v`:
+
+```sh
+gh workflow run site-deploy.yml -f action=deploy -f version=<version>
+```
+
+Staging (`staging.b.yckr.dev`) is hosted on Floci on
 the maintainers' own server and is reachable only on their private network; production is the Amplify app.
 
 1. `Release`'s `release-assets` job builds the website once and adds `byckr-site-<version>.zip`
@@ -258,16 +265,16 @@ the maintainers' own server and is reachable only on their private network; prod
 2. The server's pull deployer deploys that zip to staging, probes it, and sets the commit status
    `site-staging/floci` on the release commit, with the description
    `<version> <first 12 hex of the zip SHA-256>`.
-3. When the `Release` run succeeds and its commit carries the release tag, `Site Deploy`
-   (`.github/workflows/site-deploy.yml`) downloads the zip from the release and checks its
-   SHA-256. In GitHub environment `site-production` it runs `bun scripts/site-staging-gate.mjs`,
+3. When a maintainer starts it with the action `deploy`, `Site Deploy`
+   (`.github/workflows/site-deploy.yml`) finds the release tag, downloads the zip from that
+   release and checks its SHA-256. It stops when the tag does not exist. In GitHub environment `site-production` it runs `bun scripts/site-staging-gate.mjs`,
    which waits up to 20 minutes for a `success` status with exactly that description, stops at
    once on `failure` or `error`, and fails closed at the timeout. It then assumes
    `fylo-site-deploy-production` and runs `bun scripts/amplify-release.mjs deploy fylo` with
    `BYCKR_WEB_RELEASE_ARTIFACT` and `BYCKR_WEB_RELEASE_ARTIFACT_SHA256` set, so the same zip is
    archived, deployed and probed, with the usual compensated rollback.
 
-A merge that is not a release deploys nothing. The environment accepts only `main`, and PaaS
+The environment accepts only `main`, and PaaS
 (`d31ma/PaaS`, `infra/fylo/amplify`) lets it assume only the production role, which can deploy
 only the `production` branch, read the header policy, and use only the
 `fylo/web-releases/fylo/` archive prefix. The status is read with the workflow's own token

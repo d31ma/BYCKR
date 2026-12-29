@@ -1,17 +1,17 @@
 name: Site Deploy
 
 on:
-    workflow_run:
-        workflows: [Release]
-        types: [completed]
-        branches: [main]
     workflow_dispatch:
         inputs:
             action:
-                description: Roll production back to its previous artifact
+                description: Deploy the website of a release, or roll production back to its previous artifact
                 required: true
                 type: choice
-                options: [rollback]
+                options: [deploy, rollback]
+            version:
+                description: For a deploy, the release tag without its "v"
+                required: false
+                type: string
 
 permissions: {}
 
@@ -26,18 +26,12 @@ env:
 jobs:
     resolve:
         name: Find the website zip of the release
-        if: >-
-            ${{
-              github.event_name == 'workflow_run' &&
-              github.event.workflow_run.conclusion == 'success' &&
-              github.event.workflow_run.event == 'push'
-            }}
+        if: inputs.action == 'deploy'
         runs-on: ubuntu-24.04
         timeout-minutes: 10
         permissions:
             contents: read
         outputs:
-            deploy: ${{ steps.release.outputs.deploy }}
             version: ${{ steps.release.outputs.version }}
             sha256: ${{ steps.release.outputs.sha256 }}
             commit: ${{ steps.release.outputs.commit }}
@@ -53,20 +47,18 @@ jobs:
               id: release
               env:
                   GH_TOKEN: ${{ github.token }}
-                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+                  VERSION: ${{ inputs.version }}
               run: |
                   set -euo pipefail
                   git fetch --force --tags origin
-                  version=$(git show "$HEAD_SHA:package.json" | jq -r .version)
-                  tag_sha=$(git rev-parse --verify --quiet "refs/tags/v$version^{commit}" || true)
-                  if [[ "$tag_sha" != "$HEAD_SHA" ]]; then
-                    echo "::notice::$HEAD_SHA is not the release v$version; nothing to deploy."
-                    echo "deploy=false" >> "$GITHUB_OUTPUT"
-                    exit 0
+                  tag_sha=$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}" || true)
+                  if [[ -z "$tag_sha" ]]; then
+                    echo "::error::Release tag v$VERSION does not exist."
+                    exit 1
                   fi
-                  zip_name="byckr-site-$version.zip"
+                  zip_name="byckr-site-$VERSION.zip"
                   mkdir -p site
-                  gh release download "v$version" --repo "$GITHUB_REPOSITORY" --dir site \
+                  gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir site \
                     --pattern "$zip_name" --pattern "$zip_name.sha256"
                   (cd site && sha256sum --check --strict "$zip_name.sha256")
                   production_branch=$(jq -r .sites.fylo.branch ops/web-release.json)
@@ -74,15 +66,13 @@ jobs:
                     echo "::notice::ops/web-release.json deploys fylo to '$production_branch'; production deploys wait until it names the production branch."
                   fi
                   {
-                    echo "deploy=true"
-                    echo "version=$version"
+                    echo "version=$VERSION"
                     echo "sha256=$(cut -d' ' -f1 "site/$zip_name.sha256")"
                     echo "commit=$tag_sha"
                     echo "production=$([[ "$production_branch" == "production" ]] && echo true || echo false)"
                   } >> "$GITHUB_OUTPUT"
 
             - name: Keep the website zip for the deploy job
-              if: steps.release.outputs.deploy == 'true'
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
               with:
                   name: site
@@ -93,7 +83,7 @@ jobs:
     deploy-production:
         name: Deploy production
         needs: resolve
-        if: needs.resolve.outputs.deploy == 'true' && needs.resolve.outputs.production == 'true'
+        if: needs.resolve.outputs.production == 'true'
         runs-on: ubuntu-24.04
         timeout-minutes: 110
         environment:
