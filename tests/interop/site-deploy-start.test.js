@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 class ReleasedSite {
     static VERSION = '26.12.05.01'
+    static SETTINGS = 'ops/web-release.json'
     static ZIP = `byckr-site-${ReleasedSite.VERSION}.zip`
     static FAKE_GH = `#!/bin/sh
 echo "$*" > "$GH_CALL"
@@ -30,10 +31,7 @@ printf 'site' > "site/$ZIP"
         await mkdir(path.join(site.repository, 'ops'), { recursive: true })
         await site.#program('gh', ReleasedSite.FAKE_GH)
         await site.#program('sha256sum', ReleasedSite.FAKE_SHA256SUM)
-        await writeFile(
-            path.join(site.repository, 'ops/web-release.json'),
-            '{"sites":{"fylo":{"branch":"production"}}}'
-        )
+        await copyFile(ReleasedSite.SETTINGS, path.join(site.repository, ReleasedSite.SETTINGS))
         site.#git('init', '--quiet')
         site.#git('add', '.')
         site.#git('commit', '--quiet', '--message', 'release')
