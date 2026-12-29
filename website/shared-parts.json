@@ -1,0 +1,10 @@
+{
+    "client/components/site/family": "8ee67f9d8f149213bb72702a2d69754dab88c1cd61b6edcbe51a9a3c85aa1711",
+    "client/shared/styles/site.css": "7e2d2f8a0d20e1c1d320b16c486b359bd751e35e58726a9146bd42cebed5cfc5",
+    "client/components/site/layout": "06ed91d7729ba61931ae1b6f51cafa3ffc5a2962f54cb42d3a806605bc6cee83",
+    "client/shared/assets/duvay": "fe53fbfa511fb06141ae6e332547cd709439104c7f9291349a1de894858e1cdf",
+    "scripts/build-duvay.mjs": "91dd0bb6983622bc7edef6291394264597caea3a24ec8639d2db326c60cdf43b",
+    "duvay.project.json": "15005631eaf654edd8ec4b30e35c6294c7d5d8a0a497220ac07a76e5ad9c818b",
+    "vendor/duvay": "91f55a7ef6aa2def2ddcc12729efb629b5b61ddeb1305aef3daabe87306e9bc3",
+    "ui": "2d41f55321838204553294552809b466026ba3b65a7ab74ba8dc064e9a455d18"
+}

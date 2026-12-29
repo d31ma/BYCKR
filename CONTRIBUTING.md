@@ -296,6 +296,10 @@ docker volume rm fylo-linux-lane-build fylo-linux-lane-build-<owner>
 - Add threat-model coverage for paths, permissions, encryption, credentials,
   object storage, protocol frames, subprocesses, and supply chain.
 - Never weaken or skip an integrity/security test merely to make CI pass.
+- The website parts in `website/shared-parts.json` are the same in more than one
+  tool site. Change them in every site, compare with
+  `bun website/scripts/shared-parts.mjs --check <other website folder>`, then
+  record the new checksums with `--record`.
 
 ## Pull requests
 
