@@ -38,8 +38,7 @@ describe('GitHub Pages browser client publishing', () => {
         expect(workflow).toContain('assert_managed_file "$immutable/$asset"')
         expect(workflow).toContain('Refusing managed directory symlink')
         expect(workflow).toContain('Refusing managed file symlink')
-        expect(workflow).toContain(`bun -p 'require("./package.json").version'`)
-        expect(workflow).not.toContain(`require(\\"./package.json\\")`)
+        expect(workflow).toContain(`version=$(tr -d '[:space:]' < VERSION)`)
         expect(workflow).toContain("if: needs.build.outputs.should_publish == 'true'")
         expect(workflow).toContain(
             'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b'
@@ -99,8 +98,9 @@ describe('GitHub Pages browser client publishing', () => {
             ].map((file) => Bun.file(path.join(root, file)).text())
         )
 
+        const version = (await Bun.file(path.join(root, 'VERSION')).text()).trim()
         for (const source of pinned) {
-            const stale = source.match(/26\.\d+\.\d+/g)?.filter((v) => v !== '26.45.07') ?? []
+            const stale = source.match(/26(?:\.\d+){2,3}/g)?.filter((v) => v !== version) ?? []
             expect(stale).toEqual([])
         }
     })

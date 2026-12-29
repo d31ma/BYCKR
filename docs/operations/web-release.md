@@ -249,7 +249,7 @@ bun scripts/web-smoke.mjs byckr
 ## Deployment of a released website
 
 A release does not deploy the website to production. A maintainer starts that deployment by hand
-after the release is public. `<version>` is the release tag without its `v`:
+after the release is public. `<version>` is the release tag without its `v`, such as `26.12.05.01`:
 
 ```sh
 gh workflow run site-deploy.yml -f action=deploy -f version=<version>
@@ -318,7 +318,7 @@ release role does not need them.
 
 The Pages workflow runs only after a successful Release workflow run from a push to (or a manual
 dispatch on) the default branch, whose `v<version>` tag identifies the same commit. Release runs
-for pull requests never trigger a Pages build. It publishes immutable paths such as `version/26.30.03/` and a mutable
+for pull requests never trigger a Pages build. It publishes immutable paths such as `version/26.12.05.01/` and a mutable
 `version/latest/`. Its post-deploy step downloads the loader, engine, shared and dedicated workers,
 Wasm module, and `SHA256SUMS`, then verifies every file by checksum and compares `latest`
 byte-for-byte with the immutable version:

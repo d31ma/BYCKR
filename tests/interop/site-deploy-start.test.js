@@ -122,10 +122,13 @@ describe.skipIf(process.platform === 'win32')('the released website zip', () => 
         expect(result.output).toMatch(/^sha256=[0-9a-f]{64}$/m)
     })
 
-    test.each(['', '26.12.05.02'])('is not deployed for the version "%s"', async (version) => {
-        const result = await site.resolve(version)
-        expect(result.status).toBe(1)
-        expect(result.stdout).toContain(`::error::Release tag v${version} does not exist.`)
-        expect(result.output).toBe('')
-    })
+    test.each(['', '26.12.05.02', '26.12.501'])(
+        'is not deployed for the version "%s"',
+        async (version) => {
+            const result = await site.resolve(version)
+            expect(result.status).toBe(1)
+            expect(result.stdout).toContain(`::error::Release tag v${version} does not exist.`)
+            expect(result.output).toBe('')
+        }
+    )
 })

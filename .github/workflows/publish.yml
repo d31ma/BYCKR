@@ -583,10 +583,10 @@ jobs:
               with:
                   fetch-depth: 0
 
-            - name: Read package version
+            - name: Read version
               id: read
               run: |
-                  VERSION=$(node -p "require('./package.json').version")
+                  VERSION=$(tr -d '[:space:]' < VERSION)
                   echo "version=$VERSION" >> "$GITHUB_OUTPUT"
                   echo "Version: $VERSION"
 
@@ -601,6 +601,26 @@ jobs:
                   else
                     echo "exists=false" >> "$GITHUB_OUTPUT"
                   fi
+
+            - name: Check the version form and the package files
+              id: form
+              if: steps.check.outputs.exists == 'false'
+              env:
+                  VERSION: ${{ steps.read.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  if [[ -z "$VERSION" || "$(node scripts/release/release-version.mjs check "$VERSION")" != "$VERSION" ]]; then
+                    echo "::error::VERSION must have the form YY.MM.WW.DD, received '$VERSION'."
+                    exit 1
+                  fi
+                  package_version=$(node scripts/release/release-version.mjs three-part "$VERSION")
+                  for file in package.json explorer/package.json; do
+                    found=$(node -p "require('./$file').version")
+                    if [[ "$found" != "$package_version" ]]; then
+                      echo "::error::$file has the version $found, but the release $VERSION needs $package_version."
+                      exit 1
+                    fi
+                  done
 
     release-assets:
         name: Build release assets
@@ -739,16 +759,6 @@ jobs:
                   VERSION: ${{ needs.version.outputs.version }}
               run: |
                   set -euo pipefail
-                  if ! node scripts/release/release-version.mjs check "$VERSION" >/dev/null; then
-                    echo "Explorer release requires a CalVer package version, received $VERSION." >&2
-                    exit 1
-                  fi
-                  explorer_version=$(bun -p 'require("./explorer/package.json").version')
-                  if [[ "$explorer_version" != "$VERSION" ]]; then
-                    echo "Explorer version $explorer_version does not match release $VERSION." >&2
-                    exit 1
-                  fi
-
                   (cd explorer && bun run bundle:release)
                   artifact_json=$(bun scripts/web-artifact.mjs explorer/dist/web release-assets)
                   artifact=$(jq -er '.output' <<<"$artifact_json")
@@ -1045,7 +1055,7 @@ jobs:
                   # the missing tag visible. GitHub creates it at --target above.
                   release=$(gh api -X PATCH \
                     "repos/$GITHUB_REPOSITORY/releases/$release_id" \
-                    -F draft=false)
+                    -F draft=false -f make_latest=true)
                   published=true
 
                   jq -e '.draft == false' <<<"$release" >/dev/null

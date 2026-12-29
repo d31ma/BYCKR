@@ -172,8 +172,7 @@ class XcframeworkBuild {
     }
 
     static version() {
-        const manifest = readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
-        return JSON.parse(manifest).version
+        return readFileSync(new URL('../../VERSION', import.meta.url), 'utf8').trim()
     }
 
     static step(name, command, args, env = process.env, cwd = undefined) {

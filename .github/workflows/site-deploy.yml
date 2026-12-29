@@ -9,7 +9,7 @@ on:
                 type: choice
                 options: [deploy, rollback]
             version:
-                description: For a deploy, the release tag without its "v"
+                description: For a deploy, the release tag without its "v", such as 26.12.05.01
                 required: false
                 type: string
 

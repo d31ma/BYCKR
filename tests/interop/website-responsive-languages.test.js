@@ -183,7 +183,7 @@ describe('website child-scoped BYCKR configuration', () => {
 
 describe('website Explorer release download', () => {
     test('links the versioned self-hosting ZIP from the download table', async () => {
-        const version = (await Bun.file('package.json').json()).version
+        const version = (await Bun.file('VERSION').text()).trim()
         const [download, header, footer] = await Promise.all([
             Bun.file(path.join(root, 'website/client/components/download/content/tac.html')).text(),
             Bun.file(path.join(root, 'website/client/components/site/header/tac.html')).text(),

@@ -188,6 +188,11 @@
   deployment by hand after the release is public:
   `gh workflow run site-deploy.yml -f action=deploy -f version=<version>`.
   The deploy, probe and rollback steps did not change.
+- **The release tag and the release files take the version `YY.MM.WW.DD`.** The
+  workflow reads the `VERSION` file, not `package.json`, so the package version
+  `26.12.501` belongs to the tag `v26.12.05.01`. A release stops when `VERSION`
+  has another form or when `package.json` or `explorer/package.json` names
+  another date. The new release is always marked as the latest one.
 - **Every `.sha256` file of a release has the form that `sha256sum` writes and
   checks:** the hash, two spaces and the file name. The files of the
   executables held only the hash.
