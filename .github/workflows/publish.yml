@@ -343,7 +343,7 @@ jobs:
     binary-interop:
         name: Compiled binary interop
         runs-on: macos-15
-        timeout-minutes: 30
+        timeout-minutes: 40
 
         steps:
             - name: Checkout
@@ -635,7 +635,7 @@ jobs:
               needs.version.result == 'success' &&
               needs.version.outputs.tag_exists == 'false'
             }}
-        timeout-minutes: 20
+        timeout-minutes: 40
         steps:
             - name: Checkout
               uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
