@@ -22,4 +22,8 @@ pub(crate) trait DiskSource {
     /// The mount point of the filesystem that holds `path` (or its nearest
     /// existing parent), as the OS reports it (ADR 0033 section 5.1).
     fn mount_point(&self, path: &Path) -> Result<PathBuf, String>;
+
+    /// `path` with every link followed (ADR 0036 section 1, point 5). The
+    /// parts that do not exist yet stay as they are.
+    fn resolved(&self, path: &Path) -> Result<PathBuf, String>;
 }

@@ -1,5 +1,5 @@
 //! ADR 0032: a server root lives on a disk that is not the system disk.
-//! ADR 0033 section 5 adds that the root sits directly below a mount point
+//! ADR 0036 section 5 adds that the root is in the tool folder of a volume root
 //! (`ENOTVOLUMEROOT`); that rule ships switched off until slice L1-5
 //! (`VolumeRootRule::ENFORCED`), so a root in the OS temp folder is refused
 //! with `ESYSTEMDISK`. These tests start `byckr` without
@@ -557,27 +557,30 @@ fn data_disk_roots_are_admitted_and_report_their_volume() {
     }
 }
 
-/// The mount-point rule once `VolumeRootRule::ENFORCED` is on (slice L1-5
-/// turns it on and runs this test): a root in the OS temp folder, and a
-/// root one folder below a mount point in `BYCKR_TEST_DATA_DISK_ROOTS`, are
-/// refused with `ENOTVOLUMEROOT`, which names the nearest mount point.
+/// The volume rule once `VolumeRootRule::ENFORCED` is on (slice L1-5 turns
+/// it on and runs this test): a root in the OS temp folder, and a root one
+/// folder below a mount point in `BYCKR_TEST_DATA_DISK_ROOTS`, are refused
+/// with `ENOTVOLUMEROOT`. The message names the right path, but never one on
+/// the system disk.
 #[test]
-#[ignore = "the mount-point rule is off until slice L1-5 (VolumeRootRule::ENFORCED)"]
-fn the_enforced_mount_point_rule_refuses_roots_below_a_folder() {
+#[ignore = "the volume rule is off until slice L1-5 (VolumeRootRule::ENFORCED)"]
+fn the_enforced_volume_rule_refuses_roots_outside_the_tool_folder() {
     let place = Place::temp();
     let output = place.request(&place.path("root"), &Place::create_collection());
     let frame = Place::frame(&output);
     assert_eq!(Place::error_code(&frame), Place::NOT_VOLUME_ROOT, "{frame}");
     let message = frame["error"]["message"].as_str().unwrap();
-    assert!(message.contains("is not a mount point"), "{message}");
+    assert!(message.contains("Choose another volume."), "{message}");
     for base in Place::listed(Place::DATA_DISK_ROOTS) {
         let mount = fs::canonicalize(&base).unwrap();
         let deeper = Place::under(&mount);
         let frame = Place::frame(&place.request(&deeper.path("root"), &Place::create_collection()));
         assert_eq!(Place::error_code(&frame), Place::NOT_VOLUME_ROOT, "{frame}");
         let message = frame["error"]["message"].as_str().unwrap();
-        let nearest = format!("the nearest mount point above it is {}", mount.display());
-        assert!(message.contains(&nearest), "{message}");
+        let volume = PathBuf::from(Place::volume_name(&mount));
+        let right_path = volume.join(".byckr").join("root");
+        let advice = format!("The right path is {}.", right_path.display());
+        assert!(message.contains(&advice), "{message}");
     }
 }
 

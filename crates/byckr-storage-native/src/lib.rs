@@ -3829,8 +3829,8 @@ pub enum NativeStorageErrorCode {
     /// no longer does what the app folder recorded in `format.json` (ADR
     /// 0033 section 6).
     FilesystemProbe,
-    /// The root's parent folder is not a mount point, and neither the
-    /// opt-out nor app mode admits it (ADR 0033 section 5.2).
+    /// The root's parent is not the tool folder of a volume root, and neither
+    /// the opt-out nor app mode admits it (ADR 0036 section 5).
     NotVolumeRoot,
     /// A SQL mutation was malformed or used an unsupported execution shape.
     InvalidQuery,
