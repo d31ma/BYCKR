@@ -89,7 +89,7 @@ This is the shared rule. HYCKR records the same text in its own repository.
     format.json                        the marker of the tool folder
     settings.json                      settings of this volume, only when there are any
     <app>/                             the app folder of ADR 0033; --root names this folder
-      state/                           app state
+      .state/                          app state
         format.json                    the marker of the app folder, with the probe result
         namespaces.lock                held only while a namespace is created or dropped
         trash/                         dropped namespaces
@@ -100,10 +100,10 @@ This is the shared rule. HYCKR records the same text in its own repository.
       .<ns>.root-owner.claim.<number>
       .<ns>.root-turn.lock
       <ns>/                            a namespace; the default is "public"
-        state/                         namespace state
+        .state/                        namespace state
         .collections .buckets .fylo-catalog
         <collection>/
-          state/                       index, write-ahead log, deleted items, segments
+          .state/                      index, write-ahead log, deleted items, segments
           <id>.json                    a document
           <id>.<ext>                   a file
           .<id>.<ext>.attrs            metadata, only when the probe chose sidecar files
@@ -129,12 +129,11 @@ The rule of ADR 0033 section 2 stays: 2 to 64 characters, only `a-z`, `0-9` and
 - a name that starts with a dot;
 - `format.json` and `settings.json`, because they contain a dot.
 
-Two names are new in the list of refused names:
+One name is new in the list of refused names: `tool`, for apps. It stays free,
+so that a later ADR can put a copy of the program there.
 
-- `tool`, for apps. It stays free, so that a later ADR can put a copy of the
-  program there.
-- `state`, for namespaces and collections, because BYCKR uses this folder name
-  beside them.
+BYCKR's own folder `.state` starts with a dot. So it can never have the same
+name as a namespace or a collection. A person may use the name `state`.
 
 ### 4. The marker of the tool folder
 
@@ -245,8 +244,13 @@ there is refused.
 
 ## Slices and release
 
-"Before" means: the slice may be on `develop` before the next release. The new
-layout stays switched off in that release, so nothing changes for a user.
+**This replaces the release order of ADR 0033.** ADR 0033 said that the new
+layout ships in the next BYCKR release. Now the next release ships with the new
+layout switched off, and slice L1-5 comes after that release. The user accepted
+this order on 2026-12-30.
+
+"Before" means: the slice may be on `develop` before the next release. Nothing
+changes for a user in that release.
 
 | Slice | Content | Waits for | Next release |
 | ----- | ------- | --------- | ------------ |
