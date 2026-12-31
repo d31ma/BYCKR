@@ -78,6 +78,19 @@ impl DiskReader {
         std::fs::canonicalize(existing).map_err(|error| error.to_string())
     }
 
+    /// The nearest part of `path` that is there. A link counts even when the
+    /// folder it leads to is missing.
+    fn nearest_entry(path: &Path) -> Result<&Path, String> {
+        path.ancestors()
+            .find(|ancestor| std::fs::symlink_metadata(ancestor).is_ok())
+            .ok_or_else(|| format!("no part of {} exists", path.display()))
+    }
+
+    fn followed(path: &Path) -> Result<PathBuf, String> {
+        std::fs::canonicalize(path)
+            .map_err(|error| format!("{} cannot be followed ({error})", path.display()))
+    }
+
     #[cfg(target_os = "macos")]
     fn describe_existing(path: &Path) -> Result<DiskDescription, String> {
         super::apple_disks::AppleDisks::describe(path)
@@ -191,5 +204,58 @@ impl DiskSource for DiskReader {
 
     fn mount_point(&self, path: &Path) -> Result<PathBuf, String> {
         Self::mount_point_of(&Self::existing(path)?)
+    }
+
+    fn resolved(&self, path: &Path) -> Result<PathBuf, String> {
+        let absolute = std::path::absolute(path).map_err(|error| error.to_string())?;
+        let found = Self::nearest_entry(&absolute)?;
+        let missing = absolute
+            .strip_prefix(found)
+            .map_err(|error| error.to_string())?;
+        let real = Self::followed(found)?;
+        Ok(real.components().chain(missing.components()).collect())
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::{DiskReader, DiskSource};
+    use crate::system_disk::scratch::Scratch;
+    use std::os::unix::fs::symlink;
+    use std::path::PathBuf;
+
+    fn real_folder(scratch: &Scratch) -> PathBuf {
+        let folder = std::fs::canonicalize(scratch.path()).unwrap().join("real");
+        std::fs::create_dir(&folder).unwrap();
+        folder
+    }
+
+    #[test]
+    fn a_link_is_followed_and_the_missing_parts_stay() {
+        let scratch = Scratch::new("resolved-link");
+        let real = real_folder(&scratch);
+        let link = scratch.path().join("link");
+        symlink(&real, &link).unwrap();
+        assert_eq!(
+            DiskReader.resolved(&link.join(".byckr/chat")).unwrap(),
+            real.join(".byckr/chat")
+        );
+    }
+
+    #[test]
+    fn an_existing_folder_is_its_own_place() {
+        let scratch = Scratch::new("resolved-folder");
+        let real = real_folder(&scratch);
+        assert_eq!(DiskReader.resolved(&real).unwrap(), real);
+    }
+
+    #[test]
+    fn a_link_to_a_missing_folder_is_not_taken_for_a_missing_folder() {
+        let scratch = Scratch::new("resolved-dangling");
+        let real = real_folder(&scratch);
+        let link = real.join(".byckr");
+        symlink(real.join("missing"), &link).unwrap();
+        let reason = DiskReader.resolved(&link.join("chat")).unwrap_err();
+        assert!(reason.contains(&link.display().to_string()), "{reason}");
     }
 }

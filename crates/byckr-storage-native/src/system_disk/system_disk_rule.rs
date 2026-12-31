@@ -17,8 +17,8 @@ use super::system_disk_refusal::SystemDiskRefusal;
 use super::volume_root::VolumeRoot;
 use crate::volume_root_rule::VolumeRootRule;
 
-/// The rule that a server root lives directly below the mount point of a
-/// drive that is not the system disk (ADR 0032, ADR 0033 section 5). It
+/// The rule that a server root lives in the tool folder of a volume that is
+/// not on the system disk (ADR 0032, ADR 0036 section 5). It
 /// runs after ADR 0029's network check, on a root that is local, or on a
 /// network root once the network switch admits it.
 pub(crate) struct SystemDiskRule;
@@ -31,8 +31,8 @@ impl SystemDiskRule {
     ///
     /// # Errors
     ///
-    /// Returns `ENOTVOLUMEROOT` for a root whose parent is not a mount
-    /// point, and `ESYSTEMDISK` for a root on the system disk, on a memory
+    /// Returns `ENOTVOLUMEROOT` for a root whose parent is not the tool folder
+    /// of a volume root, and `ESYSTEMDISK` for a root on the system disk, on a memory
     /// filesystem, on a disk image whose file is on the system disk, or on a
     /// disk BYCKR cannot tell.
     pub(crate) fn admit(
@@ -126,10 +126,10 @@ impl SystemDiskRule {
         })
     }
 
-    /// The drive rule, in the order of ADR 0033 section 5.2: the mount
-    /// point first, then the disk. `volume_rule` is
+    /// The drive rule, in the order of ADR 0033 section 5.2: the volume
+    /// root first, then the disk. `volume_rule` is
     /// [`VolumeRootRule::ENFORCED`]; tests pass `true` to check the
-    /// mount-point rule before it is switched on.
+    /// volume rule before it is switched on.
     fn data_disk(
         disks: &dyn DiskSource,
         path: &Path,
@@ -140,7 +140,7 @@ impl SystemDiskRule {
         Self::drive(disks, path)
     }
 
-    /// A worktree's repository root carries the mount-point test, and the
+    /// A worktree's repository root carries the volume test, and the
     /// test runs only while the rule is switched on.
     fn volume(
         disks: &dyn DiskSource,
@@ -149,8 +149,27 @@ impl SystemDiskRule {
         volume_rule: bool,
     ) -> Result<(), SystemDiskRefusal> {
         match (role, volume_rule) {
-            (RootRole::Primary, true) => VolumeRoot::check(disks, path).map(drop),
+            (RootRole::Primary, true) => VolumeRoot::check(disks, path)
+                .map(drop)
+                .map_err(|refusal| Self::with_usable_path(disks, refusal)),
             _ => Ok(()),
+        }
+    }
+
+    /// Name the right path only on a volume that this rule admits, so BYCKR
+    /// never sends a person to the top folder of the start disk.
+    fn with_usable_path(disks: &dyn DiskSource, refusal: SystemDiskRefusal) -> SystemDiskRefusal {
+        match refusal {
+            SystemDiskRefusal::NotVolumeRoot {
+                parent,
+                mount,
+                right_path,
+            } => SystemDiskRefusal::NotVolumeRoot {
+                right_path: right_path.filter(|_| Self::drive(disks, &mount).is_ok()),
+                parent,
+                mount,
+            },
+            other => other,
         }
     }
 
@@ -343,6 +362,10 @@ mod tests {
                 disk => Ok(PathBuf::from(disk)),
             }
         }
+
+        fn resolved(&self, path: &Path) -> Result<PathBuf, String> {
+            Ok(path.to_path_buf())
+        }
     }
 
     const IMAGES: &[(&str, &str)] = &[
@@ -358,26 +381,49 @@ mod tests {
     }
 
     #[test]
-    fn a_root_on_the_system_disk_is_refused() {
+    fn a_tool_folder_in_the_top_folder_of_the_start_disk_is_refused() {
         let disks = FakeDisks::new(IMAGES);
         assert_eq!(
-            verdict(&disks, "/system/root"),
+            verdict(&disks, "/system/.byckr/root"),
             Err(SystemDiskRefusal::SystemDisk {
                 disk: "system".to_owned()
             })
         );
     }
 
+    fn right_path(disks: &FakeDisks, path: &str) -> Option<PathBuf> {
+        let refusal = verdict(disks, path).unwrap_err();
+        let SystemDiskRefusal::NotVolumeRoot { right_path, .. } = refusal else {
+            panic!("{path}: {refusal:?}");
+        };
+        right_path
+    }
+
     #[test]
-    fn a_root_below_a_folder_of_a_data_disk_is_refused_before_the_disk_is_read() {
+    fn a_root_one_level_deeper_is_refused_and_names_the_right_path() {
         let disks = FakeDisks::new(IMAGES);
         assert_eq!(
-            verdict(&disks, "/data/roots/job/root"),
+            verdict(&disks, "/data/.byckr/team/root"),
             Err(SystemDiskRefusal::NotVolumeRoot {
-                parent: PathBuf::from("/data/roots/job"),
+                parent: PathBuf::from("/data/.byckr/team"),
                 mount: PathBuf::from("/data"),
+                right_path: Some(PathBuf::from("/data/.byckr/root")),
             })
         );
+    }
+
+    #[test]
+    fn a_misplaced_root_never_gets_a_path_on_a_volume_byckr_refuses() {
+        let mut disks = FakeDisks::new(IMAGES);
+        for path in [
+            "/system/home/me/root",
+            "/tmp/me/root",
+            "/data/image-system/roots/root",
+        ] {
+            assert_eq!(right_path(&disks, path), None, "{path}");
+        }
+        disks.broken_images = true;
+        assert_eq!(right_path(&disks, "/data/image-local/roots/root"), None);
     }
 
     #[test]
@@ -420,11 +466,15 @@ mod tests {
     }
 
     #[test]
-    fn a_root_directly_below_a_network_share_is_admitted_without_a_disk() {
+    fn a_root_in_the_tool_folder_of_a_network_share_is_admitted_without_a_disk() {
         let disks = FakeDisks::new(IMAGES);
-        let report =
-            SystemDiskRule::data_disk(&disks, Path::new("/share/root"), RootRole::Primary, true)
-                .unwrap();
+        let report = SystemDiskRule::data_disk(
+            &disks,
+            Path::new("/share/.byckr/root"),
+            RootRole::Primary,
+            true,
+        )
+        .unwrap();
         assert_eq!(report.placement, Some(PlacementKind::DataDisk));
         assert_eq!(report.system_disk, None);
     }
@@ -432,23 +482,26 @@ mod tests {
     #[test]
     fn a_root_below_a_folder_of_a_network_share_is_refused() {
         let disks = FakeDisks::new(IMAGES);
-        assert!(matches!(
-            verdict(&disks, "/share/App/root"),
-            Err(SystemDiskRefusal::NotVolumeRoot { .. })
-        ));
+        assert_eq!(
+            right_path(&disks, "/share/App/root"),
+            Some(PathBuf::from("/share/.byckr/root"))
+        );
     }
 
     #[test]
-    fn a_root_on_a_data_disk_is_admitted() {
+    fn a_root_in_the_tool_folder_of_a_data_disk_is_admitted() {
         let disks = FakeDisks::new(IMAGES);
-        assert_eq!(verdict(&disks, "/data/root"), Ok(PlacementKind::DataDisk));
+        assert_eq!(
+            verdict(&disks, "/data/.byckr/root"),
+            Ok(PlacementKind::DataDisk)
+        );
     }
 
     #[test]
     fn a_root_on_a_memory_filesystem_is_refused() {
         let disks = FakeDisks::new(IMAGES);
         assert!(matches!(
-            verdict(&disks, "/tmp/root"),
+            verdict(&disks, "/tmp/.byckr/root"),
             Err(SystemDiskRefusal::Memory { .. })
         ));
     }
@@ -457,7 +510,7 @@ mod tests {
     fn an_image_whose_file_is_on_the_system_disk_is_refused() {
         let disks = FakeDisks::new(IMAGES);
         assert_eq!(
-            verdict(&disks, "/data/image-system/root"),
+            verdict(&disks, "/data/image-system/.byckr/root"),
             Err(SystemDiskRefusal::ImageOnSystemDisk {
                 disk: "data/image-system".to_owned(),
                 image: PathBuf::from("/system/home/me/data.dmg"),
@@ -469,7 +522,7 @@ mod tests {
     fn an_image_whose_file_is_on_another_local_disk_is_admitted() {
         let disks = FakeDisks::new(IMAGES);
         assert_eq!(
-            verdict(&disks, "/data/image-local/root"),
+            verdict(&disks, "/data/image-local/.byckr/root"),
             Ok(PlacementKind::DataDisk)
         );
     }
@@ -478,7 +531,7 @@ mod tests {
     fn an_image_whose_file_is_on_a_network_share_is_admitted() {
         let disks = FakeDisks::new(IMAGES);
         assert_eq!(
-            verdict(&disks, "/data/image-share/root"),
+            verdict(&disks, "/data/image-share/.byckr/root"),
             Ok(PlacementKind::DataDisk)
         );
     }
@@ -487,7 +540,7 @@ mod tests {
     fn an_image_that_cannot_be_read_is_refused_and_named() {
         let mut disks = FakeDisks::new(IMAGES);
         disks.broken_images = true;
-        let refusal = verdict(&disks, "/data/image-share/root").unwrap_err();
+        let refusal = verdict(&disks, "/data/image-share/.byckr/root").unwrap_err();
         let SystemDiskRefusal::CouldNotTell { reason } = refusal else {
             panic!("{refusal:?}");
         };
@@ -499,7 +552,7 @@ mod tests {
     fn images_nested_too_deep_cannot_be_told() {
         let disks = FakeDisks::new(IMAGES);
         assert!(matches!(
-            verdict(&disks, "/data/image-nested/root"),
+            verdict(&disks, "/data/image-nested/.byckr/root"),
             Err(SystemDiskRefusal::CouldNotTell { .. })
         ));
     }

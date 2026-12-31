@@ -167,10 +167,12 @@ and `placement`, why the root is admitted (`dataDisk`, `systemDiskAllowed`,
 app id stops the CLI at start with a
 message on stderr and exit code 1.
 
-A root whose parent folder is not a mount point is refused the same way,
-with `ENOTVOLUMEROOT` (not retryable), before its disk is read
-([ADR 0033](../../../docs/adr/0033-primary-layout-on-a-data-drive.md)
-section 5). The message names the nearest mount point above the root. The
+Once the volume rule is switched on (slice L1-5), a root whose parent folder
+is not `<volume root>/.byckr` is refused the same way, with `ENOTVOLUMEROOT`
+(not retryable). This test comes before the disk test
+([ADR 0036](../../../docs/adr/0036-one-hidden-folder-per-volume.md)
+section 5). The message names the right path, or says to choose another
+volume when BYCKR cannot use this one. The
 opt-out waives it; app mode admits the app's own folder. `storage.volume`
 reports the mount point of the default root's parent folder, or `null`
 without a default root or when BYCKR cannot tell.
