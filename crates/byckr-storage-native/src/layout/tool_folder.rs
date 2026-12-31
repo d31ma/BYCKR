@@ -10,8 +10,8 @@ use crate::{NativeStorageError, NativeStorageErrorCode};
 /// make: a folder that is not empty and has no marker is refused with
 /// `ENOTBYCKRROOT`.
 ///
-/// This type does not check that its parent is a volume root. Slice B3 adds
-/// that rule.
+/// This type does not check that its parent is a volume root. The drive rule
+/// checks that when a root is admitted.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ToolFolder {
     path: PathBuf,

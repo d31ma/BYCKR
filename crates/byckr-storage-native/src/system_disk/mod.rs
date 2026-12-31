@@ -1,6 +1,6 @@
 //! The rule that a server root lives on a disk that is not the system
-//! disk, directly below a mount point, with its opt-out and app mode (ADR
-//! 0032, ADR 0033 section 5).
+//! disk, in the tool folder of a volume root, with its opt-out and app mode
+//! (ADR 0032, ADR 0033 section 5, ADR 0036 section 5).
 
 #[cfg(not(target_family = "wasm"))]
 mod app_folders;

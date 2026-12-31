@@ -1,6 +1,6 @@
-/// The switch that turns on the mount-point rule of ADR 0033 section 5.1:
-/// a root's parent folder must be a mount point, or the root is refused
-/// with `ENOTVOLUMEROOT`.
+/// The switch that turns on the volume rule of ADR 0036 section 5: a root's
+/// parent folder must be the tool folder `.byckr` of a volume root, or the
+/// root is refused with `ENOTVOLUMEROOT`.
 ///
 /// It stays off until slice L1-5 lands the namespaces. Until then a
 /// client application keeps its test roots in `<mount>/slice-<id>/<app>`, one folder below the
@@ -10,7 +10,7 @@
 pub(crate) struct VolumeRootRule;
 
 impl VolumeRootRule {
-    /// Whether the mount-point rule refuses a root.
+    /// Whether the volume rule refuses a root.
     #[allow(dead_code)] // read only by native system_disk_rule; dead on wasm until L1-5
     pub(crate) const ENFORCED: bool = false;
 }
