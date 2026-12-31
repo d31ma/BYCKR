@@ -72,8 +72,8 @@ They never open the app folder as a folder root of the older layout.
 
 - `createNamespace` (`namespace` required): makes the app folder when it is
   new (it must sit directly below a mount point; its folder name is the app
-  name), then `<app>/<namespace>` with its `.fylo` folder and marker, under
-  the short lock `<app>/.fylo/namespaces.lock`. Result:
+  name), then `<app>/<namespace>` with its `.state` folder and marker, under
+  the short lock `<app>/.state/namespaces.lock`. Result:
   `{"namespace", "path"}`. An existing namespace fails with
   `ENAMESPACEEXISTS` (not retryable).
 - `listNamespaces`: result `{"namespaces": [...]}`, sorted by name.
@@ -81,7 +81,7 @@ They never open the app folder as a folder root of the older layout.
   namespace's lease, so it fails with `EROOTLOCKED` while another process
   owns the namespace; without `cascade: true` a namespace that holds
   collections fails with `ENAMESPACENOTEMPTY` (not retryable). It moves the
-  folder into `<app>/.fylo/trash`, gives the lease back, then deletes it. A
+  folder into `<app>/.state/trash`, gives the lease back, then deletes it. A
   missing namespace fails with `ENATIVE_NOT_FOUND`. Result:
   `{"namespace", "dropped": true}`.
 

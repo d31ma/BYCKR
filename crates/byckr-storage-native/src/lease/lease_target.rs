@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 /// A folder root (the layout before ADR 0033) keeps its files beside it:
 /// `.<root>.fylo-root-owner.lock(.json)` in its parent folder. A namespace
 /// of an app folder keeps them in the app folder, named after the namespace:
-/// `<app>/.<namespace>.fylo-root-owner.lock(.json)` (ADR 0033 section 4),
+/// `<app>/.<namespace>.root-owner.lock(.json)` (ADR 0033 section 4),
 /// as `RootLayout` names them.
 pub(super) struct LeaseTarget {
     pub(super) owned: PathBuf,

@@ -1,7 +1,7 @@
-//! The layout of ADR 0033: `<drive>/<app>/<namespace>/<collection>/<TTID>.json`.
-//! Names, paths, the format marker and the guard files. The engine does not
-//! use it yet; slice L1-5 switches the engine over. `ToolFolder` is the hidden
-//! folder of ADR 0036; slice B2 puts the app folder into it.
+//! The layout of ADR 0033 in the hidden folder of ADR 0036:
+//! `<volume root>/.byckr/<app>/<namespace>/<collection>/<TTID>.json`.
+//! Names, paths, the markers and the guard files. The engine does not use it
+//! yet; slice L1-5 switches the engine over.
 
 mod app_folder;
 mod app_name;

@@ -64,8 +64,8 @@ impl Drop for AppFixture {
 fn a_created_namespace_has_its_folder_state_marker_and_guard_files() {
     let fixture = AppFixture::new();
     let folder = fixture.create("billing");
-    assert!(folder.join(".fylo").is_dir());
-    assert!(folder.join(".fylo/namespace.json").is_file());
+    assert!(folder.join(".state").is_dir());
+    assert!(folder.join(".state/namespace.json").is_file());
     for guard in [".collections", ".buckets", ".fylo-catalog"] {
         assert!(folder.join(guard).is_file(), "{guard} missing");
     }

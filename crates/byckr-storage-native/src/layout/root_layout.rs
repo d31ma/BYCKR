@@ -1,11 +1,16 @@
+#[cfg(not(target_family = "wasm"))]
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
+#[cfg(not(target_family = "wasm"))]
+use super::ToolFolder;
 use super::{AppName, CollectionName, NamespaceName, RecordAddress};
 use crate::NativeStorageError;
 
-/// Every path of one app folder in the layout of ADR 0033:
-/// `<drive>/<app>/<namespace>/<collection>/<id>.<extension>`, with the
-/// app's and each namespace's own files beside them.
+/// Every path of one app folder in the layout of ADR 0033, in the tool folder
+/// of ADR 0036:
+/// `<volume root>/.byckr/<app>/<namespace>/<collection>/<id>.<extension>`,
+/// with the app's and each namespace's own files beside them.
 ///
 /// The app folder is the root: its last folder name is the app name. Pass
 /// the canonical root path; this type only builds paths and touches no file.
@@ -18,15 +23,15 @@ pub struct RootLayout {
 impl RootLayout {
     /// The hidden folder of BYCKR's own files, in an app folder, a namespace
     /// folder and a collection folder.
-    pub const STATE_FOLDER: &'static str = ".fylo";
+    pub const STATE_FOLDER: &'static str = ".state";
     const FORMAT_FILE: &'static str = "format.json";
     const NAMESPACES_LOCK_FILE: &'static str = "namespaces.lock";
     const TRASH_FOLDER: &'static str = "trash";
     const NAMESPACE_MARKER_FILE: &'static str = "namespace.json";
-    const LEASE_LOCK_SUFFIX: &'static str = "fylo-root-owner.lock";
-    const LEASE_RECORD_SUFFIX: &'static str = "fylo-root-owner.lock.json";
-    const LEASE_CLAIM_SUFFIX: &'static str = "fylo-root-owner.claim";
-    const TURN_LOCK_SUFFIX: &'static str = "fylo-root-turn.lock";
+    const LEASE_LOCK_SUFFIX: &'static str = "root-owner.lock";
+    const LEASE_RECORD_SUFFIX: &'static str = "root-owner.lock.json";
+    const LEASE_CLAIM_SUFFIX: &'static str = "root-owner.claim";
+    const TURN_LOCK_SUFFIX: &'static str = "root-turn.lock";
     const VDBX_EXTENSION: &'static str = "vdbx";
 
     /// The layout of a root whose folder name must be a valid app name.
@@ -42,6 +47,17 @@ impl RootLayout {
         })
     }
 
+    /// The layout of app `app_name` on the volume whose top folder is
+    /// `volume_root`: `<volume root>/.byckr/<app>` (ADR 0036 section 2).
+    #[cfg(not(target_family = "wasm"))]
+    #[must_use]
+    pub fn on_volume(volume_root: &Path, app_name: AppName) -> Self {
+        Self {
+            app_folder: ToolFolder::path_in(volume_root).join(app_name.as_str()),
+            app_name: Some(app_name),
+        }
+    }
+
     /// The layout of a root admitted by the system-disk opt-out (ADR 0033
     /// section 5.3): a folder name that breaks the rule is accepted, and the
     /// app then has no name.
@@ -55,7 +71,7 @@ impl RootLayout {
     }
 
     /// The layout of an app's own OS data folder (app mode, ADR 0032 section
-    /// 3.2): the folder plays the part of `<drive>/<app>` and has no app name.
+    /// 3.2): the folder plays the part of `.byckr/<app>` and has no app name.
     #[must_use]
     pub fn app_owned(app_folder: PathBuf) -> Self {
         Self {
@@ -77,33 +93,44 @@ impl RootLayout {
         self.app_name.as_ref()
     }
 
-    /// The folder that holds the app folder: the drive's mount point when the
-    /// drive rule admitted the root.
+    /// The tool folder that holds the app folder, or `None` when the app
+    /// folder is in a folder with another name (the opt-out and app mode).
+    #[cfg(not(target_family = "wasm"))]
     #[must_use]
-    pub fn drive(&self) -> Option<&Path> {
-        self.app_folder.parent()
+    pub fn tool_folder(&self) -> Option<&Path> {
+        self.app_folder
+            .parent()
+            .filter(|parent| parent.file_name() == Some(OsStr::new(ToolFolder::NAME)))
     }
 
-    /// `<app>/.fylo`: app-wide state.
+    /// The folder that holds the tool folder, or `None` when there is no tool
+    /// folder. The drive rule checks that it is a mount point (slice B3).
+    #[cfg(not(target_family = "wasm"))]
+    #[must_use]
+    pub fn volume_root(&self) -> Option<&Path> {
+        self.tool_folder().and_then(Path::parent)
+    }
+
+    /// `<app>/.state`: app-wide state.
     #[must_use]
     pub fn app_state_folder(&self) -> PathBuf {
         self.app_folder.join(Self::STATE_FOLDER)
     }
 
-    /// `<app>/.fylo/format.json`: the layout marker.
+    /// `<app>/.state/format.json`: the layout marker.
     #[must_use]
     pub fn format_marker_path(&self) -> PathBuf {
         self.app_state_folder().join(Self::FORMAT_FILE)
     }
 
-    /// `<app>/.fylo/namespaces.lock`: held only while a namespace is created
+    /// `<app>/.state/namespaces.lock`: held only while a namespace is created
     /// or dropped.
     #[must_use]
     pub fn namespaces_lock_path(&self) -> PathBuf {
         self.app_state_folder().join(Self::NAMESPACES_LOCK_FILE)
     }
 
-    /// `<app>/.fylo/trash`: dropped namespaces, deleted after the drop.
+    /// `<app>/.state/trash`: dropped namespaces, deleted after the drop.
     #[must_use]
     pub fn trash_folder(&self) -> PathBuf {
         self.app_state_folder().join(Self::TRASH_FOLDER)
@@ -115,14 +142,14 @@ impl RootLayout {
         self.app_folder.join(namespace.as_str())
     }
 
-    /// `<app>/<namespace>/.fylo`: the namespace's catalog, journal, schema
+    /// `<app>/<namespace>/.state`: the namespace's catalog, journal, schema
     /// registry, queue and version control.
     #[must_use]
     pub fn namespace_state_folder(&self, namespace: &NamespaceName) -> PathBuf {
         self.namespace_folder(namespace).join(Self::STATE_FOLDER)
     }
 
-    /// `<app>/<namespace>/.fylo/namespace.json`: the namespace marker.
+    /// `<app>/<namespace>/.state/namespace.json`: the namespace marker.
     #[must_use]
     pub fn namespace_marker_path(&self, namespace: &NamespaceName) -> PathBuf {
         self.namespace_state_folder(namespace)
@@ -136,21 +163,21 @@ impl RootLayout {
             .join(format!("{namespace}.{}", Self::VDBX_EXTENSION))
     }
 
-    /// `<app>/.<namespace>.fylo-root-owner.lock`: the namespace's kernel lock
+    /// `<app>/.<namespace>.root-owner.lock`: the namespace's kernel lock
     /// file.
     #[must_use]
     pub fn lease_lock_path(&self, namespace: &NamespaceName) -> PathBuf {
         self.hidden_namespace_file(namespace, Self::LEASE_LOCK_SUFFIX)
     }
 
-    /// `<app>/.<namespace>.fylo-root-owner.lock.json`: the namespace's lease
+    /// `<app>/.<namespace>.root-owner.lock.json`: the namespace's lease
     /// record.
     #[must_use]
     pub fn lease_record_path(&self, namespace: &NamespaceName) -> PathBuf {
         self.hidden_namespace_file(namespace, Self::LEASE_RECORD_SUFFIX)
     }
 
-    /// `<app>/.<namespace>.fylo-root-owner.claim.<generation>`: the short
+    /// `<app>/.<namespace>.root-owner.claim.<generation>`: the short
     /// claim of a lease generation.
     #[must_use]
     pub fn lease_claim_path(&self, namespace: &NamespaceName, generation: u64) -> PathBuf {
@@ -158,14 +185,14 @@ impl RootLayout {
         self.app_folder.join(name)
     }
 
-    /// `.<namespace>.fylo-root-owner.claim.`: the start of every claim file
+    /// `.<namespace>.root-owner.claim.`: the start of every claim file
     /// name of a namespace; the generation follows it.
     #[must_use]
     pub fn lease_claim_prefix(namespace: &NamespaceName) -> String {
         format!(".{namespace}.{}.", Self::LEASE_CLAIM_SUFFIX)
     }
 
-    /// `<app>/.<namespace>.fylo-root-turn.lock`: the namespace's fair-wait
+    /// `<app>/.<namespace>.root-turn.lock`: the namespace's fair-wait
     /// turn lock.
     #[must_use]
     pub fn turn_lock_path(&self, namespace: &NamespaceName) -> PathBuf {
@@ -182,7 +209,7 @@ impl RootLayout {
         self.namespace_folder(namespace).join(collection.as_str())
     }
 
-    /// `<app>/<namespace>/<collection>/.fylo`: the collection's derived
+    /// `<app>/<namespace>/<collection>/.state`: the collection's derived
     /// files.
     #[must_use]
     pub fn collection_state_folder(
@@ -222,7 +249,7 @@ mod tests {
     const ID: &str = "4UUB32VGUDW";
 
     fn layout() -> RootLayout {
-        RootLayout::checked(PathBuf::from("/mnt/data/chat")).unwrap()
+        RootLayout::checked(PathBuf::from("/mnt/data/.byckr/chat")).unwrap()
     }
 
     fn billing() -> NamespaceName {
@@ -238,11 +265,10 @@ mod tests {
     }
 
     #[test]
-    fn the_app_name_and_drive_come_from_the_root() {
+    fn the_app_name_comes_from_the_root() {
         let layout = layout();
         assert_eq!(layout.app_name().unwrap().as_str(), "chat");
-        assert_eq!(layout.app_folder(), Path::new("/mnt/data/chat"));
-        assert_eq!(layout.drive(), Some(Path::new("/mnt/data")));
+        assert_eq!(layout.app_folder(), Path::new("/mnt/data/.byckr/chat"));
     }
 
     #[test]
@@ -273,18 +299,21 @@ mod tests {
     #[test]
     fn app_wide_files_are_in_the_hidden_state_folder() {
         let layout = layout();
-        assert_eq!(layout.app_state_folder(), Path::new("/mnt/data/chat/.fylo"));
+        assert_eq!(
+            layout.app_state_folder(),
+            Path::new("/mnt/data/.byckr/chat/.state")
+        );
         assert_eq!(
             layout.format_marker_path(),
-            Path::new("/mnt/data/chat/.fylo/format.json")
+            Path::new("/mnt/data/.byckr/chat/.state/format.json")
         );
         assert_eq!(
             layout.namespaces_lock_path(),
-            Path::new("/mnt/data/chat/.fylo/namespaces.lock")
+            Path::new("/mnt/data/.byckr/chat/.state/namespaces.lock")
         );
         assert_eq!(
             layout.trash_folder(),
-            Path::new("/mnt/data/chat/.fylo/trash")
+            Path::new("/mnt/data/.byckr/chat/.state/trash")
         );
     }
 
@@ -294,19 +323,19 @@ mod tests {
         let billing = billing();
         assert_eq!(
             layout.namespace_folder(&billing),
-            Path::new("/mnt/data/chat/billing")
+            Path::new("/mnt/data/.byckr/chat/billing")
         );
         assert_eq!(
             layout.namespace_state_folder(&billing),
-            Path::new("/mnt/data/chat/billing/.fylo")
+            Path::new("/mnt/data/.byckr/chat/billing/.state")
         );
         assert_eq!(
             layout.namespace_marker_path(&billing),
-            Path::new("/mnt/data/chat/billing/.fylo/namespace.json")
+            Path::new("/mnt/data/.byckr/chat/billing/.state/namespace.json")
         );
         assert_eq!(
             layout.vdbx_path(&billing),
-            Path::new("/mnt/data/chat/billing.vdbx")
+            Path::new("/mnt/data/.byckr/chat/billing.vdbx")
         );
     }
 
@@ -316,23 +345,23 @@ mod tests {
         let billing = billing();
         assert_eq!(
             layout.lease_lock_path(&billing),
-            Path::new("/mnt/data/chat/.billing.fylo-root-owner.lock")
+            Path::new("/mnt/data/.byckr/chat/.billing.root-owner.lock")
         );
         assert_eq!(
             layout.lease_record_path(&billing),
-            Path::new("/mnt/data/chat/.billing.fylo-root-owner.lock.json")
+            Path::new("/mnt/data/.byckr/chat/.billing.root-owner.lock.json")
         );
         assert_eq!(
             layout.lease_claim_path(&billing, 7),
-            Path::new("/mnt/data/chat/.billing.fylo-root-owner.claim.7")
+            Path::new("/mnt/data/.byckr/chat/.billing.root-owner.claim.7")
         );
         assert_eq!(
             RootLayout::lease_claim_prefix(&billing),
-            ".billing.fylo-root-owner.claim."
+            ".billing.root-owner.claim."
         );
         assert_eq!(
             layout.turn_lock_path(&billing),
-            Path::new("/mnt/data/chat/.billing.fylo-root-turn.lock")
+            Path::new("/mnt/data/.byckr/chat/.billing.root-turn.lock")
         );
     }
 
@@ -341,11 +370,11 @@ mod tests {
         let layout = layout();
         assert_eq!(
             layout.collection_folder(&billing(), &invoices()),
-            Path::new("/mnt/data/chat/billing/invoices")
+            Path::new("/mnt/data/.byckr/chat/billing/invoices")
         );
         assert_eq!(
             layout.collection_state_folder(&billing(), &invoices()),
-            Path::new("/mnt/data/chat/billing/invoices/.fylo")
+            Path::new("/mnt/data/.byckr/chat/billing/invoices/.state")
         );
     }
 
@@ -353,14 +382,14 @@ mod tests {
     fn a_flat_collection_keeps_records_in_its_folder() {
         assert_eq!(
             layout().record_path(&document(), 0),
-            Path::new("/mnt/data/chat/billing/invoices/4UUB32VGUDW.json")
+            Path::new("/mnt/data/.byckr/chat/billing/invoices/4UUB32VGUDW.json")
         );
     }
 
     #[test]
     fn a_sharded_collection_adds_the_shard_folder() {
         let shard = crate::shard_of(ID, 1);
-        let expected = PathBuf::from("/mnt/data/chat/billing/invoices")
+        let expected = PathBuf::from("/mnt/data/.byckr/chat/billing/invoices")
             .join(&shard)
             .join("4UUB32VGUDW.json");
         assert_eq!(layout().record_path(&document(), 1), expected);
@@ -373,7 +402,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             layout().record_path(&file, 0),
-            Path::new("/mnt/data/chat/billing/invoices/4UUB32VGUDW.png")
+            Path::new("/mnt/data/.byckr/chat/billing/invoices/4UUB32VGUDW.png")
         );
     }
 
@@ -381,7 +410,7 @@ mod tests {
     fn the_default_namespace_is_a_plain_folder() {
         assert_eq!(
             layout().namespace_folder(&NamespaceName::public()),
-            Path::new("/mnt/data/chat/public")
+            Path::new("/mnt/data/.byckr/chat/public")
         );
     }
 }

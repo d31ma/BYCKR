@@ -3,22 +3,26 @@ use std::path::Path;
 
 use byckr_vfs as fs;
 
+#[cfg(not(target_family = "wasm"))]
+use super::ToolFolder;
 use super::{FormatMarker, GuardFiles, ProbeRecord, RootLayout};
 use crate::{NativeStorageError, NativeStorageErrorCode};
 
 /// Makes a new app folder, or opens one BYCKR made (ADR 0033 sections 1 and
 /// 5.4). BYCKR never writes into a folder it did not make: a folder that is
-/// not empty and has no `.fylo/format.json` is refused with `ENOTBYCKRROOT`.
+/// not empty and has no `.state/format.json` is refused with `ENOTBYCKRROOT`.
 ///
-/// The steps are safe to repeat after a crash: the folder, its `.fylo`
-/// folder, `format.json`, the guard files and `.fylo/trash`, in that order.
+/// The steps are safe to repeat after a crash: the tool folder (ADR 0036),
+/// the app folder, its `.state` folder, `format.json`, the guard files and
+/// `.state/trash`, in that order.
 pub struct AppFolder;
 
 impl AppFolder {
     /// Make the app folder of `layout`, or open it when BYCKR already made it.
-    /// The drive (the app folder's parent) must exist.
+    /// The volume root must exist. An app folder that is not in a tool folder
+    /// gets none; its parent must exist.
     ///
-    /// For a new folder, `probe` tests the file system in `<app>/.fylo` (slice
+    /// For a new folder, `probe` tests the file system in `<app>/.state` (slice
     /// L1-4) and its result is recorded in `format.json` with `created_by`,
     /// the BYCKR version. An existing folder keeps its recorded marker, and
     /// `probe` is not called.
@@ -27,9 +31,9 @@ impl AppFolder {
     ///
     /// # Errors
     ///
-    /// Returns `ENOTBYCKRROOT` for a folder BYCKR did not make,
-    /// `ENATIVE_WRONG_TYPE` when a path BYCKR needs is not of the expected
-    /// type, `ENATIVE_METADATA` for a damaged `format.json` or a bad
+    /// Returns `ENOTBYCKRROOT` for an app folder or a tool folder BYCKR did
+    /// not make, `ENATIVE_WRONG_TYPE` when a path BYCKR needs is not of the
+    /// expected type, `ENATIVE_METADATA` for a damaged `format.json` or a bad
     /// `created_by`, the probe's error when it fails, and `ENATIVE_IO` when a
     /// file cannot be made.
     pub fn prepare(
@@ -37,6 +41,8 @@ impl AppFolder {
         created_by: &str,
         probe: impl FnOnce(&Path) -> Result<ProbeRecord, NativeStorageError>,
     ) -> Result<FormatMarker, NativeStorageError> {
+        #[cfg(not(target_family = "wasm"))]
+        Self::prepare_tool_folder(layout, created_by)?;
         Self::make_folder(layout.app_folder())?;
         let recorded = FormatMarker::read(&layout.format_marker_path())?;
         Self::refuse_foreign_folder(layout, recorded.as_ref())?;
@@ -45,6 +51,17 @@ impl AppFolder {
         GuardFiles::write(layout.app_folder())?;
         Self::make_folder(&layout.trash_folder())?;
         Ok(recorded)
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    fn prepare_tool_folder(
+        layout: &RootLayout,
+        created_by: &str,
+    ) -> Result<(), NativeStorageError> {
+        match layout.volume_root() {
+            Some(volume_root) => ToolFolder::make(volume_root, created_by).map(drop),
+            None => Ok(()),
+        }
     }
 
     fn make_folder(path: &Path) -> Result<(), NativeStorageError> {
@@ -74,7 +91,7 @@ impl AppFolder {
             return Err(NativeStorageError::new(
                 NativeStorageErrorCode::NotByckrRoot,
                 format!(
-                    "{} is not a BYCKR app folder: it is not empty and has no .fylo/format.json. \
+                    "{} is not a BYCKR app folder: it is not empty and has no .state/format.json. \
                      BYCKR does not write into a folder it did not make; use a new or empty \
                      folder. An old-layout root is copied with `byckr upgrade-root`.",
                     layout.app_folder().display()

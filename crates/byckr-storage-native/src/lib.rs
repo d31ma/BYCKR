@@ -3869,7 +3869,7 @@ pub enum NativeStorageErrorCode {
     /// A namespace name is not valid, or a namespace exists both as a folder
     /// and as a `.vdbx` (ADR 0033 sections 2 and 10).
     Namespace,
-    /// A folder that is not empty and has no `.fylo/format.json` would be
+    /// A folder that is not empty and has no `.state/format.json` would be
     /// used as an app folder (ADR 0033 section 5.4).
     NotByckrRoot,
     /// A namespace to create already exists (ADR 0033 section 3).

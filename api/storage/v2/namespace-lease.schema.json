@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://b.yckr.dev/api/storage/v2/namespace-lease.schema.json",
-    "title": "FYLO namespace lease record (DRAFT, ADR 0033 section 4; written by the root lease since L1-3)",
-    "description": "Describes <drive>/<app>/.<namespace>.fylo-root-owner.lock.json. Written by temporary file and rename. The owner owns the namespace while it holds the kernel lock on .<namespace>.fylo-root-owner.lock AND this record names its ownerId and generation.",
+    "title": "BYCKR namespace lease record (DRAFT, ADR 0033 section 4; written by the root lease since L1-3)",
+    "description": "Describes <volume root>/.byckr/<app>/.<namespace>.root-owner.lock.json. The lease of a folder root of the older layout is .<root>.fylo-root-owner.lock.json beside the root, with the same content; so the format text keeps its old name. Written by temporary file and rename. The owner owns the namespace while it holds the kernel lock on .<namespace>.root-owner.lock AND this record names its ownerId and generation.",
     "type": "object",
     "additionalProperties": false,
     "required": [

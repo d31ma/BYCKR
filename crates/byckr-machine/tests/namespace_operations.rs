@@ -73,7 +73,7 @@ fn namespaces_are_created_listed_and_dropped() {
     ]);
     assert_eq!(frames[0]["ok"], json!(true), "{}", frames[0]);
     assert_eq!(frames[0]["result"]["namespace"], json!("billing"));
-    assert!(drive.app().join("billing/.fylo/namespace.json").is_file());
+    assert!(drive.app().join("billing/.state/namespace.json").is_file());
     assert_eq!(
         frames[2]["result"]["namespaces"],
         json!(["billing", "slice-1"])

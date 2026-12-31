@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::{MarkerFile, ProbeRecord};
 use crate::{NativeStorageError, NativeStorageErrorCode};
 
-/// `<app>/.fylo/format.json`: names the layout, the BYCKR version that made
+/// `<app>/.state/format.json`: names the layout, the BYCKR version that made
 /// the app folder and the probe result (ADR 0033 section 1, storage contract
 /// v2). A folder without it is not a BYCKR app folder.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -18,7 +18,7 @@ pub struct FormatMarker {
 
 impl FormatMarker {
     /// The layout this marker names.
-    pub const FORMAT: &'static str = "fylo.layout.v2";
+    pub const FORMAT: &'static str = "byckr.layout.v2";
     const MAX_CREATED_BY_BYTES: usize = 64;
 
     /// A marker for an app folder made by BYCKR version `created_by`.
@@ -112,7 +112,7 @@ mod tests {
         let marker = FormatMarker::new("26.50.02", probe()).unwrap();
         assert_eq!(
             serde_json::to_string(&marker).unwrap(),
-            r#"{"format":"fylo.layout.v2","createdBy":"26.50.02","probe":{"metadata":"xattr","hardLinks":true}}"#
+            r#"{"format":"byckr.layout.v2","createdBy":"26.50.02","probe":{"metadata":"xattr","hardLinks":true}}"#
         );
         assert_eq!(marker.created_by(), "26.50.02");
         assert_eq!(marker.probe(), probe());
@@ -129,13 +129,13 @@ mod tests {
     #[test]
     fn a_marker_of_another_layout_is_refused() {
         let marker: FormatMarker = serde_json::from_str(
-            r#"{"format":"fylo.layout.v9","createdBy":"x","probe":{"metadata":"xattr","hardLinks":true}}"#,
+            r#"{"format":"byckr.layout.v9","createdBy":"x","probe":{"metadata":"xattr","hardLinks":true}}"#,
         )
         .unwrap();
         let error = marker.validated().unwrap_err();
         assert_eq!(error.code().as_str(), "ENATIVE_METADATA");
         assert!(
-            error.message().contains("fylo.layout.v9"),
+            error.message().contains("byckr.layout.v9"),
             "{}",
             error.message()
         );

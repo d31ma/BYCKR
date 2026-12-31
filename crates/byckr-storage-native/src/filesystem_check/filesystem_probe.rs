@@ -16,7 +16,7 @@ use crate::{FilesystemProfile, NativeStorageError, NativeStorageErrorCode};
 /// writing open and checks that the recorded way still works.
 ///
 /// Every probe works on short-lived `.fylo-filesystem-probe-*.tmp` files in
-/// the folder it is given (the app folder's `.fylo/`), and removes them
+/// the folder it is given (the app folder's `.state/`), and removes them
 /// before it returns.
 pub struct FilesystemProbe;
 

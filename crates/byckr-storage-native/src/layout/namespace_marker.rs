@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::{MarkerFile, NamespaceName};
 use crate::{NativeStorageError, NativeStorageErrorCode};
 
-/// `<app>/<namespace>/.fylo/namespace.json`: marks a folder as a namespace
+/// `<app>/<namespace>/.state/namespace.json`: marks a folder as a namespace
 /// (ADR 0033 section 3, storage contract v2).
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -16,7 +16,7 @@ pub struct NamespaceMarker {
 
 impl NamespaceMarker {
     /// The format this marker names.
-    pub const FORMAT: &'static str = "fylo.namespace.v1";
+    pub const FORMAT: &'static str = "byckr.namespace.v1";
 
     /// A marker for namespace `name`.
     #[must_use]
@@ -79,21 +79,21 @@ mod tests {
         let marker = NamespaceMarker::new(NamespaceName::parse("slice-12").unwrap());
         assert_eq!(
             serde_json::to_string(&marker).unwrap(),
-            r#"{"format":"fylo.namespace.v1","name":"slice-12"}"#
+            r#"{"format":"byckr.namespace.v1","name":"slice-12"}"#
         );
         assert_eq!(marker.name().as_str(), "slice-12");
     }
 
     #[test]
     fn a_bad_name_in_the_file_is_refused() {
-        let text = r#"{"format":"fylo.namespace.v1","name":"../up"}"#;
+        let text = r#"{"format":"byckr.namespace.v1","name":"../up"}"#;
         assert!(serde_json::from_str::<NamespaceMarker>(text).is_err());
     }
 
     #[test]
     fn another_format_is_refused() {
         let marker: NamespaceMarker =
-            serde_json::from_str(r#"{"format":"fylo.namespace.v2","name":"public"}"#).unwrap();
+            serde_json::from_str(r#"{"format":"byckr.namespace.v2","name":"public"}"#).unwrap();
         assert_eq!(
             marker.validated().unwrap_err().code().as_str(),
             "ENATIVE_METADATA"

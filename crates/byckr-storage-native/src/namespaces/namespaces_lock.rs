@@ -5,7 +5,7 @@ use byckr_vfs::{File, OpenOptions};
 #[cfg(not(target_family = "wasm"))]
 use std::io::ErrorKind;
 
-/// The short app-wide lock `<app>/.fylo/namespaces.lock`, held only while a
+/// The short app-wide lock `<app>/.state/namespaces.lock`, held only while a
 /// namespace is created or dropped (ADR 0033 section 3), so two of those
 /// never run at the same time in one app folder. The kernel drops it when
 /// its process ends. A file system without advisory locks gives no lock to

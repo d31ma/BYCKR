@@ -7,7 +7,7 @@ pub enum MetadataStore {
     /// Extended attributes (Windows: NTFS alternate data streams).
     #[serde(rename = "xattr")]
     ExtendedAttributes,
-    /// A hidden `.<payload>.fylo-attrs` file beside each payload.
+    /// A hidden `.<payload>.attrs` file beside each payload.
     #[serde(rename = "sidecar")]
     SidecarFiles,
 }

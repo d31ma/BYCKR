@@ -4,10 +4,11 @@ use std::path::{Path, PathBuf};
 use crate::NativeStorageError;
 
 use super::{
-    AppFolder, FormatMarker, GuardFiles, MetadataStore, NamespaceMarker, NamespaceName,
-    ProbeRecord, RootLayout,
+    AppFolder, AppName, FormatMarker, GuardFiles, MetadataStore, NamespaceMarker, NamespaceName,
+    ProbeRecord, RootLayout, ToolFolder,
 };
 
+mod app_in_tool_folder;
 mod tool_folder;
 
 pub(super) struct TestDrive(pub(super) PathBuf);
@@ -20,7 +21,8 @@ impl TestDrive {
     }
 
     fn layout(&self, app: &str) -> RootLayout {
-        RootLayout::checked(self.0.join(app)).expect("a valid app name")
+        ToolFolder::make(&self.0, "26.50.02").expect("make the tool folder");
+        RootLayout::on_volume(&self.0, AppName::parse(app).expect("a valid app name"))
     }
 }
 
@@ -65,7 +67,7 @@ fn a_new_app_folder_gets_its_marker_guards_and_trash() {
     assert_eq!(recorded, marker("26.50.02"));
     assert_eq!(
         names_in(layout.app_folder()),
-        [".buckets", ".collections", ".fylo", ".fylo-catalog"]
+        [".buckets", ".collections", ".fylo-catalog", ".state"]
     );
     assert_eq!(
         names_in(&layout.app_state_folder()),
@@ -173,9 +175,10 @@ fn a_guard_name_that_is_a_folder_is_refused() {
 }
 
 #[test]
-fn a_missing_drive_is_not_made() {
+fn a_missing_volume_root_is_not_made() {
     let drive = TestDrive::new();
-    let layout = RootLayout::checked(drive.0.join("missing").join("chat")).unwrap();
+    let app_name = AppName::parse("chat").unwrap();
+    let layout = RootLayout::on_volume(&drive.0.join("missing"), app_name);
     let error = prepare(&layout, "26.50.02").unwrap_err();
     assert_eq!(error.code().as_str(), "ENATIVE_IO");
     assert!(!drive.0.join("missing").exists());

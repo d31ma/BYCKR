@@ -10,13 +10,13 @@ use std::path::{Path, PathBuf};
 
 /// Create, list and drop the namespaces of one app folder (ADR 0033
 /// section 3). A namespace is a folder `<app>/<namespace>` with its own
-/// `.fylo` folder, the guard files for old binaries, and the marker
-/// `.fylo/namespace.json`, written last: a folder without its marker is a
+/// `.state` folder, the guard files for old binaries, and the marker
+/// `.state/namespace.json`, written last: a folder without its marker is a
 /// create that a crash stopped, which the next create finishes.
 ///
 /// A drop takes the namespace's lease, so it fails with `EROOTLOCKED` while
 /// another process uses the namespace. It moves the folder into
-/// `<app>/.fylo/trash`, gives the lease back, then deletes it; a crash
+/// `<app>/.state/trash`, gives the lease back, then deletes it; a crash
 /// leaves at most a folder in the trash, which the next create, drop, list
 /// or open removes.
 pub struct NamespaceAdmin;
@@ -99,7 +99,7 @@ impl NamespaceAdmin {
         Ok(())
     }
 
-    /// Delete every folder a drop left in `<app>/.fylo/trash`. Returns how
+    /// Delete every folder a drop left in `<app>/.state/trash`. Returns how
     /// many were removed; one that cannot be removed now stays for the next
     /// sweep.
     pub fn sweep_trash(layout: &RootLayout) -> usize {
@@ -188,7 +188,7 @@ impl NamespaceAdmin {
         ))
     }
 
-    /// Entries of the namespace folder other than its `.fylo` folder and
+    /// Entries of the namespace folder other than its `.state` folder and
     /// the guard files.
     fn collection_count(folder: &Path) -> Result<usize, NativeStorageError> {
         let entries = byckr_vfs::read_dir(folder).map_err(NativeStorageError::io)?;

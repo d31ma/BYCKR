@@ -129,5 +129,5 @@ fn the_namespace_operations_are_refused() {
     for frame in &frames {
         assert_eq!(frame["error"]["code"], json!(Root::UNSUPPORTED), "{frame}");
     }
-    assert!(!root.root().join(".fylo").exists());
+    assert!(!root.root().join(".state").exists());
 }

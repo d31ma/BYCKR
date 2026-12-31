@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://b.yckr.dev/api/storage/v2/format.schema.json",
-    "title": "FYLO app folder format marker (DRAFT, ADR 0033, not yet built)",
-    "description": "Describes <drive>/<app>/.fylo/format.json. Written once when BYCKR creates the app folder. A folder without it is not a BYCKR app folder (ENOTBYCKRROOT).",
+    "title": "BYCKR app folder format marker (DRAFT, ADR 0033 and ADR 0036, not yet built)",
+    "description": "Describes <volume root>/.byckr/<app>/.state/format.json. Written once when BYCKR creates the app folder. A folder without it is not a BYCKR app folder (ENOTBYCKRROOT).",
     "type": "object",
     "additionalProperties": false,
     "required": [
@@ -12,10 +12,10 @@
     ],
     "properties": {
         "format": {
-            "const": "fylo.layout.v2"
+            "const": "byckr.layout.v2"
         },
         "createdBy": {
-            "description": "The FYLO version that created the app folder, for example 26.50.02.",
+            "description": "The BYCKR version that created the app folder, for example 26.50.02.",
             "type": "string",
             "minLength": 1,
             "maxLength": 64
@@ -30,7 +30,7 @@
             ],
             "properties": {
                 "metadata": {
-                    "description": "xattr: extended attributes (Windows: NTFS alternate data streams). sidecar: hidden .<payload>.fylo-attrs files beside each payload.",
+                    "description": "xattr: extended attributes (Windows: NTFS alternate data streams). sidecar: hidden .<payload>.attrs files beside each payload.",
                     "enum": [
                         "xattr",
                         "sidecar"
@@ -41,7 +41,7 @@
                     "type": "boolean"
                 },
                 "maxAttributeBytes": {
-                    "description": "The largest single extended attribute value the probe could store on an empty file, measured up to 65536 bytes (65536 means at least that). The probe chooses \"xattr\" only when this holds FYLO's largest metadata value (MAX_META_VALUE_BYTES, 61440) plus 4096 bytes for names and the record's other attributes; otherwise the whole app folder uses \"sidecar\" (plain ext4 holds only about 4 KiB). Absent when extended attributes did not work at all, and for app folders made before FYLO-L1-4b.",
+                    "description": "The largest single extended attribute value the probe could store on an empty file, measured up to 65536 bytes (65536 means at least that). The probe chooses \"xattr\" only when this holds BYCKR's largest metadata value (MAX_META_VALUE_BYTES, 61440) plus 4096 bytes for names and the record's other attributes; otherwise the whole app folder uses \"sidecar\" (plain ext4 holds only about 4 KiB). Absent when extended attributes did not work at all, and for app folders made before slice L1-4b.",
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 65536

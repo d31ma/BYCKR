@@ -1,9 +1,11 @@
 # BYCKR Storage Contract v2 (DRAFT)
 
 **Draft. Not built, not released.** This contract describes the on-disk layout
-of [ADR 0033](../../../docs/adr/0033-primary-layout-on-a-data-drive.md) and the
+of [ADR 0033](../../../docs/adr/0033-primary-layout-on-a-data-drive.md), its place
+in the hidden folder of
+[ADR 0036](../../../docs/adr/0036-one-hidden-folder-per-volume.md), and the
 `.vdbx` large objects of
-[ADR 0034](../../../docs/adr/0034-large-objects-in-vdbx.md). Both ADRs are
+[ADR 0034](../../../docs/adr/0034-large-objects-in-vdbx.md). These ADRs are
 "Accepted, not yet built". The current release writes
 [v1](../v1/README.md). Slices L1-2 to L1-10 may still change details here; a
 change after the layout release needs a new ADR.
@@ -13,10 +15,10 @@ change after the layout release needs a new ADR.
 | Boundary                 | Identifier                       | Schema                                                                  |
 | ------------------------ | -------------------------------- | ----------------------------------------------------------------------- |
 | Tool folder marker       | `byckr.tool-folder.v1`           | [tool-folder.schema.json](tool-folder.schema.json), ADR 0036            |
-| App folder marker        | `fylo.layout.v2`                 | [format.schema.json](format.schema.json)                                |
+| App folder marker        | `byckr.layout.v2`                | [format.schema.json](format.schema.json)                                |
 | Namespace lease record   | `fylo.namespace-lease.v1`        | [namespace-lease.schema.json](namespace-lease.schema.json)              |
-| Namespace marker         | `fylo.namespace.v1`              | [namespace.schema.json](namespace.schema.json)                          |
-| Collection descriptor    | `fylo.collection-descriptor.v2`  | [collection-descriptor.schema.json](collection-descriptor.schema.json)  |
+| Namespace marker         | `byckr.namespace.v1`             | [namespace.schema.json](namespace.schema.json)                          |
+| Collection descriptor    | `byckr.collection-descriptor.v2` | [collection-descriptor.schema.json](collection-descriptor.schema.json)  |
 | Document body            | `fylo.document.json.v1`          | unchanged from v1                                                       |
 | Prefix index             | `fylo.local-fs.index.v1`         | unchanged from v1, new place                                            |
 | Transaction journal      | `fylo.collection-transaction.v1` | unchanged from v1, new place                                            |
@@ -25,36 +27,45 @@ change after the layout release needs a new ADR.
 Document bodies do not change. What changes is where every file lives, who
 owns a namespace, and how metadata is stored.
 
+The lease record keeps its old format text, because BYCKR already writes it
+beside every folder root of the older layout. Another text would make an older
+program treat the record of a live owner as damaged.
+
 ## Layout
 
 ```text
-<drive>/                                   mount point; not the boot disk
+<volume root>/.byckr/                      the tool folder; the volume root is a mount point
+  format.json                              byckr.tool-folder.v1
+  settings.json                            settings of this volume, only when there are any
   <app>/                                   the root; its folder name is the app name
-    .fylo/format.json                      fylo.layout.v2
-    .fylo/namespaces.lock                  held only while a namespace is created or dropped
-    .fylo/trash/                           dropped namespaces, deleted after the drop
+    .state/format.json                     byckr.layout.v2
+    .state/namespaces.lock                 held only while a namespace is created or dropped
+    .state/trash/                          dropped namespaces, deleted after the drop
     .collections .buckets .fylo-catalog    empty plain files (guards against old binaries)
-    .<ns>.fylo-root-owner.lock             kernel lock file of namespace <ns>
-    .<ns>.fylo-root-owner.lock.json        lease record of namespace <ns>
-    .<ns>.fylo-root-owner.claim.<g>        short-lived claim of generation <g> (exclusive create)
-    .<ns>.fylo-root-turn.lock              fair-wait turn lock of namespace <ns>
+    .<ns>.root-owner.lock                  kernel lock file of namespace <ns>
+    .<ns>.root-owner.lock.json             lease record of namespace <ns>
+    .<ns>.root-owner.claim.<g>             short-lived claim of generation <g> (exclusive create)
+    .<ns>.root-turn.lock                   fair-wait turn lock of namespace <ns>
     <ns>/
-      .fylo/namespace.json                 fylo.namespace.v1
-      .fylo/catalog/<collection>.json      fylo.collection-descriptor.v2
-      .fylo/transactions/                  structural journal
-      .fylo/schemas/ .fylo/queue/ .fylo/vcs/
+      .state/namespace.json                byckr.namespace.v1
+      .state/catalog/<collection>.json     byckr.collection-descriptor.v2
+      .state/transactions/                 structural journal
+      .state/schemas/ .state/queue/ .state/vcs/
       .collections .buckets .fylo-catalog  the same guard files
       <collection>/
         <TTID>.json                        document
         <TTID>.<ext>                       file; <TTID>.bin for json, no or unsafe extension
-        .<TTID>.<ext>.fylo-attrs           metadata, only when format.json says "sidecar"
-        .fylo/index/ .fylo/wal/ .fylo/deleted/ .fylo/locks/
-        .fylo/segments/ .fylo/state.json .fylo/events/
+        .<TTID>.<ext>.attrs                metadata, only when format.json says "sidecar"
+        .state/index/ .state/wal/ .state/deleted/ .state/locks/
+        .state/segments/ .state/state.json .state/events/
         <S>/<TTID>.json, <S>/<TTID>.<ext>  when shardWidth > 0
     <ns>.vdbx                              a namespace kept as one file (never with a folder <ns>/)
 ```
 
-The exact names inside `<collection>/.fylo/` and `<ns>/.fylo/` are fixed by
+The three guard files keep their old names, because old programs look for these
+names (ADR 0036 section 2).
+
+The exact names inside `<collection>/.state/` and `<ns>/.state/` are fixed by
 slices L1-5 and L1-8. The rules that do not change: nothing derived lives in
 the visible tree, and no name of an app, namespace or collection starts with
 `.`.
@@ -71,7 +82,7 @@ the device names and reserved words are checked by the engine.
 
 `format.json` records the probe result. With `"xattr"`, metadata is in
 extended attributes (Windows: NTFS alternate data streams), as in v1. With
-`"sidecar"`, every payload has a hidden `.<payload>.fylo-attrs` file in the
+`"sidecar"`, every payload has a hidden `.<payload>.attrs` file in the
 same folder, in v1's sidecar map format (ADR 0010). The `user.fylo.record-identity`
 binding replaces v1's `.collections`/`.buckets` field with the namespace name
 and drops the kind. Whether the sidecar format keeps ADR 0010's root
@@ -80,7 +91,7 @@ and drops the kind. Whether the sidecar format keeps ADR 0010's root
 ## Ownership
 
 See ADR 0033 section 4. A process owns namespace `<ns>` only while it holds
-the kernel lock on `.<ns>.fylo-root-owner.lock` and the lease record names its
+the kernel lock on `.<ns>.root-owner.lock` and the lease record names its
 `ownerId` and `generation`. It checks this before every commit
 (`EROOTLEASELOST` otherwise). Heartbeat every 5 s, takeover after 20 s of no
 change, measured on the taker's own clock.
