@@ -230,7 +230,7 @@ mod tests {
         let long_version = "9".repeat(65);
         let upper_case_id = VOLUME_ID.to_uppercase();
         for bad in [
-            text("fylo.layout.v2", VOLUME_ID, "x"),
+            text("byckr.tool-folder.v2", VOLUME_ID, "x"),
             text(ToolMarker::FORMAT, "0011", "x"),
             text(ToolMarker::FORMAT, &upper_case_id, "x"),
             text(ToolMarker::FORMAT, VOLUME_ID, ""),
