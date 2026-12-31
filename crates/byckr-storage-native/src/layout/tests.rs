@@ -8,10 +8,12 @@ use super::{
     ProbeRecord, RootLayout,
 };
 
-struct TestDrive(PathBuf);
+mod tool_folder;
+
+pub(super) struct TestDrive(pub(super) PathBuf);
 
 impl TestDrive {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let folder = std::env::temp_dir().join(crate::write::unique_name("byckr-layout-test"));
         fs::create_dir_all(&folder).expect("create the test drive folder");
         Self(folder)

@@ -12,6 +12,7 @@ change after the layout release needs a new ADR.
 
 | Boundary                 | Identifier                       | Schema                                                                  |
 | ------------------------ | -------------------------------- | ----------------------------------------------------------------------- |
+| Tool folder marker       | `byckr.tool-folder.v1`           | [tool-folder.schema.json](tool-folder.schema.json), ADR 0036            |
 | App folder marker        | `fylo.layout.v2`                 | [format.schema.json](format.schema.json)                                |
 | Namespace lease record   | `fylo.namespace-lease.v1`        | [namespace-lease.schema.json](namespace-lease.schema.json)              |
 | Namespace marker         | `fylo.namespace.v1`              | [namespace.schema.json](namespace.schema.json)                          |

@@ -5072,7 +5072,7 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
     file.write_all(bytes).map_err(NativeStorageError::io)
 }
 
-fn write_new_synced(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
+pub(crate) fn write_new_synced(path: &Path, bytes: &[u8]) -> Result<(), NativeStorageError> {
     let mut file = OpenOptions::new()
         .create_new(true)
         .write(true)

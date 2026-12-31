@@ -1,0 +1,29 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://b.yckr.dev/api/storage/v2/tool-folder.schema.json",
+    "title": "BYCKR tool folder marker (DRAFT, ADR 0036 section 4, not yet used)",
+    "description": "Describes <volume root>/.byckr/format.json. Written once when BYCKR makes the tool folder, and never replaced. A .byckr folder that is not empty and has no marker is refused (ENOTBYCKRROOT).",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "format",
+        "volumeId",
+        "createdBy"
+    ],
+    "properties": {
+        "format": {
+            "const": "byckr.tool-folder.v1"
+        },
+        "volumeId": {
+            "description": "128 random bits, made once with the folder, as 32 lowercase hex characters. A copy of a volume has the same id. It is information only: not a lock, and it gives no right to write.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+        },
+        "createdBy": {
+            "description": "The BYCKR version that made the folder. 1 to 64 bytes.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+        }
+    }
+}
