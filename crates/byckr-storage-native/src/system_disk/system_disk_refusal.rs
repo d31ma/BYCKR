@@ -3,12 +3,17 @@ use std::path::{Path, PathBuf};
 use crate::{NativeStorageError, NativeStorageErrorCode};
 
 /// Why a root is refused with `ESYSTEMDISK` (ADR 0032 section 4), or with
-/// `ENOTVOLUMEROOT` when it is not directly below a mount point (ADR 0033
-/// section 5.2).
+/// `ENOTVOLUMEROOT` when it is not in the tool folder of a volume root (ADR
+/// 0036 section 5).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum SystemDiskRefusal {
-    /// The root's parent folder is not a mount point.
-    NotVolumeRoot { parent: PathBuf, mount: PathBuf },
+    /// The root's parent is not the tool folder of a volume root.
+    /// `right_path` is empty when BYCKR cannot use the volume at `mount`.
+    NotVolumeRoot {
+        parent: PathBuf,
+        mount: PathBuf,
+        right_path: Option<PathBuf>,
+    },
     /// The root is on the system disk.
     SystemDisk { disk: String },
     /// The root is on a memory filesystem (Linux `tmpfs`, `ramfs`).
@@ -35,6 +40,7 @@ impl SystemDiskRefusal {
          --allow-system-disk or set byckr.allowSystemDisk to true. \
          An app that keeps its data in its own data folder passes --app-id <id> or sets \
          byckr.appId.";
+    const OTHER_VOLUME: &'static str = "BYCKR cannot use this volume. Choose another volume.";
 
     /// The `ESYSTEMDISK` or `ENOTVOLUMEROOT` error for the root at `path`.
     pub(crate) fn error(&self, path: &Path) -> NativeStorageError {
@@ -70,12 +76,16 @@ impl SystemDiskRefusal {
 
     fn reason(&self) -> String {
         match self {
-            Self::NotVolumeRoot { parent, mount } => format!(
-                "is not directly below a mount point: its parent {} is not a mount point, and \
-                 the nearest mount point above it is {}. Put the root folder directly in the \
-                 top folder of a drive that is not the boot disk.",
+            Self::NotVolumeRoot {
+                parent,
+                mount,
+                right_path,
+            } => format!(
+                "is not in the right place on its volume: its parent folder is {}, and the \
+                 volume root is {}. {}",
                 parent.display(),
-                mount.display()
+                mount.display(),
+                Self::right_place(right_path.as_deref())
             ),
             Self::SystemDisk { disk } => format!("is on the system disk ({disk})."),
             Self::Memory { disk } => format!("is on a memory file system ({disk})."),
@@ -96,6 +106,13 @@ impl SystemDiskRefusal {
             ),
             Self::Setting { reason } => format!("cannot be checked: {reason}."),
         }
+    }
+
+    fn right_place(right_path: Option<&Path>) -> String {
+        right_path.map_or_else(
+            || Self::OTHER_VOLUME.to_owned(),
+            |path| format!("The right path is {}.", path.display()),
+        )
     }
 }
 
@@ -152,22 +169,31 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_root_below_a_deeper_folder_is_refused_with_its_own_code() {
-        let refusal = SystemDiskRefusal::NotVolumeRoot {
-            parent: PathBuf::from("/Volumes/TestDisk/roots"),
+    fn misplaced(right_path: Option<&str>) -> SystemDiskRefusal {
+        SystemDiskRefusal::NotVolumeRoot {
+            parent: PathBuf::from("/Volumes/TestDisk/.byckr/team"),
             mount: PathBuf::from("/Volumes/TestDisk"),
-        };
-        let error = refusal.error(Path::new("/Volumes/TestDisk/roots/app"));
+            right_path: right_path.map(PathBuf::from),
+        }
+    }
+
+    #[test]
+    fn a_misplaced_root_is_refused_with_its_own_code_and_the_right_path() {
+        let refusal = misplaced(Some("/Volumes/TestDisk/.byckr/app"));
+        let error = refusal.error(Path::new("/Volumes/TestDisk/.byckr/team/app"));
         assert_eq!(error.code(), NativeStorageErrorCode::NotVolumeRoot);
         assert_eq!(error.code().as_str(), "ENOTVOLUMEROOT");
         let text = error.to_string();
         assert!(
-            text.contains("its parent /Volumes/TestDisk/roots is not a mount point"),
+            text.contains("its parent folder is /Volumes/TestDisk/.byckr/team"),
             "{text}"
         );
         assert!(
-            text.contains("the nearest mount point above it is /Volumes/TestDisk."),
+            text.contains("the volume root is /Volumes/TestDisk."),
+            "{text}"
+        );
+        assert!(
+            text.contains("The right path is /Volumes/TestDisk/.byckr/app."),
             "{text}"
         );
         names_the_opt_out(&text);
@@ -175,21 +201,28 @@ mod tests {
     }
 
     #[test]
+    fn a_misplaced_root_on_a_volume_byckr_cannot_use_gets_no_path() {
+        let text = misplaced(None)
+            .error(Path::new("/Volumes/TestDisk/.byckr/team/app"))
+            .to_string();
+        assert!(!text.contains("The right path is"), "{text}");
+        assert!(text.contains("Choose another volume."), "{text}");
+        names_the_opt_out(&text);
+    }
+
+    #[test]
     fn app_mode_keeps_the_code_of_the_inner_refusal() {
         let refusal = SystemDiskRefusal::OutsideApp {
             app: "com.example.app".to_owned(),
             folders: "/x/com.example.app".to_owned(),
-            inner: Box::new(SystemDiskRefusal::NotVolumeRoot {
-                parent: PathBuf::from("/Volumes/TestDisk/roots"),
-                mount: PathBuf::from("/Volumes/TestDisk"),
-            }),
+            inner: Box::new(misplaced(Some("/Volumes/TestDisk/.byckr/app"))),
         };
-        let error = refusal.error(Path::new("/Volumes/TestDisk/roots/app"));
+        let error = refusal.error(Path::new("/Volumes/TestDisk/.byckr/team/app"));
         assert_eq!(error.code(), NativeStorageErrorCode::NotVolumeRoot);
+        let text = error.to_string();
         assert!(
-            error
-                .to_string()
-                .contains("and not directly below a mount point")
+            text.contains("and not in the right place on its volume"),
+            "{text}"
         );
     }
 
