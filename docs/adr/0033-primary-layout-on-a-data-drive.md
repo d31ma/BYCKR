@@ -6,6 +6,11 @@
   release, after the next BYCKR release** (the S5 release of ADR 0030). Until
   that release, ADRs 0010, 0029 and 0032 stay in force as written.
 - Release changed (2026-11-21): the user decided "there should be no later BYCKR release"; this ADR now ships in **the next BYCKR release**, together with ADR 0034 and [ADR 0035](0035-fylos-own-sdk-in-the-store-shape.md). Where this ADR says "its own release, after the next BYCKR release", read "the next BYCKR release".
+- Amended by: [ADR 0036](0036-one-hidden-folder-per-volume.md) (2026-12-30): the app folder is
+  in the hidden folder `<volume root>/.byckr`. This changes sections 1, 2, 4, 5
+  and 11, and the release order: the next BYCKR release ships with this layout
+  switched off, and slice L1-5 comes after it. Where this ADR and ADR 0036
+  differ, ADR 0036 wins.
 - Date: **2026-11-21**
 - Owners: **BYCKR maintainers**
 - Replaces: **ADR 0029** (no root on a network filesystem), when this ADR
@@ -95,6 +100,10 @@ Facts that decide the design:
 ## Decision
 
 ### 1. The layout
+
+> **Changed by [ADR 0036](0036-one-hidden-folder-per-volume.md) section 2 (2026-12-30).** The app folder is
+> `<volume root>/.byckr/<app>/`, not `<volume root>/<app>/`. BYCKR's own files
+> get names without the old tool name. The guard files keep their old names.
 
 ```text
 <mount point of a data drive>/                 not the boot disk (section 5)
@@ -218,6 +227,11 @@ Q1: "its basically the equivalent of a `schema` in Postgres".
   (section 7).
 
 ### 4. One lease per namespace, safe on any file system
+
+> **Changed by [ADR 0036](0036-one-hidden-folder-per-volume.md) sections 1 and 2 (2026-12-30).** BYCKR writes
+> only the folder `.byckr` in the volume root, and no app folders there. The
+> lease files stay beside the namespace folder, inside the app folder, with new
+> names.
 
 N9: "One lock per namespace (Rec.)". N5 needs it to be safe where the kernel
 lock may bind only one machine.
@@ -359,6 +373,11 @@ files, the lease files, `namespaces.lock` and the trash.
 documented, not checked.
 
 ### 5. The drive rule
+
+> **Changed by [ADR 0036](0036-one-hidden-folder-per-volume.md) sections 5 and 6 (2026-12-30).** The root's
+> parent is the folder `.byckr`, and the parent of `.byckr` is the mount point.
+> `--folder` is an exception to the mount point test. The tests for the start
+> disk and memory file systems stay.
 
 #### 5.1 The rule
 
@@ -575,6 +594,9 @@ Q8: "<drive>/<app>/<namespace>.vdbx (Rec.)".
   own path; there is no drive there.
 
 ### 11. Migration: `byckr upgrade-root`
+
+> **Changed by [ADR 0036](0036-one-hidden-folder-per-volume.md) section 8 (2026-12-30).** The target of the copy
+> is `<volume root>/.byckr/<app>`. Old data still never moves by itself.
 
 Q9: "Offline copy command (Rec.)".
 

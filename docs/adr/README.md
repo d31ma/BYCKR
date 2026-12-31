@@ -54,9 +54,10 @@ ADR.
 | [0030](0030-tiered-read-cache.md)                          | Proposed | Tiered read cache (temp-disk documents, in-memory query results); slice R cuts file calls per read |
 | [0031](0031-windows-acl-for-the-temp-cache-folder.md)          | Accepted | Windows ACL for the temp cache folder (one Windows-only unsafe boundary) |
 | [0032](0032-primary-root-on-a-data-disk.md)                    | Accepted | A server root lives on a data disk, not the system disk (`ESYSTEMDISK`, opt-out, app mode) |
-| [0033](0033-primary-layout-on-a-data-drive.md)                 | Accepted (not yet built; ships in the next release) | Primary layout `<drive>/<app>/<namespace>/<collection>/<TTID>.json`: namespaces, one lease per namespace, any file system |
+| [0033](0033-primary-layout-on-a-data-drive.md)                 | Accepted (not yet built; amended by ADR 0036; switched off in the next release) | Primary layout `<drive>/<app>/<namespace>/<collection>/<TTID>.json`: namespaces, one lease per namespace, any file system |
 | [0034](0034-large-objects-in-vdbx.md)                          | Accepted (not yet built; ships with ADR 0033) | Large objects (images, videos, files) in `.vdbx`: extent runs, ~1 MiB chunks, range reads |
 | [0035](0035-fylos-own-sdk-in-the-store-shape.md)              | Accepted (not yet built; ships in the next release) | BYCKR's own SDK in TACHYON's `Store` shape: machine protocol v2, `api/store/v1`, `api/sql/v1`, one-collection transactions, no Turso |
+| [0036](0036-one-hidden-folder-per-volume.md)                  | Accepted (not yet built) | One hidden folder per volume, `<volume root>/.byckr`: it holds every app folder, the locks and the settings |
 
 ## When another ADR is required
 
