@@ -29,7 +29,7 @@ class FfiSmoke {
                 '-p',
                 'byckr-storage-native',
                 '--features',
-                'byckr-storage-native/test-support'
+                'test-support'
             ])
             const program = join(scratch, 'smoke')
             await FfiSmoke.step('link', '/usr/bin/cc', FfiSmoke.linkArguments(program))
