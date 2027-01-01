@@ -701,3 +701,18 @@ decides, `RootFilesystem::admit_placed`.
   `ESYSTEMDISK`.
 - The `byckr` program does not change: it installs `--app-id` or
   `byckr.appId` for its process.
+
+## Amendment: BYCKR-31 (2027-01-01)
+
+The app id option of the C ABI (section 5) is the optional text field `appId`
+in the JSON options of `byckr_open`.
+
+- It is the same id as `--app-id`, with the rule of section 3.2. It is not the
+  app name of `--app` (ADR 0036): app mode has no `.byckr` folder.
+- It is `OpenOptions::with_app_id`. It counts for one open, and for the database
+  that `create` makes in the same call.
+- The id is checked before anything is written. A wrong id is refused with
+  `EBADREQUEST` and the status `BYCKR_INVALID_ARGUMENT`.
+- Without the field nothing changes. No C function changes, so
+  `BYCKR_ABI_VERSION` stays 1. An older library refuses the field as an unknown
+  option.

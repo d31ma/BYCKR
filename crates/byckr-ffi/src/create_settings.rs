@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use byckr::{DatabaseCreation, DatabaseKey, Identity};
+use byckr::{DatabaseCreation, DatabaseKey, Identity, OpenOptions};
 use serde::Deserialize;
 
 use crate::call_failure::CallFailure;
@@ -16,15 +16,17 @@ pub(crate) struct CreateSettings {
 }
 
 impl CreateSettings {
-    /// Make the database at `path` unless something is already there.
+    /// Make the database at `path`, where an open with `options` may keep
+    /// one, unless something is already there.
     /// Returns the admin of a database it made protected.
     pub(crate) fn create_missing(
         &self,
         path: &Path,
         key: Option<&DatabaseKey>,
+        options: &OpenOptions,
     ) -> Result<Option<Identity>, CallFailure> {
         let creation = self.creation(key)?;
-        Self::create_when_absent(path, &creation)?;
+        Self::create_when_absent(path, &creation, options)?;
         Ok(Self::admin_of(creation))
     }
 
@@ -66,11 +68,15 @@ impl CreateSettings {
         Ok(Identity::from_reference(reference)?)
     }
 
-    fn create_when_absent(path: &Path, creation: &DatabaseCreation) -> Result<(), CallFailure> {
+    fn create_when_absent(
+        path: &Path,
+        creation: &DatabaseCreation,
+        options: &OpenOptions,
+    ) -> Result<(), CallFailure> {
         if path.exists() {
             return Ok(());
         }
-        Ok(creation.create(path)?)
+        Ok(creation.create_with_options(path, options)?)
     }
 
     fn admin_of(creation: DatabaseCreation) -> Option<Identity> {

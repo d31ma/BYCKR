@@ -68,6 +68,8 @@ operating system protects.
 - A missing database is created only when the open options name
   `create.mode` (`protected` with an `admin`, `encrypted` with a key, or
   `plain`); otherwise the open fails.
+- A desktop host may name its app with the optional `appId` in the open options
+  (ADR 0032, "Amendment: BYCKR-31"). iOS and Android apps leave it out.
 - The header `include/byckr.h` is committed, and a check fails when it and the
   code differ.
 

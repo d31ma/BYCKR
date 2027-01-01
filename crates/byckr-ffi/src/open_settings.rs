@@ -12,6 +12,10 @@ use crate::identity_settings::IdentitySettings;
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct OpenSettings {
+    /// The bundle id or package name of a desktop host that keeps the root in
+    /// its own app's data folder (ADR 0032 section 5).
+    #[serde(rename = "appId")]
+    app_id: Option<String>,
     config: Option<EngineSettings>,
     identity: Option<IdentitySettings>,
     create: Option<CreateSettings>,
@@ -34,11 +38,20 @@ impl OpenSettings {
         key: Option<DatabaseKey>,
     ) -> Result<OpenOptions, CallFailure> {
         self.refuse_key_with_identity(key.as_ref())?;
-        let admin = self.create_missing(path, key.as_ref())?;
-        let options = OpenOptions::default().with_config(self.config()?);
+        let options = self.placed()?;
+        let admin = self.create_missing(path, key.as_ref(), &options)?;
+        let options = options.with_config(self.config()?);
         let identity = self.identity(admin)?;
         let options = Self::with_identity(options, identity);
         Ok(Self::with_key(options, key))
+    }
+
+    /// Options that say where this call may keep its root.
+    fn placed(&self) -> Result<OpenOptions, CallFailure> {
+        match &self.app_id {
+            Some(app_id) => Ok(OpenOptions::default().with_app_id(app_id)?),
+            None => Ok(OpenOptions::default()),
+        }
     }
 
     /// A protected database has its own keys (ADR 0025): a key given beside
@@ -64,9 +77,10 @@ impl OpenSettings {
         &self,
         path: &Path,
         key: Option<&DatabaseKey>,
+        options: &OpenOptions,
     ) -> Result<Option<Identity>, CallFailure> {
         match &self.create {
-            Some(create) => create.create_missing(path, key),
+            Some(create) => create.create_missing(path, key, options),
             None => Ok(None),
         }
     }

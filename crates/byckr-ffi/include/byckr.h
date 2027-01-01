@@ -46,8 +46,12 @@ uint32_t byckr_abi_version(void);
 
 /*
  * Open the root or .vdbx database at path. options is JSON:
- * {"config": {...}, "identity": {...}, "create": {"mode": ...}}, or empty;
+ * {"config": {...}, "identity": {...}, "create": {"mode": ...},
+ *  "appId": "..."}, or empty;
  * create.mode is "plain", "protected" (with "admin") or "encrypted".
+ * appId is for a desktop app only: its bundle id or package name, such as
+ * "com.example.app". The database may then be in that app's own data folder
+ * on the system disk. It counts for this open only.
  * key is an encrypted database's secret as bytes, at least 32 of them, or
  * empty; it is never part of the JSON. A wrong or short key answers EKEY; a
  * key beside an identity is refused. BYCKR copies the key and wipes its copy;

@@ -114,6 +114,16 @@ follow the placement their root was opened with
 (`RootOpenOptions::with_placement`). The app id of the call counts first. Only
 without one does the setting of the whole program count.
 
+In C, name the app in the options of `byckr_open`:
+
+```json
+{ "appId": "com.example.app", "create": { "mode": "plain" } }
+```
+
+The app id counts for that open only. A wrong id is refused with `EBADREQUEST`
+before anything is written. Without `appId`, `byckr_open` works as before. A
+library older than this field refuses it as an unknown option.
+
 ## Encrypted databases
 
 A `.vdbx` database is plain unless you ask for encryption: it is opt-in per

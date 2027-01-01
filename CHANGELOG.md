@@ -26,6 +26,12 @@
   until the layout release, so nothing changes for a root you name with
   `--root` or `byckr.root`.
 
+- **A desktop host of the C ABI opens or makes a database in its own app's data
+  folder with `"appId": "<id>"` in the options of `byckr_open`.** The app id
+  counts for that open only, and a wrong id is refused with `EBADREQUEST`. The
+  field is optional: no C function changes, `BYCKR_ABI_VERSION` stays 1, and a
+  host that does not send it sees no change (ADR 0032, "Amendment: BYCKR-31").
+
 ### Fixed
 
 - **The workflows install the launcher that builds the website.** The site build

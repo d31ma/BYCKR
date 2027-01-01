@@ -1846,7 +1846,8 @@ OS: `~/Library/Application Support/<id>` (or the sandbox container) on macOS,
 In Rust, an app names itself for each open with
 `byckr::OpenOptions::default().with_app_id("<id>")?`, and
 `DatabaseCreation::create_with_options` takes the same options to make a new
-`.vdbx` file there. `byckr create`, `pack`, `rekey` and `salvage` follow the
+`.vdbx` file there. In C, a desktop app sets `"appId": "<id>"` in the options of
+`byckr_open`. `byckr create`, `pack`, `rekey` and `salvage` follow the
 same rule: see
 [Where these commands write](docs/configuration.md#where-these-commands-write).
 The opt-out also waives the mount-point rule. Neither setting admits a
