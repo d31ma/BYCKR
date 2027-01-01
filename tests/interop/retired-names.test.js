@@ -35,12 +35,14 @@ class RetiredNames {
         }
     ]
 
+    static CLEAN_SUFFIXES = ['.c', '.h']
+
     static STILL_TO_REMOVE = [
         { prefix: '.github/', slice: 'N7', lines: 19 },
         { prefix: '.gitignore', slice: 'N4', lines: 1 },
         { prefix: 'CONTRIBUTING.md', slice: 'N2', lines: 13 },
         { prefix: 'api/', slice: 'N6', lines: 53 },
-        { prefix: 'crates/', slice: 'N10', lines: 144 },
+        { prefix: 'crates/', slice: 'N10', lines: 143 },
         { prefix: 'docs/', slice: 'N2', lines: 43 },
         { prefix: 'explorer/', slice: 'N7', lines: 89 },
         { prefix: 'fuzz/', slice: 'N10', lines: 11 },
@@ -97,11 +99,22 @@ class RetiredNames {
 
     static #owner(path) {
         const entry = RetiredNames.STILL_TO_REMOVE.find((item) => path.startsWith(item.prefix))
-        return entry?.prefix ?? `NEW: ${path}`
+        const limited = entry !== undefined && !RetiredNames.#mustBeClean(path)
+        return limited ? entry.prefix : `NEW: ${path}`
+    }
+
+    static #mustBeClean(path) {
+        return RetiredNames.CLEAN_SUFFIXES.some((suffix) => path.endsWith(suffix))
     }
 }
 
 describe('retired names', () => {
+    test('an old name in a C file is never inside the limit of its folder', () => {
+        const path = 'crates/example/tests/c/example.c'
+        const counts = RetiredNames.countsByPrefix([{ path, text: RetiredNames.OLD_STORAGE }])
+        expect(counts).toEqual({ [`NEW: ${path}`]: 1 })
+    })
+
     test(
         'old names appear only in history files, kept on-disk names and the shrinking list',
         () => {

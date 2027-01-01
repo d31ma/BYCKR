@@ -92,7 +92,7 @@ int main(int argc, char **argv) {
     expect(status == BYCKR_CLOSED, "a closed handle answers BYCKR_CLOSED");
 
     if (failures == 0) {
-        printf("fylo C smoke: all checks passed\n");
+        printf("byckr C smoke: all checks passed\n");
     }
     return failures == 0 ? 0 : 1;
 }

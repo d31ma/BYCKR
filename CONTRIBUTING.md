@@ -103,6 +103,11 @@ Run `cargo fmt --all --check` as before. Name the crate list in the merge
 report so anyone can rerun the same gates. The script's tests are
 `bun test tests/interop/affected-crates.test.js`.
 
+When the list names `byckr-ffi`, or the script prints `full`, also run
+`bun test tests/interop/ffi-smoke.test.js`. It runs `bun run test:ffi`, which
+links a C program with the C library. The cargo gates do not do that.
+`bun run test:interop` holds the same test.
+
 ### Development builds of `develop`
 
 This section is for maintainers. Products that use BYCKR test against
