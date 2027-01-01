@@ -10,11 +10,16 @@ use byckr_storage_native::{
 use crate::{RootConfig, StrictValue};
 
 use super::config_file::ConfigFile;
+use super::root_place_settings::RootPlaceSettings;
 use super::settings::Settings;
 
 #[derive(Clone, Default)]
 pub struct ApplicationConfig {
+    /// The path of the root, worked out from [`Self::root_place`].
     pub root: Option<PathBuf>,
+    /// `byckr.root`, `byckr.volume`, `byckr.folder` and `byckr.app`, or the
+    /// flags over them: how the root was named (ADR 0036 section 7).
+    pub root_place: RootPlaceSettings,
     pub storage: RootConfig,
     pub schema: Option<PathBuf>,
     pub credentials: Option<(String, String)>,
@@ -130,15 +135,50 @@ impl ApplicationConfig {
     /// # Errors
     /// Fails for unreadable files, invalid settings or secret references, and exceeded limits.
     pub fn load(path: Option<&Path>) -> Result<Self, String> {
+        Self::load_at(path, RootPlaceSettings::default())
+    }
+
+    /// [`Self::load`] with the place the command line names over the place
+    /// the file names.
+    ///
+    /// # Errors
+    /// Fails as [`Self::load`] does, and for a place that gives no root.
+    pub fn load_at(path: Option<&Path>, flags: RootPlaceSettings) -> Result<Self, String> {
+        let mut config = Self::read(path)?;
+        config.name_root(flags)?;
+        config.open_identity()?;
+        Ok(config)
+    }
+
+    /// The root that `flags` and the file name together. This opens no
+    /// identity.
+    ///
+    /// # Errors
+    /// Fails for an unreadable or invalid file, and for a place that gives no
+    /// root.
+    pub fn root_at(
+        path: Option<&Path>,
+        flags: RootPlaceSettings,
+    ) -> Result<Option<PathBuf>, String> {
+        let mut config = Self::read(path)?;
+        config.name_root(flags)?;
+        Ok(config.root)
+    }
+
+    fn name_root(&mut self, flags: RootPlaceSettings) -> Result<(), String> {
+        self.root_place = flags.over(std::mem::take(&mut self.root_place));
+        self.root = self.root_place.root()?;
+        Ok(())
+    }
+
+    fn read(path: Option<&Path>) -> Result<Self, String> {
         let file = Self::file(path)?;
         let source = ConfigFile::read(&file, path.is_none())?;
         let config = source
             .as_deref()
             .map(|source| Self::parse(source, &file))
             .transpose()?;
-        let mut config = config.unwrap_or_default();
-        config.open_identity()?;
-        Ok(config)
+        Ok(config.unwrap_or_default())
     }
 
     /// The database key the secret reference `reference` names, resolved

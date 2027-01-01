@@ -89,6 +89,18 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_name_tool_is_kept_free_for_the_program() {
+        let error = AppName::parse("tool").unwrap_err();
+        assert_eq!(error.code().as_str(), "EAPPNAME");
+        assert!(
+            error.message().contains("reserved name"),
+            "{}",
+            error.message()
+        );
+        assert!(AppName::parse("tools").is_ok());
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_folder_name_that_is_not_utf8_is_refused() {

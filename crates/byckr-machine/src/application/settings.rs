@@ -7,6 +7,7 @@ use byckr_storage_native::{CollectionLayout, DatabaseKey, Durability};
 
 use super::application_config::ApplicationConfig;
 use super::lease_section::LeaseSection;
+use super::root_place_settings::RootPlaceSettings;
 use super::secret_reference::SecretReference;
 use super::secrets::Secrets;
 use super::temp_cache_section::TempCacheSection;
@@ -16,6 +17,9 @@ pub(super) struct Settings;
 impl Settings {
     pub(super) const SECTION: &'static str = "byckr";
     const ROOT_KEY: &'static str = "root";
+    const VOLUME_KEY: &'static str = "volume";
+    const FOLDER_KEY: &'static str = "folder";
+    const APP_KEY: &'static str = "app";
     const STRICT_KEY: &'static str = "strict";
     const SCHEMA_KEY: &'static str = "schema";
     const SHARD_KEY: &'static str = "shard";
@@ -36,8 +40,11 @@ impl Settings {
     const MAXIMUM_SHARD_WIDTH: u64 = 4;
     const MINIMUM_KEY_BYTES: usize = 32;
     const PATH_ERROR: &'static str = "must be a nonempty path without NUL";
-    const KEYS: [&'static str; 15] = [
+    const KEYS: [&'static str; 18] = [
         Self::ROOT_KEY,
+        Self::VOLUME_KEY,
+        Self::FOLDER_KEY,
+        Self::APP_KEY,
         Self::STRICT_KEY,
         Self::SCHEMA_KEY,
         Self::SHARD_KEY,
@@ -62,12 +69,7 @@ impl Settings {
             .parent()
             .ok_or("configuration file has no parent directory")?;
         let mut secrets = Secrets::new(directory);
-        let root = Self::path_setting(
-            settings.get(Self::ROOT_KEY),
-            "byckr.root",
-            directory,
-            &mut secrets,
-        )?;
+        let root_place = Self::root_place(settings, directory, &mut secrets)?;
         let (schema, schema_auto_push) =
             Self::schema(settings.get(Self::SCHEMA_KEY), directory, &mut secrets)?;
         let strict_schema = Self::strict(settings.get(Self::STRICT_KEY))?;
@@ -104,7 +106,8 @@ impl Settings {
             TempCacheSection::load(settings.get(TempCacheSection::KEY), directory, &mut secrets)?;
         let lease_timing = LeaseSection::load(settings.get(LeaseSection::KEY))?;
         Ok(ApplicationConfig {
-            root,
+            root: None,
+            root_place,
             storage: RootConfig {
                 strict_schema,
                 shard_width,
@@ -127,6 +130,22 @@ impl Settings {
             namespace: None,
             lease_timing,
         })
+    }
+
+    /// `byckr.root`, `byckr.volume`, `byckr.folder` and `byckr.app`
+    /// (ADR 0036 section 7).
+    fn root_place(
+        settings: &Map<String, Value>,
+        directory: &Path,
+        secrets: &mut Secrets,
+    ) -> Result<RootPlaceSettings, String> {
+        let mut path =
+            |key: &str, name: &str| Self::path_setting(settings.get(key), name, directory, secrets);
+        let root = path(Self::ROOT_KEY, "byckr.root")?;
+        let volume = path(Self::VOLUME_KEY, "byckr.volume")?;
+        let folder = path(Self::FOLDER_KEY, "byckr.folder")?;
+        let app = Self::text(settings.get(Self::APP_KEY), "byckr.app")?;
+        RootPlaceSettings::new(root, volume, folder, app)
     }
 
     /// A nonempty string setting, such as `byckr.identity`; a key reference

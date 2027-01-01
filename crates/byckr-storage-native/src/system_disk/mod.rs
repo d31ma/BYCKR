@@ -39,6 +39,8 @@ mod test_profile_switch;
 #[cfg(any(target_os = "macos", all(test, unix)))]
 mod tool_runner;
 #[cfg(not(target_family = "wasm"))]
+mod volume_place;
+#[cfg(not(target_family = "wasm"))]
 mod volume_root;
 #[cfg(windows)]
 mod windows_disks;
@@ -52,5 +54,7 @@ pub use root_placement::RootPlacement;
 pub(crate) use root_role::RootRole;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) use system_disk_rule::SystemDiskRule;
+#[cfg(not(target_family = "wasm"))]
+pub use volume_place::VolumePlace;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) use volume_root::VolumeRoot;

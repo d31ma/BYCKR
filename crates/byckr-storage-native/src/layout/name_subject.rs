@@ -6,26 +6,32 @@ pub(crate) struct NameSubject {
     code: NativeStorageErrorCode,
     label: &'static str,
     noun: &'static str,
+    /// Names that only this subject refuses.
+    reserved: &'static [&'static str],
 }
 
 impl NameSubject {
-    /// An app name: the root's folder name, refused with `EAPPNAME`.
+    /// An app name: the root's folder name, refused with `EAPPNAME`. `tool`
+    /// stays free for a later copy of the program (ADR 0036 section 3).
     pub(crate) const APP: Self = Self {
         code: NativeStorageErrorCode::AppName,
         label: "root's folder name",
         noun: "app",
+        reserved: &["tool"],
     };
     /// A namespace name, refused with `ENAMESPACE`.
     pub(crate) const NAMESPACE: Self = Self {
         code: NativeStorageErrorCode::Namespace,
         label: "namespace name",
         noun: "namespace",
+        reserved: &[],
     };
     /// A collection name, refused with today's collection code.
     pub(crate) const COLLECTION: Self = Self {
         code: NativeStorageErrorCode::InvalidCollection,
         label: "collection name",
         noun: "collection",
+        reserved: &[],
     };
     const ELLIPSIS: &'static str = "...";
 
@@ -35,7 +41,16 @@ impl NameSubject {
     ///
     /// Returns this subject's error code when the name breaks the rule.
     pub(crate) fn check(&self, name: &str) -> Result<(), NativeStorageError> {
-        NameRule::check(name).map_err(|problem| self.error(name, problem))
+        NameRule::check(name)
+            .and_then(|()| self.check_not_reserved(name))
+            .map_err(|problem| self.error(name, problem))
+    }
+
+    fn check_not_reserved(&self, name: &str) -> Result<(), NameProblem> {
+        if self.reserved.contains(&name) {
+            return Err(NameProblem::ReservedName);
+        }
+        Ok(())
     }
 
     fn error(&self, name: &str, problem: NameProblem) -> NativeStorageError {

@@ -11,7 +11,8 @@ use crate::MachineError;
 /// off, any namespace other than `public` (in a request, as the session's
 /// `--namespace`, or in `createNamespace`, `listNamespaces` and
 /// `dropNamespace`) is refused with `ENAMESPACEUNSUPPORTED` before anything
-/// is written. L1-5 turns it on together with the layout.
+/// is written. `byckr.volume`, `byckr.folder` and `byckr.app` (ADR 0036) are
+/// refused too. L1-5 turns it on together with the layout.
 pub struct NamespaceSeparation;
 
 impl NamespaceSeparation {
@@ -54,7 +55,8 @@ impl NamespaceSeparation {
         Self::test_override().store(false, std::sync::atomic::Ordering::SeqCst);
     }
 
-    fn enabled() -> bool {
+    /// Whether the switch is on, in the build or by a test.
+    pub(crate) fn enabled() -> bool {
         Self::ENABLED || Self::enabled_by_tests()
     }
 

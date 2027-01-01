@@ -43,6 +43,18 @@ impl SystemDiskRule {
         Self::verdict(path, placement, role).map_err(|refusal| refusal.error(path))
     }
 
+    /// Refuse the root at `path` unless its parent is the tool folder of a
+    /// volume root. This is the volume part of the rule alone, and it does
+    /// not wait for the switch: a person who names a volume means its root.
+    ///
+    /// # Errors
+    ///
+    /// Returns `ENOTVOLUMEROOT`, and `ESYSTEMDISK` when the OS cannot tell.
+    pub(crate) fn require_volume_root(path: &Path) -> Result<(), NativeStorageError> {
+        Self::volume(&DiskReader, path, RootRole::Primary, true)
+            .map_err(|refusal| refusal.error(path))
+    }
+
     /// What the handshake reports for the primary root at `path`; it never
     /// refuses.
     pub(crate) fn report(path: &Path, placement: &RootPlacement) -> PlacementReport {

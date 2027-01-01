@@ -21,6 +21,10 @@
   export write where the open of their root may keep a root. Without an app id
   they follow the setting of the process, as before (ADR 0032, "Amendment:
   BY-APPDIR1").
+- **`--volume`, `--folder` and `--app`, with `byckr.volume`, `byckr.folder` and
+  `byckr.app`, name a root in the hidden folder of ADR 0036.** They are refused
+  until the layout release, so nothing changes for a root you name with
+  `--root` or `byckr.root`.
 
 ### Fixed
 

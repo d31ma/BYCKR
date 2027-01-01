@@ -20,7 +20,7 @@ mod session_temp_cache;
 mod store;
 mod strict;
 
-pub use application::ApplicationConfig;
+pub use application::{ApplicationConfig, RootPlaceSettings};
 pub use frame_session::FrameSession;
 pub use invocation_options::InvocationOptions;
 pub use invocation_runtime::InvocationRuntime;

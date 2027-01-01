@@ -167,11 +167,41 @@ load JSON or secret files themselves.
 
 A missing automatically discovered file uses defaults. An explicitly selected
 missing file, malformed JSON, invalid setting, or unresolved secret reference
-fails initialization. Paths inside the configuration, including `root` and
-`schema`, resolve relative to the configuration directory.
+fails initialization. Paths inside the configuration, including `root`,
+`volume`, `folder` and `schema`, resolve relative to the configuration directory.
 An explicit relative `--config` path resolves from the process working directory.
 An explicit constructor root or `--root` remains an override, not a path inside
 the JSON file.
+
+## The place of the root
+
+There are three ways to name the root. Give only one of them:
+
+| Way                     | Flags                           | Settings                        | The root is            |
+| ----------------------- | ------------------------------- | ------------------------------- | ---------------------- |
+| The full path           | `--root <path>`                 | `byckr.root`                    | `<path>`               |
+| A volume and an app     | `--volume <path> --app <name>`  | `byckr.volume` and `byckr.app`  | `<path>/.byckr/<name>` |
+| Another folder, and app | `--folder <path> --app <name>`  | `byckr.folder` and `byckr.app`  | `<path>/.byckr/<name>` |
+
+**Only the full path works in this build.** The other two belong to the new
+layout of [ADR 0036](adr/0036-one-hidden-folder-per-volume.md), which is still
+switched off. Until the layout release BYCKR refuses `--volume`, `--folder`,
+`--app` and their settings with an error, and writes nothing.
+
+The rules, once the layout is switched on:
+
+- `--volume` names the top folder of a mounted disk or share, for example
+  `/Volumes/Data`. For a sub folder BYCKR gives an error that names the volume
+  root. A disk that is not mounted is an error too.
+- `--folder` names any folder. It is for a share where you may write only in a
+  sub folder.
+- `--app` is the name of the app: 2-64 lowercase letters, digits or `-`, with a
+  letter or digit first and last. The name `tool` is refused.
+- A place flag replaces the place in `application.json`, and `--app` replaces
+  `byckr.app`. So `--app mail` with a `byckr.volume` setting works. `--root`
+  replaces all four settings.
+- A relative path in `application.json` starts at the folder of that file. A
+  relative path in a flag starts at the current folder.
 
 ## Secret references
 

@@ -15,8 +15,11 @@ pub struct CommandFlags {
 }
 
 impl CommandFlags {
-    const HOST_VALUES: [&'static str; 12] = [
+    const HOST_VALUES: [&'static str; 15] = [
         "--config",
+        "--volume",
+        "--folder",
+        "--app",
         "--app-id",
         "--filesystem-profile",
         "--root",
@@ -50,7 +53,14 @@ impl CommandFlags {
     const VERSION_VALUES: [&'static str; 1] = ["--output"];
     const CACHE_VALUES: [&'static str; 2] = ["--config", "--temp-cache-dir"];
     const CACHE_SWITCHES: [&'static str; 3] = ["--json", "--help", "-h"];
-    const NAMESPACE_VALUES: [&'static str; 3] = ["--config", "--root", "--filesystem-profile"];
+    const NAMESPACE_VALUES: [&'static str; 6] = [
+        "--config",
+        "--root",
+        "--volume",
+        "--folder",
+        "--app",
+        "--filesystem-profile",
+    ];
     const NAMESPACE_SWITCHES: [&'static str; 4] = ["--cascade", "--json", "--help", "-h"];
     const ACCESS_VALUES: [&'static str; 6] = [
         "--grantee",

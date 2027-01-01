@@ -232,6 +232,8 @@ pub use root_open_options::RootOpenOptions;
 pub use root_verification::RootVerification;
 pub use root_verification_report::RootVerificationReport;
 pub use segment_read_log::SegmentReadLog;
+#[cfg(not(target_family = "wasm"))]
+pub use system_disk::VolumePlace;
 pub use system_disk::{
     AppId, OptOutSource, PlacementKind, PlacementReport, PlacementSettings, RootPlacement,
 };
